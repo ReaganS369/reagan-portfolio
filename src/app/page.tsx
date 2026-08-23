@@ -17,6 +17,7 @@ import { Testimonials } from '@/src/features/testimonials/components/public/Test
 import { ContactCTA } from '@/src/features/contact/components/public/ContactCTA';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
 import { FilmGrain } from '@/src/components/effects/FilmGrain';
+import { RibbonsCursor } from '@/src/components/effects/RibbonsCursor';
 
 export default function Home() {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -64,6 +65,9 @@ export default function Home() {
       <Testimonials />
       <ContactCTA />
       <HomeFooter />
+
+      {/* Interactive mouse ribbons trail */}
+      <RibbonsCursor />
 
       {/* Cinematic treatment over everything */}
       <FilmGrain />

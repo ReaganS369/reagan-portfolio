@@ -90,16 +90,9 @@ export function HeroVideoStage({ onActiveChange }: HeroVideoStageProps) {
         return;
       }
 
-      let introSeen = false;
-      try {
-        introSeen = sessionStorage.getItem(INTRO_SEEN_KEY) === '1';
-      } catch {
-        /* ignore */
-      }
-
-      if (sources.intro && !introSeen) setPhase('intro');
-      else if (sources.idle) setPhase('idle');
-      else setPhase('off');
+      // Default to off so the dynamic interactive split avatar is shown on the Hero.
+      // Transformation video sequence is triggered when Watch Showreel is clicked.
+      setPhase('off');
     });
 
     return () => cancelAnimationFrame(id);
