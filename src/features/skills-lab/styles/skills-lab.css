@@ -237,3 +237,39 @@
     min-height: 200px;
   }
 }
+
+@media (max-width: 640px) {
+  .sl {
+    padding: calc(var(--nav-h) + 1.2rem) 0 4rem;
+  }
+
+  .sl__intro {
+    margin-bottom: 1.2rem;
+  }
+
+  .sl__title {
+    font-size: clamp(1.8rem, 7vw, 2.8rem);
+  }
+
+  .sl__sub {
+    font-size: 0.88rem;
+  }
+
+  .sl-brain {
+    min-height: 300px;
+    border-radius: 18px;
+  }
+
+  .sl-panel {
+    padding: 1.2rem 1.3rem;
+    border-radius: 16px;
+  }
+
+  .sl-panel__title {
+    font-size: 1.35rem;
+  }
+
+  .sl-panel__blurb {
+    font-size: 0.88rem;
+  }
+}

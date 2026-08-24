@@ -401,12 +401,12 @@
 
   .brain-layout {
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 32px;
     justify-items: center;
   }
 
   .brain-stage {
-    width: min(340px, 80%);
+    width: min(320px, 85vw);
   }
 
   .brain-panel {
@@ -416,34 +416,48 @@
 
 @media (max-width: 640px) {
   .brain-section {
-    padding: 80px 0 100px;
+    padding: 60px 0 80px;
   }
 
   .brain-hint {
-    margin-bottom: 32px;
+    margin-bottom: 24px;
+    font-size: 11px;
+    letter-spacing: 2px;
   }
 
   .brain-stage {
-    width: min(280px, 82%);
+    width: min(260px, 85vw);
   }
 
   .brain-row {
-    padding: 12px 12px;
-    gap: 10px;
+    padding: 10px 10px;
+    gap: 8px;
   }
 
   .brain-row__name {
     font-size: 12px;
-    letter-spacing: 1px;
+    letter-spacing: 0.5px;
+  }
+
+  .brain-row__share {
+    font-size: 10px;
+  }
+
+  .brain-detail {
+    padding: 14px 16px;
+  }
+
+  .brain-detail__name {
+    font-size: 14px;
+  }
+
+  .brain-detail__body {
+    font-size: 13px;
   }
 }
 
 @media (max-width: 480px) {
-  .brain-section {
-    padding: 60px 0 80px;
-  }
-
   .brain-stage {
-    width: min(240px, 84%);
+    width: min(220px, 88vw);
   }
 }

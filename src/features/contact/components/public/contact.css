@@ -302,3 +302,57 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 640px) {
+  .contact-section {
+    padding: 100px 5% 80px;
+  }
+
+  .contact-top {
+    gap: 40px;
+    margin-bottom: 48px;
+  }
+
+  .contact-left h2 {
+    font-size: clamp(2.2rem, 8vw, 3.2rem);
+  }
+
+  .contact-card {
+    padding: 24px 20px;
+    border-radius: 20px;
+  }
+
+  .contact-card__heading {
+    font-size: 1.5rem;
+  }
+
+  .contact-form {
+    gap: 16px;
+  }
+
+  .contact-form input,
+  .contact-form textarea {
+    padding: 16px;
+    font-size: 0.95rem;
+    border-radius: 12px;
+  }
+
+  .contact-form textarea {
+    min-height: 160px;
+  }
+
+  .send-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 16px 24px;
+    font-size: 0.95rem;
+  }
+
+  .contact-links {
+    gap: 12px;
+  }
+
+  .contact-link-pill {
+    padding: 14px 18px;
+  }
+}

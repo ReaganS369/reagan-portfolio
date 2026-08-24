@@ -199,16 +199,19 @@
   opacity: 0;
 }
 
-/* Centre the mark in the surviving slice. The cut now lands at
-   0.8273 * 110vw ≈ 91vw to make room for the RS monogram, so the slice spans
-   91vw → 100vw with its midpoint at ~95.5vw. This ribbon's right edge sits at
-   105vw (it starts at -5vw and runs 110vw), so centring a ~1.8vw half-width
-   mark there needs 105 − 95.5 − 1.8 ≈ 7.8vw of padding.
-
-   Left at the old 14vw the mark landed at 91vw — flush against the cut, which
-   put it behind the story bar entirely. */
+/* Centre the mark in the surviving slice (91vw → 100vw = 9vw wide),
+   matching the 9vw RS brand slot on the left edge with exact symmetry. */
 .cv-ribbon--settled .cv-ribbon__label {
-  padding-right: 7.8vw;
+  position: absolute;
+  inset: auto;
+  right: 5vw;
+  top: 0;
+  width: var(--nav-brand);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 0;
 }
 
 .cv-ribbon--settled .cv-ribbon__label--desktop {
@@ -231,12 +234,13 @@
   }
 }
 
-/* Phone keeps its 80% cut — the monogram comes out of the slots there — so the
-   slice still spans 88vw → 100vw, centring at ~94vw. The mark is a larger
-   share of a 390px viewport, hence the different padding. */
+
+/* Phone keeps its 14vw brand width — matching the 14vw monogram on the left */
 @media (max-width: 767px) {
   .cv-ribbon--settled .cv-ribbon__label {
-    padding-right: 8vw;
+    right: 5vw;
+    width: var(--nav-brand);
+    padding-right: 0;
   }
 
   .cv-ribbon--settled .cv-ribbon__label--mobile {

@@ -7,6 +7,7 @@ import { AboutStory } from '@/src/features/about/components/public/AboutStory';
 import { AboutBento } from '@/src/features/about/components/public/AboutBento';
 import { AboutQuote } from '@/src/features/about/components/public/AboutQuote';
 import { OriginTimeline } from '@/src/features/about/components/public/OriginTimeline';
+import { CompanyExperienceTimeline } from '@/src/features/about/components/public/CompanyExperienceTimeline';
 import { AboutBeyond } from '@/src/features/about/components/public/AboutBeyond';
 import { AboutFocus } from '@/src/features/about/components/public/AboutFocus';
 import { AboutClosing } from '@/src/features/about/components/public/AboutClosing';
@@ -20,6 +21,7 @@ export default function OriginPage() {
       <AboutBento />
       <AboutQuote />
       <OriginTimeline />
+      <CompanyExperienceTimeline />
       <AboutBeyond />
       <AboutFocus />
       <AboutClosing />

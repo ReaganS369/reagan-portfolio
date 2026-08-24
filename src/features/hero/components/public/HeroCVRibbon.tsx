@@ -21,7 +21,6 @@ interface HeroCVRibbonProps {
 
 export function HeroCVRibbon({ animated = false }: HeroCVRibbonProps) {
   const [isHovered, setIsHovered] = useState(false);
-  const [isMagnetActive, setIsMagnetActive] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   // Matches `top: 18px` in cv-ribbon.css. Shedding the full offset lands this
@@ -39,7 +38,11 @@ export function HeroCVRibbon({ animated = false }: HeroCVRibbonProps) {
   }
 
   return (
-    <motion.div
+    <motion.a
+      href="/CV.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Open Reagan Sagolsem CV Resume in new tab"
       className={[
         'cv-ribbon',
         !animated && 'cv-ribbon--static',
@@ -55,6 +58,7 @@ export function HeroCVRibbon({ animated = false }: HeroCVRibbonProps) {
           '--glow-delay': `${CV_MAGNET_DELAY}ms`,
           rotate,
           y,
+          textDecoration: 'none',
         } as MotionStyle
       }
     >
@@ -82,6 +86,6 @@ export function HeroCVRibbon({ animated = false }: HeroCVRibbonProps) {
         </span>
         <span className="cv-ribbon__label--mobile">CV</span>
       </div>
-    </motion.div>
+    </motion.a>
   );
 }

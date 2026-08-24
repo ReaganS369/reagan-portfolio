@@ -7,7 +7,6 @@ import {
   motion,
   useScroll,
   useTransform,
-  useMotionTemplate,
 } from 'motion/react';
 import './scroll-avatar.css';
 
@@ -191,6 +190,8 @@ export function ScrollAvatar({
 
   // Dynamic organic wave split refs
   const innerRef = useRef<HTMLDivElement>(null);
+  const casualImgRef = useRef<HTMLImageElement>(null);
+  const formalImgRef = useRef<HTMLImageElement>(null);
   const noiseRef = useRef<Noise | null>(null);
   const cursorOffsetsRef = useRef<{ vx: number; x: number }[]>(
     Array.from({ length: 45 }, () => ({ vx: 0, x: 0 })),
@@ -271,8 +272,6 @@ export function ScrollAvatar({
     };
 
     measure();
-    // content height shifts as Supabase data arrives — remeasure when the
-    // document grows, and once more after everything settles
     const ro = new ResizeObserver(measure);
     ro.observe(document.body);
     window.addEventListener('resize', measure);
@@ -288,11 +287,6 @@ export function ScrollAvatar({
 
   /* ---------------- hero: casual/formal cinematic split wipe ------------- */
 
-  // One shared boundary line between the two halves. At rest it's already a
-  // diagonal cut (top tilts right, bottom tilts left) rather than a plain
-  // vertical split — then as scrolling begins the diagonal steepens and the
-  // line sweeps left and rides off the image, the casual half dissolving
-  // away until only the formal character remains.
   const SPLIT_REST_TILT = 0; // diagonal amount (%) already visible at rest
   const SPLIT_TILT = 22; // total horizontal drift (%) once fully wiping away
   const SPLIT_PIVOT_FROM = 14; // pivot height (% from top) — neck / lower chin
@@ -323,8 +317,6 @@ export function ScrollAvatar({
 
   /* ----- one continuous character: hero → 3D card → skills → contact ----- */
 
-  // Keyframes are computed from measured page geometry. Until measurement
-  // lands (or if a section is missing) we fall back to the old gentle shrink.
   let yIn = [0, 1];
   let yOut = [0, 0];
   let sIn = [0, 0.85];
@@ -340,16 +332,9 @@ export function ScrollAvatar({
       marks;
     const H = rootW * IMG_RATIO; // full unscaled character height
 
-    // The 3D card frames a head-and-chest PORTRAIT: scale up until the
-    // CARD_PORTRAIT_FRACTION slice of the character fills the card height;
-    // everything below runs past the card and is hidden by the black cover.
     const kCard = Math.min(1, card.height / (H * CARD_PORTRAIT_FRACTION));
-    // By the contact section the FULL standing body is revealed beside the
-    // "let's build something together" copy — fit the whole height there.
     const kContact = Math.min(0.32, (contact.height * 0.8) / H);
 
-    // while these scroll ranges pass, the character is glued to the section
-    // (slope −1 keyframes make the fixed element track document content)
     const approachStart = heroEnd * 0.55;
     const sA = Math.max(card.top - vh * 0.8, approachStart + vh * 0.45);
     const sB = card.top + card.height;
@@ -364,15 +349,9 @@ export function ScrollAvatar({
     const xCard = card.centerX - rootCenterX;
     const xContact = contact.anchorX - rootCenterX;
 
-    // Bottom clip (% of the image) while docked: everything below the card's
-    // portrait window folds away, so the body never runs past the frame.
     const visibleFraction = CARD_TOP_CROP + card.height / (H * kCard);
     const bCard = Math.max(0, (1 - visibleFraction) * 100);
 
-    // Skills stop — a half body parked at the lower right. Unlike the card and
-    // contact stops this one is NOT glued to the section: the y is a viewport
-    // constant, so the framing holds identically for the whole section instead
-    // of drifting up and out of frame as it scrolls.
     const kSkills = Math.min(
       1,
       (vh * SKILLS_VIEW_FRACTION) / (H * SKILLS_PORTRAIT_FRACTION),
@@ -381,9 +360,6 @@ export function ScrollAvatar({
     const ySkills = vh - skillsVisibleH; // half body standing on the fold
     const bSkills = (1 - SKILLS_PORTRAIT_FRACTION) * 100;
 
-    // The card→skills hand-off is timed to land before the Journey's runway
-    // ends, because the Journey paints over the character (z 6) — the whole
-    // re-framing happens out of sight and it emerges already composed.
     const journeyEnd = journey
       ? journey.top + journey.height
       : (skills?.top ?? sC);
@@ -427,14 +403,11 @@ export function ScrollAvatar({
   const avatarScalePx = useTransform(scrollY, sIn, sOut, { clamp: true });
   const bottomClip = useTransform(scrollY, bIn, bOut, { clamp: true });
   const bottomEdge = useTransform(bottomClip, (v: number) => 100 - v);
-  const formalClipPath = useMotionTemplate`polygon(0% 0%, 100% 0%, 100% ${bottomEdge}%, 0% ${bottomEdge}%)`;
   const avatarScaleFallback = useTransform(scrollYProgress, [0, 0.85], [1.0, 0.5], {
     clamp: true,
   });
   const avatarScale = useProgressScale ? avatarScaleFallback : avatarScalePx;
 
-  // Fade only when the footer arrives — the character stays visible standing
-  // beside the contact section
   const fadeStart = marks?.footerTop ? marks.footerTop - (marks.vh ?? 900) * 0.75 : null;
   const fadePx = useTransform(
     scrollY,
@@ -444,22 +417,13 @@ export function ScrollAvatar({
   );
   const fadeFallback = useTransform(scrollYProgress, [0.88, 0.95], [1, 0], { clamp: true });
   const footerFade = fadeStart !== null ? fadePx : fadeFallback;
-
-  // The Journey section needs no opacity ramp: it paints above the character
-  // (z 6, see about-journey.css) and simply occludes it while it owns the
-  // viewport — no dissolve to mistime, and nothing spills over the footage.
   const avatarOpacity = footerFade;
 
-  // Top-down black fade over the split casual/formal avatar — hero only.
-  // Fully faded out by the time the hero scrolls away, so it never shows
-  // up once the character docks into the 3D card or the contact section.
   const heroFadeOpacity = useTransform(scrollY, [0, heroEnd], [1, 0], {
     clamp: true,
   });
 
   // Dynamic organic wave split animation loop
-  const casualImgRef = useRef<HTMLImageElement>(null);
-
   useEffect(() => {
     if (!noiseRef.current) {
       noiseRef.current = new Noise(Math.random());
@@ -494,7 +458,8 @@ export function ScrollAvatar({
     function tick(time: number) {
       const el = innerRef.current;
       const casualImg = casualImgRef.current;
-      if (!el || !casualImg) {
+      const formalImg = formalImgRef.current;
+      if (!el || !casualImg || !formalImg) {
         frameIdRef.current = requestAnimationFrame(tick);
         return;
       }
@@ -521,10 +486,12 @@ export function ScrollAvatar({
       const currentSplitTop = splitTop.get();
       const currentSplitBottom = splitBottom.get();
       const currentBottomEdge = bottomEdge.get();
+      const edgeFactor = Math.min(100, Math.max(0, currentBottomEdge));
 
-      // If casual is fully wiped out to the left, clip it out entirely
+      // If casual is fully wiped out to the left, casual is hidden and formal takes full width
       if (currentSplitTop <= 0 && currentSplitBottom <= 0) {
         casualImg.style.clipPath = 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)';
+        formalImg.style.clipPath = `polygon(0% 0%, 100% 0%, 100% ${edgeFactor.toFixed(2)}%, 0% ${edgeFactor.toFixed(2)}%)`;
         frameIdRef.current = requestAnimationFrame(tick);
         return;
       }
@@ -534,7 +501,6 @@ export function ScrollAvatar({
       const noise = noiseRef.current;
       const cursorOffsets = cursorOffsetsRef.current;
 
-      const edgeFactor = Math.min(100, Math.max(0, currentBottomEdge));
       const pts: { x: number; y: number }[] = [];
 
       for (let i = 0; i <= numPoints; i++) {
@@ -580,13 +546,21 @@ export function ScrollAvatar({
         pts.push({ x: totalXPct, y: yPct });
       }
 
-      let poly = `polygon(0% 0%`;
+      // Build Casual polygon (Left side: 0% to wave boundary)
+      let casualPoly = `polygon(0% 0%`;
       for (let i = 0; i < pts.length; i++) {
-        poly += `, ${pts[i].x.toFixed(2)}% ${pts[i].y.toFixed(2)}%`;
+        casualPoly += `, ${pts[i].x.toFixed(2)}% ${pts[i].y.toFixed(2)}%`;
       }
-      poly += `, 0% ${edgeFactor.toFixed(2)}%)`;
+      casualPoly += `, 0% ${edgeFactor.toFixed(2)}%)`;
+      casualImg.style.clipPath = casualPoly;
 
-      casualImg.style.clipPath = poly;
+      // Build Formal polygon (Right side: wave boundary to 100%)
+      let formalPoly = `polygon(${pts[0].x.toFixed(2)}% 0%, 100% 0%, 100% ${edgeFactor.toFixed(2)}%`;
+      for (let i = pts.length - 1; i >= 0; i--) {
+        formalPoly += `, ${pts[i].x.toFixed(2)}% ${pts[i].y.toFixed(2)}%`;
+      }
+      formalPoly += `)`;
+      formalImg.style.clipPath = formalPoly;
 
       frameIdRef.current = requestAnimationFrame(tick);
     }
@@ -616,15 +590,16 @@ export function ScrollAvatar({
         className="scroll-avatar-inner"
         style={{ x: avatarX, y: avatarY, scale: avatarScale }}
       >
-        {/* Formal behind — revealed as casual clips away */}
+        {/* Formal (Right half) — clipped to the right of the wave seam */}
         <motion.img
+          ref={formalImgRef}
           src={profile.formal_avatar}
           className="scroll-avatar-img"
           alt=""
-          style={{ clipPath: formalClipPath }}
+          style={{ clipPath: 'polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)' }}
           draggable={false}
         />
-        {/* Casual on top — clips dynamically using the organic wave path */}
+        {/* Casual (Left half) — clipped to the left of the wave seam */}
         <motion.img
           ref={casualImgRef}
           src={profile.casual_avatar}

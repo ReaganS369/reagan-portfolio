@@ -916,7 +916,7 @@ html.auto-journey-lock .year-profile {
 
 @media (max-width: 900px) {
   .about-years {
-    padding: clamp(120px, 17vh, 190px) 6vw clamp(70px, 9vh, 110px);
+    padding: clamp(100px, 14vh, 160px) 5vw clamp(40px, 8vh, 80px);
     align-content: center;
   }
 
@@ -927,37 +927,70 @@ html.auto-journey-lock .year-profile {
   }
 
   .year-title {
-    max-width: 16ch;
+    max-width: 100%;
+  }
+
+  .year-profile {
+    max-height: clamp(240px, 50vh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    padding-right: 4px;
   }
 
   .jp__desc {
     max-width: 100%;
   }
+
+  .jp__grid {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px 16px;
+  }
 }
 
 @media (max-width: 640px) {
   .about-section {
-    padding: 80px 0 100px;
+    padding: 60px 0 80px;
+    height: 100dvh;
   }
 
   .year-item {
-    padding: 20px 18px;
+    padding: 16px 14px;
+    border-radius: 14px;
   }
 
-  /* Still environmental, but a 300px word would swamp a phone frame. Keeps
-     the `bottom`-based anchoring the desktop rule uses — setting `top` here
-     would fight it and leave the word floating. */
+  /* Environmental year text scaled for mobile */
   .year-ghost {
-    font-size: clamp(74px, 26vw, 120px);
-    bottom: calc(100% - 0.3em);
-    filter: blur(1px);
+    font-size: clamp(64px, 22vw, 110px);
+    bottom: calc(100% - 0.25em);
+    filter: blur(0.5px);
+    -webkit-text-stroke-width: 2px;
   }
 
   .year-title {
-    font-size: clamp(1.9rem, 8.6vw, 2.8rem);
+    font-size: clamp(1.6rem, 7.5vw, 2.4rem);
+  }
+
+  .year-rule {
+    width: 32px;
+    margin-top: 10px;
+  }
+
+  .year-item--open .year-rule {
+    width: 64px;
   }
 
   .jp__skill {
-    grid-template-columns: minmax(0, 1fr) 72px;
+    grid-template-columns: minmax(0, 1fr) 68px;
+    gap: 8px;
+  }
+
+  .jp__skill-name {
+    font-size: 0.7rem;
+  }
+
+  .jp__track {
+    height: 5px;
   }
 }

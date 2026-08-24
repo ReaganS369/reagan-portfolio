@@ -153,24 +153,47 @@
 @media (max-width: 768px) {
   .hero-buttons {
     gap: 12px;
-    margin-top: 32px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  .btn-3d--primary,
+  .btn-3d--secondary {
+    width: 100%;
+    max-width: 280px;
+    flex: 1 1 200px;
+  }
+
+  .btn-3d {
+    --btn-h: 50px;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    padding: 0 20px;
+    font-size: clamp(14px, 3.8vw, 17px);
   }
 }
 
 @media (max-width: 480px) {
   .hero-buttons {
     gap: 10px;
-    margin-top: 24px;
-    flex-wrap: wrap;
+    margin-top: 20px;
   }
 
   .btn-3d {
-    --btn-h: 48px;
+    --btn-h: 46px;
+  }
+
+  .btn-3d--primary,
+  .btn-3d--secondary {
+    max-width: 100%;
+    flex: 1 1 100%;
   }
 
   .primary-btn,
   .secondary-btn {
-    padding: 0 22px;
-    font-size: clamp(14px, 4vw, 18px);
+    padding: 0 18px;
+    font-size: 15px;
   }
 }

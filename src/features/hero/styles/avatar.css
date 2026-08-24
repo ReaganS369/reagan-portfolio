@@ -34,9 +34,9 @@
   }
 }
 
-@media (max-width: 480px) {
+/* Phone view: hide avatar for now as requested */
+@media (max-width: 768px) {
   .character-wrapper {
-    width: 55%;
-    max-width: 220px;
+    display: none !important;
   }
 }

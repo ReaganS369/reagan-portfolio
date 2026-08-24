@@ -485,24 +485,47 @@
 @media (max-width: 1024px) {
   .bento-grid {
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 300px 200px 300px;
+    grid-template-rows: auto auto auto;
+    gap: 14px;
+  }
+
+  .bento-card {
+    min-height: 220px;
   }
 
   .bento-card--game   { grid-column: 1 / 3; grid-row: 1 / 2; }
   .bento-card--3d     { grid-column: 1 / 3; grid-row: 3 / 4; }
   .bento-card--ui     { grid-column: 1 / 2; grid-row: 2 / 3; }
   .bento-card--design { grid-column: 2 / 3; grid-row: 2 / 3; }
+
+  /* Mobile/Tablet fallback for 3D card when fixed ScrollAvatar is hidden */
+  .bento-card--3d {
+    background: #231818;
+  }
+
+  .bento-visual--3d {
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      rgba(223, 19, 138, 0.2) 0%,
+      transparent 70%
+    );
+  }
+
+  .featured-cover,
+  .featured-hole-bg {
+    display: none;
+  }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .featured-section {
     padding: 80px 0 60px;
   }
 
   .bento-grid {
     grid-template-columns: 1fr;
-    grid-template-rows: 240px 200px 200px 200px;
-    gap: 10px;
+    grid-template-rows: auto;
+    gap: 12px;
   }
 
   .bento-card--game,
@@ -510,12 +533,38 @@
   .bento-card--ui,
   .bento-card--design {
     grid-column: 1 / 2;
+    min-height: 200px;
   }
 
   .bento-card--game   { grid-row: 1 / 2; }
   .bento-card--ui     { grid-row: 2 / 3; }
   .bento-card--design { grid-row: 3 / 4; }
   .bento-card--3d     { grid-row: 4 / 5; }
+
+  .bento-body {
+    padding: 24px 22px 20px;
+  }
+
+  .bento-category {
+    font-size: clamp(1.2rem, 4vw, 1.5rem);
+  }
+
+  .bento-title {
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+  }
+
+  /* On mobile touch devices, reveal core skill chips cleanly */
+  .bento-hover-content {
+    max-height: 200px;
+    opacity: 1;
+    margin-top: 14px;
+  }
+
+  .bento-chip-list .bento-chip {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Mobile small (≤480px) */
@@ -525,11 +574,25 @@
   }
 
   .bento-grid {
-    grid-template-rows: 220px 180px 180px 180px;
-    gap: 8px;
+    gap: 10px;
+  }
+
+  .bento-card {
+    min-height: 190px;
+    border-radius: 14px;
   }
 
   .bento-body {
-    padding: 20px 20px 18px;
+    padding: 18px 16px 16px;
+  }
+
+  .bento-category {
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+  }
+
+  .bento-chip {
+    padding: 4px 10px;
+    font-size: 11px;
   }
 }

@@ -1,0 +1,108 @@
+/** @format */
+
+/* =========================================================
+   Custom Right-Side Scroll Track & Auto-Scaling Indicator Dot
+========================================================= */
+
+.custom-scroll-track-container {
+  position: fixed;
+  right: 20px;
+  top: 0;
+  bottom: 0;
+  width: 28px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  touch-action: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 350ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.custom-scroll-track-container.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 1px Thread Line Track */
+.custom-scroll-thread {
+  position: absolute;
+  top: calc(var(--nav-h, 64px) + 24px);
+  bottom: 32px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Active Highlight Thread Line */
+.custom-scroll-thread__active {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  background: var(--primary, #f58a1f);
+  transform-origin: top;
+  pointer-events: none;
+}
+
+/* 16x16 Circle Thumb Wrapper */
+.custom-scroll-thumb {
+  position: absolute;
+  left: -7.5px;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Inner Circle Dot (8px default idle, scales to 16px on hover / scroll / drag) */
+.custom-scroll-thumb__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary, #f58a1f);
+  border: 1px solid transparent;
+  transform: scale(0.5); /* 8px dot when idle */
+  transform-origin: center center;
+  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1),
+              border-color 250ms ease,
+              background-color 200ms ease;
+}
+
+/* Expanded state (on hover, during scrolling, or dragging) */
+.custom-scroll-thumb__dot.is-expanded,
+.custom-scroll-track-container:hover .custom-scroll-thumb__dot {
+  transform: scale(1); /* Full 16px circle */
+  border: 1px solid #ffffff;
+}
+
+.custom-scroll-track-container:hover .custom-scroll-thumb__dot {
+  transform: scale(1.15);
+  background: #ff9d3b;
+}
+
+.custom-scroll-track-container:active .custom-scroll-thumb__dot {
+  transform: scale(0.95);
+  cursor: grabbing;
+}
+
+/* Clickable Hit Area around 1px thread line */
+.custom-scroll-hitarea {
+  position: absolute;
+  inset: 0 -14px;
+  cursor: pointer;
+}
+
+/* Mobile & Touch: hide custom track to allow native momentum gesture scrolling */
+@media (max-width: 768px) {
+  .custom-scroll-track-container {
+    display: none !important;
+  }
+}

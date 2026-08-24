@@ -29,11 +29,11 @@ const Ribbons = ({
   colorTail = '#df138a',
   baseSpring = 0.03,
   baseFriction = 0.9,
-  baseThickness = 30,
+  baseThickness = 8,
   offsetFactor = 0.05,
-  maxAge = 500,
-  pointCount = 50,
-  speedMultiplier = 0.6,
+  maxAge = 300,
+  pointCount = 12,
+  speedMultiplier = 1,
   enableFade = false,
   enableShaderEffect = true,
   effectAmplitude = 2,
@@ -54,9 +54,10 @@ const Ribbons = ({
 
     try {
       renderer = new Renderer({
-        dpr: window.devicePixelRatio || 2,
+        dpr: 1, // Fixed DPR 1 for smooth 120fps with zero fillrate lag
         alpha: true,
         premultipliedAlpha: false,
+        powerPreference: 'high-performance',
       });
       gl = renderer.gl as OGLRenderingContext;
     } catch {
@@ -158,8 +159,8 @@ const Ribbons = ({
 
     function resize() {
       if (!container || !renderer) return;
-      const width = container.clientWidth || window.innerWidth;
-      const height = container.clientHeight || window.innerHeight;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
       renderer.setSize(width, height);
       lines.forEach(line => line.polyline.resize());
     }
@@ -167,12 +168,12 @@ const Ribbons = ({
 
     const center = (colors.length - 1) / 2;
     colors.forEach((color, index) => {
-      const spring = baseSpring + (Math.random() - 0.5) * 0.05;
-      const friction = baseFriction + (Math.random() - 0.5) * 0.05;
-      const thickness = baseThickness + (Math.random() - 0.5) * 3;
+      const spring = baseSpring + (Math.random() - 0.5) * 0.02;
+      const friction = baseFriction + (Math.random() - 0.5) * 0.02;
+      const thickness = baseThickness;
       const mouseOffset = new Vec3(
-        (index - center) * offsetFactor + (Math.random() - 0.5) * 0.01,
-        (Math.random() - 0.5) * 0.1,
+        (index - center) * offsetFactor,
+        0,
         0
       );
 
@@ -183,7 +184,7 @@ const Ribbons = ({
         mouseOffset
       };
 
-      const count = pointCount;
+      const count = Math.max(pointCount, 2);
       const points: Vec3[] = [];
       for (let i = 0; i < count; i++) {
         points.push(new Vec3());
@@ -215,30 +216,32 @@ const Ribbons = ({
     resize();
 
     const mouse = new Vec3();
-    function updateMouse(e: MouseEvent | TouchEvent) {
+    function updateMouse(e: MouseEvent | PointerEvent | TouchEvent) {
       if (!container) return;
-      let x, y;
-      const rect = container.getBoundingClientRect();
+      let x = 0;
+      let y = 0;
       if ('changedTouches' in e && e.changedTouches && e.changedTouches.length) {
-        x = e.changedTouches[0].clientX - rect.left;
-        y = e.changedTouches[0].clientY - rect.top;
+        x = e.changedTouches[0].clientX;
+        y = e.changedTouches[0].clientY;
       } else if ('clientX' in e) {
-        x = e.clientX - rect.left;
-        y = e.clientY - rect.top;
+        x = e.clientX;
+        y = e.clientY;
       } else {
         return;
       }
-      const width = container.clientWidth || window.innerWidth;
-      const height = container.clientHeight || window.innerHeight;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
       mouse.set((x / width) * 2 - 1, (y / height) * -2 + 1, 0);
     }
-    window.addEventListener('mousemove', updateMouse);
-    window.addEventListener('touchstart', updateMouse);
-    window.addEventListener('touchmove', updateMouse);
+
+    window.addEventListener('pointermove', updateMouse, { passive: true });
+    window.addEventListener('mousemove', updateMouse, { passive: true });
+    window.addEventListener('touchmove', updateMouse, { passive: true });
 
     const tmp = new Vec3();
-    let frameId: number;
+    let frameId: number = 0;
     let lastTime = performance.now();
+
     function update() {
       frameId = requestAnimationFrame(update);
       const currentTime = performance.now();
@@ -269,12 +272,13 @@ const Ribbons = ({
         renderer.render({ scene });
       }
     }
+
     update();
 
     return () => {
       window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', updateMouse);
       window.removeEventListener('mousemove', updateMouse);
-      window.removeEventListener('touchstart', updateMouse);
       window.removeEventListener('touchmove', updateMouse);
       cancelAnimationFrame(frameId);
       if (canvas && canvas.parentNode === container) {

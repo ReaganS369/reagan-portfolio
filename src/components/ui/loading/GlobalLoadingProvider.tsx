@@ -245,9 +245,16 @@ export function GlobalLoadingProvider({
     markReady();
   }, [markReady]);
 
-  // Show the overlay for every route change (and the initial load), then
+  const initialLoadDoneRef = useRef(false);
+
+  // Show the overlay ONLY on initial application load, then
   // wait for the page to be ready before scheduling the hide.
   useEffect(() => {
+    if (initialLoadDoneRef.current) {
+      return;
+    }
+    initialLoadDoneRef.current = true;
+
     startRef.current = Date.now();
     readyRef.current = false;
     hiddenRef.current = false;
@@ -263,12 +270,10 @@ export function GlobalLoadingProvider({
     setVisible(true);
 
     if (isHome) {
-      // Home reports readiness itself once its data has loaded (see
-      // reportHomeReady above), which always fires even on fetch failure.
       return undefined;
     }
 
-    // Every other route: ready as soon as the new page has painted.
+    // Every other route on initial load: ready as soon as painted.
     let raf1 = 0;
     let raf2 = 0;
     raf1 = requestAnimationFrame(() => {
@@ -279,7 +284,7 @@ export function GlobalLoadingProvider({
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
     };
-  }, [pathname, isHome, markReady]);
+  }, [isHome, markReady]);
 
   useEffect(() => {
     return () => {

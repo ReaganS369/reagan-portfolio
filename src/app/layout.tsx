@@ -13,6 +13,9 @@ import {
 } from '@/src/fonts';
 import { GlobalLoadingProvider } from '@/src/components/ui/loading/GlobalLoadingProvider';
 import { SiteNav } from '@/src/components/site/SiteNav';
+import { CustomScrollTrack } from '@/src/components/ui/CustomScrollTrack';
+import { RibbonsCursor } from '@/src/components/effects/RibbonsCursor';
+import { FilmGrain } from '@/src/components/effects/FilmGrain';
 import './globals.css';
 
 const geistSans = Geist({
@@ -83,6 +86,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={[
         geistSans.variable,
         geistMono.variable,
@@ -102,10 +106,13 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <GlobalLoadingProvider>
           <SiteNav />
+          <CustomScrollTrack />
           {children}
+          <RibbonsCursor />
+          <FilmGrain />
         </GlobalLoadingProvider>
       </body>
     </html>

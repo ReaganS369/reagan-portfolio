@@ -12,7 +12,6 @@ export default function BuildsPage() {
       <PageIntro
         eyebrow="What I Build"
         title="Selected Work"
-        description="Games, 3D pipelines, interfaces, and visual design — the full breadth of what I ship."
       />
       <BuildsShowcase />
       <HomeFooter />

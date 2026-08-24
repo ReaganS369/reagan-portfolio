@@ -142,7 +142,8 @@
 
 /* 128px title on desktop, scaling down responsively */
 .hero-name {
-  font-size: clamp(3rem, 8.9vw, 8rem);
+  font-size: clamp(2.4rem, 8.5vw, 8rem);
+  word-break: break-word;
 }
 
 /* Name → Role */
@@ -189,48 +190,73 @@
 
 /* ===================================================
    Hero — Responsive
-=================================================== */
+   =================================================== */
 
 /* Tablet (≤1024px): tighten grid proportions */
 @media (max-width: 1024px) {
   .hero-grid {
     grid-template-columns: 52% 48%;
   }
+
+  .hero-description {
+    white-space: normal;
+  }
 }
 
-/* Tablet portrait (≤768px): single-col stack, avatar on top */
+/* Mobile & Tablet portrait (≤768px): full width hero text with avatar hidden */
 @media (max-width: 768px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    align-items: start;
-  }
-
-  /* Avatar panel sits above content */
-  .hero-right {
-    order: -1;
-    height: clamp(280px, 45svh, 420px);
-    overflow: hidden;
+    align-items: center;
+    min-height: calc(100svh - var(--nav-h));
+    padding-top: clamp(64px, 10vh, 96px);
+    padding-bottom: clamp(24px, 5vh, 48px);
   }
 
   .hero-left {
-    padding-bottom: clamp(32px, 5vw, 60px);
-    padding-top: 24px;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 100%;
+    padding: 0;
+    padding-bottom: 8px;
+  }
+
+  .hero-right {
+    display: none !important;
+  }
+
+  .hero-name {
+    font-size: clamp(2.5rem, 8.5vw, 5rem);
+  }
+
+  .hero-role-container {
+    margin-top: 16px;
+    height: auto;
+    min-height: 32px;
+    font-size: clamp(1rem, 3.8vw, 1.4rem);
+  }
+
+  .hero-role-icon {
+    width: 24px;
+    height: 24px;
   }
 
   .hero-description {
     width: 100%;
     white-space: normal;
+    font-size: clamp(0.9rem, 3.2vw, 1.1rem);
+    margin-top: 12px;
   }
 }
 
 /* Mobile large (≤480px) */
 @media (max-width: 480px) {
-  .hero-right {
-    height: clamp(220px, 40svh, 320px);
+  .hero-left {
+    max-width: 78%;
   }
 
-  .hero-left {
-    padding-bottom: 24px;
-    padding-top: 16px;
+  .hero-right {
+    width: 50%;
   }
 }

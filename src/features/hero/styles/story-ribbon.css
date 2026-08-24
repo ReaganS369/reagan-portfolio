@@ -255,16 +255,38 @@
   }
 }
 
-/* Mobile: always show short label */
+/* Mobile: continuous rotating marquee with percentage-based word slots */
 @media (max-width: 767px) {
-  .story-item__long {
-    opacity: 0;
+  .story-track,
+  .story-ribbon--settled .story-track {
+    animation: cv-ribbon-marquee 20s linear infinite !important;
+    transform: none !important;
   }
 
-  .story-item__char {
-    opacity: 1;
-    transform: translateY(0);
-    transition: none;
+  .story-item {
+    width: var(--nav-cell, 25vw);
+    min-width: 25vw;
+    flex: 0 0 25vw;
+    padding: 0 1vw;
+  }
+
+  .story-item__long {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  .story-ribbon .story-item .story-item__char,
+  .story-item__char,
+  .story-item__char:nth-child(odd),
+  .story-item__char:nth-child(even) {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+    transition: none !important;
+  }
+
+  .story-item__short {
+    font-size: 13px;
+    letter-spacing: 2px;
   }
 }
 
