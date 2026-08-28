@@ -24,11 +24,11 @@ const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
  */
 const COMPOSITIONS = [
   'left-mid', // 2020 — The Spark
-  'right-mid', // 2022 — Building the Foundation
-  'bottom-left', // 2024 — Expanding Horizons
-  'top-right', // 2025 — Into Immersive Worlds
-  'center-left', // 2026 — Mastering the Stack
-  'finale', // FUTURE — The Vision
+  'left-mid', // 2022 — Building the Foundation
+  'left-mid', // 2024 — Expanding Horizons
+  'left-mid', // 2025 — Into Immersive Worlds
+  'left-mid', // 2026 — Mastering the Stack
+  'left-mid', // FUTURE — The Vision
 ] as const;
 
 /** Drifting motes between the footage and the type — one of the depth layers.

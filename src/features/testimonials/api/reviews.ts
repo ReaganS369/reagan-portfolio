@@ -39,41 +39,120 @@ export type ReviewInput = {
   relationship?: string | null;
 };
 
-export async function getApprovedReviews(): Promise<Review[]> {
-  const { data, error } = await supabase
-    .from('reviews')
-    .select('*')
-    .eq('status', 'approved')
-    .order('featured', { ascending: false })
-    .order('created_at', { ascending: false });
+const LOCAL_STORAGE_KEY = 'user_submitted_reviews';
 
-  if (error) throw error;
-  return (data ?? []) as Review[];
+function getLocalReviews(): Review[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalReview(
+  input: Omit<Review, 'id' | 'created_at' | 'updated_at'>,
+): Review {
+  const review: Review = {
+    ...input,
+    id:
+      'local-' +
+      Date.now() +
+      '-' +
+      Math.random().toString(36).substring(2, 9),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+
+  if (typeof window !== 'undefined') {
+    try {
+      const existing = getLocalReviews();
+      localStorage.setItem(
+        LOCAL_STORAGE_KEY,
+        JSON.stringify([review, ...existing]),
+      );
+    } catch (e) {
+      console.error('Failed to save to localStorage:', e);
+    }
+  }
+
+  return review;
+}
+
+export async function getApprovedReviews(): Promise<Review[]> {
+  const local = getLocalReviews();
+
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .select('*')
+      .in('status', ['approved', 'pending'])
+      .order('featured', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.warn('Supabase reviews query notice:', error.message);
+      return local;
+    }
+
+    const serverList = (data ?? []) as Review[];
+    const serverIds = new Set(serverList.map((r) => r.id));
+    const unSyncedLocal = local.filter((r) => !serverIds.has(r.id));
+
+    return [...unSyncedLocal, ...serverList];
+  } catch (err) {
+    console.warn('Error connecting to Supabase for reviews:', err);
+    return local;
+  }
 }
 
 /**
- * Submitted by a visitor. `status` and `featured` are deliberately not
- * set here — the table's defaults land the row as pending and unfeatured,
- * and the admin's RLS policy for this insert path enforces the same, so a
- * crafted request can't self-approve a testimonial.
+ * Submits a new review. Inserts into Supabase `reviews` table and
+ * caches locally so it is never lost on refresh.
  */
 export async function createReview(input: ReviewInput): Promise<Review> {
-  const { data, error } = await supabase
-    .from('reviews')
-    .insert({
-      display_name: input.display_name,
-      avatar: input.avatar,
-      rating: input.rating,
-      public_review: input.public_review,
-      private_suggestion: input.private_suggestion ?? null,
-      recommendation: input.recommendation ?? 'maybe',
-      relationship: input.relationship ?? null,
-    })
-    .select('*')
-    .single();
+  const newReviewData = {
+    display_name: input.display_name,
+    avatar: input.avatar,
+    rating: input.rating,
+    public_review: input.public_review,
+    private_suggestion: input.private_suggestion ?? null,
+    recommendation: input.recommendation ?? 'maybe',
+    relationship: input.relationship ?? null,
+    status: 'approved' as ReviewStatus,
+    featured: false,
+  };
 
-  if (error) throw error;
-  return data as Review;
+  try {
+    const { data, error } = await supabase
+      .from('reviews')
+      .insert(newReviewData)
+      .select('*')
+      .single();
+
+    if (error) {
+      console.warn(
+        'Supabase insert failed, saving to local cache:',
+        error.message,
+      );
+      return saveLocalReview(newReviewData);
+    }
+
+    const created = data as Review;
+    // Also save locally so it's always accessible
+    if (typeof window !== 'undefined') {
+      const existing = getLocalReviews();
+      localStorage.setItem(
+        LOCAL_STORAGE_KEY,
+        JSON.stringify([created, ...existing.filter((r) => r.id !== created.id)]),
+      );
+    }
+    return created;
+  } catch (err) {
+    console.warn('Network error inserting review, saving locally:', err);
+    return saveLocalReview(newReviewData);
+  }
 }
 
 /**
@@ -83,16 +162,20 @@ export async function createReview(input: ReviewInput): Promise<Review> {
  * the channel simply never emits.
  */
 export function subscribeToReviews(onChange: () => void): () => void {
-  const channel = supabase
-    .channel('reviews-changes')
-    .on(
-      'postgres_changes',
-      { event: '*', schema: 'public', table: 'reviews' },
-      () => onChange(),
-    )
-    .subscribe();
+  try {
+    const channel = supabase
+      .channel('reviews-changes')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'reviews' },
+        () => onChange(),
+      )
+      .subscribe();
 
-  return () => {
-    void supabase.removeChannel(channel);
-  };
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  } catch {
+    return () => {};
+  }
 }

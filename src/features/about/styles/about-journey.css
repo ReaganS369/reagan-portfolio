@@ -344,58 +344,19 @@
 .year-ghost {
   position: absolute;
   left: -0.06em;
-  bottom: calc(100% - 0.34em);
+  top: -0.42em;
   z-index: -2;
   font-family: var(--font-heading);
-  font-size: clamp(120px, 17vw, 300px);
+  font-size: 220px;
   font-weight: 700;
   line-height: 0.82;
   letter-spacing: -0.05em;
   color: transparent;
-  -webkit-text-stroke: 4px rgba(242, 239, 231, 0.34);
+  -webkit-text-stroke: 2px rgba(242, 239, 231, 0.38);
   text-shadow: 0 0 2px rgba(10, 6, 6, 0.4);
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
-  transform-origin: left bottom;
-  /* `scale`, not `transform: scale()` — the drift keyframes below animate
-     `transform`, and an animation beats a normal declaration in the cascade,
-     so a transform here would simply never apply. The independent `scale`
-     property composes with the animated transform instead of fighting it. */
-  scale: 1;
-  transition:
-    scale 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    bottom 620ms cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-text-stroke-color 480ms ease;
-}
-
-/* Shrinking alone would leave the year sitting on top of the title, because
-   scaling from the left-bottom origin keeps that edge pinned. Lifting `bottom`
-   clear of the card at the same time is what moves it out of the way — it ends
-   up perched just above the glass, which is the arrangement asked for. */
-.year-row--open .year-ghost {
-  scale: 0.46;
-  bottom: calc(100% + 4px);
-  -webkit-text-stroke-color: color-mix(
-    in srgb,
-    var(--chapter-accent, var(--primary)) 72%,
-    transparent
-  );
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .year-ghost {
-    animation: journey-ghost-drift 26s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes journey-ghost-drift {
-  from {
-    transform: translate3d(-8px, 0, 0);
-  }
-  to {
-    transform: translate3d(8px, -6px, 0);
-  }
 }
 
 /* ===================================================
@@ -417,7 +378,6 @@
    height budget — the profile can't just push the card off-screen. Opening
    therefore tightens the title block to buy back the room the skills need. */
 .year-item--open {
-  transform: translateY(-4px);
   padding-top: clamp(16px, 1.6vw, 24px);
   padding-bottom: clamp(16px, 1.6vw, 24px);
 }
@@ -924,6 +884,10 @@ html.auto-journey-lock .year-profile {
     width: 100%;
     justify-self: stretch;
     align-self: center;
+  }
+
+  .year-ghost {
+    font-size: clamp(90px, 18vw, 160px);
   }
 
   .year-title {

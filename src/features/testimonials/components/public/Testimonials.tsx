@@ -117,21 +117,24 @@ export function Testimonials() {
     return sum / approvedReviews.length;
   }, [approvedReviews]);
 
-  const handleSubmit = (values: ReviewFormValues) => {
+  const handleSubmit = async (values: ReviewFormValues) => {
     setSubmittedReview(values);
     setModalOpen(false);
 
-    void createReview({
-      avatar: values.avatar || 'neutral-1',
-      rating: values.rating,
-      display_name: values.displayName,
-      public_review: values.publicReview,
-      private_suggestion: values.privateSuggestion || null,
-      recommendation: values.recommend || 'maybe',
-      relationship: values.relationship || null,
-    }).catch(() => {
-      /* submission is best-effort; the preview still reflects their input */
-    });
+    try {
+      await createReview({
+        avatar: values.avatar || 'neutral-1',
+        rating: values.rating,
+        display_name: values.displayName,
+        public_review: values.publicReview,
+        private_suggestion: values.privateSuggestion || null,
+        recommendation: values.recommend || 'maybe',
+        relationship: values.relationship || null,
+      });
+      await loadReviews();
+    } catch (err) {
+      console.warn('Review submission error:', err);
+    }
   };
 
   return (
