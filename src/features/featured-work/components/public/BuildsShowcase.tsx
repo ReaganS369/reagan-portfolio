@@ -20,6 +20,7 @@ import { SELECTED_WORKS, ALL_PROJECTS, COMPANY_PROJECT_CARDS } from '../../data/
 import '../../styles/builds-page.css';
 
 const EASE_SPRING = [0.23, 1, 0.32, 1] as [number, number, number, number];
+const ROTATE_INTERVAL_MS = 6000;
 
 const SLIDE_VARIANTS = {
   enter: (direction: number) => ({
@@ -77,16 +78,16 @@ export function BuildsShowcase() {
     setScreenshotIndex(0);
   }, [validIndex, currentWork]);
 
-  // Auto rotation timer (7s), pauses on hover
+  // Auto rotation timer (6s), pauses when interacting with actions/visual
   useEffect(() => {
     if (isPaused || isVisualHovered) return;
 
     const timer = setInterval(() => {
       setSlide(([prevIdx]) => [(prevIdx + 1) % SELECTED_WORKS.length, 1]);
-    }, 7000);
+    }, ROTATE_INTERVAL_MS);
 
     return () => clearInterval(timer);
-  }, [isPaused, isVisualHovered]);
+  }, [isPaused, isVisualHovered, activeHeroIndex]);
 
   // Cycle through screenshots while hovered over visual
   useEffect(() => {
@@ -140,11 +141,7 @@ export function BuildsShowcase() {
       {/* =========================================================
           1. BIG ROTATING HERO (5 SELECTED WORKS)
       ========================================================= */}
-      <section 
-        className="builds-hero-section"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
+      <section className="builds-hero-section">
         {/* Hero Card Presentation */}
         <div className="builds-hero-card">
           <AnimatePresence custom={direction} mode="wait">
@@ -197,7 +194,11 @@ export function BuildsShowcase() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="builds-hero-actions">
+                <div 
+                  className="builds-hero-actions"
+                  onMouseEnter={() => setIsPaused(true)}
+                  onMouseLeave={() => setIsPaused(false)}
+                >
                   <Link
                     href={`/builds/${currentWork.slug}`}
                     className="builds-btn builds-btn--primary"
@@ -256,7 +257,11 @@ export function BuildsShowcase() {
         </div>
 
         {/* Bottom Edge Navigation & Segmented Pagination */}
-        <div className="builds-hero-bottom-nav">
+        <div 
+          className="builds-hero-bottom-nav"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           <button 
             onClick={prevHero} 
             className="builds-edge-dot" 
@@ -273,7 +278,20 @@ export function BuildsShowcase() {
                   onClick={() => goToSlide(idx)}
                   className={`builds-pagination-pill ${isActive ? 'is-active' : ''}`}
                   aria-label={`Go to slide ${idx + 1}`}
-                />
+                >
+                  {isActive && (
+                    <motion.span
+                      key={`progress-${activeHeroIndex}`}
+                      className="builds-pagination-progress"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{
+                        duration: ROTATE_INTERVAL_MS / 1000,
+                        ease: 'linear',
+                      }}
+                    />
+                  )}
+                </button>
               );
             })}
           </div>

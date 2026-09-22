@@ -7,6 +7,7 @@ import {
   motion,
   useScroll,
   useTransform,
+  cubicBezier,
 } from 'motion/react';
 import './scroll-avatar.css';
 
@@ -288,15 +289,21 @@ export function ScrollAvatar({
   /* ---------------- hero: casual/formal cinematic split wipe ------------- */
 
   const SPLIT_REST_TILT = 0; // diagonal amount (%) already visible at rest
-  const SPLIT_TILT = 22; // total horizontal drift (%) once fully wiping away
+  const SPLIT_TILT = 240; // total horizontal drift (%) to achieve ~35° diagonal tilt matching user diagram
   const SPLIT_PIVOT_FROM = 14; // pivot height (% from top) — neck / lower chin
   const SPLIT_PIVOT_TO = 8; // pivot eases upward as the scroll progresses
-  const split = useTransform(scrollY, [0, heroEnd], [50, -SPLIT_TILT], {
-    clamp: true,
-  });
+  const split = useTransform(
+    scrollY,
+    [0, heroEnd * 0.55],
+    [50, -45],
+    {
+      clamp: true,
+      ease: cubicBezier(0.55, 0, 1, 0.45),
+    },
+  );
   const splitTilt = useTransform(
     scrollY,
-    [0, heroEnd * 0.35],
+    [0, heroEnd * 0.22],
     [SPLIT_REST_TILT, SPLIT_TILT],
     { clamp: true },
   );

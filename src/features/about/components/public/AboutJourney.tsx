@@ -9,6 +9,7 @@ import { JOURNEY } from '../../constants';
 import { JourneyScrub } from './JourneyScrub';
 import { AutoJourneyButton } from './AutoJourneyButton';
 import { JourneyProfile } from './JourneyProfile';
+import { useJourneySnap } from '../../hooks/useJourneySnap';
 import '../../styles/about-journey.css';
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
@@ -24,11 +25,11 @@ const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
  */
 const COMPOSITIONS = [
   'left-mid', // 2020 — The Spark
-  'left-mid', // 2022 — Building the Foundation
-  'left-mid', // 2024 — Expanding Horizons
-  'left-mid', // 2025 — Into Immersive Worlds
-  'left-mid', // 2026 — Mastering the Stack
-  'left-mid', // FUTURE — The Vision
+  'right-mid', // 2022 — Building the Foundation
+  'bottom-left', // 2024 — Expanding Horizons
+  'top-right', // 2025 — Into Immersive Worlds
+  'center-left', // 2026 — Mastering the Stack
+  'finale', // FUTURE — The Vision
 ] as const;
 
 /** Drifting motes between the footage and the type — one of the depth layers.
@@ -119,6 +120,9 @@ export function AboutJourney() {
   const [expandedYear, setExpandedYear] = useState<string | null>(null);
 
   const isInView = useInView(trackRef, { once: true, margin: '-60px' });
+
+  // Magnetic scroll snap: glide smoothly between Journey finale and Section 03
+  useJourneySnap(trackRef);
 
   useMotionValueEvent(scrollYProgress, 'change', (p) => {
     // Nothing to show before the section pins, but there is deliberately NO
@@ -226,60 +230,82 @@ export function AboutJourney() {
                 return (
                   <motion.div
                     key={entry.id}
-                    className={`year-row year-row--${composition} ${
-                      open ? 'year-row--open' : ''
-                    }`}
+                    className="year-stage"
                     variants={YEAR_ANIM}
                     initial="hidden"
                     animate="show"
                     exit="exit"
                   >
-                    {/* Environmental typography — the chapter marker, blurred
-                        into the artwork rather than sitting on top of it */}
-                    <motion.span
-                      className="year-ghost"
-                      aria-hidden="true"
-                      variants={GHOST_ANIM}
-                    >
-                      {entry.year}
-                    </motion.span>
+                    {/* Fixed background ghost year — permanently locked at the resting position */}
+                    <div className={`year-bg-anchor year-row--${composition}`}>
+                      <motion.span
+                        className="year-ghost"
+                        aria-hidden="true"
+                        variants={GHOST_ANIM}
+                      >
+                        {entry.year}
+                      </motion.span>
+                    </div>
 
                     {/* Title card: year → title → subtitle → description */}
                     <div
-                      className={`year-item ${open ? 'year-item--open' : ''}`}
-                      onMouseEnter={() => setHoveredYear(entry.id)}
-                      onMouseLeave={() => setHoveredYear(null)}
-                      onClick={() =>
-                        setExpandedYear(expandedYear === entry.id ? null : entry.id)
-                      }
+                      className={`year-row year-row--${composition} ${
+                        open ? 'year-row--open' : ''
+                      }`}
                     >
-                      <motion.h3 className="year-title" variants={lineAnim}>
-                        {entry.title}
-                      </motion.h3>
-
-                      {/* The only affordance: a short rule that runs out under
-                          the title on hover. Replaces the old "+" glyph. */}
-                      <motion.span
-                        className="year-rule"
-                        aria-hidden="true"
-                        variants={lineAnim}
-                      />
-
-                      {/* At rest the card is year + title. Everything else
-                          arrives on hover. */}
-                      <AnimatePresence initial={false}>
-                        {open && (
-                          <motion.div
-                            className="year-profile"
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.5, ease: EASE }}
+                      <div
+                        className={`year-item ${open ? 'year-item--open' : ''}`}
+                        onMouseEnter={() => setHoveredYear(entry.id)}
+                        onMouseLeave={() => setHoveredYear(null)}
+                        onClick={() =>
+                          setExpandedYear(expandedYear === entry.id ? null : entry.id)
+                        }
+                      >
+                        <motion.h3 className="year-title" variants={lineAnim}>
+                          <motion.span
+                            className="year-title__inner"
+                            animate={{
+                              scale: open ? 0.80 : 1,
+                            }}
+                            transition={{ duration: 0.45, ease: EASE }}
+                            style={{
+                              display: 'inline-block',
+                              transformOrigin:
+                                composition === 'finale'
+                                  ? 'center top'
+                                  : composition.includes('right')
+                                  ? 'right top'
+                                  : 'left top',
+                            }}
                           >
-                            <JourneyProfile milestone={entry} />
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                            {entry.title}
+                          </motion.span>
+                        </motion.h3>
+
+                        {/* The only affordance: a short rule that runs out under
+                            the title on hover. Replaces the old "+" glyph. */}
+                        <motion.span
+                          className="year-rule"
+                          aria-hidden="true"
+                          variants={lineAnim}
+                        />
+
+                        {/* At rest the card is year + title. Everything else
+                            arrives on hover. */}
+                        <AnimatePresence initial={false}>
+                          {open && (
+                            <motion.div
+                              className="year-profile"
+                              initial={{ height: 0 }}
+                              animate={{ height: 'auto' }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                              <JourneyProfile milestone={entry} />
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
                     </div>
                   </motion.div>
                 );

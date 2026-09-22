@@ -113,15 +113,37 @@
 }
 
 .story-item__long {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-body);
   font-weight: 400;
   font-size: 18px;
+  letter-spacing: 5px;
   opacity: 1;
   transform: translateY(0);
   transition:
-    opacity 200ms ease-in-out,
-    transform 200ms ease-in-out;
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: 0s;
+}
+
+.story-item__label-hero {
+  display: inline-block;
+}
+
+.story-item__label-docked {
+  display: none;
+}
+
+.story-ribbon--settled .story-item__label-hero,
+.story-ribbon--static .story-item__label-hero {
+  display: none;
+}
+
+.story-ribbon--settled .story-item__label-docked,
+.story-ribbon--static .story-item__label-docked {
+  display: inline-block;
 }
 
 .story-item__short {
@@ -133,6 +155,8 @@
   font-family: var(--font-heading-regular);
   font-weight: 400;
   font-size: 20px;
+  letter-spacing: 5px;
+  pointer-events: none;
 }
 
 /* Invisible pill hit-area wrapping just the short label — fully rounded
@@ -150,8 +174,9 @@
   display: inline-block;
   opacity: 0;
   transition:
-    opacity 200ms ease-in-out,
-    transform 200ms ease-in-out;
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+  transition-delay: 0s;
 }
 
 .story-item__char:nth-child(odd) {
@@ -239,19 +264,20 @@
   .story-item:hover .story-item__long {
     opacity: 0;
     transform: translateY(100%);
+    transition-delay: 0s;
   }
 
   .story-item:hover .story-item__char {
     opacity: 1;
     transform: translateY(0);
-    transition-delay: calc(var(--char-index) * 30ms + 200ms);
+    transition-delay: calc(var(--char-index) * 25ms + 50ms);
   }
 
   /* Loop shimmer only kicks in once the char build-in transition has
      finished — --glow-delay is computed per-item (label length) in JS. */
   .story-item:hover .story-item__glow {
     opacity: 1;
-    transition-delay: var(--glow-delay, 600ms);
+    transition-delay: var(--glow-delay, 350ms);
   }
 }
 
@@ -373,31 +399,32 @@
    so the settled pair has to come second or it loses the tie and the wave runs
    backwards in both directions. */
 
-/* Leaving the dock: the last slot reverts first, the wave runs right to left. */
-.story-item__long {
-  transition-delay: calc((3 - var(--item-index)) * var(--nav-stagger));
-}
-
-.story-ribbon .story-item .story-item__char {
-  transition-delay: calc(
-    (3 - var(--item-index)) * var(--nav-stagger) + var(--char-index) * 30ms
-  );
-}
-
-/* Entering the dock: first slot swaps first, the wave runs left to right. */
+/* Settled / docked bar state:
+   The resting header item uses the clean body font (--font-body) with short labels.
+   On hover, the resting label slides down and the stylized heading font chars build up. */
 .story-ribbon--settled .story-item__long {
-  opacity: 0;
-  transform: translateY(100%);
-  pointer-events: none;
-  transition-delay: calc(var(--item-index) * var(--nav-stagger));
-}
-
-.story-ribbon--settled .story-item .story-item__char {
   opacity: 1;
   transform: translateY(0);
-  transition-delay: calc(
-    var(--item-index) * var(--nav-stagger) + var(--char-index) * 30ms
-  );
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .story-ribbon--settled .story-item:hover .story-item__long {
+    opacity: 0;
+    transform: translateY(100%);
+    transition-delay: 0s;
+  }
+
+  .story-ribbon--settled .story-item:hover .story-item__char {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: calc(var(--char-index) * 25ms + 50ms);
+  }
+
+  .story-ribbon--settled .story-item:hover .story-item__glow {
+    opacity: 1;
+    transition-delay: var(--glow-delay, 350ms);
+  }
 }
 
 /* Phone: BUILDS ORIGIN STATS COMMS at the hero's 20px/5px tracking overruns a

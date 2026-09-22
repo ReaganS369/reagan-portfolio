@@ -325,29 +325,46 @@
   padding: clamp(150px, 19vh, 235px) clamp(26px, 5vw, 96px) clamp(84px, 11vh, 132px);
 }
 
+.year-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+  pointer-events: none;
+}
+
+.year-bg-anchor {
+  position: relative;
+  grid-area: 1 / 1;
+  width: min(100%, 560px);
+  height: 120px;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .year-row {
   position: relative;
+  grid-area: 1 / 1;
   width: min(100%, 560px);
   /* The stage is click-through so the footage stays the subject; the card
      itself takes pointer events back. */
   pointer-events: auto;
+  z-index: 2;
 }
 
 /* The chapter marker — this IS the year now that the small eyebrow is gone,
    so it has to actually read. Outlined rather than filled: a flat 8% fill
    disappeared into busy footage, whereas a stroke holds its shape over
-   anything. No blur — stroke plus blur just turns to mush.
-
-   On hover it shrinks and takes the accent colour (see .year-row--open),
-   handing the frame over to the detail card. Scale lives in CSS, not motion,
-   so nothing writes a competing inline transform. */
+   anything. No blur — stroke plus blur just turns to mush. */
 .year-ghost {
   position: absolute;
   left: -0.06em;
-  top: -0.42em;
+  top: -0.38em;
   z-index: -2;
   font-family: var(--font-heading);
-  font-size: 220px;
+  font-size: 340px;
   font-weight: 700;
   line-height: 0.82;
   letter-spacing: -0.05em;
@@ -371,7 +388,11 @@
   padding: clamp(22px, 2.4vw, 34px) clamp(24px, 2.6vw, 38px);
   cursor: pointer;
   user-select: none;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  /* Default circle swoop start point: exactly centered on the left orange rule line */
+  --clip-origin: calc(clamp(24px, 2.6vw, 38px) + 22px) clamp(85px, 10vw, 125px);
 }
 
 /* The section is pinned to exactly 100vh, so an expanded chapter has a hard
@@ -382,19 +403,45 @@
   padding-bottom: clamp(16px, 1.6vw, 24px);
 }
 
-.year-item--open .year-title {
-  font-size: clamp(1.7rem, 3.4vw, 3.1rem);
-}
-
 .year-item--open .year-rule {
   margin-top: clamp(12px, 1.2vw, 18px);
 }
 
-/* At rest there is NO panel — the type sits straight on the artwork. The glass
-   only exists while the chapter is open, fading in behind the detail so the
-   skills and copy have something to sit on. Opacity-transitioning a
-   backdrop-filtered layer gives a clean fade; animating the filter itself
-   does not. */
+/* ===================================================
+   Circle Swoop Transitions for Card Background
+=================================================== */
+
+@keyframes journey-in-circle-swoop {
+  from {
+    clip-path: circle(0% at var(--clip-origin));
+  }
+  to {
+    clip-path: circle(100% at var(--clip-origin));
+  }
+}
+
+@keyframes journey-out-circle-swoop {
+  from {
+    clip-path: circle(100% at var(--clip-origin));
+  }
+  to {
+    clip-path: circle(0% at var(--clip-origin));
+  }
+}
+
+[transition-style="out:custom:circle-swoop"] {
+  --transition__duration: 2s;
+  --transition__easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-name: journey-out-circle-swoop;
+}
+
+[transition-style="in:custom:circle-swoop"] {
+  --transition__duration: 2s;
+  --transition__easing: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-name: journey-in-circle-swoop;
+}
+
+/* Glass panel that swoops in and out exclusively via clip-path */
 .year-item::before {
   content: '';
   position: absolute;
@@ -403,19 +450,22 @@
   border-radius: 18px;
   background: linear-gradient(
     145deg,
-    rgba(38, 24, 21, 0.46) 0%,
-    rgba(22, 14, 13, 0.34) 100%
+    rgba(38, 24, 21, 0.52) 0%,
+    rgba(22, 14, 13, 0.4) 100%
   );
   border: 1px solid rgba(242, 239, 231, 0.11);
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  opacity: 0;
+  clip-path: circle(0% at var(--clip-origin));
   pointer-events: none;
-  transition: opacity 420ms ease;
+  /* Leave / Hide transition (smooth collapse into the origin) */
+  transition: clip-path 2s cubic-bezier(0.25, 1, 0.3, 1);
 }
 
 .year-item--open::before {
-  opacity: 1;
+  clip-path: circle(125% at var(--clip-origin));
+  /* Hover / Reveal transition (starts gently and sweeps steadily across full 2s) */
+  transition: clip-path 2s cubic-bezier(0.35, 0, 0.25, 1);
 }
 
 /* Title — the largest element and, with the small eyebrow gone, the first
@@ -437,6 +487,11 @@
   transition: color 250ms ease;
 }
 
+.year-title__inner {
+  display: inline-block;
+  will-change: transform;
+}
+
 /* The hover affordance. Short at rest, runs out when the chapter opens — the
    only hint that there is more here, now that the "+" is gone. */
 .year-rule {
@@ -453,13 +508,14 @@
       color-mix(in srgb, var(--chapter-accent, var(--primary)) 45%, transparent);
   transform-origin: left center;
   transition:
-    width 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 300ms ease;
+    width 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-top 380ms ease,
+    opacity 400ms ease;
   opacity: 0.85;
 }
 
 .year-item--open .year-rule {
-  width: 96px;
+  width: clamp(92px, 11vw, 160px);
   opacity: 1;
 }
 
@@ -486,6 +542,7 @@
   .year-row--top-right {
     justify-self: end;
     align-self: start;
+    margin-top: clamp(50px, 7vh, 100px);
   }
 
   .year-row--center-left {
@@ -505,6 +562,8 @@
   .year-row--top-right .year-item {
     align-items: flex-end;
     text-align: right;
+    /* Circle swoop starts from the right-aligned orange rule line */
+    --clip-origin: calc(100% - clamp(24px, 2.6vw, 38px) - 22px) clamp(85px, 10vw, 125px);
   }
 
   .year-row--right-mid .jp__meta,
@@ -537,42 +596,41 @@
   .year-row--finale {
     justify-self: center;
     align-self: center;
-    width: min(100%, 700px);
+    width: min(100%, 780px);
+    margin-top: clamp(20px, 4vh, 60px);
   }
 
-  /* The ghost year is centred and dimmer here — FUTURE is a mood, not a date */
+  /* The ghost year is centred and sharp — matching the other milestones */
   .year-row--finale .year-ghost {
+    top: -0.38em;
+    bottom: auto;
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    transform-origin: center bottom;
-    bottom: calc(100% - 0.22em);
-    font-size: clamp(130px, 15vw, 250px);
-    color: rgba(247, 240, 231, 0.07);
-    filter: blur(2px);
+    transform-origin: center center;
+    font-size: clamp(220px, 22vw, 340px);
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(242, 239, 231, 0.38);
+    text-shadow: 0 0 2px rgba(10, 6, 6, 0.4);
+    filter: none;
   }
 
   .year-row--finale .year-item {
     align-items: center;
     text-align: center;
-    padding: clamp(52px, 5.6vw, 88px) clamp(34px, 4.2vw, 70px);
+    padding: clamp(22px, 2.4vw, 34px) clamp(24px, 2.6vw, 38px);
+    /* Circle swoop starts from the center-aligned orange rule line */
+    --clip-origin: 50% clamp(85px, 10vw, 125px);
   }
 
-  /* The finale carries the most air, so it also has the most to give back
-     when the profile opens. */
   .year-row--finale .year-item--open {
-    padding-top: clamp(20px, 2vw, 30px);
-    padding-bottom: clamp(20px, 2vw, 30px);
-  }
-
-  .year-row--finale .year-item--open .year-title {
-    margin-top: clamp(12px, 1.2vw, 18px);
-    font-size: clamp(2rem, 4vw, 3.6rem);
+    padding-top: clamp(16px, 1.6vw, 24px);
+    padding-bottom: clamp(16px, 1.6vw, 24px);
   }
 
   .year-row--finale .year-title {
-    margin-top: clamp(24px, 2.4vw, 36px);
-    font-size: clamp(2.8rem, 6vw, 5.8rem);
+    margin-top: 0;
+    font-size: clamp(2.4rem, 5vw, 4.6rem);
     max-width: 18ch;
     letter-spacing: 0.01em;
   }
@@ -581,7 +639,7 @@
   .year-row--finale .year-rule {
     align-self: center;
     transform-origin: center;
-    margin-top: clamp(22px, 2.2vw, 32px);
+    margin-top: clamp(16px, 1.6vw, 24px);
   }
 
   .year-row--finale .jp__meta {
@@ -636,6 +694,17 @@
   line-height: 1.85;
   color: rgba(242, 239, 231, 0.8);
   max-width: 42ch;
+}
+
+.jp__word {
+  display: inline-block;
+  margin-right: 0.28em;
+  will-change: transform, opacity;
+}
+
+.jp__subtitle {
+  display: inline-flex;
+  flex-wrap: wrap;
 }
 
 /* Two columns so a four-category chapter still fits the pinned frame */
@@ -928,7 +997,6 @@ html.auto-journey-lock .year-profile {
   .year-ghost {
     font-size: clamp(64px, 22vw, 110px);
     bottom: calc(100% - 0.25em);
-    filter: blur(0.5px);
     -webkit-text-stroke-width: 2px;
   }
 

@@ -21,8 +21,86 @@ export function SiteNav() {
   const [isVisible, setIsVisible] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isHoveredRef = useRef(false);
+  const suppressedRef = useRef(false);
 
   const isHome = pathname === '/';
+  const heroEndRef = useRef(0);
+
+  useEffect(() => {
+    if (!isHome) {
+      heroEndRef.current = 0;
+      return;
+    }
+
+    let ro: ResizeObserver | null = null;
+    let raf = 0;
+    let frames = 0;
+    let measure: (() => void) | null = null;
+
+    // The hero mounts with the page, a beat after this layout-level effect
+    // first runs. Retry per frame until it lands, then give up rather than
+    // spin forever on a route that turned out not to have one.
+    const attach = () => {
+      const hero = document.querySelector<HTMLElement>('.home-hero');
+      if (!hero) {
+        if (++frames < 120) raf = requestAnimationFrame(attach);
+        return;
+      }
+      measure = () => {
+        const height = hero.offsetHeight;
+        heroEndRef.current = height;
+        // If resting in hero section, ensure visible and cancel hide timer
+        if (typeof window !== 'undefined' && window.scrollY < height && !suppressedRef.current) {
+          setIsVisible(true);
+          if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
+        }
+      };
+      measure();
+      ro = new ResizeObserver(measure);
+      ro.observe(hero);
+      window.addEventListener('resize', measure);
+    };
+
+    attach();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro?.disconnect();
+      if (measure) window.removeEventListener('resize', measure);
+    };
+  }, [isHome]);
+
+  const checkSuppression = useCallback(() => {
+    if (!isHome || typeof window === 'undefined') {
+      suppressedRef.current = false;
+      return false;
+    }
+
+    const journeyEl = document.querySelector<HTMLElement>('.journey-scroll-track');
+    const brainEl = document.querySelector<HTMLElement>('.brain-section');
+
+    if (!journeyEl || !brainEl) {
+      suppressedRef.current = false;
+      return false;
+    }
+
+    const scrollY = window.scrollY;
+    const journeyTop = scrollY + journeyEl.getBoundingClientRect().top;
+    const brainRect = brainEl.getBoundingClientRect();
+    const brainTop = scrollY + brainRect.top;
+    const brainHeight = brainRect.height || brainEl.offsetHeight;
+
+    // Suppression starts at Journey section top and ends halfway through "How I Think" (brain section)
+    const suppressionStart = journeyTop - 40;
+    const suppressionEnd = brainTop + brainHeight * 0.5;
+
+    const isSuppressed = scrollY >= suppressionStart && scrollY < suppressionEnd;
+    suppressedRef.current = isSuppressed;
+    return isSuppressed;
+  }, [isHome]);
 
   const resetHideTimer = useCallback(() => {
     if (timerRef.current) {
@@ -30,40 +108,77 @@ export function SiteNav() {
       timerRef.current = null;
     }
 
-    // Always keep hero diagonal ribbons visible when resting at the top of the home page
-    if (isHome && typeof window !== 'undefined' && window.scrollY < 80) {
+    // If currently suppressed in Journey / first half of How I Think, stay hidden
+    if (suppressedRef.current) {
+      setIsVisible(false);
+      return;
+    }
+
+    // Always keep hero ribbons visible when resting within the hero section on the home page
+    const heroEnd = heroEndRef.current || 80;
+    if (isHome && typeof window !== 'undefined' && window.scrollY < heroEnd) {
       setIsVisible(true);
       return;
     }
 
     timerRef.current = setTimeout(() => {
-      if (!isHoveredRef.current) {
+      if (!isHoveredRef.current && !suppressedRef.current) {
         setIsVisible(false);
       }
     }, HIDE_DELAY_MS);
   }, [isHome]);
 
   const handleScroll = useCallback(() => {
+    const isSuppressed = checkSuppression();
+    if (isSuppressed) {
+      setIsVisible(false);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      return;
+    }
+
+    // Always keep visible while inside the hero section on the home page
+    const heroEnd = heroEndRef.current || 80;
+    if (isHome && typeof window !== 'undefined' && window.scrollY < heroEnd) {
+      setIsVisible(true);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      return;
+    }
+
     setIsVisible(true);
     resetHideTimer();
-  }, [resetHideTimer]);
+  }, [checkSuppression, resetHideTimer, isHome]);
 
   useEffect(() => {
-    // When route changes, show the nav and start the hide timer
-    setIsVisible(true);
-    resetHideTimer();
+    // When route changes, re-evaluate suppression and visibility
+    const isSuppressed = checkSuppression();
+    if (isSuppressed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsVisible(false);
+    } else {
+      setIsVisible(true);
+      resetHideTimer();
+    }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', checkSuppression, { passive: true });
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', checkSuppression);
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
     };
-  }, [pathname, handleScroll, resetHideTimer]);
+  }, [pathname, handleScroll, resetHideTimer, checkSuppression]);
 
   const handleMouseEnter = () => {
+    if (suppressedRef.current) return;
     isHoveredRef.current = true;
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -73,6 +188,7 @@ export function SiteNav() {
   };
 
   const handleMouseLeave = () => {
+    if (suppressedRef.current) return;
     isHoveredRef.current = false;
     resetHideTimer();
   };

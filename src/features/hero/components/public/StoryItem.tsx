@@ -25,8 +25,8 @@ export function StoryItem({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const chars = shortLabel.split('');
-  // Wait for exit (200ms) + stagger offset of last char + entry duration (200ms) + buffer
-  const magnetDelay = 200 + (chars.length - 1) * 30 + 250;
+  // Responsive stagger: entrance 50ms + 25ms per char + 180ms buffer
+  const magnetDelay = 50 + (chars.length - 1) * 25 + 180;
 
   function handleEnter() {
     setIsHovered(true);
@@ -50,7 +50,10 @@ export function StoryItem({
         } as React.CSSProperties
       }
     >
-      <span className="story-item__long">{label}</span>
+      <span className="story-item__long">
+        <span className="story-item__label-hero">{label}</span>
+        <span className="story-item__label-docked">{shortLabel}</span>
+      </span>
       <span className="story-item__short">
         <span className="story-item__chars">
           <span className="story-item__glow" aria-hidden="true">
