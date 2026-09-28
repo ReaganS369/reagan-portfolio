@@ -26,8 +26,34 @@ export function SiteNav() {
   const isHome = pathname === '/';
   const heroEndRef = useRef(0);
 
+  const isAtTopOrHero = useCallback(() => {
+    if (typeof window === 'undefined') return true;
+    const scrollY = window.scrollY;
+
+    // Any page: top of the page (within 100px)
+    if (scrollY <= 100) return true;
+
+    // Hero section on home or origin page
+    if (heroEndRef.current > 0 && scrollY < heroEndRef.current) {
+      return true;
+    }
+
+    // Fallback for home page if hero element not yet measured
+    if (isHome && scrollY < window.innerHeight) {
+      return true;
+    }
+
+    return false;
+  }, [isHome]);
+
   useEffect(() => {
-    if (!isHome) {
+    const heroSelector = isHome
+      ? '.home-hero'
+      : pathname === '/origin'
+      ? '.about-hero'
+      : null;
+
+    if (!heroSelector) {
       heroEndRef.current = 0;
       return;
     }
@@ -37,11 +63,8 @@ export function SiteNav() {
     let frames = 0;
     let measure: (() => void) | null = null;
 
-    // The hero mounts with the page, a beat after this layout-level effect
-    // first runs. Retry per frame until it lands, then give up rather than
-    // spin forever on a route that turned out not to have one.
     const attach = () => {
-      const hero = document.querySelector<HTMLElement>('.home-hero');
+      const hero = document.querySelector<HTMLElement>(heroSelector);
       if (!hero) {
         if (++frames < 120) raf = requestAnimationFrame(attach);
         return;
@@ -49,8 +72,12 @@ export function SiteNav() {
       measure = () => {
         const height = hero.offsetHeight;
         heroEndRef.current = height;
-        // If resting in hero section, ensure visible and cancel hide timer
-        if (typeof window !== 'undefined' && window.scrollY < height && !suppressedRef.current) {
+        // If resting in hero section or top of page, ensure visible and cancel hide timer
+        if (
+          typeof window !== 'undefined' &&
+          (window.scrollY < height || window.scrollY <= 100) &&
+          !suppressedRef.current
+        ) {
           setIsVisible(true);
           if (timerRef.current) {
             clearTimeout(timerRef.current);
@@ -71,7 +98,7 @@ export function SiteNav() {
       ro?.disconnect();
       if (measure) window.removeEventListener('resize', measure);
     };
-  }, [isHome]);
+  }, [isHome, pathname]);
 
   const checkSuppression = useCallback(() => {
     if (!isHome || typeof window === 'undefined') {
@@ -114,19 +141,18 @@ export function SiteNav() {
       return;
     }
 
-    // Always keep hero ribbons visible when resting within the hero section on the home page
-    const heroEnd = heroEndRef.current || 80;
-    if (isHome && typeof window !== 'undefined' && window.scrollY < heroEnd) {
+    // Never hide when at the top of the page or resting within a hero section
+    if (isAtTopOrHero()) {
       setIsVisible(true);
       return;
     }
 
     timerRef.current = setTimeout(() => {
-      if (!isHoveredRef.current && !suppressedRef.current) {
+      if (!isHoveredRef.current && !suppressedRef.current && !isAtTopOrHero()) {
         setIsVisible(false);
       }
     }, HIDE_DELAY_MS);
-  }, [isHome]);
+  }, [isAtTopOrHero]);
 
   const handleScroll = useCallback(() => {
     const isSuppressed = checkSuppression();
@@ -139,9 +165,8 @@ export function SiteNav() {
       return;
     }
 
-    // Always keep visible while inside the hero section on the home page
-    const heroEnd = heroEndRef.current || 80;
-    if (isHome && typeof window !== 'undefined' && window.scrollY < heroEnd) {
+    // Always keep visible while inside the hero section or at the top of the page
+    if (isAtTopOrHero()) {
       setIsVisible(true);
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -150,19 +175,27 @@ export function SiteNav() {
       return;
     }
 
+    // When scrolled down into page content:
+    // Keep visible while actively scrolling, and schedule hide when scrolling stops
     setIsVisible(true);
     resetHideTimer();
-  }, [checkSuppression, resetHideTimer, isHome]);
+  }, [checkSuppression, isAtTopOrHero, resetHideTimer]);
 
   useEffect(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+
     // When route changes, re-evaluate suppression and visibility
     const isSuppressed = checkSuppression();
     if (isSuppressed) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setIsVisible(false);
     } else {
       setIsVisible(true);
-      resetHideTimer();
+      if (!isAtTopOrHero()) {
+        resetHideTimer();
+      }
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -173,9 +206,10 @@ export function SiteNav() {
       window.removeEventListener('resize', checkSuppression);
       if (timerRef.current) {
         clearTimeout(timerRef.current);
+        timerRef.current = null;
       }
     };
-  }, [pathname, handleScroll, resetHideTimer, checkSuppression]);
+  }, [pathname, handleScroll, resetHideTimer, checkSuppression, isAtTopOrHero]);
 
   const handleMouseEnter = () => {
     if (suppressedRef.current) return;
@@ -190,7 +224,9 @@ export function SiteNav() {
   const handleMouseLeave = () => {
     if (suppressedRef.current) return;
     isHoveredRef.current = false;
-    resetHideTimer();
+    if (!isAtTopOrHero()) {
+      resetHideTimer();
+    }
   };
 
   // Reserved for any future non-public surface mounted under this layout.

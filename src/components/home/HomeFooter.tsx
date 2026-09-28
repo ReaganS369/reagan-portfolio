@@ -26,6 +26,7 @@ export function HomeFooter() {
       <div className="footer-hero-text">
         <motion.div
           className="footer-name-line"
+          data-cursor-gray="true"
           initial={{ y: 70 }}
           animate={
             isInView

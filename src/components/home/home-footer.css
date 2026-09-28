@@ -20,12 +20,14 @@
 .footer-hero-text {
   width: min(1600px, 92%);
   margin: 0 auto;
-  /* Full width now that it's a single word — the avatar has already faded
-     out by the time the footer scrolls in, so no side clearance is needed. */
   overflow: hidden;
+  display: flex;
+  justify-content: flex-start;
 }
 
 .footer-name-line {
+  display: inline-block;
+  width: max-content;
   font-family: var(--font-heading);
   font-size: clamp(6rem, 19vw, 23rem);
   font-weight: 700;
@@ -35,6 +37,7 @@
   color: var(--text);
   animation: footer-glow 6s linear infinite;
   transition: filter 400ms ease;
+  cursor: default;
 }
 
 .footer-name-line:hover {
