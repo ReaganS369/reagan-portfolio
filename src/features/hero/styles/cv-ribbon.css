@@ -236,7 +236,7 @@
 
 
 /* Phone keeps its 14vw brand width — matching the 14vw monogram on the left */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .cv-ribbon--settled .cv-ribbon__label {
     right: 5vw;
     width: var(--nav-brand);
@@ -249,7 +249,8 @@
   }
 }
 
-/* Mobile: hide marquee, show plain CV label */
+/* Phone: hide marquee, show plain CV label. Tablets keep the long
+   "Curriculum Vitae" marquee like desktop. */
 @media (max-width: 767px) {
   .cv-ribbon__track {
     animation: none;
@@ -263,5 +264,14 @@
 
   .cv-ribbon__label--desktop {
     display: none;
+  }
+}
+
+/* Phones, over the hero: the CV mark sits further right, where the tilted
+   gray nav ribbon above has lifted clear of it. (The docked bar positions the
+   mark itself via .cv-ribbon--settled, so only the resting state changes.) */
+@media (max-width: 600px) {
+  .cv-ribbon:not(.cv-ribbon--settled) .cv-ribbon__label {
+    padding-right: 8%;
   }
 }

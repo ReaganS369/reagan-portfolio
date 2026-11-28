@@ -16,7 +16,12 @@
   height: 100dvh;
   z-index: 5;
   pointer-events: none;
-  overflow: visible;
+  /* The avatar image is ~3.4× taller than it is wide, so most of it sits
+     below the viewport. Clipping vertically to this (viewport-tall) box keeps
+     the per-frame clip-path seam from repainting off-screen pixels; x stays
+     visible because the avatar slides sideways when it docks into sections. */
+  overflow-x: visible;
+  overflow-y: clip;
 }
 
 .scroll-avatar-inner {
@@ -69,7 +74,7 @@
 }
 
 /* Hidden on tablet/mobile — sections are single-column there */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .scroll-avatar-root {
     display: none;
   }

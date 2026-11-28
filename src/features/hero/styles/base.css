@@ -26,13 +26,18 @@
   width: 1400px;
   height: 1400px;
   border-radius: 50%;
+  /* Pre-softened gradient instead of `filter: blur(170px)`: a 1400px blur
+     re-run every frame of the drift animation was one of the heaviest GPU
+     costs on the hero (it made the cursor trail and avatar stutter). */
   background: radial-gradient(
     circle,
-    rgba(245, 138, 31, 0.22) 0%,
-    rgba(245, 138, 31, 0.1) 36%,
-    transparent 72%
+    rgba(245, 138, 31, 0.17) 0%,
+    rgba(245, 138, 31, 0.13) 18%,
+    rgba(245, 138, 31, 0.08) 36%,
+    rgba(245, 138, 31, 0.035) 54%,
+    rgba(245, 138, 31, 0.01) 66%,
+    transparent 74%
   );
-  filter: blur(170px);
   pointer-events: none;
   /* Everything breathes — the ambient glow drifts almost imperceptibly */
   animation: hero-glow-drift 16s ease-in-out infinite alternate;
@@ -203,38 +208,81 @@
   }
 }
 
-/* Mobile & Tablet portrait (≤768px): full width hero text with avatar hidden */
-@media (max-width: 768px) {
+/* Compact layout (phones + portrait tablets): single column, text at the
+   bottom; the avatar sits behind it, its body running to the bottom of the
+   screen (see avatar.css). */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .hero-grid {
+    --hero-pad-b: clamp(28px, 6svh, 64px);
     grid-template-columns: 1fr;
-    align-items: center;
-    min-height: calc(100svh - var(--nav-h));
-    padding-top: clamp(64px, 10vh, 96px);
-    padding-bottom: clamp(24px, 5vh, 48px);
+    grid-template-rows: 1fr auto;
+    align-items: end;
+    width: min(1600px, 90%);
+    min-height: 100svh;
+    padding-top: calc(var(--nav-h) + 48px);
+    padding-bottom: var(--hero-pad-b);
   }
 
   .hero-left {
+    grid-row: 2;
+    grid-column: 1;
     position: relative;
     z-index: 2;
     width: 100%;
     max-width: 100%;
     padding: 0;
-    padding-bottom: 8px;
+  }
+
+
+  /* The avatar (avatar.css) is placed against the whole hero, so neither
+     the grid nor this cell may become its containing block. */
+  .hero-grid {
+    position: static;
   }
 
   .hero-right {
-    display: none !important;
+    grid-row: 2;
+    grid-column: 1;
+    position: static;
+    pointer-events: none;
   }
 
+  .character-wrapper {
+    z-index: 1;
+  }
+}
+
+/* Tablet portrait (601–900px) */
+@media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 1199px) and (orientation: portrait) {
   .hero-name {
-    font-size: clamp(2.5rem, 8.5vw, 5rem);
+    font-size: clamp(3.5rem, 10vw, 6rem);
   }
 
   .hero-role-container {
-    margin-top: 16px;
+    margin-top: 24px;
+    font-size: 1.5rem;
+  }
+
+  .hero-description {
+    width: 100%;
+    max-width: 34ch;
+    white-space: normal;
+    font-size: 1.2rem;
+    margin-top: 14px;
+  }
+}
+
+/* Phone (≤600px) */
+@media (max-width: 600px) {
+  .hero-name {
+    font-size: clamp(2.5rem, 12vw, 3.75rem);
+  }
+
+  .hero-role-container {
+    margin-top: 14px;
     height: auto;
     min-height: 32px;
-    font-size: clamp(1rem, 3.8vw, 1.4rem);
+    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
   }
 
   .hero-role-icon {
@@ -245,18 +293,8 @@
   .hero-description {
     width: 100%;
     white-space: normal;
-    font-size: clamp(0.9rem, 3.2vw, 1.1rem);
-    margin-top: 12px;
+    font-size: clamp(0.95rem, 3.8vw, 1.05rem);
+    margin-top: 10px;
   }
 }
 
-/* Mobile large (≤480px) */
-@media (max-width: 480px) {
-  .hero-left {
-    max-width: 78%;
-  }
-
-  .hero-right {
-    width: 50%;
-  }
-}

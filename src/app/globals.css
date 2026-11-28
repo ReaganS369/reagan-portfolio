@@ -84,14 +84,16 @@ body {
   --nav-stagger: 90ms;
 }
 
-/* Phone: 56px app-bar height, percentage-based 25vw per navigation item */
-@media (max-width: 767px) {
+/* Phone & tablet: 56px app-bar. Monogram 12vw + four 19vw slots = 88vw, and
+   88 / 110 = 80% of the ribbon's box is where the cut lands, leaving the
+   last 12vw for the CV slice. */
+@media (max-width: 1023px) {
   :root {
     --nav-h: 56px;
     --nav-cut: 80%;
     --nav-cut-bottom: 78.4%;
-    --nav-brand: 14vw;
-    --nav-cell: 25vw;
+    --nav-brand: 12vw;
+    --nav-cell: 19vw;
   }
 }
 
@@ -188,4 +190,11 @@ body {
 
 .bg-dark {
   background: var(--dark);
+}
+
+/* Tablet: a touch taller bar than phone. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --nav-h: 60px;
+  }
 }

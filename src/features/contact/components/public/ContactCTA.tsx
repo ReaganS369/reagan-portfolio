@@ -5,6 +5,7 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'motion/react';
 import { Mail, Link2, GitBranch, FileText } from 'lucide-react';
+import { RESUME_URL } from '@/src/lib/storage';
 import '../../styles/contact-cta.css';
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
@@ -36,7 +37,7 @@ const ACTIONS = [
   {
     key: 'resume',
     label: 'Resume',
-    href: '#',
+    href: RESUME_URL,
     icon: FileText,
     variant: 'outline' as const,
   },

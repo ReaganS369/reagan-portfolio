@@ -14,3 +14,23 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 export function getStorageUrl(path: string) {
   return `${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`;
 }
+
+/**
+ * A project asset (screenshots, logos, thumbnails, APKs) — stored in the
+ * bucket under `projects/` with the same folder layout the repo's old
+ * `public/Projects/` used, e.g. projectAssetUrl('KS/Menu.png'). Segments are
+ * URL-encoded because many filenames contain spaces.
+ */
+export function projectAssetUrl(relativePath: string) {
+  const encoded = relativePath.split('/').map(encodeURIComponent).join('/');
+  return getStorageUrl(`projects/${encoded}`);
+}
+
+/**
+ * The CV/resume PDF — the single file every CV link on the site opens (hero
+ * CV ribbon, Origin page, contact "Resume" button, footer). To update the CV,
+ * re-upload this object in Supabase Storage; no code change needed. It is
+ * served with a short (5 min) cache so a re-upload shows up quickly.
+ */
+export const RESUME_STORAGE_PATH = 'resume/reagan_sagolsem_cv.pdf';
+export const RESUME_URL = getStorageUrl(RESUME_STORAGE_PATH);

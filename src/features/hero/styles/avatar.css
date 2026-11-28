@@ -1,42 +1,105 @@
 /** @format */
 
 /* ===================================================
-   Hero — Mobile Avatar
-   Shows within the hero-right grid column on ≤900px.
-   The desktop fixed overlay is handled by ScrollAvatar.
+   Hero — Compact-layout Avatar (phones + portrait tablets)
+   In the desktop layout the fixed ScrollAvatar owns the avatar, so this
+   wrapper is hidden there. The compact query is shared with
+   src/lib/breakpoints — keep them in sync.
+
+   The figure is matched to the intro clip's opening frame — same size and
+   the same glasses height — so the intro's zoom ends with a pure sideways
+   slide (no scaling, almost no vertical move). It is positioned against the
+   whole hero (base.css makes .hero-grid / .hero-right static here), and its
+   body runs down to the bottom of the hero behind the text.
+
+   Natural image size: 855 × 2890 — figure height ≈ 3.38 × width.
+   Measured landmarks as a fraction of figure height (the image has some
+   space above the hair): eyes ~0.15, chin ~0.21, neck ~0.25, chest ~0.31.
 =================================================== */
 
 .character-wrapper {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  width: 60%;
-  max-width: 260px;
-  height: 100%;
+  display: none;
 }
 
-.character {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  user-select: none;
-  pointer-events: none;
-}
-
-/* Desktop: hide the mobile wrapper (fixed overlay takes over) */
-@media (min-width: 901px) {
+/* Tablet: the casual | formal split. */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .character-wrapper {
-    display: none;
+    /* Sized so the avatar's face matches the intro clip's face at its
+       opening size: the clip is drawn as its full 16:9 frame,
+       max(100vw, 177.78vh) wide, and its glasses are 9.4% of that; the
+       avatar's glasses are 150/535 of its width → 0.3353 × frame width.
+       The intro zoom then only slides, never scales down. */
+    --av-w: calc(0.3353 * max(100vw, 177.7778vh));
+    display: block;
+    position: absolute;
+    /* Glasses (275/535 of the width down the image) at the clip's glasses
+       height: the clip is centred vertically, max(100vh, 56.25vw) tall, with
+       its glasses at 38.9% of that. */
+    top: calc(
+      50vh - 0.111 * max(100vh, 56.25vw) - 0.514 * var(--av-w)
+    );
+    bottom: 0;
+    right: -12%;
+    width: var(--av-w);
+    pointer-events: none;
+  }
+
+  .character {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  /* Same soft bottom vignette the desktop avatar has
+     (.scroll-avatar-hero-fade in scroll-avatar.css). */
+  .character-wrapper::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 34dvh;
+    background: radial-gradient(
+      ellipse 70% 100% at 50% 100%,
+      rgba(0, 0, 0, 0.5) 0%,
+      rgba(0, 0, 0, 0.22) 55%,
+      rgba(0, 0, 0, 0) 85%
+    );
+    pointer-events: none;
+  }
+
+  .character--formal {
+    clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+  }
+
+  .character--casual {
+    clip-path: polygon(0 0, 50.4% 0, 50.4% 100%, 0 100%);
   }
 }
 
-/* Phone view: hide avatar for now as requested */
-@media (max-width: 768px) {
+/* Phone: formal look only, placed exactly where the character stands in
+   the intro clip's opening frame (frame centre + the clip's 9% start shift,
+   see --compact-start-shift in global-loading-overlay.css). The intro then
+   doesn't move at all on phones — it simply reveals the hero underneath.
+   Glasses are 272/535 = 0.508 of the avatar width from its left edge. */
+@media (max-width: 600px) {
   .character-wrapper {
-    display: none !important;
+    right: auto;
+    left: calc(
+      50vw + 0.09 * max(100vw, 177.7778vh) - 0.508 * var(--av-w)
+    );
+  }
+
+  .character--casual {
+    display: none;
+  }
+
+  .character--formal {
+    clip-path: none;
   }
 }

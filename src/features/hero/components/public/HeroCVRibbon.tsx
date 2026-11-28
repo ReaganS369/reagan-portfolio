@@ -4,6 +4,7 @@
 
 import { useState, useRef } from 'react';
 import { motion, type MotionStyle } from 'motion/react';
+import { RESUME_URL } from '@/src/lib/storage';
 
 import { cvRibbonMessages } from '../../constants';
 import { useRibbonDock } from '../../hooks/useRibbonDock';
@@ -39,7 +40,7 @@ export function HeroCVRibbon({ animated = false }: HeroCVRibbonProps) {
 
   return (
     <motion.a
-      href="/CV.pdf"
+      href={RESUME_URL}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Open Reagan Sagolsem CV Resume in new tab"

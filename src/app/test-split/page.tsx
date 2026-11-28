@@ -2,6 +2,8 @@
 
 'use client';
 
+import { getStorageUrl } from '@/src/lib/storage';
+
 import { useEffect, useState } from 'react';
 import Waves from '@/src/components/ui/Waves/Waves';
 import { getProfile } from '@/src/features/profile/api/profile';
@@ -20,8 +22,8 @@ export default function TestSplitPage() {
       });
   }, []);
 
-  const casualSrc = profile?.casual_avatar || '/images/3d-casual.png';
-  const formalSrc = profile?.formal_avatar || '/images/3d-formal.png';
+  const casualSrc = profile?.casual_avatar || getStorageUrl('avatars/3d-casual.png');
+  const formalSrc = profile?.formal_avatar || getStorageUrl('avatars/3d-formal.png');
 
   return (
     <main

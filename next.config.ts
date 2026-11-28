@@ -7,6 +7,20 @@ const nextConfig: NextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 31536000,
+    // Project screenshots/logos live in Supabase Storage (not in the repo),
+    // so next/image must be allowed to optimise them from there.
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*.supabase.co',
+        pathname: '/storage/v1/object/public/nngtw-assets/**',
+      },
+    ],
+    // Development only: on NAT64 / IPv6-only networks Supabase resolves to
+    // 64:ff9b::… addresses, which Next 16 treats as private and refuses to
+    // optimise ("url parameter is not allowed"). Production keeps the
+    // default protection.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV === 'development',
   },
   async headers() {
     return [

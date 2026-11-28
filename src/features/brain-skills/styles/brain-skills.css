@@ -461,3 +461,36 @@
     width: min(220px, 88vw);
   }
 }
+
+/* Tablet portrait: larger brain and a readable, centred list instead of
+   desktop-sized 13px rows stretched across the full width. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .brain-stage {
+    width: min(400px, 56vw);
+  }
+
+  .brain-panel {
+    max-width: 560px;
+  }
+
+  .brain-row {
+    padding: 14px 18px;
+  }
+
+  .brain-row__name {
+    font-size: 15px;
+  }
+
+  .brain-row__share,
+  .brain-row__go {
+    font-size: 13px;
+  }
+}
+
+/* Phone: rows are tap targets — keep them ≥44px tall. */
+@media (max-width: 640px) {
+  .brain-row {
+    min-height: 44px;
+    padding: 12px 12px;
+  }
+}

@@ -665,3 +665,20 @@
     padding: 28px 24px 24px;
   }
 }
+
+/* The empty/error message had no font of its own and fell back to the
+   browser serif. */
+.rvw-carousel-state p {
+  margin: 0;
+  max-width: 36ch;
+  font-family: var(--font-description);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Tablet portrait: desktop's 120/140px padding leaves a dead band. */
+@media (min-width: 641px) and (max-width: 900px) {
+  .testimonials-section {
+    padding: 88px 0 96px;
+  }
+}

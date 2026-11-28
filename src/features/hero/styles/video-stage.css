@@ -54,7 +54,7 @@
 }
 
 /* ≤900px uses the handcrafted mobile hero — no video layer */
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .hero-video-stage {
     display: none;
   }

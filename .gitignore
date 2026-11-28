@@ -48,3 +48,20 @@ vite.config.ts.timestamp-*
 # Supabase Storage (nngtw-assets/videos/). See HERO_VIDEO_DEV_FALLBACKS if a
 # brand-new render needs a temporary local stand-in during development.
 /public/videos/
+
+# Media lives in Supabase Storage (bucket nngtw-assets), never in the repo:
+# project screenshots/logos/APKs (projects/), avatars, CV (resume/), videos.
+# Code points at it through src/lib/storage. Fonts and the favicon stay in
+# /public because they're part of the site's own build.
+/public/Projects/
+/public/images/
+/public/resume/
+/public/*.pdf
+*.apk
+*.mp4
+*.webm
+*.mov
+/career/assets/**/*.pdf
+/career/assets/**/*.png
+/career/assets/**/*.jpg
+/career/assets/**/*.jpeg

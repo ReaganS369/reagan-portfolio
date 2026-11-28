@@ -1,5 +1,7 @@
 /** @format */
 
+import { projectAssetUrl } from '@/src/lib/storage';
+
 export type ProjectLink = {
   label: string;
   href: string;
@@ -109,16 +111,16 @@ export const SELECTED_WORKS: ProjectItem[] = [
     tags: ["AI", "PRODUCT", "GAMIFICATION", "DEVELOPMENT", "PRODUCTIVITY", "AUTOMATION"],
     description: "An AI-assisted life-management system combining task management, daily planning, activity tracking, and routine creation in one adaptive workspace.",
     longDescription: "AeiMate combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control.",
-    logo: "/Projects/AM/aeimate_logo.png",
-    thumbnail: "/Projects/AM/aeimate_logo.png",
+    logo: projectAssetUrl("AM/aeimate_logo.png"),
+    thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
     aspectRatio: "16/10",
     previewImages: [
-      "/Projects/AM/Plan Table.png",
-      "/Projects/AM/AI Chat.png",
-      "/Projects/AM/Behind 49 Specialist with Each specific models.png",
-      "/Projects/AM/Behind How Chat Works.png",
-      "/Projects/AM/Behind Providers Model.png",
-      "/Projects/AM/Behind the work Admin.png"
+      projectAssetUrl("AM/Plan Table.png"),
+      projectAssetUrl("AM/AI Chat.png"),
+      projectAssetUrl("AM/Behind 49 Specialist with Each specific models.png"),
+      projectAssetUrl("AM/Behind How Chat Works.png"),
+      projectAssetUrl("AM/Behind Providers Model.png"),
+      projectAssetUrl("AM/Behind the work Admin.png")
     ],
     links: [
       { label: "Visit Website", href: "https://aeimate.nngtw.com/", primary: true }
@@ -219,18 +221,18 @@ export const SELECTED_WORKS: ProjectItem[] = [
     tags: ["GAME DESIGN", "GAMEPLAY", "UNITY", "MULTIPLAYER", "STRATEGY", "B.TECH CAPSTONE"],
     description: "A 2D top-down multiplayer game inspired by the Manipuri childhood street game 'king-shwa', adapting physical chasing rules into a digital multiplayer format with hidden roles, asymmetrical objectives, and territory control.",
     longDescription: "KingSummon is a 2D top-down multiplayer game inspired by the Manipuri childhood street game 'king-shwa'. It adapts physical chasing rules into a digital multiplayer format with hidden roles, asymmetrical objectives, and territory control. Built as a B.Tech final-year capstone project at Manipur Technical University.",
-    logo: "/Projects/KS/ks_logo.png",
-    thumbnail: "/Projects/KS/ks_thumbnail.png",
+    logo: projectAssetUrl("KS/ks_logo.png"),
+    thumbnail: projectAssetUrl("KS/ks_thumbnail.png"),
     aspectRatio: "16/9",
     previewImages: [
-      "/Projects/KS/Explore.png",
-      "/Projects/KS/HUD Offline Multiplayer.png",
-      "/Projects/KS/In Zone.png",
-      "/Projects/KS/King Attack.png",
-      "/Projects/KS/King Defend.png",
-      "/Projects/KS/Menu.png",
-      "/Projects/KS/Reach Castle.png",
-      "/Projects/KS/Win.png"
+      projectAssetUrl("KS/Explore.png"),
+      projectAssetUrl("KS/HUD Offline Multiplayer.png"),
+      projectAssetUrl("KS/In Zone.png"),
+      projectAssetUrl("KS/King Attack.png"),
+      projectAssetUrl("KS/King Defend.png"),
+      projectAssetUrl("KS/Menu.png"),
+      projectAssetUrl("KS/Reach Castle.png"),
+      projectAssetUrl("KS/Win.png")
     ],
     links: [
       { label: "GitHub Repository", href: "https://github.com/ReaganS369/KingSummon", primary: true }
@@ -332,18 +334,18 @@ export const SELECTED_WORKS: ProjectItem[] = [
     tags: ["PRODUCT", "UX/UI", "E-COMMERCE", "DEVELOPMENT", "LOCAL COMMERCE", "NEXT.JS", "SUPABASE", "REACT NATIVE"],
     description: "A multi-vendor and local commerce platform designed to bridge local neighborhood shops and customers through digital discovery, loyalty rewards, cashback, and QR connections.",
     longDescription: "SanaEase is a multi-vendor and local commerce platform designed to bridge local neighborhood shops and customers through digital discovery, loyalty rewards, cashback, and QR connections.",
-    logo: "/Projects/SE/se_logo.png",
-    thumbnail: "/Projects/SE/se_thumbnail.png",
+    logo: projectAssetUrl("SE/se_logo.png"),
+    thumbnail: projectAssetUrl("SE/se_thumbnail.png"),
     aspectRatio: "9/16",
     previewImages: [
-      "/Projects/SE/Find Shops with Location.jpeg",
-      "/Projects/SE/Find Shops.jpeg",
-      "/Projects/SE/Find shop with Scanner 1.jpeg",
-      "/Projects/SE/Find shop with Scanner 2.jpeg",
-      "/Projects/SE/Complete the order to gain trust.jpeg",
-      "/Projects/SE/Place orders for your Customers.jpeg",
-      "/Projects/SE/Push notification Updates.jpeg",
-      "/Projects/SE/Share your shop to Customers.jpeg"
+      projectAssetUrl("SE/Find Shops with Location.jpeg"),
+      projectAssetUrl("SE/Find Shops.jpeg"),
+      projectAssetUrl("SE/Find shop with Scanner 1.jpeg"),
+      projectAssetUrl("SE/Find shop with Scanner 2.jpeg"),
+      projectAssetUrl("SE/Complete the order to gain trust.jpeg"),
+      projectAssetUrl("SE/Place orders for your Customers.jpeg"),
+      projectAssetUrl("SE/Push notification Updates.jpeg"),
+      projectAssetUrl("SE/Share your shop to Customers.jpeg")
     ],
     links: [
       { label: "Live Platform", href: "https://sanaease.nngtw.com/", primary: true },
@@ -433,18 +435,18 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     tags: ["GAMEPLAY", "PUZZLE", "MOBILE", "UNITY", "C#", "ANDROID"],
     description: "A mobile tile-based puzzle game prototype where character movement is dictated by solving arithmetic challenges within time limits. Players calculate valid moves along mathematical paths to reach destination tiles before the clock expires.",
     longDescription: "A mobile tile-based puzzle game prototype where character movement is dictated by solving arithmetic challenges within time limits. Players calculate valid moves along mathematical paths to reach destination tiles before the clock expires.",
-    logo: "/Projects/AD/ad_logo.png",
-    thumbnail: "/Projects/AD/ad_thumbnail.png",
+    logo: projectAssetUrl("AD/ad_logo.png"),
+    thumbnail: projectAssetUrl("AD/ad_thumbnail.png"),
     previewImages: [
-      "/Projects/AD/HUD.png",
-      "/Projects/AD/Menu.png",
-      "/Projects/AD/Death.png",
-      "/Projects/AD/Death 2.png",
-      "/Projects/AD/Win.png"
+      projectAssetUrl("AD/HUD.png"),
+      projectAssetUrl("AD/Menu.png"),
+      projectAssetUrl("AD/Death.png"),
+      projectAssetUrl("AD/Death 2.png"),
+      projectAssetUrl("AD/Win.png")
     ],
     links: [
       { label: "GitHub Repository", href: "https://github.com/ReaganS369/Arithmetic-Destination", primary: true },
-      { label: "Download APK", href: "/Projects/AD/AD1.apk", download: true }
+      { label: "Download APK", href: projectAssetUrl("AD/AD1.apk"), download: true }
     ],
     metrics: {
       label: "STATUS",
@@ -587,7 +589,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     description: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations.",
     longDescription: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations.",
     links: [
-      { label: "Download APK", href: "/Projects/NT/NngTest.apk", primary: true, download: true }
+      { label: "Download APK", href: projectAssetUrl("NT/NngTest.apk"), primary: true, download: true }
     ],
     metrics: {
       label: "PROGRESS",
@@ -723,7 +725,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     tags: ["3D MODELING", "BLENDER", "UNREAL ENGINE", "SHADING", "SHOWREEL"],
     description: "Technical 3D modeling, PBR procedural texturing, real-time lighting, and asset optimization showreel showcasing high-fidelity environmental and hard-surface 3D assets.",
     longDescription: "Reagan's comprehensive Technical 3D Artist Showreel (2024–2026), highlighting hard-surface 3D modeling in Blender, procedural material graphs, real-time Unreal Engine 5 rendering, and performance-optimized topology for interactive games and XR.",
-    thumbnail: "/Projects/sr_thumbnail.jpg",
+    thumbnail: projectAssetUrl("sr_thumbnail.jpg"),
     links: [
       { label: "Watch Showreel", href: "https://www.youtube.com/watch?v=wMPfjgD2la8", primary: true }
     ],

@@ -10,23 +10,32 @@ import {
   useRef,
   useState,
 } from 'react';
+import { preconnect } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import KineticTextLoader from '../KineticTextLoader';
 import { getStorageUrl } from '@/src/lib/storage';
 import './global-loading-overlay.css';
+import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 
 const HOME_PATH = '/';
 const MIN_LOADING_MS = 1500;
 const FADE_OUT_MS = 350;
 
 /* ===== Cinematic intro (first home visit per session) =====
-   The approved intro clip is fetched IN FULL behind the loading screen and
-   played from a blob: URL, so playback can never stall or show the browser
-   spinner. The loading overlay only lifts once the browser confirms
-   stall-free playback (canplaythrough on the fully-local source); the clip
-   plays exactly once above the already-rendered Hero, then dissolves into
-   it and is removed from the DOM. */
-const INTRO_VIDEO_URL = getStorageUrl('videos/introA.mp4');
+   The intro streams as adaptive HLS (1s chunks at 1080p / 720p / 480p, see
+   scripts/encode-hls.mjs) via hls.js, instead of downloading one big MP4
+   before anything can play. Chunks are immutable and cached for a year.
+   The loading overlay only lifts once the browser reports canplaythrough;
+   the clip plays exactly once above the already-rendered Hero, then
+   dissolves into it and is removed from the DOM. */
+const INTRO_HLS_URL = getStorageUrl('videos/intro-hls/master.m3u8');
+/** Fallback for browsers with neither MSE nor native HLS. */
+const INTRO_MP4_URL = getStorageUrl('videos/introA.mp4');
+const INTRO_MAX_HEIGHT = 720;
+/** Seconds that must be buffered before the clip may start. */
+const INTRO_START_BUFFER_S = 2;
+/** Intro phases during which the opaque splash fully covers the page. */
+const INTRO_COVERING: IntroPhase[] = ['preloading', 'ready', 'playing', 'zooming'];
 const INTRO_WATCHED_KEY = 'reagan-intro-watched';
 /** Give up preloading after this long and load the page normally. */
 const INTRO_PRELOAD_TIMEOUT_MS = 15000;
@@ -43,6 +52,54 @@ function markIntroWatched() {
   } catch {
     /* private browsing — replaying on the next load is harmless */
   }
+}
+
+/* ===== Compact-layout zoom target =====
+   On desktop the zoom lands on the fixed ScrollAvatar, whose spot is fixed
+   CSS (global-loading-overlay.css). On phones / portrait tablets the hero
+   avatar (.character-wrapper) moves with the screen and text size, so the
+   end pose is measured live: line up the glasses in the clip's final frame
+   with the glasses on the hero avatar.
+
+   Landmarks, measured once from the assets:
+   - Clip (introA, 16:9) final frame: glasses centred at (0.5, 0.389) of the
+     frame, 0.094 of its width wide.
+   - Avatar PNG (535 × 1809): glasses centred at (272, 275), 150px wide. */
+const CLIP_GLASSES = { x: 0.5, y: 0.389, w: 0.094 };
+const AVATAR_SIZE = { w: 535, h: 1809 };
+const AVATAR_GLASSES = { x: 272, y: 275, w: 150 };
+
+function fitIntroToCompactAvatar(
+  layer: HTMLDivElement | null,
+  video: HTMLVideoElement,
+) {
+  const target = document.querySelector<HTMLElement>('.character-wrapper');
+  if (!layer || !target || !video.videoWidth) return;
+
+  // Where the glasses are on the hero avatar (object-fit: cover, top centre).
+  const t = target.getBoundingClientRect();
+  if (!t.width || !t.height) return;
+  const k = Math.max(t.width / AVATAR_SIZE.w, t.height / AVATAR_SIZE.h);
+  const imgX = t.left + (t.width - AVATAR_SIZE.w * k) / 2;
+  const tx = imgX + AVATAR_GLASSES.x * k;
+  const ty = t.top + AVATAR_GLASSES.y * k;
+  const tw = AVATAR_GLASSES.w * k;
+
+  // Where they are in the clip, in the zoom wrapper's own (untransformed)
+  // coordinates — the wrapper is already scaled for the opening frame, so
+  // read layout offsets rather than the transformed rect. On compact layouts
+  // the <video> is sized to its full 16:9 frame (global-loading-overlay.css);
+  // the wrapper covers the layer, so these are layer coordinates too.
+  const box = layer.getBoundingClientRect();
+  const sx = video.offsetLeft + CLIP_GLASSES.x * video.offsetWidth;
+  const sy = video.offsetTop + CLIP_GLASSES.y * video.offsetHeight;
+  const sw = CLIP_GLASSES.w * video.offsetWidth;
+
+  // transform-origin 0 0: p' = s·p + t
+  const s = tw / sw;
+  layer.style.setProperty('--fit-scale', String(s));
+  layer.style.setProperty('--fit-x', `${tx - box.left - s * sx}px`);
+  layer.style.setProperty('--fit-y', `${ty - box.top - s * sy}px`);
 }
 
 interface LoadingContextValue {
@@ -64,6 +121,8 @@ export function GlobalLoadingProvider({
 }) {
   const pathname = usePathname();
   const isHome = pathname === HOME_PATH;
+  // Warm up the TLS connection to Storage before hls.js asks for the playlist.
+  preconnect(new URL(INTRO_HLS_URL).origin, { crossOrigin: 'anonymous' });
 
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
@@ -75,12 +134,18 @@ export function GlobalLoadingProvider({
   const fadeTimeoutRef = useRef<number | null>(null);
 
   const [introPhase, setIntroPhase] = useState<IntroPhase>('inactive');
-  const [introSrc, setIntroSrc] = useState<string | null>(null);
   const introPhaseRef = useRef<IntroPhase>('inactive');
-  const introSrcRef = useRef<string | null>(null);
   const introAttemptedRef = useRef(false);
+  const introAttachedRef = useRef(false);
+  const introTimeoutRef = useRef<number | null>(null);
+  const hlsRef = useRef<import('hls.js').default | null>(null);
+  const handleIntroCanPlayRef = useRef<() => void>(() => {});
   const pendingHideRef = useRef(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
+  const introLayerRef = useRef<HTMLDivElement>(null);
+  /** Phone / portrait-tablet layout (see src/lib/breakpoints). */
+  const introCompactRef = useRef(false);
+  const [introCompact, setIntroCompact] = useState(false);
   const introFadeTimeoutRef = useRef<number | null>(null);
 
   const setIntro = useCallback((phase: IntroPhase) => {
@@ -114,6 +179,9 @@ export function GlobalLoadingProvider({
             // At 2.2s, trigger the zoom animation (video keeps playing)
             window.setTimeout(() => {
               if (introPhaseRef.current === 'playing') {
+                if (introCompactRef.current) {
+                  fitIntroToCompactAvatar(introLayerRef.current, video);
+                }
                 setIntro('zooming');
                 
                 // After 3.5s (longest animation is zoom which takes 3.5s), dissolve into the Hero
@@ -166,7 +234,10 @@ export function GlobalLoadingProvider({
     if (introAttemptedRef.current || !isHome) return;
     introAttemptedRef.current = true;
 
-    const desktop = window.matchMedia('(min-width: 901px)').matches;
+    // Phones and portrait tablets get the intro too; their zoom target is
+    // computed from the live avatar position (fitIntroToCompactAvatar).
+    introCompactRef.current = window.matchMedia(COMPACT_LAYOUT_QUERY).matches;
+    setIntroCompact(introCompactRef.current);
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
@@ -176,41 +247,90 @@ export function GlobalLoadingProvider({
     // } catch {
     //   /* ignore */
     // }
-    // if (!desktop || reduced || watched) return;
-    if (!desktop || reduced) return;
+    // if (reduced || watched) return;
+    if (reduced) return;
 
     setIntro('preloading');
-
-    const abort = new AbortController();
-    const timeout = window.setTimeout(() => {
-      abort.abort();
-      skipIntro();
-    }, INTRO_PRELOAD_TIMEOUT_MS);
-
-    fetch(INTRO_VIDEO_URL, { signal: abort.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`intro fetch ${res.status}`);
-        return res.blob();
-      })
-      .then((blob) => {
-        window.clearTimeout(timeout);
-        const url = URL.createObjectURL(blob);
-        introSrcRef.current = url;
-        setIntroSrc(url);
-        // canplaythrough on the blob-backed <video> flips the phase to
-        // 'ready' and releases any parked hide.
-      })
-      .catch(() => {
-        window.clearTimeout(timeout);
-        skipIntro();
-      });
-
-    return () => window.clearTimeout(timeout);
+    introTimeoutRef.current = window.setTimeout(
+      skipIntro,
+      INTRO_PRELOAD_TIMEOUT_MS,
+    );
   }, [isHome, setIntro, skipIntro]);
 
-  // Fully-local source is decodable end to end — the intro may now start.
+  // Once the <video> is mounted, attach the HLS stream to it. hls.js is
+  // loaded on demand so it never weighs on the main bundle.
+  useEffect(() => {
+    if (introPhase !== 'preloading' || introAttachedRef.current) return;
+    const video = introVideoRef.current;
+    if (!video) return;
+    introAttachedRef.current = true;
+
+    let cancelled = false;
+    import('hls.js')
+      .then(({ default: Hls }) => {
+        if (cancelled) return;
+        if (Hls.isSupported()) {
+          const hls = new Hls({
+            abrEwmaDefaultEstimate: 4_000_000,
+            maxBufferLength: 10, // the whole ~4s clip
+            startFragPrefetch: true,
+          });
+          hlsRef.current = hls;
+          hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
+            // Cap the splash at 720p: smaller chunks, faster first frame.
+            let cap = -1;
+            data.levels.forEach((level, i) => {
+              if (level.height <= INTRO_MAX_HEIGHT) cap = i;
+            });
+            if (cap >= 0) {
+              hls.autoLevelCapping = cap;
+              hls.startLevel = cap;
+            }
+          });
+          hls.on(Hls.Events.ERROR, (_e, data) => {
+            if (data.fatal) skipIntro();
+          });
+          // Re-check the start gate as each chunk lands.
+          hls.on(Hls.Events.FRAG_BUFFERED, () => handleIntroCanPlayRef.current());
+          hls.on(Hls.Events.BUFFER_EOS, () => handleIntroCanPlayRef.current());
+          hls.loadSource(INTRO_HLS_URL);
+          hls.attachMedia(video);
+        } else {
+          // Safari plays HLS natively; anything else gets the MP4. Both
+          // gate on canplaythrough alone.
+          video.src = video.canPlayType('application/vnd.apple.mpegurl')
+            ? INTRO_HLS_URL
+            : INTRO_MP4_URL;
+        }
+      })
+      .catch(() => {
+        video.src = INTRO_MP4_URL;
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [introPhase, skipIntro]);
+
+  // Enough is buffered to play without stalling — the intro may now start.
   const handleIntroCanPlay = useCallback(() => {
     if (introPhaseRef.current !== 'preloading') return;
+    const video = introVideoRef.current;
+    if (!video || video.readyState < 3) return;
+    // HLS: start once ~2s (or the rest of the clip) is buffered rather than
+    // waiting for every chunk; the remainder streams in while it plays.
+    if (hlsRef.current) {
+      const b = video.buffered;
+      if (!b.length) return;
+      const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
+      if (b.end(b.length - 1) < Math.min(INTRO_START_BUFFER_S, duration - 0.05)) {
+        return;
+      }
+    }
+    if (introTimeoutRef.current !== null) {
+      window.clearTimeout(introTimeoutRef.current);
+      introTimeoutRef.current = null;
+    }
     setIntro('ready');
     if (pendingHideRef.current) {
       pendingHideRef.current = false;
@@ -218,14 +338,33 @@ export function GlobalLoadingProvider({
     }
   }, [hide, setIntro]);
 
-
-
-  // Release the blob once the intro has left the DOM.
   useEffect(() => {
-    if (introPhase !== 'inactive' || !introSrcRef.current) return;
-    URL.revokeObjectURL(introSrcRef.current);
-    introSrcRef.current = null;
-    setIntroSrc(null);
+    handleIntroCanPlayRef.current = handleIntroCanPlay;
+  }, [handleIntroCanPlay]);
+
+  // While the opaque splash covers the viewport, stop painting the page
+  // beneath it. Its animations (hero, canvas, marquees) otherwise compete with
+  // the video for every frame and make the clip stutter even when fully
+  // buffered. Layout is kept, so the reveal is instant.
+  //
+  // The page comes back as soon as the clip ends (it holds its last frame
+  // while the zoom finishes), not at the reveal: repainting the whole page in
+  // the same frame the circle reveal starts made the reveal stutter.
+  const [introVideoEnded, setIntroVideoEnded] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle(
+      'intro-covering',
+      INTRO_COVERING.includes(introPhase) && !introVideoEnded,
+    );
+    return () => root.classList.remove('intro-covering');
+  }, [introPhase, introVideoEnded]);
+
+  // Tear down the stream once the intro has left the DOM.
+  useEffect(() => {
+    if (introPhase !== 'inactive') return;
+    hlsRef.current?.destroy();
+    hlsRef.current = null;
   }, [introPhase]);
 
   // loading time = MAX(page loading time, MIN_LOADING_MS)
@@ -297,9 +436,10 @@ export function GlobalLoadingProvider({
       if (introFadeTimeoutRef.current !== null) {
         window.clearTimeout(introFadeTimeoutRef.current);
       }
-      if (introSrcRef.current) {
-        URL.revokeObjectURL(introSrcRef.current);
+      if (introTimeoutRef.current !== null) {
+        window.clearTimeout(introTimeoutRef.current);
       }
+      hlsRef.current?.destroy();
     };
   }, []);
 
@@ -315,29 +455,37 @@ export function GlobalLoadingProvider({
     };
   }, [visible, introOnScreen]);
 
-  const introMounted = introPhase !== 'inactive' && introSrc !== null;
+  const introMounted = introPhase !== 'inactive';
   const introLayerClass =
-    introPhase === 'playing'
+    (introCompact ? 'global-intro-layer--compact ' : '') +
+    (introPhase === 'playing'
       ? 'global-intro-layer global-intro-layer--active'
       : introPhase === 'zooming'
         ? 'global-intro-layer global-intro-layer--active global-intro-layer--zooming'
         : introPhase === 'fading'
           ? 'global-intro-layer global-intro-layer--active global-intro-layer--leaving'
-          : 'global-intro-layer';
+          : 'global-intro-layer');
 
   return (
     <LoadingContext.Provider value={{ reportHomeReady }}>
       {introMounted && (
-        <div className={introLayerClass} aria-hidden="true">
-          <video
-            ref={introVideoRef}
-            className="global-intro-layer__video"
-            src={introSrc}
-            muted
-            playsInline
-            preload="auto"
-            onCanPlayThrough={handleIntroCanPlay}
-          />
+        <div ref={introLayerRef} className={introLayerClass} aria-hidden="true">
+          {/* Two wrappers so the slide and the zoom can keep their own
+              timings while both stay plain compositor `transform`s. */}
+          <div className="global-intro-layer__pan">
+            <div className="global-intro-layer__zoom">
+              <video
+                ref={introVideoRef}
+                className="global-intro-layer__video"
+                muted
+                playsInline
+                preload="auto"
+                onCanPlayThrough={handleIntroCanPlay}
+                onEnded={() => setIntroVideoEnded(true)}
+              />
+              <span className="global-intro-layer__edge-fade" />
+            </div>
+          </div>
         </div>
       )}
       {visible && (

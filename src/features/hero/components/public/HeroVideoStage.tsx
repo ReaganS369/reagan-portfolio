@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useHeroVideos } from '../../hooks/useHeroVideos';
 import '../../styles/video-stage.css';
+import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 
 /**
  * Cinematic hero video layer.
@@ -80,7 +81,7 @@ export function HeroVideoStage({ onActiveChange }: HeroVideoStageProps) {
     if (!ready) return;
 
     const id = requestAnimationFrame(() => {
-      const desktop = window.matchMedia('(min-width: 901px)').matches;
+      const desktop = !window.matchMedia(COMPACT_LAYOUT_QUERY).matches;
       const reduced = window.matchMedia(
         '(prefers-reduced-motion: reduce)',
       ).matches;

@@ -4,6 +4,7 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'motion/react';
+import { RESUME_URL } from '@/src/lib/storage';
 import './home-footer.css';
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
@@ -11,7 +12,7 @@ const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const NAV_LINKS = [
   { label: 'Projects', href: '#projects' },
   { label: 'About', href: '#about' },
-  { label: 'Resume', href: '#' },
+  { label: 'Resume', href: RESUME_URL },
   { label: 'Contact', href: '#contact' },
   { label: 'GitHub', href: 'https://github.com/ReaganS369' },
 ];

@@ -245,79 +245,6 @@
   );
 }
 
-/* ===================================================
-   Project Carousel Background Text
-=================================================== */
-
-.project-carousel {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1; /* Above gradient, below noise */
-  pointer-events: none;
-  overflow: hidden;
-  padding: 20px;
-}
-
-.project-carousel__text {
-  position: absolute;
-  font-family: var(--font-heading);
-  font-size: clamp(2rem, 5vw, 4rem);
-  font-weight: 900;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 1;
-  color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.08);
-  letter-spacing: -1px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  max-width: 90%;
-}
-
-/* Rotating thumbnail carousel for game card */
-.bento-carousel {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 0;
-  opacity: 0.25;
-}
-
-.bento-carousel__slot {
-  height: 100%;
-  animation: carousel-pulse 4s ease-in-out infinite;
-}
-
-.slot-a {
-  background: linear-gradient(135deg, rgba(245, 138, 31, 0.6) 0%, transparent 100%);
-  animation-delay: 0s;
-}
-
-.slot-b {
-  background: linear-gradient(135deg, rgba(223, 19, 138, 0.5) 0%, transparent 100%);
-  animation-delay: 1.3s;
-}
-
-.slot-c {
-  background: linear-gradient(135deg, rgba(245, 138, 31, 0.4) 0%, transparent 100%);
-  animation-delay: 2.6s;
-}
-
-@keyframes carousel-pulse {
-  0%, 100% { opacity: 0.4; }
-  50%       { opacity: 1;   }
-}
-
-@keyframes glow-breathe {
-  0%, 100% { opacity: 0.6; }
-  50%       { opacity: 1;   }
-}
-
-/* Subtle noise texture overlay */
 .bento-noise {
   position: absolute;
   inset: 0;
@@ -594,5 +521,132 @@
   .bento-chip {
     padding: 4px 10px;
     font-size: 11px;
+  }
+}
+
+
+/* Portrait tablets up to 1199px also drop the fixed ScrollAvatar (see
+   src/lib/breakpoints), so the 3D card needs the same no-avatar fallback the
+   ≤1024 layout uses — otherwise its window shows an empty black hole. */
+@media (max-width: 1199px) and (orientation: portrait) {
+  .featured-cover,
+  .featured-hole-bg {
+    display: none;
+  }
+
+  .bento-card--3d {
+    background: #231818;
+  }
+}
+
+/* ===================================================
+   Card media — rotating project images (replaces the
+   old outlined project-name text) + whole-card link
+=================================================== */
+
+.bento-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.bento-media__frame {
+  position: absolute;
+  inset: 0;
+}
+
+.bento-media__img {
+  object-fit: cover;
+  object-position: center;
+  opacity: 0.5;
+  transform: scale(1.02);
+  transition:
+    opacity 500ms ease,
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Logos / icons: whole, in the card's empty right half (the title sits
+   bottom-left), rather than cropped to fill. */
+.bento-media__frame--contain {
+  inset: 14% 6% 14% 52%;
+}
+
+.bento-media__frame--contain .bento-media__img {
+  object-fit: contain;
+  border-radius: 14px;
+  opacity: 0.8;
+}
+
+.bento-card:hover .bento-media__img,
+.bento-card:focus-within .bento-media__img {
+  opacity: 0.72;
+  transform: scale(1.06);
+}
+
+.bento-card:hover .bento-media__frame--contain .bento-media__img,
+.bento-card:focus-within .bento-media__frame--contain .bento-media__img {
+  opacity: 0.95;
+}
+
+/* Darken towards the text so the title always reads over the image. */
+.bento-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(18, 10, 10, 0.96) 0%,
+    rgba(18, 10, 10, 0.72) 38%,
+    rgba(18, 10, 10, 0.15) 75%,
+    rgba(18, 10, 10, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+.bento-media__caption {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  right: 22px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(13, 7, 7, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+/* The whole card is the link. Above the visual and body layers; the body's
+   hover reveal still runs because hover is tracked on the card itself. */
+.bento-link {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+}
+
+.bento-link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Phone / portrait tablet: the card text runs full width from the top, so the
+   name pill would sit on the title and logos behind the chips. */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .bento-media__caption {
+    display: none;
+  }
+
+  .bento-media__frame--contain {
+    inset: 10% 4% 10% 58%;
+  }
+
+  .bento-media__frame--contain .bento-media__img {
+    opacity: 0.35;
   }
 }

@@ -3,7 +3,9 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState, useEffect } from 'react';
-import { motion, useInView, AnimatePresence } from 'motion/react';
+import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
+import NextLink from 'next/link';
+import Image from 'next/image';
 import { SectionNumber } from '@/src/components/home/SectionNumber';
 import { usePointerLight } from '@/src/components/effects/usePointerLight';
 import { 
@@ -24,6 +26,11 @@ import {
   PenTool
 } from 'lucide-react';
 import '../../styles/featured-work.css';
+import {
+  getWorkCategory,
+  type WorkCategorySlug,
+  type WorkMedia,
+} from '../../data/workCategories';
 
 import { SEO_CONFIG, PERSON_SCHEMA } from '@/src/config/seo';
 
@@ -42,7 +49,6 @@ const CARDS = [
       { label: 'C#', icon: Code2 },
       { label: 'Narrative Design', icon: PenTool },
     ],
-    carouselItems: ['Arithmetic Destination', 'King Summon'],
     className: 'bento-card bento-card--game',
     schemaType: 'VideoGame',
     dateCreated: '2025',
@@ -83,7 +89,6 @@ const CARDS = [
       { label: 'TypeScript', icon: Code2 },
       { label: 'GLSL', icon: WandSparkles },
     ],
-    carouselItems: ['SanaEase', 'AeiMate', 'Richingness', 'NngTest', 'WithEye', '20:20:20 Reminder'],
     className: 'bento-card bento-card--ui',
     schemaType: 'SoftwareApplication',
     dateCreated: '2025',
@@ -104,7 +109,6 @@ const CARDS = [
       { label: 'Photoshop', icon: ImageIcon },
       { label: 'Sketchbook Pro', icon: PenTool },
     ],
-    carouselItems: ['Icons', 'Game Assets'],
     className: 'bento-card bento-card--design',
     schemaType: 'VisualArtwork',
     dateCreated: '2024',
@@ -128,34 +132,53 @@ const chipAnim = {
   hover: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
 };
 
-function ProjectCarousel({ items }: { items: string[] }) {
+const MEDIA_INTERVAL_MS = 4500;
+
+/** Rotating project images behind a card, captioned with the project name. */
+function CardMedia({ slug, sizes }: { slug: WorkCategorySlug; sizes: string }) {
+  const media: WorkMedia[] = getWorkCategory(slug)?.cardMedia ?? [];
   const [index, setIndex] = useState(0);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (!items || items.length <= 1) return;
-    const interval = setInterval(() => {
-      setIndex((prev) => (prev + 1) % items.length);
-    }, 10000); // 10 seconds
-    return () => clearInterval(interval);
-  }, [items]);
+    if (reduced || media.length <= 1) return;
+    const id = setInterval(
+      () => setIndex((prev) => (prev + 1) % media.length),
+      MEDIA_INTERVAL_MS,
+    );
+    return () => clearInterval(id);
+  }, [media.length, reduced]);
 
-  if (!items || items.length === 0) return null;
+  if (media.length === 0) return null;
+  const item = media[index];
 
   return (
-    <div className="project-carousel">
-      <AnimatePresence mode="wait">
+    <div className="bento-media" aria-hidden="true">
+      <AnimatePresence initial={false}>
         <motion.div
-          key={index}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.8, ease: EASE }}
-          className="project-carousel__text"
+          key={item.src}
+          className={`bento-media__frame bento-media__frame--${item.fit ?? 'cover'}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.1, ease: EASE }}
         >
-          {items[index]}
+          <Image src={item.src} alt="" fill sizes={sizes} className="bento-media__img" />
         </motion.div>
       </AnimatePresence>
+      <span className="bento-media__caption">{item.label}</span>
     </div>
+  );
+}
+
+/** Whole-card link to the discipline's page; sits above the card's layers. */
+function CardLink({ slug, label }: { slug: WorkCategorySlug; label: string }) {
+  return (
+    <NextLink
+      href={`/builds/category/${slug}`}
+      className="bento-link"
+      aria-label={`See ${label} projects`}
+    />
   );
 }
 
@@ -278,13 +301,9 @@ export function FeaturedWork() {
         >
           {/* Game — large top-left card */}
           <motion.div className={CARDS[0].className} variants={cardAnim} whileHover="hover">
+            <CardLink slug="game-development" label="Game Development" />
             <div className="bento-visual bento-visual--game">
-              <ProjectCarousel items={CARDS[0].carouselItems || []} />
-              <div className="bento-carousel">
-                <div className="bento-carousel__slot slot-a" />
-                <div className="bento-carousel__slot slot-b" />
-                <div className="bento-carousel__slot slot-c" />
-              </div>
+              <CardMedia slug="game-development" sizes="(max-width: 900px) 100vw, 640px" />
               <div className="bento-noise" />
             </div>
             <div className="bento-body">
@@ -322,6 +341,7 @@ export function FeaturedWork() {
             variants={cardAnim}
             whileHover="hover"
           >
+            <CardLink slug="technical-3d-art" label="Technical 3D Art" />
             <div className="bento-visual bento-visual--3d">
               <div className="bento-noise" />
             </div>
@@ -352,8 +372,9 @@ export function FeaturedWork() {
 
           {/* UI / App */}
           <motion.div className={CARDS[2].className} variants={cardAnim} whileHover="hover">
+            <CardLink slug="xr-app-development" label="XR & App Development" />
             <div className="bento-visual bento-visual--ui">
-              <ProjectCarousel items={CARDS[2].carouselItems || []} />
+              <CardMedia slug="xr-app-development" sizes="(max-width: 900px) 100vw, 360px" />
               <div className="bento-noise" />
             </div>
             <div className="bento-body">
@@ -383,8 +404,9 @@ export function FeaturedWork() {
 
           {/* Graphic Design */}
           <motion.div className={CARDS[3].className} variants={cardAnim} whileHover="hover">
+            <CardLink slug="graphic-design" label="Graphic Design" />
             <div className="bento-visual bento-visual--design">
-              <ProjectCarousel items={CARDS[3].carouselItems || []} />
+              <CardMedia slug="graphic-design" sizes="(max-width: 900px) 100vw, 360px" />
               <div className="bento-noise" />
             </div>
             <div className="bento-body">

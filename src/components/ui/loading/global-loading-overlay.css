@@ -21,6 +21,12 @@
   pointer-events: all;
 }
 
+/* While the splash fully covers the screen, skip painting the page under it
+   (toggled by GlobalLoadingProvider). visibility keeps layout intact. */
+html.intro-covering body > *:not(.global-intro-layer):not(.global-loading-overlay) {
+  visibility: hidden;
+}
+
 /* ===== Cinematic intro layer =====
    Sits just below the loading overlay and above the page, so the overlay
    crossfades into the (already playing) clip and the clip later dissolves
@@ -57,43 +63,88 @@
   }
 }
 
-.global-intro-layer__video {
-  /* Tweak these values to perfectly match the ScrollAvatar's character size and vertical position */
-  --video-scale: 1.31; /* Adjust this to zoom in/out (e.g. 1.4) */
-  --video-y-offset: -70px; /* Adjust this to shift the character up/down in pixels */
-  --video-x-offset: -16px; /* Adjust this to shift the character left/right in pixels */
+/* ===== Splash video stage =====
+   Tweak these to match the ScrollAvatar's character size and position. */
+.global-intro-layer {
+  --video-scale: 1.31; /* final zoom */
+  --video-y-offset: -70px; /* shifts the character up/down */
+  --video-x-offset: -16px; /* shifts the character left/right */
+  /* Opening zoom. Shifting the picture up by --video-y-offset leaves a strip
+     of background at the bottom on 16:9/16:10 screens; starting slightly
+     zoomed (around the top edge) covers it. H / (H − 70) ≤ 1.1 for H ≥ 770. */
+  --video-start-scale: 1.1;
+  --zoom-ease: cubic-bezier(0.895, 0.03, 0.685, 0.22);
+}
 
+/* Performance: the zoom is two plain `transform` keyframe animations on
+   wrapper elements, which Chrome runs on the compositor. Animating `scale` /
+   `translate` with a `mask-image` on the playing <video> repainted every
+   frame (~40ms/frame, visible stutter); this runs at full frame rate. */
+.global-intro-layer__pan,
+.global-intro-layer__zoom {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.global-intro-layer__zoom {
+  transform-origin: center top;
+  transform: scale(var(--video-start-scale));
+}
+
+.global-intro-layer__video {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center var(--video-y-offset);
-  
-  /* Keep hardware acceleration constant */
-  transform: translateZ(0);
-
-  /* Starting state: centered, no zoom */
-  translate: 0 0;
-  scale: 1;
-  transform-origin: center top;
-  
-  /* Zoom starts immediately (at 1.5s) and takes 3.5s (ends at 5s). Location starts 1s later (at 2.5s) and takes 2.5s (ends at 5s). */
-  transition: scale 3.5s cubic-bezier(0.895, 0.03, 0.685, 0.22), translate 2.5s cubic-bezier(0.895, 0.03, 0.685, 0.22) 1s;
-
-  /* Fade out the left edge of the video to blend with the dark background */
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%);
-  mask-image: linear-gradient(to right, transparent 0%, black 30%);
 }
 
-/* Target state when zooming or leaving */
-.global-intro-layer--zooming .global-intro-layer__video,
-.global-intro-layer--leaving .global-intro-layer__video {
-  /* Translate perfectly to the avatar's location, plus manual X offset */
-  translate: calc(
-    50vw - (
-      (100vw - min(1600px, 92vw)) / 2 - min(1600px, 92vw) * 0.0168 + clamp(320px, 45vw, 855px) / 2
-    ) + var(--video-x-offset)
-  ) 0;
-  scale: var(--video-scale);
+/* Left-edge fade into the dark background. A gradient drawn over the video
+   inside the zoom wrapper (so it moves and scales with the picture) looks the
+   same as the old mask without the per-frame mask repaint. */
+.global-intro-layer__edge-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, var(--dark) 0%, transparent 30%);
+  pointer-events: none;
+}
+
+/* Zoom starts at once and takes 3.5s; the slide starts 1s later and takes
+   2.5s — both end together. */
+.global-intro-layer--zooming .global-intro-layer__zoom,
+.global-intro-layer--leaving .global-intro-layer__zoom {
+  animation: intro-zoom 3.5s var(--zoom-ease) forwards;
+}
+
+.global-intro-layer--zooming .global-intro-layer__pan,
+.global-intro-layer--leaving .global-intro-layer__pan {
+  animation: intro-pan 2.5s var(--zoom-ease) 1s both;
+}
+
+@keyframes intro-zoom {
+  from {
+    transform: scale(var(--video-start-scale));
+  }
+  to {
+    transform: scale(var(--video-scale));
+  }
+}
+
+/* Slide the character onto the ScrollAvatar's spot, plus the manual offset. */
+@keyframes intro-pan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(
+      calc(
+        50vw - (
+          (100vw - min(1600px, 92vw)) / 2 - min(1600px, 92vw) * 0.0168 + clamp(320px, 45vw, 855px) / 2
+        ) + var(--video-x-offset)
+      )
+    );
+  }
 }
 
 /* ===== Temp Grid Lines =====
@@ -128,4 +179,103 @@
     linear-gradient(to bottom, transparent calc(var(--h-line-1) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-1) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-1) + var(--line-thickness)/2), transparent calc(var(--h-line-1) + var(--line-thickness)/2)),
     linear-gradient(to bottom, transparent calc(var(--h-line-2) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-2) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-2) + var(--line-thickness)/2), transparent calc(var(--h-line-2) + var(--line-thickness)/2)),
     linear-gradient(to bottom, transparent calc(var(--h-line-3) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-3) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-3) + var(--line-thickness)/2), transparent calc(var(--h-line-3) + var(--line-thickness)/2));
+}
+
+/* ===== Compact layout (phones + portrait tablets) =====
+   The clip is centred (the character finishes mid-frame) and a single
+   transform carries it onto the hero avatar. --fit-* are measured in JS
+   (fitIntroToCompactAvatar) when the zoom starts. */
+.global-intro-layer--compact .global-intro-layer__video {
+  object-position: center;
+}
+
+/* Opening size on phones / portrait tablets: full size, centred (1 / 0).
+   Lower --compact-start-scale to open smaller; --compact-start-shift nudges
+   the frame right by a fraction of its width. (On a phone the wave's hand
+   reaches 25% of the frame width and falls off the left edge at full size —
+   showing it needs ~0.74 with a 0.07 shift.) Origin is 0 0 for the fit
+   math, so centring is done with the translate: (1 − s) × 50%. */
+.global-intro-layer--compact {
+  --compact-start-scale: 1;
+  /* Phone: character sits right of centre so the wave (hand out at 25% of
+     the frame width) has room on the left; the face stays on screen. */
+  --compact-start-shift: 0.09;
+  --compact-start: translate(
+      calc(
+        (1 - var(--compact-start-scale)) * 50% +
+          var(--compact-start-shift) * var(--compact-start-scale) *
+          max(100vw, 177.7778vh) + var(--compact-start-x, 0px)
+      ),
+      calc((1 - var(--compact-start-scale)) * 50%)
+    )
+    scale(var(--compact-start-scale));
+}
+
+
+/* Tablet: wider screen already shows most of the wave — nudge less. */
+@media (min-width: 601px) {
+  .global-intro-layer--compact {
+    --compact-start-shift: 0.07;
+  }
+}
+
+.global-intro-layer--compact .global-intro-layer__zoom {
+  transform-origin: 0 0;
+  transform: var(--compact-start);
+}
+
+.global-intro-layer--compact.global-intro-layer--zooming .global-intro-layer__pan,
+.global-intro-layer--compact.global-intro-layer--leaving .global-intro-layer__pan {
+  animation: none;
+}
+
+.global-intro-layer--compact.global-intro-layer--zooming .global-intro-layer__zoom,
+.global-intro-layer--compact.global-intro-layer--leaving .global-intro-layer__zoom {
+  animation: intro-fit 3.5s var(--zoom-ease) forwards;
+}
+
+@keyframes intro-fit {
+  from {
+    transform: var(--compact-start);
+  }
+  to {
+    transform: translate(var(--fit-x, 0px), var(--fit-y, 0px))
+      scale(var(--fit-scale, 1));
+  }
+}
+
+/* Size the clip to its full 16:9 frame (centred, overflowing the screen)
+   instead of cropping it to the screen box. On a phone the frame is far
+   wider than the screen, so when the fit slides/scales it, more of the
+   clip's own scene comes into view rather than the box edge, and the edge
+   fades sit at the clip's real edges — off-screen, never over the
+   character — blending it into the background only where an edge is
+   actually revealed. */
+.global-intro-layer--compact .global-intro-layer__video,
+.global-intro-layer--compact .global-intro-layer__edge-fade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.7778vh);
+  height: max(100vh, 56.25vw);
+  margin-left: calc(max(100vw, 177.7778vh) / -2);
+  margin-top: calc(max(100vh, 56.25vw) / -2);
+}
+
+.global-intro-layer--compact .global-intro-layer__video {
+  object-fit: cover;
+}
+
+/* Left/right blend only. Top and bottom aren't faded: the hero avatar is
+   sized so the zoom never scales the clip down, and any small vertical
+   nudge reveals the layer background, which is matched to the clip's own
+   top/bottom colours (sampled from introA) so it reads as the same scene. */
+.global-intro-layer--compact {
+  background: linear-gradient(to bottom, #21110e 0%, #1f1610 100%);
+}
+
+.global-intro-layer--compact .global-intro-layer__edge-fade {
+  background:
+    linear-gradient(to right, var(--dark) 0%, transparent 12%),
+    linear-gradient(to left, var(--dark) 0%, transparent 12%);
 }

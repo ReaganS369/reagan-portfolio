@@ -1,7 +1,7 @@
 /** @format */
 
 export const PORTRAIT_STORAGE_PATH = 'profile/reagan_profile.png';
-export const RESUME_STORAGE_PATH = 'resume/reagan_sagolsem_cv.pdf';
+export { RESUME_STORAGE_PATH } from '@/src/lib/storage';
 
 export interface OriginJourneyEntry {
   year: string;

@@ -281,19 +281,19 @@
   }
 }
 
-/* Mobile: continuous rotating marquee with percentage-based word slots */
-@media (max-width: 767px) {
-  .story-track,
-  .story-ribbon--settled .story-track {
-    animation: cv-ribbon-marquee 20s linear infinite !important;
-    transform: none !important;
+/* Phone & tablet: a faster marquee over the hero. Once the bar docks it stops
+   on a slot boundary exactly like desktop (useRibbonDock), so the legend
+   tiles RS | BUILDS ORIGIN STATS COMMS | CV instead of sliding under the
+   monogram and the CV slice. Slot widths come from --nav-cell (globals.css). */
+@media (max-width: 1023px) {
+  .story-ribbon:not(.story-ribbon--docked) .story-track {
+    animation: cv-ribbon-marquee 20s linear infinite;
   }
 
   .story-item {
-    width: var(--nav-cell, 25vw);
-    min-width: 25vw;
-    flex: 0 0 25vw;
-    padding: 0 1vw;
+    width: var(--nav-cell);
+    flex: 0 0 var(--nav-cell);
+    padding: 0;
   }
 
   .story-item__long {
@@ -379,7 +379,7 @@
   transition-delay: 120ms;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .story-ribbon__brand {
     font-size: 14px;
     letter-spacing: 2px;
@@ -429,9 +429,33 @@
 
 /* Phone: BUILDS ORIGIN STATS COMMS at the hero's 20px/5px tracking overruns a
    22vw slot — tighten both so each label sits inside its own. */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .story-item__short {
     font-size: 12px;
     letter-spacing: 1.5px;
+  }
+}
+
+/* Tablet (768–1023): same compact legend as phone, but the wider slots have
+   room for larger type. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .story-item__short {
+    font-size: 15px;
+    letter-spacing: 3px;
+  }
+
+  .story-ribbon__brand {
+    font-size: 17px;
+  }
+}
+
+/* Small desktop (1024–1599): the long hero labels are sized for a 1600px+
+   bar. Slots are 20.5vw, and "Where Connections Begin" is 333px at 18px/5px,
+   so scale type and tracking with the viewport to keep each label inside its
+   own slot instead of running into the next. */
+@media (min-width: 1024px) and (max-width: 1599px) {
+  .story-item__long {
+    font-size: min(18px, 1.2vw);
+    letter-spacing: min(5px, 0.15vw);
   }
 }

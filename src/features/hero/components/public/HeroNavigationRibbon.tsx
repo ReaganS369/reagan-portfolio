@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 
 import { storyMessages } from '../../constants';
 import { useRibbonDock } from '../../hooks/useRibbonDock';
+import { useIsPhone } from '../../hooks/useIsPhone';
 import { MarqueeTrack } from './MarqueeTrack';
 import '../../styles/story-ribbon.css';
 
@@ -16,13 +17,25 @@ interface HeroNavigationRibbonProps {
   animated?: boolean;
 }
 
+/** Phones: the screen is too narrow for the −1° rest tilt to clear the CV
+ *  ribbon beneath (tilted 7° the other way), so the gray ribbon covered the
+ *  "CV" mark. Tilting it further lifts its right end and uncovers it. */
+const REST_DEG = -1;
+const REST_DEG_PHONE = -4;
+
 export function HeroNavigationRibbon({
   animated = false,
 }: HeroNavigationRibbonProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   // Matches `top: 5px` in story-ribbon.css — the offset the ribbon sheds as
   // it flattens so the pinned bar sits flush with the viewport top.
-  const { rotate, y, docked, settled } = useRibbonDock(animated, -1, 5, trackRef);
+  const isPhone = useIsPhone();
+  const { rotate, y, docked, settled } = useRibbonDock(
+    animated,
+    isPhone ? REST_DEG_PHONE : REST_DEG,
+    5,
+    trackRef,
+  );
 
   return (
     <motion.div

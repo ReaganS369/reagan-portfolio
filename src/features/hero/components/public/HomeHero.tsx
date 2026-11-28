@@ -40,12 +40,23 @@ export default function HomeHero({
       <div className="hero-grid">
         <HeroContent roles={roles} socialLinks={socialLinks} />
         <div className="hero-right">
-          <div className="character-wrapper">
+          {/* Tablet / phone avatar (≤900px). Above that the fixed
+              ScrollAvatar takes over. Same casual|formal split as desktop. */}
+          <div className="character-wrapper" aria-hidden="true">
+            {profile?.formal_avatar && (
+              <img
+                src={profile.formal_avatar}
+                className="character character--formal"
+                alt=""
+                draggable={false}
+              />
+            )}
             {profile?.casual_avatar && (
               <img
                 src={profile.casual_avatar}
-                className="character"
-                alt="Casual avatar"
+                className={`character${profile?.formal_avatar ? ' character--casual' : ''}`}
+                alt=""
+                draggable={false}
               />
             )}
           </div>
