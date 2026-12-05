@@ -481,7 +481,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   // 535px art drawn up to 648px reads the same as the old 640px avatar, and
   // the smaller textures keep the masked seam layers cheap to composite.
   const hiRes = quality.hiDpi;
-  const blink = config.blink && quality.tier !== 'lite';
+  const blink = config.blink && quality.known && quality.tier !== 'lite';
 
   return (
     <motion.div

@@ -42,8 +42,8 @@ function CategoryBanner({
   const hero = getV2Asset(heroSlot);
   const loop = getV2Asset(loopSlot);
   const reduced = usePrefersReducedMotion();
-  const { tier } = useMediaQuality();
-  const loopSrc = loop ? loopSourceFor(tier, loop) : null;
+  const { tier, known } = useMediaQuality();
+  const loopSrc = loop && known ? loopSourceFor(tier, loop) : null;
   const ref = useRef<HTMLElement>(null);
 
   return (

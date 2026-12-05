@@ -188,8 +188,8 @@ function CardMedia({
   const [thumbIndex, setThumbIndex] = useState(0);
   const reduced = useReducedMotion();
   const reducedLoop = usePrefersReducedMotion();
-  const { tier } = useMediaQuality();
-  const loopSrc = loop ? loopSourceFor(tier, loop) : null;
+  const { tier, known } = useMediaQuality();
+  const loopSrc = loop && known ? loopSourceFor(tier, loop) : null;
 
   useEffect(() => {
     if (reduced || thumbnails.length <= 1 || showScreenshots) return;

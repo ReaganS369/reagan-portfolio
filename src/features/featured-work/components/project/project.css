@@ -29,14 +29,17 @@
   display: flex;
 }
 
-/* A full-bleed band behind the row: content scrolls under it cleanly and
-   fades out just below it. */
+/* A full-bleed band behind the row so content scrolls under it cleanly.
+   Drawn with a spread box-shadow clipped to the band's height: a shadow never
+   adds scroll width (a -100vmax inset did, on every project page). */
 .pj-index::before {
   content: '';
   position: absolute;
-  inset: -6px -100vmax -18px;
+  inset: -6px 0 -6px;
   z-index: -1;
-  background: linear-gradient(to bottom, var(--dark) 0 calc(100% - 18px), transparent);
+  background: var(--dark);
+  box-shadow: 0 0 0 100vmax var(--dark);
+  clip-path: inset(0 -100vmax);
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--dur-fast) ease;

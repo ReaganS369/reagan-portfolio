@@ -27,7 +27,7 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
   const quality = useMediaQuality();
   const casualLook = look ?? presetLook(config.split.casual)!;
   const formalLook = look ?? presetLook(config.split.formal)!;
-  const blink = config.blink && quality.tier !== 'lite';
+  const blink = config.blink && quality.known && quality.tier !== 'lite';
   // One clock for every copy of the character (this one and the fixed
   // desktop avatar); it runs only while the hero is on screen.
   const ownRef = useRef<HTMLElement | null>(null);

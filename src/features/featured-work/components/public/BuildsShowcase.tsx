@@ -867,7 +867,68 @@ function CompanyWork() {
    Page body
 ========================================================= */
 
+/* Back from a project returns to the exact spot in the list. The router's own
+   restoration lands short here (cards animate in and the list height settles
+   after mount), so the position is saved when a project link is followed and
+   put back on a back/forward return to the same URL (filter included). */
+const SCROLL_KEY = 'rs-builds-scroll';
+let poppedAt = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    poppedAt = Date.now();
+  });
+}
+
+function useBuildsScrollMemory() {
+  useEffect(() => {
+    const here = () => window.location.pathname + window.location.search;
+    let timer = 0;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null') as { url: string; y: number } | null;
+      if (saved && saved.url === here() && Date.now() - poppedAt < 4000) {
+        // A few passes while late content settles; stops if the visitor scrolls.
+        // The router may set its own position after mount, so this re-applies
+        // for ~1s — but stops the moment the visitor scrolls themselves.
+        let n = 0;
+        let user = false;
+        const stop = () => {
+          user = true;
+        };
+        window.addEventListener('wheel', stop, { once: true, passive: true });
+        window.addEventListener('touchstart', stop, { once: true, passive: true });
+        window.addEventListener('keydown', stop, { once: true });
+        const go = () => {
+          if (user) return;
+          if (Math.abs(window.scrollY - saved.y) > 2) window.scrollTo(0, saved.y);
+          if (++n < 9) timer = window.setTimeout(go, 120);
+        };
+        requestAnimationFrame(go);
+      }
+    } catch {
+      /* storage off */
+    }
+    const save = () => {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: here(), y: Math.round(window.scrollY) }));
+      } catch {
+        /* storage off */
+      }
+    };
+    const onClick = (e: globalThis.MouseEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('a[href^="/builds/"]')) save();
+    };
+    document.addEventListener('click', onClick, true);
+    window.addEventListener('pagehide', save);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('pagehide', save);
+    };
+  }, []);
+}
+
 export function BuildsShowcase() {
+  useBuildsScrollMemory();
   return (
     <div className="bp-wrap">
       <FeaturedShowcase />

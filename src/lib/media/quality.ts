@@ -25,6 +25,9 @@ export interface MediaQuality {
   dpr: number;
   /** true when 2× art should be fetched (high tier and dpr ≥ 1.5). */
   hiDpi: boolean;
+  /** false on the server and during hydration: optional media (blink layers,
+      loops, footage) waits for the real tier before it requests anything. */
+  known: boolean;
 }
 
 interface NetworkInformationLike {
@@ -58,7 +61,7 @@ export function detectTier(): MediaTier {
   return 'high';
 }
 
-const SERVER: MediaQuality = { tier: 'standard', dpr: 1, hiDpi: false };
+const SERVER: MediaQuality = { tier: 'standard', dpr: 1, hiDpi: false, known: false };
 let cached: MediaQuality = SERVER;
 let cachedKey = '';
 
@@ -68,7 +71,7 @@ function snapshot(): MediaQuality {
   const key = `${tier}|${dpr}`;
   if (key !== cachedKey) {
     cachedKey = key;
-    cached = { tier, dpr, hiDpi: tier === 'high' && dpr >= 1.5 };
+    cached = { tier, dpr, hiDpi: tier === 'high' && dpr >= 1.5, known: true };
   }
   return cached;
 }
