@@ -2,14 +2,12 @@
 
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { getProfile } from '@/src/features/profile/api/profile';
 import HomeHero from '@/src/features/hero/components/public/HomeHero';
 import { useMagneticSnap } from '@/src/features/hero/hooks/useMagneticSnap';
-import {
-  ScrollAvatar,
-  type AvatarProfile,
-} from '@/src/components/home/ScrollAvatar';
+import { ScrollAvatar } from '@/src/components/home/ScrollAvatar';
+import { setCharacterProfile } from '@/src/features/character/store';
 import { FeaturedWork } from '@/src/features/featured-work/components/public/FeaturedWork';
 import { AboutJourney } from '@/src/features/about/components/public/AboutJourney';
 import { BrainSkills } from '@/src/features/brain-skills/components/public/BrainSkills';
@@ -23,9 +21,6 @@ const SNAP_SECTIONS = ['.brain-section', '.testimonials-section'];
 
 export function HomePage() {
   const heroRef = useRef<HTMLElement | null>(null);
-  const [avatarProfile, setAvatarProfile] = useState<AvatarProfile | null>(
-    null,
-  );
 
   // Always start at the hero: stop the browser from restoring the previous
   // scroll position on reload — the scroll-driven avatar/section choreography
@@ -48,21 +43,19 @@ export function HomePage() {
   // Full-screen sections settle into place instead of resting half-way.
   useSectionSnap(SNAP_SECTIONS);
 
+  // An admin `character_config` on the profile row (if the column exists)
+  // overrides the hero character defaults in src/config/character.ts; the
+  // row's old avatar PNGs become the fallback if a kit file fails to load.
   useEffect(() => {
     getProfile()
-      .then((data) => {
-        if (data) setAvatarProfile(data as AvatarProfile);
-      })
+      .then((data) => setCharacterProfile(data as Parameters<typeof setCharacterProfile>[0]))
       .catch(console.error);
   }, []);
 
   return (
     <>
       {/* Fixed avatar: 50/50 split in hero → formal-only down to How I Think */}
-      <ScrollAvatar
-        heroRef={heroRef}
-        profile={avatarProfile}
-      />
+      <ScrollAvatar heroRef={heroRef} />
       {/* From How I Think to the footer the paper-cut character takes over */}
       <HomeCharacter />
 

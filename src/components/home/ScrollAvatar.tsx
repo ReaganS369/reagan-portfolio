@@ -2,34 +2,24 @@
 
 'use client';
 
-import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { RefObject, useState, useLayoutEffect, useEffect, useRef } from 'react';
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useMotionValue,
-  useSpring,
-  useReducedMotion,
-  cubicBezier,
-} from 'motion/react';
+import { motion, useScroll, useTransform, useMotionValue, useSpring, useReducedMotion, cubicBezier } from 'motion/react';
 import { characterHandoff } from '@/src/features/paper-character/stage';
+import { CHAR_RATIO, presetLook } from '@/src/config/character';
+import { optimizedSrc } from '@/src/lib/optimizedImage';
+import { CharacterArt } from '@/src/features/character/CharacterArt';
+import { useCharacterState } from '@/src/features/character/store';
+import { useMediaQuality } from '@/src/lib/media/quality';
 import './scroll-avatar.css';
-
-export interface AvatarProfile {
-  casual_avatar: string;
-  formal_avatar: string;
-}
 
 interface ScrollAvatarProps {
   heroRef: RefObject<HTMLElement | null>;
-  profile: AvatarProfile | null;
   /** Hidden while a cinematic hero video covers the avatar spot. */
   suppressed?: boolean;
 }
 
-/** natural image aspect: 855 × 2890 */
-const IMG_RATIO = 2890 / 855;
+/** natural image aspect: 535 × 1809 (the kit canvas; same as the old PNGs) */
+const IMG_RATIO = CHAR_RATIO;
 
 /** Portion of the character's height framed inside the 3D card — a tight
  *  head-and-chest portrait rather than the full standing body. */
@@ -38,6 +28,38 @@ const CARD_PORTRAIT_FRACTION = 0.34;
 /** Fraction of the (scaled) character height cropped ABOVE the card's top
  *  edge, so the top of the hair runs out of frame like a real portrait. */
 const CARD_TOP_CROP = 0.05;
+
+/* ----------------------------------------------------------------------------
+   The casual | formal seam
+   ----------------------------------------------------------------------------
+   Round 1 rebuilt two 36-point clip-path polygons every frame, which repainted
+   two 855 × 2890 images per frame. The seam is now two huge clipping boxes
+   (one per half) whose straight inner edge carries a wavy alpha mask. Moving
+   or tilting the seam only changes their `transform`; each half's art gets the
+   inverse transform so it stays still on screen. The wave flows by sliding
+   both boxes along their own edge (the mask tile repeats). All of it is
+   compositor work: no layout, no paint after the first frame.
+---------------------------------------------------------------------------- */
+
+const WAVE_TILE = 64; // px; the wave's centre line sits at 32
+const WAVE_PERIOD = 640; // px along the seam
+const WAVE_SPEED = 14; // px / s
+
+function waveX(y: number) {
+  const t = (y / WAVE_PERIOD) * Math.PI * 2;
+  return WAVE_TILE / 2 + 14 * Math.sin(t) + 6 * Math.sin(2 * t + 1);
+}
+
+function waveMask(side: 'left' | 'right') {
+  const pts: string[] = [];
+  for (let y = 0; y <= WAVE_PERIOD; y += 8) pts.push(`${waveX(y).toFixed(2)},${y}`);
+  const edge = side === 'left' ? `M0,0 L${pts.join(' L')} L0,${WAVE_PERIOD} Z` : `M${WAVE_TILE},0 L${pts.join(' L')} L${WAVE_TILE},${WAVE_PERIOD} Z`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${WAVE_TILE}' height='${WAVE_PERIOD}' viewBox='0 0 ${WAVE_TILE} ${WAVE_PERIOD}'><path d='${edge}' fill='black'/></svg>`;
+  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+}
+
+const MASK_LEFT = waveMask('left');
+const MASK_RIGHT = waveMask('right');
 
 /** document-space top/left ignoring motion transforms (offset chain) */
 function docTop(el: HTMLElement): number {
@@ -80,138 +102,29 @@ function mono(values: number[]): number[] {
   return out;
 }
 
-class Grad {
-  x: number;
-  y: number;
-  z: number;
+/** Scroll-linked values ease instead of stepping with each wheel notch. */
+const SCROLL_SPRING = { stiffness: 320, damping: 42, mass: 0.5, restDelta: 0.25 };
 
-  constructor(x: number, y: number, z: number) {
-    this.x = x;
-    this.y = y;
-    this.z = z;
-  }
+export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
+  const { scrollY: rawScrollY, scrollYProgress } = useScroll();
+  const prefersReducedMotion = useReducedMotion();
+  const springY = useSpring(rawScrollY, SCROLL_SPRING);
+  const scrollY = prefersReducedMotion ? rawScrollY : springY;
 
-  dot2(x: number, y: number): number {
-    return this.x * x + this.y * y;
-  }
-}
-
-class Noise {
-  grad3: Grad[];
-  p: number[];
-  perm: number[];
-  gradP: Grad[];
-
-  constructor(seed = 0) {
-    this.grad3 = [
-      new Grad(1, 1, 0),
-      new Grad(-1, 1, 0),
-      new Grad(1, -1, 0),
-      new Grad(-1, -1, 0),
-      new Grad(1, 0, 1),
-      new Grad(-1, 0, 1),
-      new Grad(1, 0, -1),
-      new Grad(-1, 0, -1),
-      new Grad(0, 1, 1),
-      new Grad(0, -1, 1),
-      new Grad(0, 1, -1),
-      new Grad(0, -1, -1),
-    ];
-    this.p = [
-      151, 160, 137, 91, 90, 15, 131, 13, 201, 95, 96, 53, 194, 233, 7, 225, 140, 36, 103, 30, 69, 142, 8, 99, 37, 240,
-      21, 10, 23, 190, 6, 148, 247, 120, 234, 75, 0, 26, 197, 62, 94, 252, 219, 203, 117, 35, 11, 32, 57, 177, 33, 88,
-      237, 149, 56, 87, 174, 20, 125, 136, 171, 168, 68, 175, 74, 165, 71, 134, 139, 48, 27, 166, 77, 146, 158, 231, 83,
-      111, 229, 122, 60, 211, 133, 230, 220, 105, 92, 41, 55, 46, 245, 40, 244, 102, 143, 54, 65, 25, 63, 161, 1, 216,
-      80, 73, 209, 76, 132, 187, 208, 89, 18, 169, 200, 196, 135, 130, 116, 188, 159, 86, 164, 100, 109, 198, 173, 186,
-      3, 64, 52, 217, 226, 250, 124, 123, 5, 202, 38, 147, 118, 126, 255, 82, 85, 212, 207, 206, 59, 227, 47, 16, 58,
-      17, 182, 189, 28, 42, 223, 183, 170, 213, 119, 248, 152, 2, 44, 154, 163, 70, 221, 153, 101, 155, 167, 43, 172, 9,
-      129, 22, 39, 253, 19, 98, 108, 110, 79, 113, 224, 232, 178, 185, 112, 104, 218, 246, 97, 228, 251, 34, 242, 193,
-      238, 210, 144, 12, 191, 179, 162, 241, 81, 51, 145, 235, 249, 14, 239, 107, 49, 192, 214, 31, 181, 199, 106, 157,
-      184, 84, 204, 176, 115, 121, 50, 45, 127, 4, 150, 254, 138, 236, 205, 93, 222, 114, 67, 29, 24, 72, 243, 141, 128,
-      195, 78, 66, 215, 61, 156, 180,
-    ];
-    this.perm = new Array(512);
-    this.gradP = new Array(512);
-    this.seed(seed);
-  }
-
-  seed(seed: number) {
-    if (seed > 0 && seed < 1) seed *= 65536;
-    seed = Math.floor(seed);
-    if (seed < 256) seed |= seed << 8;
-    for (let i = 0; i < 256; i++) {
-      const v = i & 1 ? this.p[i] ^ (seed & 255) : this.p[i] ^ ((seed >> 8) & 255);
-      this.perm[i] = this.perm[i + 256] = v;
-      this.gradP[i] = this.gradP[i + 256] = this.grad3[v % 12];
-    }
-  }
-
-  fade(t: number): number {
-    return t * t * t * (t * (t * 6 - 15) + 10);
-  }
-
-  lerp(a: number, b: number, t: number): number {
-    return (1 - t) * a + t * b;
-  }
-
-  perlin2(x: number, y: number): number {
-    const X = Math.floor(x) & 255;
-    const Y = Math.floor(y) & 255;
-    const xFrac = x - Math.floor(x);
-    const yFrac = y - Math.floor(y);
-
-    const n00 = this.gradP[X + this.perm[Y]].dot2(xFrac, yFrac);
-    const n01 = this.gradP[X + this.perm[Y + 1]].dot2(xFrac, yFrac - 1);
-    const n10 = this.gradP[X + 1 + this.perm[Y]].dot2(xFrac - 1, yFrac);
-    const n11 = this.gradP[X + 1 + this.perm[Y + 1]].dot2(xFrac - 1, yFrac - 1);
-
-    const u = this.fade(xFrac);
-    return this.lerp(this.lerp(n00, n10, u), this.lerp(n01, n11, u), this.fade(yFrac));
-  }
-}
-
-export function ScrollAvatar({
-  heroRef,
-  profile,
-  suppressed,
-}: ScrollAvatarProps) {
-  // Pixel scroll — every phase below is keyed in document pixels
-  const { scrollY, scrollYProgress } = useScroll();
+  const { look, config, fallback } = useCharacterState();
+  const quality = useMediaQuality();
 
   const [marks, setMarks] = useState<PageMarks | null>(null);
 
-  // Dynamic organic wave split refs
   const innerRef = useRef<HTMLDivElement>(null);
-  const casualImgRef = useRef<HTMLImageElement>(null);
-  const formalImgRef = useRef<HTMLImageElement>(null);
-  const noiseRef = useRef<Noise | null>(null);
-  const cursorOffsetsRef = useRef<{ vx: number; x: number }[]>(
-    Array.from({ length: 45 }, () => ({ vx: 0, x: 0 })),
-  );
-  const mouseRef = useRef<{
-    x: number;
-    y: number;
-    lx: number;
-    ly: number;
-    sx: number;
-    sy: number;
-    v: number;
-    vs: number;
-    a: number;
-    set: boolean;
-  }>({
-    x: -1000,
-    y: -1000,
-    lx: -1000,
-    ly: -1000,
-    sx: -1000,
-    sy: -1000,
-    v: 0,
-    vs: 0,
-    a: 0,
-    set: false,
-  });
-  const frameIdRef = useRef<number | null>(null);
+  const clipRef = useRef<HTMLDivElement>(null);
+  const clipArtRef = useRef<HTMLDivElement>(null);
+  const casualBoxRef = useRef<HTMLDivElement>(null);
+  const casualArtRef = useRef<HTMLDivElement>(null);
+  const formalBoxRef = useRef<HTMLDivElement>(null);
+  const formalArtRef = useRef<HTMLDivElement>(null);
+  /** inner box size in CSS px (before the scroll scale) */
+  const boxRef = useRef({ w: 855, h: 855 * IMG_RATIO });
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -227,6 +140,7 @@ export function ScrollAvatar({
       const container = Math.min(1600, vw * 0.92);
       const rootRight = (vw - container) / 2 - container * 0.0168;
       const rootCenterX = vw - rootRight - rootW / 2;
+      boxRef.current = { w: rootW, h: rootW * IMG_RATIO };
 
       const cardEl = document.querySelector<HTMLElement>('.bento-card--3d');
       const footerEl = document.querySelector<HTMLElement>('.home-footer');
@@ -265,34 +179,16 @@ export function ScrollAvatar({
   /* ---------------- hero: casual/formal cinematic split wipe ------------- */
 
   const SPLIT_REST_TILT = 0; // diagonal amount (%) already visible at rest
-  const SPLIT_TILT = 240; // total horizontal drift (%) to achieve ~35° diagonal tilt matching user diagram
+  const SPLIT_TILT = 240; // total horizontal drift (%) → a ~35° diagonal
   const SPLIT_PIVOT_FROM = 14; // pivot height (% from top) — neck / lower chin
   const SPLIT_PIVOT_TO = 8; // pivot eases upward as the scroll progresses
-  const split = useTransform(
-    scrollY,
-    [0, heroEnd * 0.55],
-    [50, -45],
-    {
-      clamp: true,
-      ease: cubicBezier(0.55, 0, 1, 0.45),
-    },
-  );
-  const splitTilt = useTransform(
-    scrollY,
-    [0, heroEnd * 0.22],
-    [SPLIT_REST_TILT, SPLIT_TILT],
-    { clamp: true },
-  );
-  const splitPivot = useTransform(
-    scrollY,
-    [0, heroEnd],
-    [SPLIT_PIVOT_FROM, SPLIT_PIVOT_TO],
-    { clamp: true },
-  );
-  const splitTop = useTransform(
-    [split, splitTilt, splitPivot] as const,
-    ([s, t, p]: number[]) => s + (t * p) / 100,
-  );
+  const split = useTransform(scrollY, [0, heroEnd * 0.55], [50, -45], {
+    clamp: true,
+    ease: cubicBezier(0.55, 0, 1, 0.45),
+  });
+  const splitTilt = useTransform(scrollY, [0, heroEnd * 0.22], [SPLIT_REST_TILT, SPLIT_TILT], { clamp: true });
+  const splitPivot = useTransform(scrollY, [0, heroEnd], [SPLIT_PIVOT_FROM, SPLIT_PIVOT_TO], { clamp: true });
+  const splitTop = useTransform([split, splitTilt, splitPivot] as const, ([s, t, p]: number[]) => s + (t * p) / 100);
   const splitBottom = useTransform(
     [split, splitTilt, splitPivot] as const,
     ([s, t, p]: number[]) => s - (t * (100 - p)) / 100,
@@ -345,7 +241,6 @@ export function ScrollAvatar({
   const avatarX = useTransform(scrollY, xIn, xOut, { clamp: true });
   const avatarScalePx = useTransform(scrollY, sIn, sOut, { clamp: true });
   const bottomClip = useTransform(scrollY, bIn, bOut, { clamp: true });
-  const bottomEdge = useTransform(bottomClip, (v: number) => 100 - v);
   const avatarScaleFallback = useTransform(scrollYProgress, [0, 0.85], [1.0, 0.5], {
     clamp: true,
   });
@@ -364,172 +259,103 @@ export function ScrollAvatar({
   // From How I Think down, the paper-cut character has the stage: HomeCharacter
   // raises this shared value from 0 to 1 as it takes over (and lowers it again
   // on the way back up), so the 3D image fades exactly as fast as he appears.
-  const avatarOpacity = useTransform(
-    [footerFade, characterHandoff] as const,
-    ([footer, handoff]: number[]) => footer * (1 - handoff),
-  );
+  const avatarOpacity = useTransform([footerFade, characterHandoff] as const, ([footer, handoff]: number[]) => footer * (1 - handoff));
 
   const heroFadeOpacity = useTransform(scrollY, [0, heroEnd], [1, 0], {
     clamp: true,
   });
 
-  // Dynamic organic wave split animation loop
+  /* ---------------- the seam: transforms only ---------------- */
   useEffect(() => {
-    if (!noiseRef.current) {
-      noiseRef.current = new Noise(Math.random());
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let raf = 0;
+    let flow = 0; // px travelled along the seam
+    let last = 0;
 
-    function updateMouse(clientX: number, clientY: number) {
-      const mouse = mouseRef.current;
-      const el = innerRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      mouse.x = clientX - rect.left;
-      mouse.y = clientY - rect.top;
-      if (!mouse.set) {
-        mouse.sx = mouse.x;
-        mouse.sy = mouse.y;
-        mouse.lx = mouse.x;
-        mouse.ly = mouse.y;
-        mouse.set = true;
-      }
-    }
-
-    function onMouseMove(e: MouseEvent) {
-      updateMouse(e.clientX, e.clientY);
-    }
-
-    function onTouchMove(e: TouchEvent) {
-      if (e.touches.length > 0) {
-        updateMouse(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }
-
-    function tick(time: number) {
-      const el = innerRef.current;
-      const casualImg = casualImgRef.current;
-      const formalImg = formalImgRef.current;
-      if (!el || !casualImg || !formalImg) {
-        frameIdRef.current = requestAnimationFrame(tick);
-        return;
-      }
-
-      const rect = el.getBoundingClientRect();
-      const width = rect.width || 855;
-      const height = rect.height || 2890;
-
-      const mouse = mouseRef.current;
-      if (mouse.set) {
-        mouse.sx += (mouse.x - mouse.sx) * 0.1;
-        mouse.sy += (mouse.y - mouse.sy) * 0.1;
-        const dx = mouse.x - mouse.lx;
-        const dy = mouse.y - mouse.ly;
-        const d = Math.hypot(dx, dy);
-        mouse.v = d;
-        mouse.vs += (d - mouse.vs) * 0.1;
-        mouse.vs = Math.min(100, mouse.vs);
-        mouse.lx = mouse.x;
-        mouse.ly = mouse.y;
-        mouse.a = Math.atan2(dy, dx);
-      }
-
-      const currentSplitTop = splitTop.get();
-      const currentSplitBottom = splitBottom.get();
-      const currentBottomEdge = bottomEdge.get();
-      const edgeFactor = Math.min(100, Math.max(0, currentBottomEdge));
-
-      // If casual is fully wiped out to the left, casual is hidden and formal takes full width
-      if (currentSplitTop <= 0 && currentSplitBottom <= 0) {
-        casualImg.style.clipPath = 'polygon(0% 0%, 0% 0%, 0% 0%, 0% 0%)';
-        formalImg.style.clipPath = `polygon(0% 0%, 100% 0%, 100% ${edgeFactor.toFixed(2)}%, 0% ${edgeFactor.toFixed(2)}%)`;
-        frameIdRef.current = requestAnimationFrame(tick);
-        return;
-      }
-
-      const numPoints = 35;
-      const t = time * 0.001;
-      const noise = noiseRef.current;
-      const cursorOffsets = cursorOffsetsRef.current;
-
-      const pts: { x: number; y: number }[] = [];
-
-      for (let i = 0; i <= numPoints; i++) {
-        const normY = i / numPoints;
-        const yPct = normY * edgeFactor;
-        const pixelY = (yPct / 100) * height;
-
-        const baseSplitPct =
-          currentSplitTop + (currentSplitBottom - currentSplitTop) * normY;
-
-        let wavePx = 0;
-        if (noise) {
-          const n1 = noise.perlin2(pixelY * 0.0018 + t * 0.01 * 15, 0);
-          const n2 = noise.perlin2(pixelY * 0.0042 - t * 0.01 * 8, 24.7) * 0.35;
-          wavePx = (n1 + n2) * 32; // wave amplitude in px
+    const apply = () => {
+      const { w: W, h: H } = boxRef.current;
+      const L = Math.ceil(Math.max(W, H) * 1.25);
+      const ax = (splitTop.get() / 100) * W;
+      const bx = (splitBottom.get() / 100) * W;
+      const phi = Math.atan2(ax - bx, H); // lean of the seam from vertical
+      const deg = (phi * 180) / Math.PI;
+      const tau = flow % WAVE_PERIOD;
+      const box = `translate(${ax.toFixed(2)}px, 0px) rotate(${deg.toFixed(4)}deg) translate(0px, ${tau.toFixed(2)}px)`;
+      const art = `translate(0px, ${(-tau).toFixed(2)}px) rotate(${(-deg).toFixed(4)}deg) translate(${(-ax).toFixed(2)}px, 0px)`;
+      const cb = casualBoxRef.current;
+      const ca = casualArtRef.current;
+      const fb = formalBoxRef.current;
+      const fa = formalArtRef.current;
+      if (cb && ca && fb && fa) {
+        for (const el of [cb, fb]) {
+          el.style.setProperty('--L', `${L}px`);
+          el.style.transform = box;
         }
-
-        const cursor = cursorOffsets[i] || { vx: 0, x: 0 };
-        if (mouse.set) {
-          const pointPixelX = (baseSplitPct / 100) * width + wavePx + cursor.x;
-          const dx = pointPixelX - mouse.sx;
-          const dy = pixelY - mouse.sy;
-          const dist = Math.hypot(dx, dy);
-          const radius = Math.max(160, mouse.vs * 1.8);
-          if (dist < radius && dist > 0) {
-            const s = 1 - dist / radius;
-            const force = s * s;
-            const pushDir = dx >= 0 ? 1 : -1;
-            const velInfluence = Math.cos(mouse.a) * mouse.vs * 0.35;
-            const pushX = (pushDir * 22 + velInfluence) * force;
-            cursor.vx += pushX * 0.05;
-          }
-        }
-
-        cursor.vx += (0 - cursor.x) * 0.01;
-        cursor.vx *= 0.9;
-        cursor.x += cursor.vx * 1.5;
-        cursor.x = Math.min(100, Math.max(-100, cursor.x));
-        cursorOffsets[i] = cursor;
-
-        const wavePct = ((wavePx + cursor.x) / width) * 100;
-        const totalXPct = Math.max(0, Math.min(100, baseSplitPct + wavePct));
-        pts.push({ x: totalXPct, y: yPct });
+        ca.style.transform = art;
+        fa.style.transform = art;
       }
-
-      // Build Casual polygon (Left side: 0% to wave boundary)
-      let casualPoly = `polygon(0% 0%`;
-      for (let i = 0; i < pts.length; i++) {
-        casualPoly += `, ${pts[i].x.toFixed(2)}% ${pts[i].y.toFixed(2)}%`;
-      }
-      casualPoly += `, 0% ${edgeFactor.toFixed(2)}%)`;
-      casualImg.style.clipPath = casualPoly;
-
-      // Build Formal polygon (Right side: wave boundary to 100%)
-      let formalPoly = `polygon(${pts[0].x.toFixed(2)}% 0%, 100% 0%, 100% ${edgeFactor.toFixed(2)}%`;
-      for (let i = pts.length - 1; i >= 0; i--) {
-        formalPoly += `, ${pts[i].x.toFixed(2)}% ${pts[i].y.toFixed(2)}%`;
-      }
-      formalPoly += `)`;
-      formalImg.style.clipPath = formalPoly;
-
-      frameIdRef.current = requestAnimationFrame(tick);
-    }
-
-    frameIdRef.current = requestAnimationFrame(tick);
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('touchmove', onTouchMove, { passive: true });
-
-    return () => {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('touchmove', onTouchMove);
-      if (frameIdRef.current !== null) {
-        cancelAnimationFrame(frameIdRef.current);
+      // Card phase: hide the bottom of the character (the window shows the bust).
+      const clip = clipRef.current;
+      const clipArt = clipArtRef.current;
+      if (clip && clipArt) {
+        const b = (bottomClip.get() / 100) * H;
+        clip.style.transform = b ? `translateY(${(-b).toFixed(2)}px)` : '';
+        clipArt.style.transform = b ? `translateY(${b.toFixed(2)}px)` : '';
       }
     };
-  }, [splitTop, splitBottom, bottomEdge]);
+
+    // The wave flows only while the seam can be seen.
+    const seamVisible = () => splitTop.get() > -2 || splitBottom.get() > -2;
+    const loop = (t: number) => {
+      raf = 0;
+      if (last) flow += ((t - last) / 1000) * WAVE_SPEED;
+      last = t;
+      apply();
+      if (!document.hidden && seamVisible() && window.scrollY < heroEnd) raf = requestAnimationFrame(loop);
+      else last = 0;
+    };
+    const kick = () => {
+      if (reduced) {
+        apply();
+        return;
+      }
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    apply();
+    kick();
+    const unsubs = [splitTop.on('change', kick), splitBottom.on('change', kick), bottomClip.on('change', apply)];
+    document.addEventListener('visibilitychange', kick);
+    window.addEventListener('resize', apply);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      unsubs.forEach((u) => u());
+      document.removeEventListener('visibilitychange', kick);
+      window.removeEventListener('resize', apply);
+    };
+  }, [splitTop, splitBottom, bottomClip, heroEnd, marks]);
+
+  // will-change only while something moves: scrolling, or the hero wave.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let idle = 0;
+    const onScroll = () => {
+      rootRef.current?.classList.add('is-moving');
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        // The hero's wave keeps the halves animated while the hero is in view.
+        if (window.scrollY > heroEnd) rootRef.current?.classList.remove('is-moving');
+      }, 400);
+    };
+    if (window.scrollY <= heroEnd) rootRef.current?.classList.add('is-moving');
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(idle);
+    };
+  }, [heroEnd]);
 
   // Subtle 3D-like bust tilt & parallax when the mouse hovers inside the 3D card
-  const prefersReducedMotion = useReducedMotion();
   const targetTiltX = useMotionValue(0);
   const targetTiltY = useMotionValue(0);
   const targetPanX = useMotionValue(0);
@@ -565,11 +391,7 @@ export function ScrollAvatar({
         return;
       }
       const rect = cardEl.getBoundingClientRect();
-      const inside =
-        clientX >= rect.left &&
-        clientX <= rect.right &&
-        clientY >= rect.top &&
-        clientY <= rect.bottom;
+      const inside = clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
 
       if (!inside || rect.width === 0 || rect.height === 0) {
         reset();
@@ -579,8 +401,6 @@ export function ScrollAvatar({
       const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
       const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
 
-      // Keep angles and shift subtle so the 2D portrait feels volumetric without exposing flatness;
-      // vertical movement stays minimal (~75-80% less than horizontal)
       targetTiltY.set(nx * 4.5);
       targetTiltX.set(-ny * 1);
       targetPanX.set(nx * 5);
@@ -618,18 +438,25 @@ export function ScrollAvatar({
     };
   }, [prefersReducedMotion, targetTiltX, targetTiltY, targetPanX, targetPanY, targetHoverScale]);
 
-  if (!profile) return null;
+  // One look for both halves once the visitor picks an outfit; the default
+  // split otherwise (presets from config, admin-overridable).
+  const casualLook = look ?? presetLook(config.split.casual);
+  const formalLook = look ?? presetLook(config.split.formal);
+  if (!casualLook || !formalLook) return null;
+
+  // 2× on dense screens, and wherever the 535px 1× art would be upscaled
+  // (the avatar is drawn up to 855px wide).
+  const wide = (marks?.rootW ?? 0) > 600;
+  const hiRes = quality.tier !== 'lite' && (quality.hiDpi || (quality.tier === 'high' && wide));
+  const blink = config.blink && quality.tier !== 'lite';
 
   return (
     <motion.div
+      ref={rootRef}
       className={`scroll-avatar-root${suppressed ? ' scroll-avatar-root--suppressed' : ''}`}
       style={{ opacity: avatarOpacity }}
     >
-      <motion.div
-        ref={innerRef}
-        className="scroll-avatar-inner"
-        style={{ x: avatarX, y: avatarY, scale: avatarScale }}
-      >
+      <motion.div ref={innerRef} className="scroll-avatar-inner" style={{ x: avatarX, y: avatarY, scale: avatarScale }}>
         <motion.div
           className="scroll-avatar-tilt"
           style={{
@@ -641,33 +468,31 @@ export function ScrollAvatar({
             transformPerspective: 950,
           }}
         >
-          {/* Formal (Right half) — clipped to the right of the wave seam */}
-          <motion.img
-            ref={formalImgRef}
-            src={optimizedSrc(profile.formal_avatar)}
-            className="scroll-avatar-img"
-            alt=""
-            style={{ clipPath: 'polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)' }}
-            draggable={false}
-          />
-          {/* Casual (Left half) — clipped to the left of the wave seam */}
-          <motion.img
-            ref={casualImgRef}
-            src={optimizedSrc(profile.casual_avatar)}
-            className="scroll-avatar-img"
-            alt=""
-            style={{ clipPath: 'polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)' }}
-            draggable={false}
-          />
+          <div className="sa-clip" ref={clipRef}>
+            <div className="sa-clip__art" ref={clipArtRef}>
+              {/* Formal (right of the seam) */}
+              <div className="sa-half sa-half--formal" ref={formalBoxRef}>
+                <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_RIGHT }}>
+                  <div className="sa-half__art" ref={formalArtRef}>
+                    <CharacterArt look={formalLook} hiRes={hiRes} blink={blink} priority fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)} />
+                  </div>
+                </div>
+              </div>
+              {/* Casual (left of the seam) */}
+              <div className="sa-half sa-half--casual" ref={casualBoxRef}>
+                <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_LEFT }}>
+                  <div className="sa-half__art" ref={casualArtRef}>
+                    <CharacterArt look={casualLook} hiRes={hiRes} blink={blink} priority fallbackSrc={look ? null : optimizedSrc(fallback.casual ?? '', 1080)} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </motion.div>
 
       {/* Hero-only top-down fade, black 50% → 0 opacity */}
-      <motion.div
-        className="scroll-avatar-hero-fade"
-        style={{ opacity: heroFadeOpacity }}
-        aria-hidden="true"
-      />
+      <motion.div className="scroll-avatar-hero-fade" style={{ opacity: heroFadeOpacity }} aria-hidden="true" />
     </motion.div>
   );
 }

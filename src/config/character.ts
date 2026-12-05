@@ -1,0 +1,277 @@
+/** @format */
+
+/**
+ * The hero character — single source of truth.
+ *
+ * Art: the Round 5 modular kit, public/v2-assets/character/kit/index.json
+ * (one registered neutral base + exclusive layer groups, 535 × 1809 at 1×,
+ * 1070 × 3618 at 2×, origin 0,0 — the same canvas and registration as the old
+ * Supabase avatar PNGs, so every position the site computes still lines up).
+ *
+ * - Default hero: a split — casual half = preset `casual-signature`, formal
+ *   half = preset `formal-suit-tie`.
+ * - The wardrobe picker (src/features/character) offers outfits, facial hair
+ *   and eyewear (round sunglasses = "Cool mode").
+ * - Hidden on purpose: the `smart-casual` preset and the tucked Oxford
+ *   (`top-dress-shirt`) — its tuck shows a visible seam at the waistband with
+ *   chinos and with suit trousers alike.
+ *
+ * Admin override: if the Supabase `profile` row has a `character_config`
+ * JSON column, `resolveCharacterConfig` merges it over these defaults. Shape:
+ *
+ *   {
+ *     "split": { "casual": "<preset id>", "formal": "<preset id>" },
+ *     "wardrobe": true,          // show the "Change outfit" control
+ *     "blink": true              // idle blink on the hero
+ *   }
+ *
+ * Unknown or hidden preset ids are ignored (the default stays).
+ */
+import kit from '@/public/v2-assets/character/kit/index.json';
+
+export const KIT_DIR = '/v2-assets/character/kit/';
+export const KIT_VERSION = (kit as { version?: number }).version ?? 1;
+
+/** Canvas at 1× (the 2× files are exactly double). */
+export const CHAR_W = 535;
+export const CHAR_H = 1809;
+export const CHAR_RATIO = CHAR_H / CHAR_W;
+
+/** The closed-eye content sits in this rectangle, from the canvas top-left
+    (BLINK.md / KIT.md). The kit ships it as a full-canvas transparent layer,
+    so it stacks without offsets; the rect is kept for QA crops. */
+export const BLINK_RECT = {
+  x1: { x: 186, y: 239, w: 159, h: 55 },
+  x2: { x: 372, y: 478, w: 318, h: 110 },
+} as const;
+
+export const BLINK_TIMING = {
+  /** random gap between blinks, ms */
+  minGap: 3500,
+  maxGap: 7000,
+  /** chance that a blink is followed by a quick second one */
+  doubleChance: 0.18,
+  doubleGap: 140,
+  fadeIn: 28,
+  hold: 60,
+  fadeOut: 30,
+} as const;
+
+type KitFiles = { png: string; '1x': string; '2x': string; lqip?: string };
+interface KitLayer {
+  id: string;
+  files: KitFiles;
+  group: string;
+  zIndex: number;
+  label: string;
+}
+interface KitPreset {
+  id: string;
+  label: string;
+  files: KitFiles;
+  layers: string[];
+}
+
+const LAYERS = (kit as { layers: KitLayer[] }).layers;
+const PRESETS = (kit as { presets: KitPreset[] }).presets;
+const LAYER_BY_ID = new Map(LAYERS.map((l) => [l.id, l]));
+
+export const HIDDEN_PRESETS = ['smart-casual'] as const;
+export const HIDDEN_LAYERS = ['top-dress-shirt'] as const;
+
+export type Resolution = '1x' | '2x';
+
+export function kitUrl(file: string): string {
+  return `${KIT_DIR}${file}?v=${KIT_VERSION}`;
+}
+
+export function layerUrl(id: string, res: Resolution): string | null {
+  const l = LAYER_BY_ID.get(id);
+  return l ? kitUrl(l.files[res]) : null;
+}
+
+export function layerZ(id: string): number {
+  return LAYER_BY_ID.get(id)?.zIndex ?? 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Looks                                                               */
+/* ------------------------------------------------------------------ */
+
+/** One full character: a layer id per group. */
+export interface Look {
+  top: string;
+  bottom: string;
+  shoes: string;
+  hair: string;
+  mustache: string;
+  beard: string;
+  eyewear: string;
+}
+
+export const LOOK_KEYS: (keyof Look)[] = ['top', 'bottom', 'shoes', 'hair', 'mustache', 'beard', 'eyewear'];
+
+function lookFromLayers(ids: string[]): Look {
+  const pick = (group: string, fallback: string) =>
+    ids.find((id) => LAYER_BY_ID.get(id)?.group === group) ?? fallback;
+  return {
+    top: pick('top', 'top-hawaiian'),
+    bottom: pick('bottom', 'bottom-shorts'),
+    shoes: pick('shoes', 'shoes-sandals'),
+    hair: pick('hair', 'hair-current'),
+    mustache: pick('mustache', 'mustache-medium'),
+    beard: pick('beard', 'beard-goatee'),
+    eyewear: pick('eyewear', 'eyewear-round-clear'),
+  };
+}
+
+export function isVisiblePreset(id: string): boolean {
+  return PRESETS.some((p) => p.id === id) && !(HIDDEN_PRESETS as readonly string[]).includes(id);
+}
+
+export function presetLook(id: string): Look | null {
+  const p = PRESETS.find((x) => x.id === id);
+  return p ? lookFromLayers(p.layers) : null;
+}
+
+export function sameLook(a: Look, b: Look): boolean {
+  return LOOK_KEYS.every((k) => a[k] === b[k]);
+}
+
+/** The visible preset whose flattened file is exactly this look, if any. */
+export function presetFor(look: Look): string | null {
+  for (const p of PRESETS) {
+    if ((HIDDEN_PRESETS as readonly string[]).includes(p.id)) continue;
+    if (sameLook(lookFromLayers(p.layers), look)) return p.id;
+  }
+  return null;
+}
+
+/** Image files for a preset at a resolution (+ its 27 × 90 placeholder). */
+export function presetFiles(id: string, res: Resolution): { src: string; lqip: string | null } | null {
+  const p = PRESETS.find((x) => x.id === id);
+  if (!p) return null;
+  return { src: kitUrl(p.files[res]), lqip: p.files.lqip ? kitUrl(p.files.lqip) : null };
+}
+
+/** Bottom-to-top layer ids for a look (z order from index.json). */
+export function layersFor(look: Look): string[] {
+  return ['base', look.shoes, look.bottom, look.top, look.hair, look.mustache, look.beard, look.eyewear]
+    .filter((id) => LAYER_BY_ID.has(id))
+    .sort((a, b) => layerZ(a) - layerZ(b));
+}
+
+export function isValidLook(x: unknown): x is Look {
+  if (!x || typeof x !== 'object') return false;
+  const o = x as Record<string, unknown>;
+  return LOOK_KEYS.every((k) => {
+    const id = o[k];
+    if (typeof id !== 'string') return false;
+    const l = LAYER_BY_ID.get(id);
+    return !!l && l.group === k && !(HIDDEN_LAYERS as readonly string[]).includes(id);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Picker options                                                      */
+/* ------------------------------------------------------------------ */
+
+export interface OutfitOption {
+  id: string;
+  label: string;
+  top: string;
+  bottom: string;
+  shoes: string;
+  /** The preset whose flattened file shows this outfit with the default face. */
+  preset?: string;
+}
+
+/** Each top comes with the bottoms and shoes it was fitted for (KIT.md). */
+export const OUTFITS: OutfitOption[] = [
+  { id: 'hawaiian', label: 'Hawaiian', top: 'top-hawaiian', bottom: 'bottom-shorts', shoes: 'shoes-sandals', preset: 'casual-signature' },
+  { id: 'suit-tie', label: 'Suit & tie', top: 'top-suit-tie', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-tie' },
+  { id: 'suit-open', label: 'Open collar', top: 'top-suit-open', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-open' },
+  { id: 'leather', label: 'Leather', top: 'top-leather-jacket', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
+  { id: 'turtleneck', label: 'Turtleneck', top: 'top-turtleneck-blazer', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
+  { id: 'blazer', label: 'Blazer', top: 'top-blazer', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
+  { id: 'hoodie', label: 'Hoodie', top: 'top-hoodie', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
+  { id: 'studio-tee', label: 'Studio tee', top: 'top-studio-tee', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
+];
+
+export interface ChoiceOption {
+  id: string;
+  label: string;
+}
+
+export const MUSTACHES: ChoiceOption[] = [
+  { id: 'mustache-medium', label: 'Medium' },
+  { id: 'mustache-current', label: 'Original' },
+  { id: 'mustache-short', label: 'Short' },
+  { id: 'mustache-none', label: 'None' },
+];
+
+export const BEARDS: ChoiceOption[] = [
+  { id: 'beard-goatee', label: 'Goatee' },
+  { id: 'beard-stubble', label: 'Stubble' },
+  { id: 'beard-none', label: 'None' },
+];
+
+export const EYEWEAR: ChoiceOption[] = [
+  { id: 'eyewear-round-clear', label: 'Glasses' },
+  { id: 'eyewear-round-sun', label: 'Cool mode' },
+  { id: 'eyewear-none', label: 'None' },
+];
+
+/** On the lite tier only flattened presets are offered (no layer stack). */
+export const LITE_PRESETS: ChoiceOption[] = [
+  { id: 'casual-signature', label: 'Hawaiian' },
+  { id: 'formal-suit-tie', label: 'Suit & tie' },
+  { id: 'formal-suit-open', label: 'Open collar' },
+  { id: 'cool', label: 'Cool mode' },
+  { id: 'creative-director', label: 'Turtleneck' },
+  { id: 'casual-original', label: 'Original curl' },
+];
+
+/** Bust thumbnails generated by scripts/build-character-thumbs.mjs. */
+export function outfitThumb(outfitId: string): string {
+  return `/v2-assets/_opt/character/outfit-${outfitId}.webp?v=${KIT_VERSION}`;
+}
+
+export function presetThumb(presetId: string): string {
+  return `/v2-assets/_opt/character/preset-${presetId}.webp?v=${KIT_VERSION}`;
+}
+
+export function outfitOf(look: Look): OutfitOption | undefined {
+  return OUTFITS.find((o) => o.top === look.top);
+}
+
+/* ------------------------------------------------------------------ */
+/* Defaults + admin override                                           */
+/* ------------------------------------------------------------------ */
+
+export interface CharacterConfig {
+  split: { casual: string; formal: string };
+  wardrobe: boolean;
+  blink: boolean;
+}
+
+export const DEFAULT_CHARACTER: CharacterConfig = {
+  split: { casual: 'casual-signature', formal: 'formal-suit-tie' },
+  wardrobe: true,
+  blink: true,
+};
+
+/** Merge an admin `character_config` (any JSON) over the defaults. */
+export function resolveCharacterConfig(raw: unknown): CharacterConfig {
+  const out: CharacterConfig = { ...DEFAULT_CHARACTER, split: { ...DEFAULT_CHARACTER.split } };
+  if (!raw || typeof raw !== 'object') return out;
+  const o = raw as Record<string, unknown>;
+  const split = o.split as Record<string, unknown> | undefined;
+  if (split && typeof split === 'object') {
+    if (typeof split.casual === 'string' && isVisiblePreset(split.casual)) out.split.casual = split.casual;
+    if (typeof split.formal === 'string' && isVisiblePreset(split.formal)) out.split.formal = split.formal;
+  }
+  if (typeof o.wardrobe === 'boolean') out.wardrobe = o.wardrobe;
+  if (typeof o.blink === 'boolean') out.blink = o.blink;
+  return out;
+}

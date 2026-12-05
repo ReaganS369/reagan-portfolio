@@ -4,7 +4,8 @@
    Scroll Avatar — Unified fixed avatar
    Spans full page: starts 50/50 split in hero,
    transitions to formal-only in all other sections.
-   Natural image size: 855 × 2890
+   Art: the Round 5 kit, 535 × 1809 (1×) / 1070 × 3618 (2×) —
+   the same aspect as the old 855 × 2890 avatar, so the maths holds.
 =================================================== */
 
 .scroll-avatar-root {
@@ -12,14 +13,15 @@
   top: 0;
   /* Align right edge with hero character-wrapper */
   right: calc((100vw - min(1600px, 92vw)) / 2 - min(1600px, 92vw) * 0.0168);
-  width: clamp(320px, 45vw, 855px);
+  --sa-w: clamp(320px, 45vw, 855px);
+  width: var(--sa-w);
   height: 100dvh;
   z-index: 5;
   pointer-events: none;
   /* The avatar image is ~3.4× taller than it is wide, so most of it sits
      below the viewport. Clipping vertically to this (viewport-tall) box keeps
-     the per-frame clip-path seam from repainting off-screen pixels; x stays
-     visible because the avatar slides sideways when it docks into sections. */
+     the seam layers to on-screen tiles; x stays visible because the avatar
+     slides sideways when it docks into sections. */
   overflow-x: visible;
   overflow-y: clip;
 }
@@ -30,7 +32,7 @@
   left: 0;
   width: 100%;
   /* Full natural height of image scaled to current width */
-  height: calc(clamp(320px, 45vw, 855px) * 2890 / 855);
+  height: calc(var(--sa-w) * 1809 / 535);
   transform-origin: top center;
 }
 
@@ -38,18 +40,85 @@
   position: absolute;
   inset: 0;
   transform-origin: 50% 20%;
+}
+
+/* will-change only while something moves (ScrollAvatar toggles .is-moving) */
+.scroll-avatar-root.is-moving .scroll-avatar-inner,
+.scroll-avatar-root.is-moving .sa-half,
+.scroll-avatar-root.is-moving .sa-half__art {
   will-change: transform;
 }
 
-.scroll-avatar-img {
+/* ---------- the casual | formal seam (see ScrollAvatar.tsx) ----------
+   Each half is a huge box whose inner edge (x = 0 of the avatar box, at the
+   wave's centre line) carries a wavy mask. JS writes only `transform` on the
+   boxes and the inverse on the art. --L (box reach) is set from JS. */
+.sa-clip,
+.sa-clip__art {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: top center;
-  user-select: none;
-  pointer-events: none;
+}
+
+.sa-clip {
+  overflow: hidden;
+}
+
+.sa-half {
+  --L: 4000px;
+  position: absolute;
+  top: calc(-1 * var(--L));
+  width: calc(var(--L) + 32px);
+  height: calc(2 * var(--L));
+}
+
+.sa-half--casual {
+  left: calc(-1 * var(--L));
+  transform-origin: var(--L) var(--L);
+}
+
+.sa-half--formal {
+  /* The formal half (drawn first, under the casual one) reaches 2px past the
+     seam so the two anti-aliased mask edges never leave a hairline gap. */
+  left: -34px;
+  transform-origin: 34px var(--L);
+}
+
+.sa-half__mask {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(#000, #000), var(--wave);
+  mask-image: linear-gradient(#000, #000), var(--wave);
+  -webkit-mask-repeat: no-repeat, repeat-y;
+  mask-repeat: no-repeat, repeat-y;
+  -webkit-mask-size: calc(100% - 64px) 100%, 64px 640px;
+  mask-size: calc(100% - 64px) 100%, 64px 640px;
+}
+
+.sa-half--casual .sa-half__mask {
+  -webkit-mask-position: 0 0, 100% 0;
+  mask-position: 0 0, 100% 0;
+}
+
+.sa-half--formal .sa-half__mask {
+  -webkit-mask-position: 100% 0, 0 0;
+  mask-position: 100% 0, 0 0;
+}
+
+.sa-half__art {
+  position: absolute;
+  top: var(--L);
+  width: var(--sa-w);
+  height: calc(var(--sa-w) * 1809 / 535);
+  transform-origin: 0 0;
+  --ch-fit: contain;
+}
+
+.sa-half--casual .sa-half__art {
+  left: var(--L);
+}
+
+.sa-half--formal .sa-half__art {
+  left: 34px;
 }
 
 /* Hero-only vignette over the split casual/formal avatar — a soft bottom-
