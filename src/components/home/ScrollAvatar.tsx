@@ -3,7 +3,15 @@
 'use client';
 
 import { RefObject, useState, useLayoutEffect, useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform, useMotionValue, useSpring, useReducedMotion, cubicBezier } from 'motion/react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+  cubicBezier,
+} from 'motion/react';
 import { characterHandoff } from '@/src/features/paper-character/stage';
 import { CHAR_RATIO, presetLook } from '@/src/config/character';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
@@ -53,7 +61,10 @@ function waveX(y: number) {
 function waveMask(side: 'left' | 'right') {
   const pts: string[] = [];
   for (let y = 0; y <= WAVE_PERIOD; y += 8) pts.push(`${waveX(y).toFixed(2)},${y}`);
-  const edge = side === 'left' ? `M0,0 L${pts.join(' L')} L0,${WAVE_PERIOD} Z` : `M${WAVE_TILE},0 L${pts.join(' L')} L${WAVE_TILE},${WAVE_PERIOD} Z`;
+  const edge =
+    side === 'left'
+      ? `M0,0 L${pts.join(' L')} L0,${WAVE_PERIOD} Z`
+      : `M${WAVE_TILE},0 L${pts.join(' L')} L${WAVE_TILE},${WAVE_PERIOD} Z`;
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${WAVE_TILE}' height='${WAVE_PERIOD}' viewBox='0 0 ${WAVE_TILE} ${WAVE_PERIOD}'><path d='${edge}' fill='black'/></svg>`;
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 }
@@ -103,7 +114,12 @@ function mono(values: number[]): number[] {
 }
 
 /** Scroll-linked values ease instead of stepping with each wheel notch. */
-const SCROLL_SPRING = { stiffness: 320, damping: 42, mass: 0.5, restDelta: 0.25 };
+const SCROLL_SPRING = {
+  stiffness: 320,
+  damping: 42,
+  mass: 0.5,
+  restDelta: 0.25,
+};
 
 export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const { scrollY: rawScrollY, scrollYProgress } = useScroll();
@@ -253,13 +269,18 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     fadeStart !== null ? [1, 0] : [1, 1],
     { clamp: true },
   );
-  const fadeFallback = useTransform(scrollYProgress, [0.88, 0.95], [1, 0], { clamp: true });
+  const fadeFallback = useTransform(scrollYProgress, [0.88, 0.95], [1, 0], {
+    clamp: true,
+  });
   const footerFade = fadeStart !== null ? fadePx : fadeFallback;
 
   // From How I Think down, the paper-cut character has the stage: HomeCharacter
   // raises this shared value from 0 to 1 as it takes over (and lowers it again
   // on the way back up), so the 3D image fades exactly as fast as he appears.
-  const avatarOpacity = useTransform([footerFade, characterHandoff] as const, ([footer, handoff]: number[]) => footer * (1 - handoff));
+  const avatarOpacity = useTransform(
+    [footerFade, characterHandoff] as const,
+    ([footer, handoff]: number[]) => footer * (1 - handoff),
+  );
 
   const heroFadeOpacity = useTransform(scrollY, [0, heroEnd], [1, 0], {
     clamp: true,
@@ -271,6 +292,10 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     let raf = 0;
     let flow = 0; // px travelled along the seam
     let last = 0;
+    // Skip writes that wouldn't change anything (each write restyles).
+    let lastL = '';
+    let lastBox = '';
+    let lastClip = '';
 
     const apply = () => {
       const { w: W, h: H } = boxRef.current;
@@ -286,11 +311,15 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
       const ca = casualArtRef.current;
       const fb = formalBoxRef.current;
       const fa = formalArtRef.current;
-      if (cb && ca && fb && fa) {
-        for (const el of [cb, fb]) {
-          el.style.setProperty('--L', `${L}px`);
-          el.style.transform = box;
+      if (cb && ca && fb && fa && box !== lastBox) {
+        if (`${L}` !== lastL) {
+          lastL = `${L}`;
+          cb.style.setProperty('--L', `${L}px`);
+          fb.style.setProperty('--L', `${L}px`);
         }
+        lastBox = box;
+        cb.style.transform = box;
+        fb.style.transform = box;
         ca.style.transform = art;
         fa.style.transform = art;
       }
@@ -299,8 +328,12 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
       const clipArt = clipArtRef.current;
       if (clip && clipArt) {
         const b = (bottomClip.get() / 100) * H;
-        clip.style.transform = b ? `translateY(${(-b).toFixed(2)}px)` : '';
-        clipArt.style.transform = b ? `translateY(${b.toFixed(2)}px)` : '';
+        const key = b.toFixed(1);
+        if (key !== lastClip) {
+          lastClip = key;
+          clip.style.transform = b ? `translateY(${(-b).toFixed(2)}px)` : '';
+          clipArt.style.transform = b ? `translateY(${b.toFixed(2)}px)` : '';
+        }
       }
     };
 
@@ -311,7 +344,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
       if (last) flow += ((t - last) / 1000) * WAVE_SPEED;
       last = t;
       apply();
-      if (!document.hidden && seamVisible() && window.scrollY < heroEnd) raf = requestAnimationFrame(loop);
+      if (!document.hidden && seamVisible() && rawScrollY.get() < heroEnd) raf = requestAnimationFrame(loop);
       else last = 0;
     };
     const kick = () => {
@@ -333,7 +366,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
       document.removeEventListener('visibilitychange', kick);
       window.removeEventListener('resize', apply);
     };
-  }, [splitTop, splitBottom, bottomClip, heroEnd, marks]);
+  }, [splitTop, splitBottom, bottomClip, heroEnd, marks, rawScrollY]);
 
   // will-change only while something moves: scrolling, or the hero wave.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -444,10 +477,10 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const formalLook = look ?? presetLook(config.split.formal);
   if (!casualLook || !formalLook) return null;
 
-  // 2× on dense screens, and wherever the 535px 1× art would be upscaled
-  // (the avatar is drawn up to 855px wide).
-  const wide = (marks?.rootW ?? 0) > 600;
-  const hiRes = quality.tier !== 'lite' && (quality.hiDpi || (quality.tier === 'high' && wide));
+  // 2× only on dense screens on the high tier (the brief's rule): at 1× the
+  // 535px art drawn up to 648px reads the same as the old 640px avatar, and
+  // the smaller textures keep the masked seam layers cheap to composite.
+  const hiRes = quality.hiDpi;
   const blink = config.blink && quality.tier !== 'lite';
 
   return (
@@ -468,21 +501,35 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
             transformPerspective: 950,
           }}
         >
-          <div className="sa-clip" ref={clipRef}>
-            <div className="sa-clip__art" ref={clipArtRef}>
-              {/* Formal (right of the seam) */}
-              <div className="sa-half sa-half--formal" ref={formalBoxRef}>
-                <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_RIGHT }}>
-                  <div className="sa-half__art" ref={formalArtRef}>
-                    <CharacterArt look={formalLook} hiRes={hiRes} blink={blink} priority fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)} />
+          <div className="sa-reveal">
+            <div className="sa-clip" ref={clipRef}>
+              <div className="sa-clip__art" ref={clipArtRef}>
+                {/* Formal (right of the seam) */}
+                <div className="sa-half sa-half--formal" ref={formalBoxRef}>
+                  <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_RIGHT }}>
+                    <div className="sa-half__art" ref={formalArtRef}>
+                      <CharacterArt
+                        look={formalLook}
+                        hiRes={hiRes}
+                        blink={blink}
+                        priority
+                        fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-              {/* Casual (left of the seam) */}
-              <div className="sa-half sa-half--casual" ref={casualBoxRef}>
-                <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_LEFT }}>
-                  <div className="sa-half__art" ref={casualArtRef}>
-                    <CharacterArt look={casualLook} hiRes={hiRes} blink={blink} priority fallbackSrc={look ? null : optimizedSrc(fallback.casual ?? '', 1080)} />
+                {/* Casual (left of the seam) */}
+                <div className="sa-half sa-half--casual" ref={casualBoxRef}>
+                  <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_LEFT }}>
+                    <div className="sa-half__art" ref={casualArtRef}>
+                      <CharacterArt
+                        look={casualLook}
+                        hiRes={hiRes}
+                        blink={blink}
+                        priority
+                        fallbackSrc={look ? null : optimizedSrc(fallback.casual ?? '', 1080)}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

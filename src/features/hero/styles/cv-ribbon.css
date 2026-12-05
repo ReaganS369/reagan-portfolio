@@ -22,6 +22,30 @@
     background 200ms ease;
 }
 
+/* Home hero: the ribbon arrives only once the portrait has settled, and
+   while it rests on its diagonal it passes BEHIND the character (the fixed
+   avatar is z 5), so it never covers the hair. Docked, it is the nav again
+   and sits on top of everything. */
+.cv-ribbon:not(.cv-ribbon--static):not(.cv-ribbon--docked) {
+  z-index: 4;
+  animation: cv-ribbon-in 320ms ease-out 420ms both;
+}
+
+@keyframes cv-ribbon-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-ribbon:not(.cv-ribbon--static) {
+    animation: none;
+  }
+}
+
 /* Off the home page there is no hero to cross over, so the ribbon skips its
    18px resting offset and mounts flush under the story bar. */
 .cv-ribbon--static {

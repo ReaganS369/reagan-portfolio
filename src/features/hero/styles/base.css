@@ -298,3 +298,39 @@
   }
 }
 
+
+/* ===================================================
+   Entrance (INTERACTIVE_RESEARCH.md › Hero character motion)
+   The H1 and the CTAs are in their final place at first paint. The role
+   line and the CTA group then settle in two short beats (opacity +
+   transform only); they are readable and clickable throughout.
+=================================================== */
+.hero-role-container,
+.hero-description {
+  animation: hero-beat 260ms var(--ease-out-expo) 80ms both;
+}
+
+.hero-buttons,
+.hero-socials {
+  animation: hero-beat 260ms var(--ease-out-expo) 180ms both;
+}
+
+@keyframes hero-beat {
+  from {
+    opacity: 0.4;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-role-container,
+  .hero-description,
+  .hero-buttons,
+  .hero-socials {
+    animation: none;
+  }
+}

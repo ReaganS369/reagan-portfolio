@@ -18,8 +18,9 @@
   padding: 0 var(--space-5);
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong);
-  background: color-mix(in srgb, var(--dark) 78%, transparent);
-  backdrop-filter: blur(10px);
+  /* Solid rather than backdrop-blurred: it sits over the moving avatar, and a
+     backdrop blur there would re-render every scroll frame. */
+  background: color-mix(in srgb, var(--dark) 88%, transparent);
   color: var(--ink);
   font-family: var(--font-ui);
   font-size: var(--fs-small);

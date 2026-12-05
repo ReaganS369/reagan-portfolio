@@ -258,3 +258,9 @@ html.intro-covering body > *:not(.global-intro-layer):not(.global-loading-overla
     black 100%
   );
 }
+
+/* No intro this time (inner route, returning visit, reduced motion, lite
+   tier): the overlay never paints — set before first paint in app/layout. */
+html[data-intro='skip'] .global-loading-overlay {
+  display: none;
+}

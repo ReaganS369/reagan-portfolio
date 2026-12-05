@@ -27,6 +27,8 @@ const appleIcon = getV2AssetOriginal('apple-touch-icon');
 const shareCard = ogImage('og-default');
 const paper = getV2Asset('tex-paper');
 
+
+
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_CONFIG.baseUrl),
   title: {

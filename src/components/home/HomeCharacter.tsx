@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useAnimationFrame, useMotionValue, useReducedMotion } from 'motion/react';
+import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll } from 'motion/react';
 import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import {
@@ -123,6 +123,10 @@ const FRIENDLY: CharacterExpression = { pleased: 0.45 };
 
 function Stage() {
   const reduced = useReducedMotion() ?? false;
+  // Motion reads the scroll position once per frame in its read phase; reading
+  // window.scrollY here instead forced a style recalculation every frame
+  // (other loops have already written transforms by the time this runs).
+  const { scrollY } = useScroll();
   const think = useCharacterCue('think');
   const review = useCharacterCue('review');
   const contact = useCharacterCue('contact');
@@ -224,7 +228,7 @@ function Stage() {
     const el = figure.current;
     if (!m || !el || base === null) return;
     const now = performance.now();
-    const top = window.scrollY;
+    const top = scrollY.get();
     const { vw, vh } = m;
 
     // beside the popup, when there is room there
@@ -255,6 +259,11 @@ function Stage() {
       else if (top < saysEnd - vh * (s.scene === 'listen' ? 0.5 : 0.58)) want = 'listen';
       else want = 'wings';
     }
+
+    // Off stage above How I Think and nothing changing: nothing to write.
+    // (This loop runs every frame of the hero scroll; skipping it there is
+    // the single biggest saving in the hero's frame budget.)
+    if (want === 'away' && s.scene === 'away' && s.phase === 'steady' && s.shown === false) return;
 
     const arrive = (next: Scene) => {
       const [move, ms] = arriving(s.scene, next);

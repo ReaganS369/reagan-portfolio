@@ -2,6 +2,7 @@
 
 'use client';
 
+import { InlineScript } from '@/src/components/site/InlineScript';
 import {
   createContext,
   useCallback,
@@ -38,7 +39,9 @@ const INTRO_START_BUFFER_S = 2;
 const INTRO_COVERING: IntroPhase[] = ['preloading', 'ready', 'playing', 'zooming'];
 const INTRO_WATCHED_KEY = 'reagan-intro-watched';
 /** Give up preloading after this long and load the page normally. */
-const INTRO_PRELOAD_TIMEOUT_MS = 15000;
+// The intro is a first-visit treat, never a wait: if it isn't playable this
+// soon, the home page simply appears.
+const INTRO_PRELOAD_TIMEOUT_MS = 4000;
 const INTRO_FADE_OUT_MS = 1250;
 
 /* Set to true to freeze the splash video on its final frame for layout alignment. */
@@ -102,6 +105,17 @@ function fitIntroToCompactAvatar(
   layer.style.setProperty('--fit-y', `${ty - box.top - s * sy}px`);
 }
 
+/** Parsed (and run) just before the overlay in the server HTML, so it decides
+    before first paint whether the once-per-session home intro will play. If
+    not, html[data-intro=skip] hides the overlay (global-loading-overlay.css)
+    and the page paints at once. */
+const INTRO_CHECK = `try{var d=document.documentElement,c=navigator.connection,q=location.search;if(location.pathname!=='/'||sessionStorage.getItem('reagan-intro-watched')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))||/[?&]quality=lite/.test(q))d.dataset.intro='skip'}catch(e){}`;
+
+/** Set before first paint by INTRO_CHECK. */
+function introSkipped(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dataset.intro === 'skip';
+}
+
 interface LoadingContextValue {
   reportHomeReady: () => void;
 }
@@ -124,7 +138,12 @@ export function GlobalLoadingProvider({
   // Warm up the TLS connection to Storage before hls.js asks for the playlist.
   preconnect(new URL(INTRO_HLS_URL).origin, { crossOrigin: 'anonymous' });
 
-  const [visible, setVisible] = useState(true);
+  // The overlay exists only to cover the cinematic intro while it buffers on
+  // the first home visit of a session. Every other entry (inner routes, a
+  // returning visit, reduced motion, Save-Data / 2g) paints the page at once:
+  // the inline script in app/layout.tsx marks those with html[data-intro=skip]
+  // before first paint, and CSS hides the overlay there.
+  const [visible, setVisible] = useState(isHome);
   const [fading, setFading] = useState(false);
 
   const startRef = useRef(0);
@@ -268,7 +287,7 @@ export function GlobalLoadingProvider({
     } catch {
       /* storage off: play it */
     }
-    if (reduced || watched) return;
+    if (reduced || watched || introSkipped()) return;
 
     setIntro('preloading');
     introTimeoutRef.current = window.setTimeout(
@@ -405,44 +424,26 @@ export function GlobalLoadingProvider({
 
   const initialLoadDoneRef = useRef(false);
 
-  // Show the overlay ONLY on initial application load, then
-  // wait for the page to be ready before scheduling the hide.
+  // Initial application load only. The overlay starts visible on the home
+  // route (useState above); when there is no intro to cover it goes at once.
+  // (The cleanup re-arms the guard, so React's dev double-run can't leave the
+  // overlay stuck — the old "never clears on direct entry" bug.)
   useEffect(() => {
-    if (initialLoadDoneRef.current) {
-      return;
-    }
+    if (initialLoadDoneRef.current) return;
     initialLoadDoneRef.current = true;
-
     startRef.current = Date.now();
-    readyRef.current = false;
-    hiddenRef.current = false;
-    if (scheduleTimeoutRef.current !== null) {
-      window.clearTimeout(scheduleTimeoutRef.current);
-      scheduleTimeoutRef.current = null;
-    }
-    if (fadeTimeoutRef.current !== null) {
-      window.clearTimeout(fadeTimeoutRef.current);
-      fadeTimeoutRef.current = null;
-    }
-    setFading(false);
-    setVisible(true);
 
-    if (isHome) {
-      return undefined;
+    if (!isHome || introSkipped()) {
+      hiddenRef.current = true;
+      readyRef.current = true;
+      const raf = requestAnimationFrame(() => setVisible(false));
+      return () => {
+        cancelAnimationFrame(raf);
+        initialLoadDoneRef.current = false;
+      };
     }
-
-    // Every other route on initial load: ready as soon as painted.
-    let raf1 = 0;
-    let raf2 = 0;
-    raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(markReady);
-    });
-
-    return () => {
-      cancelAnimationFrame(raf1);
-      cancelAnimationFrame(raf2);
-    };
-  }, [isHome, markReady]);
+    return undefined;
+  }, [isHome]);
 
   useEffect(() => {
     return () => {
@@ -510,6 +511,7 @@ export function GlobalLoadingProvider({
           </div>
         </div>
       )}
+      <InlineScript id="intro-check" html={INTRO_CHECK} />
       {visible && (
         <div
           className={`global-loading-overlay ${fading ? '' : 'global-loading-overlay--visible'}`}

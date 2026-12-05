@@ -100,31 +100,49 @@ export function SiteNav() {
     };
   }, [isHome, pathname]);
 
+  // Section edges in document px, measured once and again only after the page
+  // resizes: reading two bounding boxes on every scroll event forced a full
+  // layout per event.
+  const suppressionCache = useRef<{ start: number; end: number } | null>(null);
+  useEffect(() => {
+    if (!isHome) return;
+    const ro = new ResizeObserver(() => {
+      suppressionCache.current = null;
+    });
+    ro.observe(document.body);
+    return () => ro.disconnect();
+  }, [isHome]);
+
   const checkSuppression = useCallback(() => {
     if (!isHome || typeof window === 'undefined') {
       suppressedRef.current = false;
       return false;
     }
 
-    const journeyEl = document.querySelector<HTMLElement>('.journey-scroll-track');
-    const brainEl = document.querySelector<HTMLElement>('.brain-section');
+    let edges = suppressionCache.current;
+    if (!edges) {
+      const journeyEl = document.querySelector<HTMLElement>('.journey-scroll-track');
+      const brainEl = document.querySelector<HTMLElement>('.brain-section');
 
-    if (!journeyEl || !brainEl) {
-      suppressedRef.current = false;
-      return false;
+      if (!journeyEl || !brainEl) {
+        suppressionCache.current = null;
+        suppressedRef.current = false;
+        return false;
+      }
+
+      const y = window.scrollY;
+      const journeyTop = y + journeyEl.getBoundingClientRect().top;
+      const brainRect = brainEl.getBoundingClientRect();
+      const brainTop = y + brainRect.top;
+      const brainHeight = brainRect.height || brainEl.offsetHeight;
+
+      // Suppression starts at Journey section top and ends halfway through "How I Think" (brain section)
+      edges = { start: journeyTop - 40, end: brainTop + brainHeight * 0.5 };
+      suppressionCache.current = edges;
     }
 
     const scrollY = window.scrollY;
-    const journeyTop = scrollY + journeyEl.getBoundingClientRect().top;
-    const brainRect = brainEl.getBoundingClientRect();
-    const brainTop = scrollY + brainRect.top;
-    const brainHeight = brainRect.height || brainEl.offsetHeight;
-
-    // Suppression starts at Journey section top and ends halfway through "How I Think" (brain section)
-    const suppressionStart = journeyTop - 40;
-    const suppressionEnd = brainTop + brainHeight * 0.5;
-
-    const isSuppressed = scrollY >= suppressionStart && scrollY < suppressionEnd;
+    const isSuppressed = scrollY >= edges.start && scrollY < edges.end;
     suppressedRef.current = isSuppressed;
     return isSuppressed;
   }, [isHome]);
