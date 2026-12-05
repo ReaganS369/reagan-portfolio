@@ -219,28 +219,28 @@
     },
     "proj-nngtest-cover": {
       "file": "proj-nngtest-cover.webp",
-      "alt": "Nngtest title with a grid of checkmarks",
+      "alt": "NngTest title with a grid of checkmarks",
       "w": 1920,
       "h": 1080,
       "version": 1
     },
     "proj-nngtest-card": {
       "file": "proj-nngtest-card.webp",
-      "alt": "Nngtest title with a grid of checkmarks",
+      "alt": "NngTest title with a grid of checkmarks",
       "w": 1200,
       "h": 900,
       "version": 1
     },
     "proj-witheye-vision-break-cover": {
       "file": "proj-witheye-vision-break-cover.webp",
-      "alt": "Witheye Vision Break title with a concentric eye and iris",
+      "alt": "WithEye Vision Break title with a concentric eye and iris",
       "w": 1920,
       "h": 1080,
       "version": 1
     },
     "proj-witheye-vision-break-card": {
       "file": "proj-witheye-vision-break-card.webp",
-      "alt": "Witheye Vision Break title with a concentric eye and iris",
+      "alt": "WithEye Vision Break title with a concentric eye and iris",
       "w": 1200,
       "h": 900,
       "version": 1
@@ -313,6 +313,97 @@
       "alt": "Lamzing title with a low-poly mesh and XR headset outline",
       "w": 1200,
       "h": 900,
+      "version": 1
+    },
+    "mock-sanaease-01": {
+      "file": "mock-sanaease-01.webp",
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-sanaease-02": {
+      "file": "mock-sanaease-02.webp",
+      "alt": "SanaEase shop scanner and scanner result on two phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-sanaease-03": {
+      "file": "mock-sanaease-03.webp",
+      "alt": "SanaEase notifications, order completion and shop sharing on phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-aeimate-01": {
+      "file": "mock-aeimate-01.webp",
+      "alt": "AeiMate Plan Table and AI Chat in layered browser frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-aeimate-02": {
+      "file": "mock-aeimate-02.webp",
+      "alt": "AeiMate specialist models and chat setup in browser frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-aeimate-03": {
+      "file": "mock-aeimate-03.webp",
+      "alt": "AeiMate provider models and admin dashboard in browser frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-arithmetic-01": {
+      "file": "mock-arithmetic-01.webp",
+      "alt": "Arithmetic Destination menu and gameplay on two phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "mock-arithmetic-02": {
+      "file": "mock-arithmetic-02.webp",
+      "alt": "Arithmetic Destination game-over and level-complete screens in phone frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "gd-kingsummon-board": {
+      "file": "gd-kingsummon-board.webp",
+      "alt": "KingSummon design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 1
+    },
+    "gd-aeimate-board": {
+      "file": "gd-aeimate-board.webp",
+      "alt": "AeiMate design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 1
+    },
+    "gd-sanaease-board": {
+      "file": "gd-sanaease-board.webp",
+      "alt": "SanaEase design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 1
+    },
+    "tex-grain": {
+      "file": "tex-grain.png",
+      "alt": "Seamless transparent film grain",
+      "w": 512,
+      "h": 512,
+      "version": 1
+    },
+    "tex-paper": {
+      "file": "tex-paper.webp",
+      "alt": "Seamless warm paper tile with fine fibres",
+      "w": 1024,
+      "h": 1024,
       "version": 1
     }
   }
