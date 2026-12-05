@@ -735,3 +735,62 @@
     opacity: 0.35;
   }
 }
+
+/* ===================================================
+   Phones (≤768px) — Round 3 audit: the 65/35 bento squeezed the 3D card into
+   a ~120px sliver (its title wrapped letter by letter) and piled always-open
+   toolkit chips over the small cards' media. One card per row instead, each
+   the same width, with at most four chips and no "Toolkit" heading.
+=================================================== */
+@media (max-width: 768px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(200px, auto);
+  }
+
+  .bento-card--game,
+  .bento-card--3d,
+  .bento-card--ui,
+  .bento-card--design {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .bento-card--game {
+    order: 1;
+  }
+
+  .bento-card--3d {
+    order: 2;
+    min-height: 240px;
+  }
+
+  .bento-card--ui {
+    order: 3;
+  }
+
+  .bento-card--design {
+    order: 4;
+  }
+
+  .bento-card--3d .bento-body {
+    padding: 18px 16px 16px;
+  }
+
+  .bento-card--3d .bento-category {
+    font-size: clamp(0.96rem, 3.6vw, 1.35rem);
+  }
+
+  .bento-card--3d .bento-hover-content {
+    display: flex;
+  }
+
+  .bento-hover-heading {
+    display: none;
+  }
+
+  .bento-chip-list .bento-chip:nth-child(n + 5) {
+    display: none;
+  }
+}

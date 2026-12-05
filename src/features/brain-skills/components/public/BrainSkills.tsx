@@ -2,6 +2,7 @@
 
 'use client';
 
+import { levelHasRatings } from '@/src/features/brain-skills/lib/allocateRegions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import { SectionHead } from '@/src/components/site/SectionHead';
@@ -156,6 +157,7 @@ export function BrainSkills() {
               transition={{ duration: reduced ? 0 : 0.35, delay: reduced ? 0 : mind.move.duration * 0.4 }}
             >
               {level.map((node) => {
+                const rated = levelHasRatings(level);
                 const onMap = (alloc.regionsByNode.get(node.id)?.length ?? 0) > 0;
                 const deeper = node.children.length > 0;
                 const picked = node.id === selected?.id;
@@ -173,7 +175,7 @@ export function BrainSkills() {
                     >
                       <span className="brain-row__dot" aria-hidden="true" />
                       <span className="brain-row__name">{node.name}</span>
-                      <span className="brain-row__share">{percent(alloc.shareByNode.get(node.id) ?? 0)}</span>
+                      {rated && <span className="brain-row__share">{percent(alloc.shareByNode.get(node.id) ?? 0)}</span>}
                       <span className="brain-row__go" aria-hidden="true">
                         {deeper ? '→' : ''}
                       </span>
@@ -209,9 +211,11 @@ export function BrainSkills() {
                       showValue
                     />
                   </header>
-                  <p className="brain-card__place">
-                    {percent(alloc.shareByNode.get(selected.id) ?? 0)} of {levelParent?.name ?? 'the mind'}
-                  </p>
+                  {levelHasRatings(level) && (
+                    <p className="brain-card__place">
+                      {percent(alloc.shareByNode.get(selected.id) ?? 0)} of {levelParent?.name ?? 'the mind'}
+                    </p>
+                  )}
                   {selected.description && <p className="brain-card__body">{selected.description}</p>}
                   {selectedTools.length > 0 ? (
                     <ul className="mind-chips" aria-label="Tools">

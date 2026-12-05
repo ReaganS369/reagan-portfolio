@@ -15,7 +15,7 @@ import {
 } from '@/src/features/brain-skills/components/explorer/MindParts';
 import { useKeyboardCarry } from '@/src/features/brain-skills/hooks/useKeyboardCarry';
 import type { MindExplorer } from '@/src/features/brain-skills/hooks/useMindExplorer';
-import { nodeWeight } from '@/src/features/brain-skills/lib/allocateRegions';
+import { levelHasRatings, nodeWeight } from '@/src/features/brain-skills/lib/allocateRegions';
 import { childrenOf, pathTo, type MindIndex } from '@/src/features/brain-skills/lib/mindIndex';
 
 /** A node's share among its own siblings, from their ratings. */
@@ -186,10 +186,14 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
                   onClick={() => mind.open(node)}
                 >
                   <span className="sl-row__name">{node.name}</span>
-                  <span className="sl-row__share" style={{ '--share': `${Math.round(share * 100)}%` } as CSSProperties}>
-                    <span className="sl-row__bar" aria-hidden="true" />
-                    {percent(share)}
-                  </span>
+                  {levelHasRatings(level) ? (
+                    <span className="sl-row__share" style={{ '--share': `${Math.round(share * 100)}%` } as CSSProperties}>
+                      <span className="sl-row__bar" aria-hidden="true" />
+                      {percent(share)}
+                    </span>
+                  ) : (
+                    <span className="sl-row__share" aria-hidden="true" />
+                  )}
                   <RatingDots rating={s?.rating ?? null} derived={s?.ratingDerived} size="small" />
                   <span className="sl-row__count">
                     {s?.skills ? plural(s.skills, 'skill') : s?.tools ? plural(s.tools, 'tool') : ''}

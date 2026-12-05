@@ -552,6 +552,18 @@
   transition: opacity 200ms ease;
 }
 
+/* The crumbs are 20px tall; this invisible pad gives them a 44px touch
+   target without moving the layout (Round 3 audit). */
+.mind-trail__crumb {
+  position: relative;
+}
+
+.mind-trail__crumb::after {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
+}
+
 .mind-trail__crumb:hover:not(:disabled) {
   opacity: 0.7;
 }

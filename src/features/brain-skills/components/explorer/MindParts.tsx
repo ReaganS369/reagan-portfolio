@@ -2,6 +2,7 @@
 
 'use client';
 
+import { levelHasRatings } from '@/src/features/brain-skills/lib/allocateRegions';
 import type { CSSProperties } from 'react';
 import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
 import type { MindExplorer } from '../../hooks/useMindExplorer';
@@ -25,7 +26,9 @@ export function describeNode(mind: MindExplorer, node: SkillTreeNode): string {
   const share = mind.alloc.shareByNode.get(node.id) ?? 0;
   const inside = holdings(mind.index, node);
   const where = mind.levelParent ? mind.levelParent.name : 'the mind';
-  return `${node.name}: ${percent(share)} of ${where}${inside ? `, ${inside.replace(' · ', ' and ')} inside` : ''}`;
+  const tail = inside ? `, ${inside.replace(' · ', ' and ')} inside` : '';
+  if (!levelHasRatings(mind.level)) return `${node.name}${tail}`;
+  return `${node.name}: ${percent(share)} of ${where}${tail}`;
 }
 
 /**

@@ -2,6 +2,7 @@
 
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
@@ -220,7 +221,7 @@ function FeatureSlide({
         <div className="bp-slide__title-row">
           {work.logo && (
             <span className="bp-logo">
-              <img src={work.logo} alt="" width={40} height={40} decoding="async" />
+              <Image src={work.logo} alt="" width={40} height={40} />
             </span>
           )}
           <h2 className="bp-slide__title">{work.title}</h2>
@@ -605,7 +606,7 @@ function BuildCard({
         <div className="bp-card__title-row">
           {project.logo && (
             <span className="bp-logo bp-logo--sm">
-              <img src={project.logo} alt="" width={40} height={40} loading="lazy" decoding="async" />
+              <Image src={project.logo} alt="" width={40} height={40} />
             </span>
           )}
           <h3 className="bp-card__title">

@@ -193,6 +193,13 @@
   white-space: nowrap;
 }
 
+/* Narrow cards: wrap instead of cutting the status off mid-word (Round 3). */
+@media (max-width: 900px) {
+  .bp-badge__text {
+    white-space: normal;
+  }
+}
+
 .bp-badge--live {
   color: #34d399;
   background: rgba(16, 185, 129, 0.1);
@@ -272,6 +279,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* Arithmetic Destination's "logo" is its wide title art on solid black (no
+   alpha): lighten drops the black into the tile so only the wordmark shows. */
+.bp-logo img[src*='ad_logo'],
+.pj-logo img[src*='ad_logo'] {
+  mix-blend-mode: lighten;
 }
 
 .bp-btn {

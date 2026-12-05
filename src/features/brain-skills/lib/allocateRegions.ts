@@ -6,6 +6,15 @@ import { ALLOCATION_ORDER, REGION_BY_ID, REGION_SLOTS } from '../data/brainRegio
 /** Matches the admin: an un-rated node still gets a fair sliver. */
 const MIN_WEIGHT = 0.5;
 
+/**
+ * True when at least one node on this level has a rating. With none, every
+ * share is the same placeholder split (6 unrated areas read "17%" each), so
+ * the UI hides the percentages rather than show a number that means nothing.
+ */
+export function levelHasRatings(nodes: SkillTreeNode[]): boolean {
+  return nodes.some((n) => !!n.rating && n.rating > 0);
+}
+
 export function nodeWeight(node: SkillTreeNode): number {
   return node.rating && node.rating > 0 ? node.rating : MIN_WEIGHT;
 }
