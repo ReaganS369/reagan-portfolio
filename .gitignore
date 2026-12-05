@@ -65,3 +65,6 @@ vite.config.ts.timestamp-*
 /career/assets/**/*.png
 /career/assets/**/*.jpg
 /career/assets/**/*.jpeg
+
+# Asset worker scratch space (ChatGPT) — never committed
+/public/v2-assets/.work/
