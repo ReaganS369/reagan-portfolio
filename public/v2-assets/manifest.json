@@ -90,6 +90,230 @@
       "w": 1600,
       "h": 1200,
       "version": 1
+    },
+    "cat-games-hero": {
+      "file": "cat-games-hero.webp",
+      "alt": "KingSummon gameplay and Arithmetic Destination on a phone",
+      "w": 2400,
+      "h": 1000,
+      "version": 1
+    },
+    "cat-3d-hero": {
+      "file": "cat-3d-hero.webp",
+      "alt": "Warm studio treatment of the Human Heart 3D model and its mesh",
+      "w": 2400,
+      "h": 1000,
+      "version": 1
+    },
+    "cat-apps-hero": {
+      "file": "cat-apps-hero.webp",
+      "alt": "AeiMate in a browser frame and SanaEase in a phone frame",
+      "w": 2400,
+      "h": 1000,
+      "version": 1
+    },
+    "cat-graphic-hero": {
+      "file": "cat-graphic-hero.webp",
+      "alt": "Brand boards for KingSummon, AeiMate and SanaEase",
+      "w": 2400,
+      "h": 1000,
+      "version": 1
+    },
+    "proj-kingsummon-cover": {
+      "file": "proj-kingsummon-cover.webp",
+      "alt": "KingSummon gameplay screenshots layered over the game’s castle key art",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-kingsummon-card": {
+      "file": "proj-kingsummon-card.webp",
+      "alt": "KingSummon gameplay screenshots layered over the game’s castle key art",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-arithmetic-destination-cover": {
+      "file": "proj-arithmetic-destination-cover.webp",
+      "alt": "Arithmetic Destination menu, gameplay and level-complete screens in phone frames",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-arithmetic-destination-card": {
+      "file": "proj-arithmetic-destination-card.webp",
+      "alt": "Arithmetic Destination menu, gameplay and level-complete screens in phone frames",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-sanaease-cover": {
+      "file": "proj-sanaease-cover.webp",
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-sanaease-card": {
+      "file": "proj-sanaease-card.webp",
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-aeimate-cover": {
+      "file": "proj-aeimate-cover.webp",
+      "alt": "AeiMate Plan Table and AI Chat in layered browser frames",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-aeimate-card": {
+      "file": "proj-aeimate-card.webp",
+      "alt": "AeiMate Plan Table and AI Chat in layered browser frames",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-3d-showreel-cover": {
+      "file": "proj-3d-showreel-cover.webp",
+      "alt": "3D Showreel poster with the original courtyard and horse sculpture thumbnail",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-3d-showreel-card": {
+      "file": "proj-3d-showreel-card.webp",
+      "alt": "3D Showreel poster with the original courtyard and horse sculpture thumbnail",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-human-heart-cover": {
+      "file": "proj-human-heart-cover.webp",
+      "alt": "Human Heart 3D model with visible mesh and warm rim lighting",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-human-heart-card": {
+      "file": "proj-human-heart-card.webp",
+      "alt": "Human Heart 3D model with visible mesh and warm rim lighting",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-richingness-cover": {
+      "file": "proj-richingness-cover.webp",
+      "alt": "Richingness title with a rising chart line",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-richingness-card": {
+      "file": "proj-richingness-card.webp",
+      "alt": "Richingness title with a rising chart line",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-nngtest-cover": {
+      "file": "proj-nngtest-cover.webp",
+      "alt": "Nngtest title with a grid of checkmarks",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-nngtest-card": {
+      "file": "proj-nngtest-card.webp",
+      "alt": "Nngtest title with a grid of checkmarks",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-witheye-vision-break-cover": {
+      "file": "proj-witheye-vision-break-cover.webp",
+      "alt": "Witheye Vision Break title with a concentric eye and iris",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-witheye-vision-break-card": {
+      "file": "proj-witheye-vision-break-card.webp",
+      "alt": "Witheye Vision Break title with a concentric eye and iris",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-flyku-ai-automation-cover": {
+      "file": "proj-flyku-ai-automation-cover.webp",
+      "alt": "Flyku title with a stack of outlined frames",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-flyku-ai-automation-card": {
+      "file": "proj-flyku-ai-automation-card.webp",
+      "alt": "Flyku title with a stack of outlined frames",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-hunter-proptech-facades-cover": {
+      "file": "proj-hunter-proptech-facades-cover.webp",
+      "alt": "Hunter Proptech title with an architectural facade grid",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-hunter-proptech-facades-card": {
+      "file": "proj-hunter-proptech-facades-card.webp",
+      "alt": "Hunter Proptech title with an architectural facade grid",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-heatfleet-3d-qa-cover": {
+      "file": "proj-heatfleet-3d-qa-cover.webp",
+      "alt": "Heatfleet title with a wireframe vehicle silhouette",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-heatfleet-3d-qa-card": {
+      "file": "proj-heatfleet-3d-qa-card.webp",
+      "alt": "Heatfleet title with a wireframe vehicle silhouette",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-arkham-unreal-systems-cover": {
+      "file": "proj-arkham-unreal-systems-cover.webp",
+      "alt": "Arkham title with a gameplay system node graph",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-arkham-unreal-systems-card": {
+      "file": "proj-arkham-unreal-systems-card.webp",
+      "alt": "Arkham title with a gameplay system node graph",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-lamzing-3d-xr-cover": {
+      "file": "proj-lamzing-3d-xr-cover.webp",
+      "alt": "Lamzing title with a low-poly mesh and XR headset outline",
+      "w": 1920,
+      "h": 1080,
+      "version": 1
+    },
+    "proj-lamzing-3d-xr-card": {
+      "file": "proj-lamzing-3d-xr-card.webp",
+      "alt": "Lamzing title with a low-poly mesh and XR headset outline",
+      "w": 1200,
+      "h": 900,
+      "version": 1
     }
   }
 }
