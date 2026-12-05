@@ -48,8 +48,10 @@
   font-size: var(--fs-micro);
   letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: var(--primary);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  /* 60:30:10 — the warm brain drawing fills this view, so the eyebrow goes
+     neutral and the accent is left to the active / focus states. */
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 0.4rem 1rem;
   margin-bottom: 0.9rem;

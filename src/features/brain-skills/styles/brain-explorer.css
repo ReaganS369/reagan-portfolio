@@ -585,3 +585,14 @@
     transition: none;
   }
 }
+
+/* 60:30:10 — How I Think: the brain drawing already carries the warm colour,
+   so the section eyebrow goes neutral and "See the full breakdown" stays the
+   view's one accent. (The index number keeps its colour site-wide.) */
+.brain-section .sh__eyebrow {
+  color: var(--ink-2);
+}
+
+.brain-section .sh__rule {
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
