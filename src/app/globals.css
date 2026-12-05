@@ -219,3 +219,20 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* Route change fade (app/template.tsx) */
+.route-fade {
+  animation: route-fade 300ms var(--ease-out-expo) both;
+}
+
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fade {
+    animation: none;
+  }
+}

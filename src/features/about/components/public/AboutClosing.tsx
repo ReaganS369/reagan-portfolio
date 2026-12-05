@@ -3,6 +3,7 @@
 'use client';
 
 import { Button } from '@/src/components/ui/Button';
+import { MagneticCTA } from '@/src/components/effects/MagneticCTA';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { reveal } from './originMotion';
@@ -22,9 +23,11 @@ export function AboutClosing() {
         </motion.p>
 
         <motion.div className="hero-buttons about-closing__buttons" {...reveal(4)}>
-          <Button href="/comms" variant="primary" size="lg" lift className="hero-btn" iconEnd={<ArrowRight />}>
-            Get In Touch
-          </Button>
+          <MagneticCTA>
+            <Button href="/comms" variant="primary" size="lg" lift className="hero-btn" iconEnd={<ArrowRight />}>
+              Get In Touch
+            </Button>
+          </MagneticCTA>
           <Button href="/stats" variant="secondary" size="lg" lift className="hero-btn">
             Explore My Skills
           </Button>

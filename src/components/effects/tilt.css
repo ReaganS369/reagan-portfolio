@@ -1,0 +1,71 @@
+/** @format */
+
+/* 3D tilt + cursor light (components/effects/Tilt.tsx) */
+
+.tilt {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --light-x: 50%;
+  --light-y: 50%;
+  --light-o: 0;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 420ms var(--ease-out-expo);
+}
+
+.tilt:hover {
+  transition-duration: 120ms;
+}
+
+/* The light: a warm pool that follows the cursor, above the content */
+.tilt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--light-x) var(--light-y),
+    color-mix(in srgb, var(--primary) 14%, transparent),
+    transparent 60%
+  );
+  opacity: var(--light-o);
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.spotlight {
+  --spot-x: 70%;
+  --spot-y: 40%;
+  --spot-o: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    460px circle at var(--spot-x) var(--spot-y),
+    color-mix(in srgb, var(--primary) 12%, transparent),
+    transparent 70%
+  );
+  opacity: var(--spot-o);
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    transform: none;
+    transition: none;
+  }
+
+  .tilt::after,
+  .spotlight::before {
+    display: none;
+  }
+}

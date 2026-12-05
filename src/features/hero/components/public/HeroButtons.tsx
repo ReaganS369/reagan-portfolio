@@ -5,6 +5,7 @@
 import type { PointerEvent } from 'react';
 import { ArrowRight, Play } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
+import { MagneticCTA } from '@/src/components/effects/MagneticCTA';
 import { SHOWREEL_URL } from '@/src/config/site';
 import '../../styles/buttons.css';
 
@@ -32,17 +33,19 @@ function ripple(ev: PointerEvent<HTMLElement>) {
 export function HeroButtons() {
   return (
     <div className="hero-buttons">
-      <Button
-        href="/builds"
-        variant="primary"
-        size="lg"
-        lift
-        className="hero-btn"
-        iconEnd={<ArrowRight />}
-        onPointerDown={ripple}
-      >
-        Explore Projects
-      </Button>
+      <MagneticCTA>
+        <Button
+          href="/builds"
+          variant="primary"
+          size="lg"
+          lift
+          className="hero-btn"
+          iconEnd={<ArrowRight />}
+          onPointerDown={ripple}
+        >
+          Explore Projects
+        </Button>
+      </MagneticCTA>
       <Button
         href={SHOWREEL_URL}
         variant="secondary"

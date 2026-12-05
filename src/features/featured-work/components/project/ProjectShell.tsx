@@ -15,6 +15,7 @@ import { DISCIPLINE_LABEL, type ProjectItem, type ProjectLink } from '../../data
 import { getCategoryForDiscipline } from '../../data/workCategories';
 import { getCardImage, getCover } from '../../lib/projectMedia';
 import { FadeImage, TypographicCover } from './media';
+import { useTiltHandlers } from '@/src/components/effects/Tilt';
 import './project.css';
 
 /* ---------- links bar ---------- */
@@ -163,8 +164,9 @@ function CaseStudy({ project }: { project: ProjectItem }) {
 
 export function ProjectMiniCard({ project, kicker }: { project: ProjectItem; kicker?: string }) {
   const img = getCardImage(project);
+  const tilt = useTiltHandlers();
   return (
-    <Link href={`/builds/${project.slug}`} className="pj-mini">
+    <Link href={`/builds/${project.slug}`} className="pj-mini tilt" {...tilt}>
       <span className="pj-mini__media">
         {img ? (
           <FadeImage src={img.src} alt="" sizes="(max-width: 768px) 92vw, 420px" fit={img.src === project.logo ? 'contain' : 'cover'} />

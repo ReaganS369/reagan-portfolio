@@ -91,3 +91,18 @@ Work log for `docs/v2/PROMPT_CLAUDE.md`, written as each step lands.
 - The nav is no longer `inert` while hidden: tabbing into it reveals it (also over Journey / How I Think) and keeps it up while focus is inside.
 - Images: delivered slots use the manifest `alt`; decorative images `alt=""`; raw `<img>` logos got width/height; slot images reserve their box and fade in.
 - Contrast: muted ink is ≥ 4.5:1 on `#1d1010` (`--ink-2` 72%, `--ink-3` 62%); eight text colours at 40–55% alpha (placeholders, labels) were raised to `--ink-3`. Only the empty-star glyphs stay faint (decorative; the rating is in the label).
+
+## Step 6 — Interactive polish
+
+1. **Route transitions:** `app/template.tsx` fades each client-side navigation in (300ms, opacity only so fixed/sticky children are never displaced; the first load isn't animated; off under reduced motion). React 19.2's stable build doesn't export `<ViewTransition>` and Next's `viewTransition` flag is experimental, so the template route was the safe choice.
+2. **Project cards:** catalog and project/category cards tilt toward the cursor (≤ 6°) with a cursor-follow light (`components/effects/Tilt.tsx`); catalog cards cycle the project's screenshots while hovered.
+3. **Magnetic buttons:** one gentle `MagneticCTA` (the existing `Magnet`) on primary CTAs only — hero "Explore Projects", /origin "View My Builds" and "Get In Touch".
+4. **Cursor spotlight:** /builds intro and every category banner (desktop, mouse only).
+5. **3D viewer:** modes, lighting presets, auto-rotate, fullscreen (Step 2).
+6. **Before/after slider** and **palette copy** on graphic projects (Step 2).
+7. **Scroll progress** bar under the nav on project pages.
+8. **Keyboard shortcuts** on project pages: ← / → previous/next in the discipline, Esc back to /builds, with a hint in the breadcrumb.
+9. **Testimonials:** arrow keys step through the cards, focus pauses the auto-scroll.
+10. **Hero `--spot`:** removed with the old `.btn-3d` (the hero buttons are the shared Button `lift` variant).
+
+Everything is mouse/fine-pointer only where it follows the cursor, transform/opacity only, and off under `prefers-reduced-motion`. ChatGPT's `IDEAS.md` items that fit were taken: real bento covers as the first painted state, AeiMate's browser composite as its preview instead of the logo, the category art with a left scrim and bounded heading, the cover in its own media region, the comments empty-state art kept small above the copy.

@@ -827,6 +827,21 @@
   gap: 24px;
 }
 
+/* Tilt wrapper (components/effects/Tilt.tsx): the grid item; the card fills it */
+.bp-tilt {
+  display: flex;
+  min-width: 0;
+  border-radius: var(--bp-radius);
+}
+
+.bp-tilt > .bp-card {
+  flex: 1;
+}
+
+.bp-card__img--shot {
+  z-index: 1;
+}
+
 /* ---------- Card (catalog + company share this surface) ---------- */
 
 .bp-card {

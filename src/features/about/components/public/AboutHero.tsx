@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, Download } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
+import { MagneticCTA } from '@/src/components/effects/MagneticCTA';
 import { AVAILABILITY, ROLE_LINE } from '@/src/config/site';
 import { getStorageUrl } from '@/src/lib/storage';
 import { COMPANY_WORKS } from '@/src/features/featured-work/data/projectsData';
@@ -84,9 +85,11 @@ export function AboutHero() {
           </motion.p>
 
           <motion.div className="hero-buttons about-hero__buttons" {...rise(0.5)}>
-            <Button href="/builds" variant="primary" size="lg" lift className="hero-btn" iconEnd={<ArrowRight />}>
-              View My Builds
-            </Button>
+            <MagneticCTA>
+              <Button href="/builds" variant="primary" size="lg" lift className="hero-btn" iconEnd={<ArrowRight />}>
+                View My Builds
+              </Button>
+            </MagneticCTA>
             <Button
               href={getStorageUrl(RESUME_STORAGE_PATH)}
               variant="secondary"

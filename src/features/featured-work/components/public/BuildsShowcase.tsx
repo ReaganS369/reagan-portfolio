@@ -34,6 +34,7 @@ import { SectionHead } from '@/src/components/site/SectionHead';
 import { getV2Asset } from '@/src/config/v2Assets';
 import { getCardImage, getGallery } from '../../lib/projectMedia';
 import { FadeImage, TypographicCover } from '../project/media';
+import { Tilt } from '@/src/components/effects/Tilt';
 
 const ROTATE_INTERVAL_MS = 6000;
 const SCREENSHOT_INTERVAL_MS = 2200;
@@ -467,9 +468,29 @@ function BuildCard({
   ref?: Ref<HTMLElement>;
 }) {
   const card = getCardImage(project);
+  // Hover (mouse) cycles the project's screenshots over the card image.
+  const shots = getGallery(project).map((g) => g.src);
+  const [hover, setHover] = useState(false);
+  const [shot, setShot] = useState(0);
+  useEffect(() => {
+    if (!hover || shots.length === 0) return;
+    const id = window.setInterval(() => setShot((n) => n + 1), 1400);
+    return () => window.clearInterval(id);
+  }, [hover, shots.length]);
+  const preview = hover && shots.length > 0 ? shots[shot % shots.length] : null;
+
   return (
+    <Tilt
+      ref={ref as Ref<HTMLDivElement>}
+      className="bp-tilt"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        setShot(0);
+        setHover(true);
+      }}
+      onPointerLeave={() => setHover(false)}
+    >
     <motion.article
-      ref={ref}
       layout
       className="bp-card"
       initial={{ opacity: 0, y: 24 }}
@@ -489,6 +510,9 @@ function BuildCard({
           />
         ) : (
           <TypographicCover title={project.shortTitle || project.title} discipline={project.discipline} compact />
+        )}
+        {preview && (
+          <FadeImage key={preview} src={preview} alt="" sizes="(max-width: 700px) 92vw, 420px" className="bp-card__img bp-card__img--shot" />
         )}
         <div className="bp-card__media-top">
           <StatusBadge project={project} solid />
@@ -549,6 +573,7 @@ function BuildCard({
         </div>
       </div>
     </motion.article>
+    </Tilt>
   );
 }
 
