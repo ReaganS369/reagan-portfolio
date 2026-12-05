@@ -16,11 +16,10 @@ interface PageIntroProps {
 }
 
 const reveal = {
-  hidden: { opacity: 0, y: 28, filter: 'blur(10px)' },
+  hidden: { opacity: 0, y: 28 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: { duration: 0.85, delay: 0.1 + i * 0.12, ease: EASE },
   }),
 };

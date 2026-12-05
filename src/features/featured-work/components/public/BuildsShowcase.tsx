@@ -207,7 +207,7 @@ function FeatureSlide({
         <div className="bp-slide__title-row">
           {work.logo && (
             <span className="bp-logo">
-              <img src={work.logo} alt="" />
+              <img src={work.logo} alt="" width={40} height={40} decoding="async" />
             </span>
           )}
           <h2 className="bp-slide__title">{work.title}</h2>
@@ -502,7 +502,7 @@ function BuildCard({
         <div className="bp-card__title-row">
           {project.logo && (
             <span className="bp-logo bp-logo--sm">
-              <img src={project.logo} alt="" />
+              <img src={project.logo} alt="" width={40} height={40} loading="lazy" decoding="async" />
             </span>
           )}
           <h3 className="bp-card__title">

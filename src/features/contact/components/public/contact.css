@@ -229,7 +229,7 @@
 
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
-  color: rgba(243, 240, 232, 0.4);
+  color: var(--ink-3);
 }
 
 .contact-form input:focus,

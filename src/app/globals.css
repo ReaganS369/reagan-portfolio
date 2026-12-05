@@ -125,6 +125,12 @@ body {
   pointer-events: none;
 }
 
+/* Keyboard focus inside a hidden bar brings it straight back */
+.site-nav-container:focus-within {
+  transform: none;
+  opacity: 1;
+}
+
 /* ===================================
    Nav ribbons — shared track layout
 =================================== */

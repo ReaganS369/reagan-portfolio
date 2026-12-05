@@ -41,8 +41,8 @@ const FACTS = [
 ].filter((f): f is { value: string; label: string } => Boolean(f.value));
 
 const rise = (delay: number) => ({
-  initial: { opacity: 0, y: 24, filter: 'blur(8px)' },
-  animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
   transition: { duration: 0.85, delay, ease: EASE },
 });
 
@@ -102,8 +102,8 @@ export function AboutHero() {
 
         <motion.div
           className="about-hero__portrait-col"
-          initial={{ opacity: 0, x: 32, filter: 'blur(10px)' }}
-          animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+          initial={{ opacity: 0, x: 32 }}
+          animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.95, delay: 0.2, ease: EASE }}
         >
           <motion.div className="about-hero__portrait-frame" style={{ y: parallaxY }}>

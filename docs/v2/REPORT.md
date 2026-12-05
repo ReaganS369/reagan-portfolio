@@ -81,3 +81,13 @@ Work log for `docs/v2/PROMPT_CLAUDE.md`, written as each step lands.
 - `app/not-found.tsx` (uses `notfound-art`; "This level doesn't exist — yet." + Home / Builds; returns 404) and `app/error.tsx` (friendly copy, `unstable_retry`, Home).
 - `sitemap.ts`: every route with a stable `lastModified` (Step 2). `robots.ts`: `/admin/` disallow removed; `/api/` disallowed. `src/app/test` and `src/app/test-split` deleted.
 - The `console.log('SUPABASE URL…')` lines in `lib/supabase/client.ts` are gone. Root layout lost the Geist fonts (unused by the type scale) and the no-op Tailwind classes; `MotionConfig reducedMotion="user"` now wraps the app (Step 5).
+
+## Step 5 — Accessibility and motion safety
+
+- `MotionConfig reducedMotion="user"` wraps the app (`components/site/MotionProvider.tsx`). Reduced motion also stops the reviews auto-scroll, the category-banner and bento loops (hydration-safe `usePrefersReducedMotion`), the cursor ribbons (now mouse-only and off under reduced motion) and the model viewer's auto-rotate. The blur reveals on /origin, PageIntro, VariableProximity and the old brain panel were removed — every entrance is now opacity + transform only (60fps and reduced-motion friendly).
+- Focus: one global `:focus-visible` ring (2px primary, 3px offset) from `tokens.css`; every Button variant draws it; nav ribbons, hero buttons, testimonials CTA, contact buttons and footer links all use it.
+- Journey `.year-item`: `role="button"`, `tabIndex=0`, Enter/Space toggles it, `aria-expanded`, visible focus.
+- Lightbox, comments drawer, review modal and read-more modal: focus trap, Esc, focus returns to the opener (`hooks/useFocusTrap.ts`).
+- The nav is no longer `inert` while hidden: tabbing into it reveals it (also over Journey / How I Think) and keeps it up while focus is inside.
+- Images: delivered slots use the manifest `alt`; decorative images `alt=""`; raw `<img>` logos got width/height; slot images reserve their box and fade in.
+- Contrast: muted ink is ≥ 4.5:1 on `#1d1010` (`--ink-2` 72%, `--ink-3` 62%); eight text colours at 40–55% alpha (placeholders, labels) were raised to `--ink-3`. Only the empty-star glyphs stay faint (decorative; the rating is in the label).

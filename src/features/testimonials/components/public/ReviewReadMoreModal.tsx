@@ -2,7 +2,8 @@
 
 /** @format */
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
+import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import { createPortal } from 'react-dom';
 import type { Review } from '../../api/reviews';
 import { ReviewAvatar } from '../ReviewAvatar';
@@ -30,6 +31,8 @@ function StarRow({ rating }: { rating: number }) {
 }
 
 export default function ReviewReadMoreModal({ review, onClose }: Props) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialogRef, Boolean(review));
   useEffect(() => {
     if (!review) return;
     const handleKey = (event: KeyboardEvent) => {
@@ -55,6 +58,7 @@ export default function ReviewReadMoreModal({ review, onClose }: Props) {
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className="rm-modal"
         role="dialog"
         aria-modal="true"

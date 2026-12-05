@@ -21,6 +21,7 @@ import {
 import { setCharacterCue } from '@/src/features/paper-character/stage';
 import { ReviewAvatar } from './ReviewAvatar';
 import { AvatarBuilder } from './AvatarBuilder';
+import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import { IdentityChip } from '@/src/features/comments/Identity';
 import type { GuestPass } from '@/src/lib/guestPass';
 import type { Review } from '../api/reviews';
@@ -128,6 +129,9 @@ function ReviewModalContent({
   const reviewInputRef = useRef<HTMLTextAreaElement>(null);
   const recommendReasonRef = useRef<HTMLInputElement>(null);
   const modalBodyRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  // Tab stays inside; focus returns to the opener on close (Esc is handled below).
+  useFocusTrap(dialogRef, true);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
 
@@ -305,6 +309,7 @@ function ReviewModalContent({
 
   return (
     <div
+      ref={dialogRef}
       className="review-modal-backdrop"
       role="dialog"
       aria-modal="true"

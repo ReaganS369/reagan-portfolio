@@ -207,7 +207,7 @@
 
 .review-input::placeholder,
 .review-textarea::placeholder {
-  color: rgba(243, 240, 232, 0.4);
+  color: var(--ink-3);
 }
 
 .review-input:focus,
@@ -239,7 +239,7 @@
   bottom: 8px;
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
-  color: rgba(243, 240, 232, 0.42);
+  color: var(--ink-3);
   pointer-events: none;
 }
 
@@ -577,7 +577,7 @@
 }
 
 .relationship-trigger__placeholder {
-  color: rgba(243, 240, 232, 0.55);
+  color: var(--ink-3);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -964,7 +964,7 @@
 .field-label {
   font-size: var(--fs-micro);
   letter-spacing: 1.2px;
-  color: rgba(243, 240, 232, 0.55);
+  color: var(--ink-3);
 }
 
 .field-label__hint {
@@ -1072,7 +1072,7 @@
   border-radius: 0;
   background: none;
   font-size: 0.76rem;
-  color: rgba(243, 240, 232, 0.5);
+  color: var(--ink-3);
 }
 
 .private-toggle:hover,

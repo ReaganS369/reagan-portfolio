@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, type FocusEvent } from 'react';
 import { usePathname } from 'next/navigation';
 
 import { HeroNavigationRibbon } from '@/src/features/hero/components/public/HeroNavigationRibbon';
@@ -233,6 +233,25 @@ export function SiteNav() {
     }
   };
 
+  // Keyboard: tabbing into the bar always reveals it — even where it is
+  // normally suppressed (Journey, How I Think) — and keeps it up while focus
+  // stays inside. It is never `inert`, so focus can always get in.
+  const handleFocus = () => {
+    isHoveredRef.current = true;
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    setIsVisible(true);
+  };
+
+  const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    isHoveredRef.current = false;
+    if (suppressedRef.current) setIsVisible(false);
+    else if (!isAtTopOrHero()) resetHideTimer();
+  };
+
   // Reserved for any future non-public surface mounted under this layout.
   if (pathname?.startsWith('/admin')) return null;
 
@@ -244,8 +263,8 @@ export function SiteNav() {
       className={`site-nav-container ${!isVisible ? 'site-nav-container--hidden' : ''}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
-      aria-hidden={!isVisible}
-      inert={!isVisible}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
     >
       <HeroNavigationRibbon key={`story-${mode}`} animated={animated} />
       <HeroCVRibbon key={`cv-${mode}`} animated={animated} />

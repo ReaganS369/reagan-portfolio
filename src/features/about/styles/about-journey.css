@@ -709,7 +709,7 @@
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: rgba(242, 239, 231, 0.5);
+  color: var(--ink-3);
 }
 
 .jp__skills {
@@ -1010,4 +1010,11 @@ html.auto-journey-lock .year-profile {
   .jp__track {
     height: 5px;
   }
+}
+
+/* Keyboard: the chapter card is a toggle button */
+.year-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 6px;
+  border-radius: 4px;
 }

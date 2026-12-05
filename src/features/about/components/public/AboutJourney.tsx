@@ -260,11 +260,20 @@ export function AboutJourney() {
                     >
                       <div
                         className={`year-item ${open ? 'year-item--open' : ''}`}
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={open}
+                        aria-label={`${entry.year} — ${entry.title}`}
                         onMouseEnter={() => setHoveredYear(entry.id)}
                         onMouseLeave={() => setHoveredYear(null)}
                         onClick={() =>
                           setExpandedYear(expandedYear === entry.id ? null : entry.id)
                         }
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter' && e.key !== ' ') return;
+                          e.preventDefault();
+                          setExpandedYear(expandedYear === entry.id ? null : entry.id);
+                        }}
                       >
                         <motion.h3 className="year-title" variants={lineAnim}>
                           <motion.span
