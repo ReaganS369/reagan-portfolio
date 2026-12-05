@@ -261,14 +261,14 @@ export function GlobalLoadingProvider({
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    // let watched = false;
-    // try {
-    //   watched = sessionStorage.getItem(INTRO_WATCHED_KEY) === '1';
-    // } catch {
-    //   /* ignore */
-    // }
-    // if (reduced || watched) return;
-    if (reduced) return;
+    // Once per session: a returning visit in the same tab goes straight in.
+    let watched = false;
+    try {
+      watched = sessionStorage.getItem(INTRO_WATCHED_KEY) === '1';
+    } catch {
+      /* storage off: play it */
+    }
+    if (reduced || watched) return;
 
     setIntro('preloading');
     introTimeoutRef.current = window.setTimeout(
@@ -519,8 +519,6 @@ export function GlobalLoadingProvider({
         </div>
       )}
       {children}
-      {/* Temp grid lines for alignment. Remove when done. */}
-      <div className="temp-grid-lines" aria-hidden="true" />
     </LoadingContext.Provider>
   );
 }

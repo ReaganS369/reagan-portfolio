@@ -147,39 +147,6 @@ html.intro-covering body > *:not(.global-intro-layer):not(.global-loading-overla
   }
 }
 
-/* ===== Temp Grid Lines =====
-   For alignment over splash and hero. Adjust the variables below to move lines.
-   Disable or remove this when done.
-   testing trails */
-.temp-grid-lines {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 9999999;
-  pointer-events: none;
-  
-  /* Adjust these values (px, %, or vw/vh) to move the lines */
-  --v-line-1: 59.1vw;
-  --v-line-2: 75.28vw;
-  --v-line-3: 89.3vw;
-  
-  --h-line-1: 30.6vh;
-  --h-line-2: 46.6vh;
-  --h-line-3: 65.2vh;
-  
-  --line-color: #00ff00; /* lime green */
-  --line-thickness: 1px;
-
-  background-image: 
-    /* Vertical lines */
-    linear-gradient(to right, transparent calc(var(--v-line-1) - var(--line-thickness)/2), var(--line-color) calc(var(--v-line-1) - var(--line-thickness)/2), var(--line-color) calc(var(--v-line-1) + var(--line-thickness)/2), transparent calc(var(--v-line-1) + var(--line-thickness)/2)),
-    linear-gradient(to right, transparent calc(var(--v-line-2) - var(--line-thickness)/2), var(--line-color) calc(var(--v-line-2) - var(--line-thickness)/2), var(--line-color) calc(var(--v-line-2) + var(--line-thickness)/2), transparent calc(var(--v-line-2) + var(--line-thickness)/2)),
-    linear-gradient(to right, transparent calc(var(--v-line-3) - var(--line-thickness)/2), var(--line-color) calc(var(--v-line-3) - var(--line-thickness)/2), var(--line-color) calc(var(--v-line-3) + var(--line-thickness)/2), transparent calc(var(--v-line-3) + var(--line-thickness)/2)),
-    /* Horizontal lines */
-    linear-gradient(to bottom, transparent calc(var(--h-line-1) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-1) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-1) + var(--line-thickness)/2), transparent calc(var(--h-line-1) + var(--line-thickness)/2)),
-    linear-gradient(to bottom, transparent calc(var(--h-line-2) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-2) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-2) + var(--line-thickness)/2), transparent calc(var(--h-line-2) + var(--line-thickness)/2)),
-    linear-gradient(to bottom, transparent calc(var(--h-line-3) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-3) - var(--line-thickness)/2), var(--line-color) calc(var(--h-line-3) + var(--line-thickness)/2), transparent calc(var(--h-line-3) + var(--line-thickness)/2));
-}
 
 /* ===== Compact layout (phones + portrait tablets) =====
    The clip is centred (the character finishes mid-frame) and a single

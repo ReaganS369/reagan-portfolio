@@ -106,3 +106,13 @@ Work log for `docs/v2/PROMPT_CLAUDE.md`, written as each step lands.
 10. **Hero `--spot`:** removed with the old `.btn-3d` (the hero buttons are the shared Button `lift` variant).
 
 Everything is mouse/fine-pointer only where it follows the cursor, transform/opacity only, and off under `prefers-reduced-motion`. ChatGPT's `IDEAS.md` items that fit were taken: real bento covers as the first painted state, AeiMate's browser composite as its preview instead of the logo, the category art with a left scrim and bounded heading, the cover in its own media region, the comments empty-state art kept small above the copy.
+
+## Step 7 — Dead code and leftovers
+
+- **Intro bug:** the once-per-session check in `GlobalLoadingProvider` is restored — the splash plays on the first home visit of a session only.
+- Removed the `temp-grid-lines` overlay (markup and CSS).
+- Removed the dormant `HeroVideoStage` (+ `PLAY_TRANSFORMATION_EVENT`, its CSS, the `onVideoActiveChange` plumbing) and the `hero-intro / hero-idle / hero-transformation` paths — those files never existed in Storage and their HEAD probes were the homepage's Supabase 400s. The Journey video stays.
+- Removed, after a whole-tree import check (`dead.cjs` in the scratchpad): skills-lab `BrainScene`, `BrainDetailPanel`, `brain-scene.css`, `skills-lab/data/*`; `StatsBreakdown.tsx`, `stats-page.css`, `brain-skills/constants`; the empty `HomeHero.css`; and never-imported leftovers `Certifications`, `Education` (+ api), `Experience` (+ api), `Gallery`, `Projects`, `Skills`, `SocialLinksSection`, `morph-text`, `Waves`, `featured-work/api/projects.ts`.
+- Removed the no-op Tailwind classes and the Geist fonts from the root layout (Geist now loads only inside the AeiMate type specimen); `.sr-only` lives in `globals.css`.
+- Not touched: `career/assets/**`, the generated character and brain files.
+- Left for Reagan (optional): `package.json` still lists packages nothing imports any more (`clsx`, `tailwind-merge`, `class-variance-authority`, `radix-ui`, `react-hook-form`, `zod`, `shadcn`, `tw-animate-css`); they don't ship to the browser, so removing them is housekeeping, not a fix.

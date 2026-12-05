@@ -6,20 +6,14 @@ import { RefObject, useEffect } from 'react';
 import { useHeroData } from '../../hooks/useHeroData';
 import { useReportHomeReady } from '@/src/components/ui/loading/GlobalLoadingProvider';
 import { HeroContent } from './HeroContent';
-import { HeroVideoStage } from './HeroVideoStage';
 import '../../styles/base.css';
 import '../../styles/avatar.css';
 
 interface HomeHeroProps {
   sectionRef?: RefObject<HTMLElement | null>;
-  /** True while a cinematic avatar video is covering the hero. */
-  onVideoActiveChange?: (active: boolean) => void;
 }
 
-export default function HomeHero({
-  sectionRef,
-  onVideoActiveChange,
-}: HomeHeroProps) {
+export default function HomeHero({ sectionRef }: HomeHeroProps) {
   const { profile, roles, socialLinks, isLoading } = useHeroData();
   const reportHomeReady = useReportHomeReady();
 
@@ -30,8 +24,6 @@ export default function HomeHero({
   return (
     <section className="home-hero" ref={sectionRef}>
       <div className="hero-background" />
-
-      <HeroVideoStage onActiveChange={onVideoActiveChange} />
 
       {/* The two nav ribbons that unfurl over this hero are mounted by
           SiteNav in the root layout — they are pinned on every route and find

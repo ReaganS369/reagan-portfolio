@@ -95,6 +95,8 @@
 
 .contact-card {
   position: relative;
+  /* Hug its content — no dead band under the last row */
+  align-self: start;
   border: 1px solid var(--border);
   background: linear-gradient(165deg, color-mix(in srgb, var(--primary) 5%, transparent), rgba(29, 16, 16, 0.4) 55%);
   backdrop-filter: blur(20px);
@@ -306,7 +308,7 @@
 }
 
 .contact-send {
-  align-self: flex-start;
+  justify-self: start;
   min-width: 220px;
 }
 

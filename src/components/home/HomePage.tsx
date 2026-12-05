@@ -26,8 +26,6 @@ export function HomePage() {
   const [avatarProfile, setAvatarProfile] = useState<AvatarProfile | null>(
     null,
   );
-  // While a cinematic hero video plays, the static scroll-avatar yields.
-  const [videoStageActive, setVideoStageActive] = useState(false);
 
   // Always start at the hero: stop the browser from restoring the previous
   // scroll position on reload — the scroll-driven avatar/section choreography
@@ -64,12 +62,11 @@ export function HomePage() {
       <ScrollAvatar
         heroRef={heroRef}
         profile={avatarProfile}
-        suppressed={videoStageActive}
       />
       {/* From How I Think to the footer the paper-cut character takes over */}
       <HomeCharacter />
 
-      <HomeHero sectionRef={heroRef} onVideoActiveChange={setVideoStageActive} />
+      <HomeHero sectionRef={heroRef} />
       <FeaturedWork />
       <AboutJourney />
       <BrainSkills />
