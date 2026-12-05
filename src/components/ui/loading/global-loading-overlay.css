@@ -275,7 +275,19 @@ html.intro-covering body > *:not(.global-intro-layer):not(.global-loading-overla
 }
 
 .global-intro-layer--compact .global-intro-layer__edge-fade {
-  background:
-    linear-gradient(to right, var(--dark) 0%, transparent 12%),
-    linear-gradient(to left, var(--dark) 0%, transparent 12%);
+  background: linear-gradient(to bottom, #21110e 0%, #1f1610 100%);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black 0%,
+    transparent 14%,
+    transparent 86%,
+    black 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    black 0%,
+    transparent 14%,
+    transparent 86%,
+    black 100%
+  );
 }

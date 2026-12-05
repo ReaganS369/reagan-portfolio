@@ -48,14 +48,14 @@ function useInteractiveMeshes(scene: THREE.Group, regions: BrainRegion[]) {
       if (!region) return;
 
       let material = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (!material || !isStandardMaterial(material)) return;
+
       if (!material.userData.isBrainRegionClone) {
         material = material.clone();
         material.userData.isBrainRegionClone = true;
         material.userData.baseEmissive = material.emissive.clone();
         obj.material = material;
       }
-
-      if (!isStandardMaterial(material)) return;
 
       entries.set(obj.name, {
         mesh: obj,
@@ -101,20 +101,27 @@ function BrainModel({
       paddingBottom: 0.4,
     });
     controls.current.dollySpeed = 0;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scene]);
 
   useEffect(() => {
+    if (!controls.current) return;
     const entry = selectedMeshName ? meshes.get(selectedMeshName) : null;
-    if (entry && controls.current) {
+    if (entry) {
       controls.current.fitToBox(entry.mesh, true, {
         paddingLeft: 0.6,
         paddingRight: 0.6,
         paddingTop: 0.6,
         paddingBottom: 0.6,
       });
+    } else {
+      controls.current.fitToBox(scene, true, {
+        paddingLeft: 0.4,
+        paddingRight: 0.4,
+        paddingTop: 0.4,
+        paddingBottom: 0.4,
+      });
     }
-  }, [selectedMeshName, meshes]);
+  }, [selectedMeshName, meshes, scene]);
 
   useEffect(() => {
     for (const entry of meshes.values()) {

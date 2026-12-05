@@ -1,82 +1,128 @@
 /** @format */
 
 /* =========================================================
-   About — Current Focus
+   Origin — 06 Active Initiatives
+   A typographic index: number, title, icon — ruled like a
+   contents page. Mirrors section 01's split layout.
 ========================================================= */
 
-@property --about-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-.about-focus {
-  position: relative;
-  padding: 80px 0 100px;
-}
-
-.about-focus__container {
-  width: min(1300px, 92%);
-  margin: 0 auto;
-}
-
-.about-focus__row {
-  margin-top: 40px;
+.about-focus__list {
   display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
+  flex-direction: column;
+  min-width: 0;
+  list-style: none;
+  border-top: 1px solid var(--op-line);
 }
 
-.about-focus__card {
+.about-focus__item {
   position: relative;
-  flex: 1 1 220px;
-  border-radius: 16px;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--about-angle),
-    var(--primary),
-    var(--secondary),
-    rgba(245, 138, 31, 0.2),
-    var(--primary)
-  );
-  animation: about-spin-gradient 5s linear infinite;
-}
-
-.about-focus__card-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  height: 100%;
-  padding: 22px 24px;
-  border-radius: 14.5px;
-  background: #1f1414;
+  gap: clamp(12px, 2vw, 24px);
+  padding: clamp(18px, 2.2vw, 26px) 4px;
+  border-bottom: 1px solid var(--op-line);
 }
 
-.about-focus__icon {
-  color: var(--primary);
-  flex-shrink: 0;
+/* Accent rule that draws across the row's base on hover */
+.about-focus__item::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  scale: 0 1;
+  transform-origin: left center;
+  transition: scale 500ms var(--op-ease);
+}
+
+.about-focus__item:hover::after {
+  scale: 1 1;
+}
+
+.about-focus__num {
+  color: var(--op-ink-3);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: color 300ms ease;
 }
 
 .about-focus__label {
-  color: var(--text);
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
+  color: var(--op-ink);
+  font-family: var(--font-heading);
+  font-size: clamp(1.15rem, 2.1vw, 1.7rem);
   font-weight: 700;
-  letter-spacing: 0.3px;
+  line-height: 1.15;
+  /* `translate`, not `transform` — motion owns the row's inline transform */
+  transition:
+    color 300ms ease,
+    translate 400ms var(--op-ease);
 }
 
-@keyframes about-spin-gradient {
-  to {
-    --about-angle: 360deg;
+.about-focus__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--op-line);
+  color: var(--op-ink-3);
+  transition:
+    color 300ms ease,
+    border-color 300ms ease,
+    background 300ms ease;
+}
+
+.about-focus__item:hover .about-focus__num,
+.about-focus__item:hover .about-focus__label {
+  color: var(--primary);
+}
+
+.about-focus__item:hover .about-focus__label {
+  translate: 8px 0;
+}
+
+.about-focus__item:hover .about-focus__icon {
+  color: var(--primary);
+  border-color: rgba(245, 138, 31, 0.4);
+  background: rgba(245, 138, 31, 0.08);
+}
+
+/* Stacked, the header's own rule already caps the list */
+@media (max-width: 899px) {
+  .about-focus .op-split {
+    gap: 0;
+  }
+
+  .about-focus__list {
+    border-top: 0;
   }
 }
 
-@media (max-width: 768px) {
-  .about-focus {
-    padding: 60px 0 80px;
+@media (max-width: 619px) {
+  .about-focus__item {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
   }
 
-  .about-focus__card {
-    flex: 1 1 100%;
+  .about-focus__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-focus__item::after,
+  .about-focus__label,
+  .about-focus__icon {
+    transition: none;
+  }
+
+  .about-focus__item:hover .about-focus__label {
+    translate: none;
   }
 }

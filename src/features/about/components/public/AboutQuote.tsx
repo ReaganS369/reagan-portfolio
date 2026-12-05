@@ -2,11 +2,11 @@
 
 'use client';
 
-import { useRef } from 'react';
-import { motion, useInView } from 'motion/react';
+import { motion } from 'motion/react';
+import { Quote } from 'lucide-react';
+import { reveal } from './originMotion';
+import '../../styles/origin-page.css';
 import '../../styles/about-quote.css';
-
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const LINES = [
   'The most memorable experiences',
@@ -15,24 +15,18 @@ const LINES = [
 ];
 
 export function AboutQuote() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
-
   return (
-    <section className="about-quote" ref={ref}>
+    <section className="about-quote">
       <div className="about-quote__container">
-        <span className="about-quote__mark" aria-hidden>
-          &ldquo;
-        </span>
+        <motion.div className="about-quote__mark" aria-hidden {...reveal()}>
+          <span className="about-quote__mark-rule" />
+          <Quote size={22} strokeWidth={1.8} />
+          <span className="about-quote__mark-rule about-quote__mark-rule--flip" />
+        </motion.div>
+
         <blockquote className="about-quote__text">
           {LINES.map((line, i) => (
-            <motion.span
-              key={line}
-              className="about-quote__line"
-              initial={{ opacity: 0, y: 24, filter: 'blur(8px)' }}
-              animate={isInView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
-              transition={{ duration: 0.8, delay: i * 0.18, ease: EASE }}
-            >
+            <motion.span key={line} className="about-quote__line" {...reveal(1 + i * 2)}>
               {line}
             </motion.span>
           ))}

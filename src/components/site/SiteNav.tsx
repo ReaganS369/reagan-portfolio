@@ -187,21 +187,25 @@ export function SiteNav() {
       timerRef.current = null;
     }
 
-    // When route changes, re-evaluate suppression and visibility
-    const isSuppressed = checkSuppression();
-    if (isSuppressed) {
-      setIsVisible(false);
-    } else {
-      setIsVisible(true);
-      if (!isAtTopOrHero()) {
-        resetHideTimer();
+    // Re-evaluate suppression and visibility in a callback to avoid synchronous
+    // setState inside the effect body.
+    const rafId = requestAnimationFrame(() => {
+      const isSuppressed = checkSuppression();
+      if (isSuppressed) {
+        setIsVisible(false);
+      } else {
+        setIsVisible(true);
+        if (!isAtTopOrHero()) {
+          resetHideTimer();
+        }
       }
-    }
+    });
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', checkSuppression, { passive: true });
 
     return () => {
+      cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', checkSuppression);
       if (timerRef.current) {
@@ -241,6 +245,7 @@ export function SiteNav() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       aria-hidden={!isVisible}
+      inert={!isVisible}
     >
       <HeroNavigationRibbon key={`story-${mode}`} animated={animated} />
       <HeroCVRibbon key={`cv-${mode}`} animated={animated} />

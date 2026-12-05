@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/admin/'], // Existing admin route discovered during audit
+      disallow: ['/admin/', '/test', '/test-split'],
     },
     sitemap: 'https://reagan.nngtw.com/sitemap.xml',
   };

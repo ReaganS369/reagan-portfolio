@@ -2,32 +2,39 @@
 
 'use client';
 
-import { useRef } from 'react';
-import { motion, useInView } from 'motion/react';
+import Link from 'next/link';
+import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
+import { reveal } from './originMotion';
+import '../../styles/origin-page.css';
 import '../../styles/about-closing.css';
-
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
-
-const LINES = ['I don’t just write code.', 'I engineer digital worlds that feel alive.'];
+import '../../../hero/styles/buttons.css';
 
 export function AboutClosing() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-100px' });
-
   return (
-    <section className="about-closing" ref={ref}>
+    <section className="about-closing">
       <div className="about-closing__container">
-        {LINES.map((line, i) => (
-          <motion.p
-            key={line}
-            className="about-closing__line"
-            initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-            animate={isInView ? { opacity: 1, y: 0, filter: 'blur(0px)' } : {}}
-            transition={{ duration: 0.9, delay: i * 0.22, ease: EASE }}
-          >
-            {line}
-          </motion.p>
-        ))}
+        <motion.p className="about-closing__line" {...reveal()}>
+          I don’t just write code.
+        </motion.p>
+        <motion.p className="about-closing__line about-closing__line--accent" {...reveal(2)}>
+          I engineer digital worlds that feel alive.
+        </motion.p>
+
+        <motion.div className="hero-buttons about-closing__buttons" {...reveal(4)}>
+          <div className="btn-3d btn-3d--primary">
+            <span className="btn-3d__base btn-3d__base--primary" aria-hidden="true" />
+            <Link href="/comms" className="primary-btn">
+              Get In Touch <ArrowRight size={18} aria-hidden />
+            </Link>
+          </div>
+          <div className="btn-3d btn-3d--secondary">
+            <span className="btn-3d__base btn-3d__base--secondary" aria-hidden="true" />
+            <Link href="/stats" className="secondary-btn">
+              Explore My Skills
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

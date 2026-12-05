@@ -3,6 +3,7 @@
 'use client';
 
 import { useRef } from 'react';
+import Link from 'next/link';
 import { motion, useInView } from 'motion/react';
 import { RESUME_URL } from '@/src/lib/storage';
 import './home-footer.css';
@@ -10,11 +11,11 @@ import './home-footer.css';
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const NAV_LINKS = [
-  { label: 'Projects', href: '#projects' },
-  { label: 'About', href: '#about' },
-  { label: 'Resume', href: RESUME_URL },
-  { label: 'Contact', href: '#contact' },
-  { label: 'GitHub', href: 'https://github.com/ReaganS369' },
+  { label: 'Projects', href: '/builds', external: false },
+  { label: 'About', href: '/origin', external: false },
+  { label: 'Resume', href: RESUME_URL, external: true },
+  { label: 'Contact', href: '/comms', external: false },
+  { label: 'GitHub', href: 'https://github.com/ReaganS369', external: true },
 ];
 
 export function HomeFooter() {
@@ -48,17 +49,23 @@ export function HomeFooter() {
         transition={{ duration: 0.7, delay: 0.4 }}
       >
         <nav className="footer-nav" aria-label="Footer navigation">
-          {NAV_LINKS.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              className="footer-nav__link"
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel={href.startsWith('http') ? 'noreferrer' : undefined}
-            >
-              {label}
-            </a>
-          ))}
+          {NAV_LINKS.map(({ label, href, external }) =>
+            external ? (
+              <a
+                key={label}
+                href={href}
+                className="footer-nav__link"
+                target="_blank"
+                rel="noreferrer"
+              >
+                {label}
+              </a>
+            ) : (
+              <Link key={label} href={href} className="footer-nav__link">
+                {label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <div className="footer-credits">

@@ -2,51 +2,45 @@
 
 'use client';
 
-import { useRef } from 'react';
-import { motion, useInView } from 'motion/react';
-import { Rocket, Globe, Sparkles, Wrench, BookOpen, type LucideIcon } from 'lucide-react';
-import { SectionNumber } from '@/src/components/home/SectionNumber';
+import { motion } from 'motion/react';
 import { CURRENT_FOCUS } from '../../constants';
+import { OriginHead } from './OriginHead';
+import { reveal } from './originMotion';
 import '../../styles/about-focus.css';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
-
-const FOCUS_ICONS: LucideIcon[] = [Rocket, Globe, Sparkles, Wrench, BookOpen];
-
 export function AboutFocus() {
-  const ref = useRef<HTMLElement>(null);
-  const isInView = useInView(ref, { once: true, margin: '-80px' });
-
   return (
-    <section className="about-focus" ref={ref}>
-      <div className="about-focus__container">
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.7, ease: EASE }}
-        >
-          <SectionNumber number="04" title="Active Initiatives" />
-        </motion.div>
+    <section className="op-section about-focus">
+      <div className="op-split">
+        <OriginHead
+          index="06"
+          eyebrow="Right Now"
+          title="Active Initiatives"
+          aside={
+            <span className="op-badge op-badge--live">
+              <span className="op-badge__dot" aria-hidden />
+              In progress
+            </span>
+          }
+          bare
+        />
 
-        <div className="about-focus__row">
-          {CURRENT_FOCUS.map((label, i) => {
-            const Icon = FOCUS_ICONS[i];
+        <ol className="about-focus__list">
+          {CURRENT_FOCUS.map((item, i) => {
+            const Icon = item.icon;
             return (
-              <motion.div
-                key={label}
-                className="about-focus__card"
-                initial={{ opacity: 0, y: 24 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.7, delay: 0.1 + i * 0.08, ease: EASE }}
-              >
-                <div className="about-focus__card-inner">
-                  <Icon size={22} strokeWidth={1.8} className="about-focus__icon" />
-                  <span className="about-focus__label">{label}</span>
-                </div>
-              </motion.div>
+              <motion.li key={item.label} className="about-focus__item" {...reveal(i)}>
+                <span className="about-focus__num" aria-hidden>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span className="about-focus__label">{item.label}</span>
+                <span className="about-focus__icon" aria-hidden>
+                  <Icon size={20} strokeWidth={1.7} />
+                </span>
+              </motion.li>
             );
           })}
-        </div>
+        </ol>
       </div>
     </section>
   );

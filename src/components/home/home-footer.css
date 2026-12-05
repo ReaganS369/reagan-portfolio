@@ -29,10 +29,10 @@
   display: inline-block;
   width: max-content;
   font-family: var(--font-heading);
-  font-size: clamp(6rem, 19vw, 23rem);
+  font-size: clamp(3.5rem, 16.5vw, 23rem);
   font-weight: 700;
   line-height: 0.85;
-  letter-spacing: -10px;
+  letter-spacing: clamp(-10px, -0.7vw, -2px);
   white-space: nowrap;
   color: var(--text);
   animation: footer-glow 6s linear infinite;

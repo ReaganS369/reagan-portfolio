@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import type { Review } from '../../api/reviews';
+import { ReviewAvatar } from '../ReviewAvatar';
 import {
   formatReviewDate,
   recommendationLabel,
@@ -54,10 +55,7 @@ function ReviewCarouselCard({
   return (
     <div className="rvw-carousel-card" aria-hidden={undefined}>
       <div className="rvw-carousel-card__header">
-        <div
-          className={`review-avatar review-avatar--${review.avatar}`}
-          aria-hidden="true"
-        />
+        <ReviewAvatar avatarId={review.avatar} size={48} className="review-avatar" />
         <div className="rvw-carousel-card__identity">
           <span className="testimonial-name">{review.display_name}</span>
           <span className="testimonial-role">
@@ -69,7 +67,7 @@ function ReviewCarouselCard({
       <StarRow rating={review.rating} />
 
       <p ref={quoteRef} className="rvw-carousel-card__quote">
-        "{review.public_review}"
+        &ldquo;{review.public_review}&rdquo;
       </p>
 
       <div className="rvw-carousel-card__footer">

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useState, useRef } from 'react';
+import { useRef } from 'react';
 import Link from 'next/link';
 
 
@@ -12,6 +12,9 @@ interface StoryItemProps {
   href: string;
   /** Slot position 0-3, which staggers this label's turn in the dock swap. */
   itemIndex: number;
+  /** A repeat of a label already in the bar: visual only, so keyboard and
+   *  screen-reader users meet each destination once. */
+  decorative?: boolean;
 }
 
 export function StoryItem({
@@ -19,29 +22,24 @@ export function StoryItem({
   shortLabel,
   href,
   itemIndex,
+  decorative = false,
 }: StoryItemProps) {
-  const [isHovered, setIsHovered] = useState(false);
-  const [isMagnetActive, setIsMagnetActive] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const chars = shortLabel.split('');
   // Responsive stagger: entrance 50ms + 25ms per char + 180ms buffer
   const magnetDelay = 50 + (chars.length - 1) * 25 + 180;
 
-  function handleEnter() {
-    setIsHovered(true);
-  }
-
   function handleLeave() {
     if (timerRef.current) clearTimeout(timerRef.current);
-    setIsHovered(false);
   }
 
   return (
     <Link
       href={href}
       className="story-item"
-      onMouseEnter={handleEnter}
+      tabIndex={decorative ? -1 : undefined}
+      aria-hidden={decorative || undefined}
       onMouseLeave={handleLeave}
       style={
         {

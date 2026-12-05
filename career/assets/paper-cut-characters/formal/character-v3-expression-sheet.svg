@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2070" height="590" viewBox="0 0 2070 590" role="img" aria-labelledby="sheet-title sheet-description">
+  <title id="sheet-title">V3 character expression sheet</title>
+  <desc id="sheet-description">Five head-and-shoulders portraits of the same character in a dark coat. Left to right: sad and looking down and away, unsure with a slight frown, neutral, pleased with a small smile, and very happy with open eyes and a warm smile.</desc>
+  <defs>
+    <clipPath id="shoulder-crop"><rect x="75" y="345" width="388" height="213"/></clipPath>
+    <clipPath id="standard-eye-clip"><path d="M198 257C210 249 238 249 250 258C249 272 239 282 225 283C212 283 202 274 198 257Z"/><path d="M284 258C297 249 323 249 336 257C332 274 322 283 309 283C296 282 286 272 284 258Z"/></clipPath>
+    <clipPath id="happy-eye-clip"><path d="M197 260C203 250 215 247 225 247C237 247 246 252 251 261C247 272 238 277 225 278C213 279 203 273 197 260Z"/><path d="M197 260C203 250 215 247 225 247C237 247 246 252 251 261C247 272 238 277 225 278C213 279 203 273 197 260Z" transform="translate(534 0) scale(-1 1)"/></clipPath>
+    <g id="shared-shoulders" clip-path="url(#shoulder-crop)">
+      <g id="collar">
+        <path fill="#20171D" d="M139 410L168 390L205 366L224 359L268 381L306 360L330 363L364 385L401 411L358 452L337 516L198 515L179 449Z"/>
+        <path fill="#151015" d="M151 412L219 367L240 407L220 460L193 484L178 446Z M310 365L392 412L359 447L341 485L316 459L295 411Z"/>
+        <path fill="#35252C" d="M139 410L205 366L224 359L222 368L175 394L151 412L176 440Z M306 360L330 363L401 411L360 449L389 411L343 383L309 369Z"/>
+      </g>
+      <g id="neck">
+        <path fill="#D99469" d="M215 342L233 353L266 378L303 352L322 340L309 380L308 412L314 448L326 464L319 477L292 490L249 500L222 485L206 465L218 445L226 410L225 378Z"/>
+        <path fill="#F0B487" d="M294 382L284 426L268 462L264 484L240 490L250 459L271 424Z"/>
+      </g>
+      <g id="t-shirt">
+        <path fill="#353638" d="M200 447L222 470L243 480L267 486L294 482L314 474L332 451L361 475L362 663L365 792L399 878L376 901L325 917L261 924L192 920L151 907L134 887L166 800L163 623L170 486Z"/>
+        <path fill="#24262B" d="M200 447L222 470L243 480L267 486L294 482L314 474L332 451L345 464L328 488L306 498L265 505L228 499L209 484L193 466Z M166 801L206 852L262 881L321 885L365 873L386 863L399 878L376 901L325 917L261 924L192 920L151 907L134 887Z"/>
+        <path fill="#414244" d="M213 520L239 535L272 539L314 523L292 551L257 563L229 549Z M196 753L227 787L266 800L300 798L329 777L309 809L268 827L230 815Z"/>
+      </g>
+      <g id="coat-front">
+        <path fill="#20171D" d="M184 441L207 462L210 502L195 553L194 650L185 750L168 836L143 899L130 944L108 967L86 956L76 944L75 916L71 877L69 839L65 809L63 764L68 739L77 699L83 617L87 547L92 496L101 479L123 466L151 456Z M350 441L378 452L415 465L439 474L452 490L459 536L465 606L472 683L476 723L485 749L483 796L477 835L466 884L464 920L451 949L434 964L409 959L393 925L382 892L358 838L343 768L334 670L332 560L326 500L330 467Z"/>
+        <path fill="#151015" d="M92 496L104 560L96 693L81 744L93 767L80 800L98 882L77 918L71 877L65 809L63 764L77 699Z M163 569L190 590L185 713L175 802L150 872L130 914L104 933L130 828Z M365 566L390 549L400 687L409 762L430 867L445 934L420 932L399 886L379 826L363 758L348 669Z M452 490L465 606L476 723L485 749L477 835L464 920L451 947L443 933L457 836L462 795L454 766L466 744L447 708L443 580Z"/>
+        <g id="lapels">
+          <path fill="#151015" d="M186 434L209 456L208 501L197 581L178 699L168 635L134 531L139 520L159 510L151 472Z M350 434L377 469L376 510L408 529L397 559L367 636L355 709L341 629L330 540L326 496L330 460Z"/>
+          <path fill="#35252C" d="M186 442L197 468L195 502L177 519L149 534L178 638L177 681L164 625L134 531L139 520L159 510L151 472Z M351 444L343 476L345 505L365 519L394 534L358 643L356 688L370 629L408 529L376 510L377 469Z"/>
+        </g>
+        <path fill="#35252C" d="M99 498L113 482L164 465L133 489L117 520L98 603Z M84 689L94 650L92 724L82 746L108 762L87 780L103 805L84 821L90 803L74 782L89 763L74 750Z M369 464L404 472L435 483L446 499V555L433 517L413 500Z M451 667L454 711L443 727L474 755L460 768L470 782L460 803L444 816L455 784L441 768L460 751L433 732Z"/>
+      </g>
+    </g>
+      <g id="hair">
+        <path fill="#08090D" d="M199 339L169 345L180 326L154 327L136 317Q150 312 160 304Q123 299 104 272L125 271L133 259Q104 255 94 236L123 235Q102 220 103 197L84 171L103 178L121 174L102 155Q91 140 96 125L113 96Q109 118 121 135Q134 145 152 151L141 133L145 100Q157 108 166 129L173 132L156 89Q175 101 195 120Q167 81 170 57L187 30Q177 57 198 79Q197 52 222 37L218 60Q220 74 232 80L241 64L254 59L267 65L278 81Q279 62 266 51L237 40L263 34L289 47L302 29L320 20Q306 43 318 61L334 79Q343 93 338 106L357 94Q374 73 365 55L350 46L367 49L383 72Q384 91 371 120L390 109L400 91L403 116L394 136L415 141L422 151L401 153Q421 172 437 150L447 137Q451 170 421 195L441 182Q441 203 421 215Q429 225 423 237Q415 251 399 259Q410 257 421 252Q416 271 401 281L378 295L400 293Q386 306 364 311Q377 310 383 323L365 330L347 329L351 344L326 342L312 306L214 309Z"/>
+        <path fill="#24262B" d="M178 80L196 91L219 99L238 123L254 166L231 147L214 125L195 112L184 99Z M300 53L314 72L323 97L318 118L303 138L283 154L294 129L300 104L294 79Z M112 167L137 174L155 166L176 154L195 154L214 166L229 183L204 172L182 176L154 187L133 183Z M419 169L406 186L380 198L359 194L331 190L352 177L374 179L397 180Z"/>
+      </g>
+    <g id="shared-base-face">
+      <g id="ears" fill="#D99469">
+        <path d="M199 269C188 259 175 259 171 272C167 288 177 310 190 315C198 318 205 309 207 299Z M334 269C345 258 359 259 363 272C367 288 357 310 344 315C335 319 329 308 327 299Z"/>
+      </g>
+      <g id="face">
+        <path fill="#D99469" d="M194 208L200 184L219 175L236 173L261 179L282 174L311 172L329 183L338 208L342 256L338 302L326 333L308 358L282 382L267 394L250 383L226 363L209 338L198 307L190 270Z"/>
+        <path fill="#F0B487" d="M214 187L235 175L261 179L282 174L311 172L329 183L337 211L334 251L336 283L325 313L310 331L309 352L279 379L265 380L242 358L227 331L214 294L207 259L209 224Z"/>
+      </g>
+      <path id="hairline" fill="#08090D" d="M191 175C212 151 236 149 264 167C281 153 312 151 333 173L338 203C329 195 329 184 317 178C304 172 284 174 270 180C263 182 256 179 249 178C233 173 218 171 208 184C203 191 202 201 196 207Z"/>
+      <g id="nose">
+        <path fill="#D99469" d="M259 268L268 258L265 289L259 307L269 315L284 313L277 322L261 324L248 316L249 307Z"/>
+      </g>
+      <path id="eye-sockets" fill="#D99469" d="M196 256C203 244 236 242 252 257C254 273 243 288 224 290C207 290 198 277 196 256Z M282 257C298 242 331 244 338 256C336 277 327 290 310 290C291 288 280 273 282 257Z"/>
+    </g>
+    <g id="standard-eye-whites" fill="#F0B487"><path d="M198 257C210 249 238 249 250 258C249 272 239 282 225 283C212 283 202 274 198 257Z"/><path d="M284 258C297 249 323 249 336 257C332 274 322 283 309 283C296 282 286 272 284 258Z"/></g>
+      <g id="glasses" fill="#08090D">
+        <path id="frame-arm-left" d="M177 273L193 270L194 273L177 276Z"/>
+        <path id="frame-arm-right" d="M341 270L357 273L357 276L340 273Z"/>
+        <path id="frame-left" fill-rule="evenodd" d="M224 245C242 245 255 259 255 277C255 294 241 308 224 308C206 308 192 294 192 277C192 259 206 245 224 245Z M224 247.5C208 247.5 194.5 260.5 194.5 277C194.5 293 208 305.5 224 305.5C240 305.5 252.5 293 252.5 277C252.5 260.5 240 247.5 224 247.5Z"/>
+        <path id="frame-right" fill-rule="evenodd" d="M310 245C328 245 342 259 342 277C342 294 328 308 310 308C293 308 279 294 279 277C279 259 292 245 310 245Z M310 247.5C294 247.5 281.5 260.5 281.5 277C281.5 293 294 305.5 310 305.5C326 305.5 339.5 293 339.5 277C339.5 260.5 326 247.5 310 247.5Z"/>
+        <path id="frame-bridge" d="M253 276C258 268 276 268 281 276L280 279C273 272 261 272 254 279Z"/>
+      </g>
+      <g id="mustache" fill="#08090D">
+        <path d="M267 332C260 321 248 323 237 330L224 338C217 343 209 340 205 331C204 341 214 348 225 346L248 341L259 338L267 340L275 338L286 341L309 346C320 348 330 341 329 331C325 340 317 343 310 338L297 330C286 323 274 321 267 332Z"/>
+      </g>
+      <path id="goatee" fill="#08090D" d="M261 359L273 359L274 368L270 373C275 377 282 379 288 385C291 396 278 409 267 420C259 409 247 402 245 389C245 380 254 379 261 373L259 365Z"/>
+  </defs>
+  <rect id="background" width="2070" height="590" fill="#FFFFFF"/>
+  <g id="sad" aria-labelledby="sad-title" transform="translate(-60 14)">
+    <title id="sad-title">Sad, looking down and to the left</title>
+      <use href="#shared-shoulders"/>
+      <use href="#hair"/>
+      <use href="#shared-base-face"/>
+      <use id="sad-eye-whites" href="#standard-eye-whites"/>
+      <g id="sad-pupils" fill="#08090D" clip-path="url(#standard-eye-clip)">
+        <ellipse id="sad-pupil-left" cx="218" cy="272" rx="8.3" ry="8.6"/>
+        <ellipse id="sad-pupil-right" cx="302" cy="272" rx="8.3" ry="8.6"/>
+      </g>
+      <g id="sad-eyelids">
+        <path id="sad-eyelid-left" fill="#D99469" d="M198 268C202 254 213 246 225 246C238 245 245 251 251 262C239 269 215 275 198 268Z"/>
+        <path id="sad-eyelid-right" fill="#D99469" d="M283 262C289 252 296 245 308 246C321 246 330 255 336 268C319 275 295 269 283 262Z"/>
+      </g>
+      <g id="sad-eyebrows">
+        <path id="sad-eyebrow-left" fill="#08090D" d="M199 241L207 231L221 225L245 214L251 214L254 222L235 231L216 235Z"/>
+        <path id="sad-eyebrow-right" fill="#08090D" d="M280 222L283 214L289 214L313 225L327 231L335 241L318 235L299 231Z"/>
+      </g>
+      <use href="#glasses"/>
+      <path id="sad-mouth" fill="#08090D" d="M244 354C255 345 276 345 290 353L288 356C275 351 258 350 246 357Z"/>
+      <use href="#mustache"/>
+      <use href="#goatee"/>
+  </g>
+  <g id="unsure" aria-labelledby="unsure-title" transform="translate(354 14)">
+    <title id="unsure-title">Unsure, with a slight frown</title>
+      <use href="#shared-shoulders"/>
+      <use href="#hair"/>
+      <use href="#shared-base-face"/>
+      <use id="unsure-eye-whites" href="#standard-eye-whites"/>
+      <g id="unsure-pupils" fill="#08090D" clip-path="url(#standard-eye-clip)">
+        <ellipse id="unsure-pupil-left" cx="228.5" cy="266" rx="8.8" ry="9.8"/>
+        <ellipse id="unsure-pupil-right" cx="312.5" cy="266" rx="8.8" ry="9.8"/>
+      </g>
+      <g id="unsure-eyelids">
+        <path id="unsure-eyelid-left" fill="#D99469" d="M198 259C203 248 214 243 226 243C238 244 245 249 251 259C238 266 211 266 198 259Z"/>
+        <path id="unsure-eyelid-right" fill="#D99469" d="M283 264C287 253 296 248 308 247C320 247 330 253 336 264C325 271 294 271 283 264Z"/>
+      </g>
+      <g id="unsure-eyebrows">
+        <path id="unsure-eyebrow-left" fill="#08090D" d="M201 236L211 222L231 215L251 217L254 224L251 226L231 224L215 229Z"/>
+        <path id="unsure-eyebrow-right" fill="#08090D" d="M280 234L284 225L308 226L322 230L334 242L320 237L307 235Z"/>
+      </g>
+      <use href="#glasses"/>
+      <path id="unsure-mouth" fill="#08090D" d="M246 353C259 347 275 347 289 351L288 355C273 352 260 352 247 357Z"/>
+      <use href="#mustache"/>
+      <use href="#goatee"/>
+  </g>
+  <g id="neutral" aria-labelledby="neutral-title" transform="translate(768 14)">
+    <title id="neutral-title">Neutral, matching the V3 reference</title>
+      <use href="#shared-shoulders"/>
+      <use href="#hair"/>
+      <use href="#shared-base-face"/>
+      <g id="neutral-eye-whites" fill="#F0B487">
+        <path id="neutral-eye-white-left" d="M198 257C210 249 238 249 250 258C249 272 239 282 225 283C212 283 202 274 198 257Z"/>
+        <path id="neutral-eye-white-right" d="M284 258C297 249 323 249 336 257C332 274 322 283 309 283C296 282 286 272 284 258Z"/>
+      </g>
+      <g id="neutral-pupils" fill="#08090D">
+        <ellipse id="neutral-pupil-left" cx="225" cy="266" rx="8.8" ry="10"/>
+        <ellipse id="neutral-pupil-right" cx="309" cy="266" rx="8.8" ry="10"/>
+      </g>
+      <g id="neutral-eyelids" fill="#D99469">
+        <path id="neutral-eyelid-left" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C240 268 210 268 198 262Z"/>
+        <path id="neutral-eyelid-right" d="M283 262C288 251 296 245 308 244C321 244 329 249 336 262C325 268 294 268 283 262Z"/>
+      </g>
+      <g id="neutral-eyebrows" fill="#08090D">
+        <path id="neutral-eyebrow-left" d="M200 240L210 227L221 223L251 221L253 232L223 233L213 235Z"/>
+        <path id="neutral-eyebrow-right" d="M281 232L283 221L313 223L324 227L334 240L321 235L311 233Z"/>
+      </g>
+      <use href="#glasses"/>
+      <path id="neutral-mouth" fill="#08090D" d="M251 348L266 347L283 348L277 351L259 351Z"/>
+      <use href="#mustache"/>
+      <use href="#goatee"/>
+  </g>
+  <g id="pleased" aria-labelledby="pleased-title" transform="translate(1182 14)">
+    <title id="pleased-title">Pleased, with a small smile and direct gaze</title>
+      <use href="#shared-shoulders"/>
+      <use href="#hair"/>
+      <use href="#shared-base-face"/>
+      <use id="pleased-eye-whites" href="#standard-eye-whites"/>
+      <g id="pleased-pupils" fill="#08090D" clip-path="url(#standard-eye-clip)">
+        <ellipse id="pleased-pupil-left" cx="225" cy="265" rx="8.8" ry="10"/>
+        <ellipse id="pleased-pupil-right" cx="309" cy="265" rx="8.8" ry="10"/>
+      </g>
+      <g id="pleased-eyelids">
+        <path id="pleased-eyelid-left" fill="#D99469" d="M198 258C204 247 214 243 226 244C238 245 246 249 251 258C238 263 210 263 198 258Z"/>
+        <path id="pleased-eyelid-right" fill="#D99469" d="M283 258C288 249 296 245 308 244C320 243 331 247 336 258C324 263 296 263 283 258Z"/>
+      </g>
+      <g id="pleased-eyebrows">
+        <path id="pleased-eyebrow-left" fill="#08090D" d="M200 239L210 228L223 223L251 222L253 231L224 231L213 234Z"/>
+        <path id="pleased-eyebrow-right" fill="#08090D" d="M281 231L283 222L311 223L324 228L334 239L321 234L310 231Z"/>
+      </g>
+      <use href="#glasses"/>
+      <path id="pleased-mouth" fill="#08090D" d="M244 346C256 351 275 352 291 346C285 353 276 356 266 356C257 356 249 353 244 346Z"/>
+      <use href="#mustache"/>
+      <use href="#goatee"/>
+  </g>
+  <g id="very-happy" aria-labelledby="very-happy-title" transform="translate(1596 14)">
+    <title id="very-happy-title">Very happy, with a warm smile and open eyes looking at the viewer</title>
+      <use href="#shared-shoulders"/>
+      <use href="#hair"/>
+      <use href="#shared-base-face"/>
+      <g id="very-happy-eye-whites">
+        <path id="very-happy-white-left" fill="#F0B487" d="M197 260C203 250 215 247 225 247C237 247 246 252 251 261C247 272 238 277 225 278C213 279 203 273 197 260Z"/>
+        <path id="very-happy-white-right" fill="#F0B487" d="M197 260C203 250 215 247 225 247C237 247 246 252 251 261C247 272 238 277 225 278C213 279 203 273 197 260Z" transform="translate(534 0) scale(-1 1)"/>
+      </g>
+      <g id="very-happy-pupils" fill="#08090D" clip-path="url(#happy-eye-clip)">
+        <ellipse id="very-happy-pupil-left" cx="225" cy="265" rx="8.5" ry="9"/>
+        <ellipse id="very-happy-pupil-right" cx="309" cy="265" rx="8.5" ry="9"/>
+      </g>
+      <g id="very-happy-eyelids">
+        <path id="very-happy-eyelid-left" fill="#D99469" d="M197 260C204 248 214 243 226 243C237 243 246 250 251 261C243 256 236 253 226 253C214 253 206 255 197 260Z"/>
+        <path id="very-happy-eyelid-right" fill="#D99469" d="M197 260C204 248 214 243 226 243C237 243 246 250 251 261C244 255 236 251 226 251C214 251 206 254 197 260Z" transform="translate(534 0) scale(-1 1)"/>
+      </g>
+      <g id="very-happy-eyebrows">
+        <path id="very-happy-eyebrow-left" fill="#08090D" d="M199 237C208 223 230 216 251 219L253 228C230 226 215 227 199 237Z"/>
+        <path id="very-happy-eyebrow-right" fill="#08090D" d="M281 228L283 219C304 216 326 223 335 237C319 227 304 226 281 228Z"/>
+      </g>
+      <use href="#glasses"/>
+      <path id="very-happy-mouth" fill="#08090D" d="M237 346C250 350 260 352 267 351C276 351 289 349 300 346C292 354 280 357 267 357C254 357 243 355 237 346Z"/>
+      <use href="#mustache"/>
+      <use href="#goatee"/>
+  </g>
+</svg>

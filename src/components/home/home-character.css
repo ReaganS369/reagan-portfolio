@@ -1,0 +1,41 @@
+/** @format */
+
+/* ===================================================
+   Home character: the fixed paper-cut figure from
+   How I Think down to the footer (HomeCharacter.tsx).
+   It is placed with transforms only; nothing here
+   positions him.
+=================================================== */
+
+.home-character {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  /* Same layer as the 3D image he takes over from: over the sections' dark
+     backgrounds, under their content (7), the Journey (6) and the footer (6). */
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Beside the review popup he has to stand in front of its backdrop (1000). */
+.home-character--over {
+  z-index: 1001;
+}
+
+.home-character__figure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+/* Hidden on phones and upright tablets, like the 3D image
+   (same query as COMPACT_LAYOUT_QUERY). */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .home-character {
+    display: none;
+  }
+}

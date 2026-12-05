@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
-import { useCallback, useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { getStorageUrl } from '@/src/lib/storage';
 import type { HeroRole } from '../../types';
 
@@ -15,155 +15,19 @@ interface HeroMorphRolesProps {
   cooldownDuration?: number;
 }
 
-interface RoleLayer {
-  containerRef: React.RefObject<HTMLDivElement | null>;
-  iconRef: React.RefObject<HTMLImageElement | null>;
-  textRef: React.RefObject<HTMLSpanElement | null>;
-  appliedRoleId: React.RefObject<string | null>;
+interface LayerRefs {
+  container: HTMLDivElement;
+  icon: HTMLImageElement | null;
+  text: HTMLSpanElement | null;
+  appliedRoleId: string | null;
 }
 
-function useMorphingRoles(
-  roles: HeroRole[],
-  morphDuration: number,
-  cooldownDuration: number
-) {
-  const indexRef = useRef(0);
-  const morphRef = useRef(0);
-  const cooldownRef = useRef(cooldownDuration);
-  const timeRef = useRef<number | null>(null);
+function applyRoleToLayer(layer: LayerRefs, role: HeroRole) {
+  if (layer.appliedRoleId === role.id) return;
+  layer.appliedRoleId = role.id;
 
-  const layer1: RoleLayer = {
-    containerRef: useRef(null),
-    iconRef: useRef(null),
-    textRef: useRef(null),
-    appliedRoleId: useRef<string | null>(null),
-  };
-  const layer2: RoleLayer = {
-    containerRef: useRef(null),
-    iconRef: useRef(null),
-    textRef: useRef(null),
-    appliedRoleId: useRef<string | null>(null),
-  };
-
-  const applyRole = useCallback((layer: RoleLayer, role: HeroRole) => {
-    if (layer.appliedRoleId.current === role.id) return;
-    layer.appliedRoleId.current = role.id;
-
-    if (layer.textRef.current) layer.textRef.current.textContent = role.title;
-    if (layer.iconRef.current) {
-      layer.iconRef.current.src = getStorageUrl(role.icon_url);
-    }
-  }, []);
-
-  const setStyles = useCallback(
-    (fraction: number) => {
-      const c1 = layer1.containerRef.current;
-      const c2 = layer2.containerRef.current;
-      if (!c1 || !c2 || roles.length === 0) return;
-
-      c2.style.filter = `blur(${Math.min(8 / fraction - 8, 100)}px)`;
-      c2.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
-
-      const invertedFraction = 1 - fraction;
-      c1.style.filter = `blur(${Math.min(8 / invertedFraction - 8, 100)}px)`;
-      c1.style.opacity = `${Math.pow(invertedFraction, 0.4) * 100}%`;
-
-      applyRole(layer1, roles[indexRef.current % roles.length]);
-      applyRole(layer2, roles[(indexRef.current + 1) % roles.length]);
-    },
-    [roles, applyRole, layer1, layer2]
-  );
-
-  const doMorph = useCallback(() => {
-    morphRef.current -= cooldownRef.current;
-    cooldownRef.current = 0;
-
-    let fraction = morphRef.current / morphDuration;
-
-    if (fraction > 1) {
-      cooldownRef.current = cooldownDuration;
-      fraction = 1;
-    }
-
-    setStyles(fraction);
-
-    if (fraction === 1) {
-      indexRef.current++;
-    }
-  }, [setStyles, morphDuration, cooldownDuration]);
-
-  const doCooldown = useCallback(() => {
-    morphRef.current = 0;
-    const c1 = layer1.containerRef.current;
-    const c2 = layer2.containerRef.current;
-    if (c1 && c2) {
-      c2.style.filter = 'none';
-      c2.style.opacity = '100%';
-      c1.style.filter = 'none';
-      c1.style.opacity = '0%';
-    }
-  }, [layer1, layer2]);
-
-  useEffect(() => {
-    if (roles.length === 0) return;
-
-    // Both layers start on the same role so the initial cooldown hold
-    // shows one clean role (layer2 visible, layer1 hidden underneath);
-    // layer2 only swaps to the next role once the first morph begins.
-    applyRole(layer1, roles[0]);
-    applyRole(layer2, roles[0]);
-
-    let animationFrameId: number;
-
-    const animate = (now: number) => {
-      animationFrameId = requestAnimationFrame(animate);
-
-      if (timeRef.current === null) timeRef.current = now;
-      const dt = (now - timeRef.current) / 1000;
-      timeRef.current = now;
-
-      cooldownRef.current -= dt;
-
-      if (roles.length > 1) {
-        if (cooldownRef.current <= 0) doMorph();
-        else doCooldown();
-      }
-    };
-
-    animationFrameId = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animationFrameId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [roles, doMorph, doCooldown]);
-
-  return { layer1, layer2 };
-}
-
-function RoleLayerView({ layer }: { layer: RoleLayer }) {
-  return (
-    <div
-      ref={layer.containerRef}
-      className="hero-role-layer"
-      style={{
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        height: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        whiteSpace: 'nowrap',
-        opacity: 0,
-      }}
-    >
-      <img
-        ref={layer.iconRef}
-        alt=""
-        aria-hidden="true"
-        className="hero-role-icon"
-      />
-      <span ref={layer.textRef} />
-    </div>
-  );
+  if (layer.text) layer.text.textContent = role.title;
+  if (layer.icon) layer.icon.src = getStorageUrl(role.icon_url);
 }
 
 export function HeroMorphRoles({
@@ -174,13 +38,116 @@ export function HeroMorphRoles({
   const uid = useId().replace(/:/g, '');
   const filterId = `morph-hero-${uid}`;
 
-  const { layer1, layer2 } = useMorphingRoles(
-    roles,
-    morphDuration,
-    cooldownDuration
-  );
+  const container1Ref = useRef<HTMLDivElement | null>(null);
+  const icon1Ref = useRef<HTMLImageElement | null>(null);
+  const text1Ref = useRef<HTMLSpanElement | null>(null);
+
+  const container2Ref = useRef<HTMLDivElement | null>(null);
+  const icon2Ref = useRef<HTMLImageElement | null>(null);
+  const text2Ref = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const c1 = container1Ref.current;
+    const c2 = container2Ref.current;
+    if (!c1 || !c2 || roles.length === 0) return;
+
+    const layer1: LayerRefs = {
+      container: c1,
+      icon: icon1Ref.current,
+      text: text1Ref.current,
+      appliedRoleId: null,
+    };
+    const layer2: LayerRefs = {
+      container: c2,
+      icon: icon2Ref.current,
+      text: text2Ref.current,
+      appliedRoleId: null,
+    };
+
+    // Both layers start on the same role so the initial cooldown hold
+    // shows one clean role (layer2 visible, layer1 hidden underneath);
+    // layer2 only swaps to the next role once the first morph begins.
+    applyRoleToLayer(layer1, roles[0]);
+    applyRoleToLayer(layer2, roles[0]);
+
+    let index = 0;
+    let morph = 0;
+    let cooldown = cooldownDuration;
+    let lastTime: number | null = null;
+    let animationFrameId = 0;
+
+    const setStyles = (fraction: number) => {
+      const safeFraction = Math.max(fraction, 0.0001);
+      layer2.container.style.filter = `blur(${Math.min(8 / safeFraction - 8, 100)}px)`;
+      layer2.container.style.opacity = `${Math.pow(fraction, 0.4) * 100}%`;
+
+      const invertedFraction = Math.max(1 - fraction, 0.0001);
+      layer1.container.style.filter = `blur(${Math.min(8 / invertedFraction - 8, 100)}px)`;
+      layer1.container.style.opacity = `${Math.pow(1 - fraction, 0.4) * 100}%`;
+
+      applyRoleToLayer(layer1, roles[index % roles.length]);
+      applyRoleToLayer(layer2, roles[(index + 1) % roles.length]);
+    };
+
+    const doMorph = () => {
+      morph -= cooldown;
+      cooldown = 0;
+
+      let fraction = morph / morphDuration;
+      if (fraction > 1) {
+        cooldown = cooldownDuration;
+        fraction = 1;
+      }
+
+      setStyles(fraction);
+
+      if (fraction === 1) {
+        index++;
+      }
+    };
+
+    const doCooldown = () => {
+      morph = 0;
+      layer2.container.style.filter = 'none';
+      layer2.container.style.opacity = '100%';
+      layer1.container.style.filter = 'none';
+      layer1.container.style.opacity = '0%';
+    };
+
+    const animate = (now: number) => {
+      animationFrameId = requestAnimationFrame(animate);
+
+      if (lastTime === null) lastTime = now;
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      cooldown -= dt;
+
+      if (roles.length > 1) {
+        if (cooldown <= 0) doMorph();
+        else doCooldown();
+      } else {
+        doCooldown();
+      }
+    };
+
+    animationFrameId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(animationFrameId);
+  }, [roles, morphDuration, cooldownDuration]);
 
   if (roles.length === 0) return null;
+
+  const layerStyle: React.CSSProperties = {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    height: '100%',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    whiteSpace: 'nowrap',
+    opacity: 0,
+  };
 
   return (
     <>
@@ -207,8 +174,24 @@ export function HeroMorphRoles({
         className="hero-role-container"
         style={{ filter: `url(#${filterId})` }}
       >
-        <RoleLayerView layer={layer1} />
-        <RoleLayerView layer={layer2} />
+        <div ref={container1Ref} className="hero-role-layer" style={layerStyle}>
+          <img
+            ref={icon1Ref}
+            alt=""
+            aria-hidden="true"
+            className="hero-role-icon"
+          />
+          <span ref={text1Ref} />
+        </div>
+        <div ref={container2Ref} className="hero-role-layer" style={layerStyle}>
+          <img
+            ref={icon2Ref}
+            alt=""
+            aria-hidden="true"
+            className="hero-role-icon"
+          />
+          <span ref={text2Ref} />
+        </div>
       </div>
     </>
   );

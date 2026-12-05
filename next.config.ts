@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
+  // Development only: lets a cloudflared quick tunnel (phone testing) load the
+  // dev server's scripts and live reload. Ignored by production builds.
+  allowedDevOrigins: ['*.trycloudflare.com'],
   images: {
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 31536000,

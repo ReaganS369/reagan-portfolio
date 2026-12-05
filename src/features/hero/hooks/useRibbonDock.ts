@@ -2,7 +2,7 @@
 
 'use client';
 
-import { RefObject, useEffect, useState } from 'react';
+import { RefObject, useCallback, useEffect, useState } from 'react';
 import {
   useScroll,
   useTransform,
@@ -26,6 +26,13 @@ interface RibbonDock {
   docked: boolean;
   /** The loop has come to rest; the legend and the split may now play. */
   settled: boolean;
+  /** Docked but still running down to its resting slot. */
+  spinning: boolean;
+  /**
+   * For a track that drives its own motion (no `trackRef`): call once it has
+   * landed on its resting slot so the legend swap and split can play.
+   */
+  finishSpin: () => void;
 }
 
 /**
@@ -86,7 +93,11 @@ export function useRibbonDock(
         if (++frames < 120) raf = requestAnimationFrame(attach);
         return;
       }
-      measure = () => setHeroEnd(hero.offsetHeight);
+      // A hero swapped out under us (dev hot reload) reads 0 — ignore it
+      // rather than treat every scroll position as "past the hero".
+      measure = () => {
+        if (hero.offsetHeight > 0) setHeroEnd(hero.offsetHeight);
+      };
       measure();
       ro = new ResizeObserver(measure);
       ro.observe(hero);
@@ -196,5 +207,16 @@ export function useRibbonDock(
     };
   }, [phase, trackRef]);
 
-  return { rotate, y, docked: phase !== 'hero', settled: phase === 'settled' };
+  const finishSpin = useCallback(() => {
+    setPhase((prev) => (prev === 'spinning' ? 'settled' : prev));
+  }, []);
+
+  return {
+    rotate,
+    y,
+    docked: phase !== 'hero',
+    settled: phase === 'settled',
+    spinning: phase === 'spinning',
+    finishSpin,
+  };
 }

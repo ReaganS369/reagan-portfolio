@@ -832,17 +832,6 @@
   border-color: rgba(245, 138, 31, 0.35);
 }
 
-.builds-archive-card__title {
-  font-family: var(--font-heading);
-  font-size: 1.45rem;
-  font-weight: 900;
-  letter-spacing: -0.01em;
-  color: #fff;
-  line-height: 1.15;
-  margin: 0;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
-}
-
 .builds-archive-card__tags-row {
   display: flex;
   align-items: center;
@@ -868,6 +857,53 @@
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
+}
+
+.builds-archive-card__mobile-link {
+  display: none;
+}
+
+.builds-archive-card__mobile-open {
+  display: none;
+}
+
+@media (hover: none), (max-width: 768px) {
+  .builds-archive-card__mobile-link {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    border-radius: inherit;
+  }
+
+  .builds-archive-card__mobile-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+
+  /* Keep the teaser clean on touch rather than showing a half-hovered overlay */
+  .builds-archive-card:hover .builds-archive-card__body {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .builds-archive-card:hover .builds-archive-card__teaser {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .builds-archive-card:hover .builds-archive-card__topbar {
+    opacity: 1;
+  }
 }
 
 /* Expanded details panel that slides up ON HOVER */
@@ -908,22 +944,53 @@
   color: var(--text);
   font-family: var(--font-heading);
   font-size: 1.35rem;
-  line-height: 1.25;
+  font-weight: 800;
+  line-height: 1.2;
   margin: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+}
+
+.builds-archive-card__body-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.builds-archive-card__body-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.builds-archive-card__body-id {
+  font-family: monospace;
+  font-size: 0.75rem;
+  color: var(--primary);
 }
 
 .builds-archive-card__desc {
-  color: var(--text-muted);
+  color: rgba(243, 240, 232, 0.74);
   font-family: var(--font-description);
-  font-size: 0.94rem;
-  line-height: 1.55;
-  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 2px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .builds-archive-card__actions {
   display: flex;
   gap: 10px;
   align-items: center;
+  margin-top: auto;
+}
+
+.builds-archive-card__open-btn {
+  flex: 1;
+  justify-content: center;
 }
 
 .builds-icon-btn {

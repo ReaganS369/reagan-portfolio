@@ -2,19 +2,20 @@
 
 'use client';
 
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef, useCallback, useSyncExternalStore } from 'react';
 import { usePathname } from 'next/navigation';
 import './custom-scroll-track.css';
 
 const THUMB_SIZE = 16; // 16px diameter circle
 const THUMB_RADIUS = THUMB_SIZE / 2; // 8px
 const IDLE_TIMEOUT = 3000; // 3 seconds timeout to scale down to 8px
+const emptySubscribe = () => () => {};
 
 export function CustomScrollTrack() {
   const pathname = usePathname();
   const isHome = pathname === '/';
 
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [isVisible, setIsVisible] = useState(!isHome);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -71,8 +72,8 @@ export function CustomScrollTrack() {
   }, [updatePosition]);
 
   useEffect(() => {
-    setMounted(true);
-    updatePosition();
+    if (!mounted) return;
+    handleScroll();
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     window.addEventListener('resize', handleScroll, { passive: true });
@@ -89,7 +90,7 @@ export function CustomScrollTrack() {
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
       if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
     };
-  }, [handleScroll, updatePosition]);
+  }, [mounted, handleScroll]);
 
   function updateScrollFromClientY(clientY: number) {
     if (!threadRef.current) return;
@@ -119,7 +120,7 @@ export function CustomScrollTrack() {
 
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch (_) {}
+    } catch {}
     updateScrollFromClientY(e.clientY);
   }
 
@@ -133,7 +134,7 @@ export function CustomScrollTrack() {
     isDraggingRef.current = false;
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch (_) {}
+    } catch {}
     startIdleCountdown();
   }
 

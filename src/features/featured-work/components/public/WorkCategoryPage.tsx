@@ -31,7 +31,7 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
   const others = WORK_CATEGORIES.filter((c) => c.slug !== category.slug);
 
   return (
-    <>
+    <div className="work-cat-page">
       <PageIntro
         eyebrow={category.title}
         title={category.label}
@@ -57,7 +57,7 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
           {projects.length > 0 ? (
             <div className="builds-archive-grid">
               {projects.map((project, i) => (
-                <ProjectArchiveCard key={project.id} project={project} index={i} />
+                <ProjectArchiveCard key={project.slug} project={project} index={i} />
               ))}
             </div>
           ) : (
@@ -116,6 +116,6 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
           </div>
         </nav>
       </div>
-    </>
+    </div>
   );
 }

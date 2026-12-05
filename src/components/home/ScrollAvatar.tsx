@@ -7,8 +7,12 @@ import {
   motion,
   useScroll,
   useTransform,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
   cubicBezier,
 } from 'motion/react';
+import { characterHandoff } from '@/src/features/paper-character/stage';
 import './scroll-avatar.css';
 
 export interface AvatarProfile {
@@ -34,14 +38,6 @@ const CARD_PORTRAIT_FRACTION = 0.34;
  *  edge, so the top of the hair runs out of frame like a real portrait. */
 const CARD_TOP_CROP = 0.05;
 
-/** Portion of the character framed beside the skills section — head down to
- *  the upper thigh, i.e. a half body rather than the full standing figure. */
-const SKILLS_PORTRAIT_FRACTION = 0.52;
-
-/** How much of the viewport height that half body fills. Parked (not glued to
- *  the section), so the framing holds for the whole skills scroll. */
-const SKILLS_VIEW_FRACTION = 0.78;
-
 /** document-space top/left ignoring motion transforms (offset chain) */
 function docTop(el: HTMLElement): number {
   let t = 0;
@@ -66,17 +62,11 @@ function docLeft(el: HTMLElement): number {
 interface PageMarks {
   heroEnd: number;
   vh: number;
+  vw: number;
   /** fixed-root geometry, derived from the same CSS math as .scroll-avatar-root */
   rootW: number;
   rootCenterX: number;
   card: { top: number; height: number; centerX: number } | null;
-  contact: { top: number; height: number; anchorX: number } | null;
-  /** The Journey's full scroll runway (the sticky track, not the 100vh pane).
-   *  The section paints over the character, so the card→skills hand-off is
-   *  timed to finish before this runway ends. */
-  journey: { top: number; height: number } | null;
-  /** The skills section — the character parks beside it as a half body. */
-  skills: { top: number; height: number } | null;
   footerTop: number | null;
 }
 
@@ -238,14 +228,12 @@ export function ScrollAvatar({
       const rootCenterX = vw - rootRight - rootW / 2;
 
       const cardEl = document.querySelector<HTMLElement>('.bento-card--3d');
-      const contactEl = document.querySelector<HTMLElement>('.contact-cta-section');
-      const journeyEl = document.querySelector<HTMLElement>('.journey-scroll-track');
-      const skillsEl = document.querySelector<HTMLElement>('.brain-section');
       const footerEl = document.querySelector<HTMLElement>('.home-footer');
 
       setMarks({
         heroEnd: hero.offsetHeight,
         vh,
+        vw,
         rootW,
         rootCenterX,
         card: cardEl
@@ -254,19 +242,6 @@ export function ScrollAvatar({
               height: cardEl.offsetHeight,
               centerX: docLeft(cardEl) + cardEl.offsetWidth / 2,
             }
-          : null,
-        contact: contactEl
-          ? {
-              top: docTop(contactEl),
-              height: contactEl.offsetHeight,
-              anchorX: docLeft(contactEl) + contactEl.offsetWidth * 0.8,
-            }
-          : null,
-        journey: journeyEl
-          ? { top: docTop(journeyEl), height: journeyEl.offsetHeight }
-          : null,
-        skills: skillsEl
-          ? { top: docTop(skillsEl), height: skillsEl.offsetHeight }
           : null,
         footerTop: footerEl ? docTop(footerEl) : null,
       });
@@ -322,7 +297,7 @@ export function ScrollAvatar({
     ([s, t, p]: number[]) => s - (t * (100 - p)) / 100,
   );
 
-  /* ----- one continuous character: hero → 3D card → skills → contact ----- */
+  /* ----- continuous character: hero → 3D card (stops after feature section) ----- */
 
   let yIn = [0, 1];
   let yOut = [0, 0];
@@ -334,69 +309,29 @@ export function ScrollAvatar({
   let bOut = [0, 0];
   let useProgressScale = true;
 
-  if (marks && marks.card && marks.contact) {
-    const { vh, rootW, rootCenterX, card, contact, journey, skills, footerTop } =
-      marks;
+  if (marks && marks.card) {
+    const { vh, rootW, rootCenterX, card } = marks;
     const H = rootW * IMG_RATIO; // full unscaled character height
 
     const kCard = Math.min(1, card.height / (H * CARD_PORTRAIT_FRACTION));
-    const kContact = Math.min(0.32, (contact.height * 0.8) / H);
 
     const approachStart = heroEnd * 0.55;
     const sA = Math.max(card.top - vh * 0.8, approachStart + vh * 0.45);
     const sB = card.top + card.height;
-    const sC = contact.top - vh * 0.85; // approach contact
-    const sEnd = (footerTop ?? contact.top + contact.height) - vh * 0.05;
 
     // Image top sits ABOVE the card's top edge so the hair is cropped
     const yCardAt = (s: number) => card.top - s - H * kCard * CARD_TOP_CROP;
-    const yContactAt = (s: number) =>
-      contact.top - s + contact.height / 2 - (H * kContact) / 2;
-
     const xCard = card.centerX - rootCenterX;
-    const xContact = contact.anchorX - rootCenterX;
 
     const visibleFraction = CARD_TOP_CROP + card.height / (H * kCard);
     const bCard = Math.max(0, (1 - visibleFraction) * 100);
 
-    const kSkills = Math.min(
-      1,
-      (vh * SKILLS_VIEW_FRACTION) / (H * SKILLS_PORTRAIT_FRACTION),
-    );
-    const skillsVisibleH = H * kSkills * SKILLS_PORTRAIT_FRACTION;
-    const ySkills = vh - skillsVisibleH; // half body standing on the fold
-    const bSkills = (1 - SKILLS_PORTRAIT_FRACTION) * 100;
-
-    const journeyEnd = journey
-      ? journey.top + journey.height
-      : (skills?.top ?? sC);
-    const sS0 = Math.max(sB + vh * 0.3, journeyEnd - vh * 0.5);
-    const sS1 = skills
-      ? Math.max(sS0 + vh * 0.3, skills.top + skills.height - vh * 0.45)
-      : sS0 + vh * 0.3;
-
-    const raw = [0, approachStart, sA, sB];
-    if (skills) raw.push(sS0, sS1);
-    raw.push(sC, sEnd);
-
-    const inputs = mono(raw);
-    const iC = inputs.length - 2;
-    const iEnd = inputs.length - 1;
+    const inputs = mono([0, approachStart, sA, sB]);
 
     yOut = [0, 0, yCardAt(inputs[2]), yCardAt(inputs[3])];
     sOut = [1, 1, kCard, kCard];
     xOut = [0, 0, xCard, xCard];
     bOut = [0, 0, bCard, bCard];
-    if (skills) {
-      yOut.push(ySkills, ySkills);
-      sOut.push(kSkills, kSkills);
-      xOut.push(0, 0); // already right-aligned by the fixed root
-      bOut.push(bSkills, bSkills);
-    }
-    yOut.push(yContactAt(inputs[iC]), yContactAt(inputs[iEnd]));
-    sOut.push(kContact, kContact);
-    xOut.push(xContact, xContact);
-    bOut.push(0, 0);
 
     yIn = inputs;
     sIn = inputs;
@@ -424,7 +359,14 @@ export function ScrollAvatar({
   );
   const fadeFallback = useTransform(scrollYProgress, [0.88, 0.95], [1, 0], { clamp: true });
   const footerFade = fadeStart !== null ? fadePx : fadeFallback;
-  const avatarOpacity = footerFade;
+
+  // From How I Think down, the paper-cut character has the stage: HomeCharacter
+  // raises this shared value from 0 to 1 as it takes over (and lowers it again
+  // on the way back up), so the 3D image fades exactly as fast as he appears.
+  const avatarOpacity = useTransform(
+    [footerFade, characterHandoff] as const,
+    ([footer, handoff]: number[]) => footer * (1 - handoff),
+  );
 
   const heroFadeOpacity = useTransform(scrollY, [0, heroEnd], [1, 0], {
     clamp: true,
@@ -585,6 +527,96 @@ export function ScrollAvatar({
     };
   }, [splitTop, splitBottom, bottomEdge]);
 
+  // Subtle 3D-like bust tilt & parallax when the mouse hovers inside the 3D card
+  const prefersReducedMotion = useReducedMotion();
+  const targetTiltX = useMotionValue(0);
+  const targetTiltY = useMotionValue(0);
+  const targetPanX = useMotionValue(0);
+  const targetPanY = useMotionValue(0);
+  const targetHoverScale = useMotionValue(1);
+
+  const springConfig = { stiffness: 180, damping: 24, mass: 0.6 };
+  const tiltX = useSpring(targetTiltX, springConfig);
+  const tiltY = useSpring(targetTiltY, springConfig);
+  const panX = useSpring(targetPanX, springConfig);
+  const panY = useSpring(targetPanY, springConfig);
+  const hoverScale = useSpring(targetHoverScale, springConfig);
+  const lastPointerRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const reset = () => {
+      targetTiltX.set(0);
+      targetTiltY.set(0);
+      targetPanX.set(0);
+      targetPanY.set(0);
+      targetHoverScale.set(1);
+    };
+
+    if (prefersReducedMotion) {
+      reset();
+      return;
+    }
+
+    const updateForPoint = (clientX: number, clientY: number) => {
+      const cardEl = document.querySelector<HTMLElement>('.bento-card--3d');
+      if (!cardEl) {
+        reset();
+        return;
+      }
+      const rect = cardEl.getBoundingClientRect();
+      const inside =
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom;
+
+      if (!inside || rect.width === 0 || rect.height === 0) {
+        reset();
+        return;
+      }
+
+      const nx = Math.max(-1, Math.min(1, ((clientX - rect.left) / rect.width) * 2 - 1));
+      const ny = Math.max(-1, Math.min(1, ((clientY - rect.top) / rect.height) * 2 - 1));
+
+      // Keep angles and shift subtle so the 2D portrait feels volumetric without exposing flatness;
+      // vertical movement stays minimal (~75-80% less than horizontal)
+      targetTiltY.set(nx * 4.5);
+      targetTiltX.set(-ny * 1);
+      targetPanX.set(nx * 5);
+      targetPanY.set(ny * 0.8);
+      targetHoverScale.set(1.012);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+      updateForPoint(e.clientX, e.clientY);
+    };
+
+    const onScroll = () => {
+      if (lastPointerRef.current) {
+        updateForPoint(lastPointerRef.current.x, lastPointerRef.current.y);
+      }
+    };
+
+    const onLeave = () => {
+      lastPointerRef.current = null;
+      reset();
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('mouseleave', onLeave);
+    window.addEventListener('blur', onLeave);
+
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('blur', onLeave);
+    };
+  }, [prefersReducedMotion, targetTiltX, targetTiltY, targetPanX, targetPanY, targetHoverScale]);
+
   if (!profile) return null;
 
   return (
@@ -597,24 +629,36 @@ export function ScrollAvatar({
         className="scroll-avatar-inner"
         style={{ x: avatarX, y: avatarY, scale: avatarScale }}
       >
-        {/* Formal (Right half) — clipped to the right of the wave seam */}
-        <motion.img
-          ref={formalImgRef}
-          src={profile.formal_avatar}
-          className="scroll-avatar-img"
-          alt=""
-          style={{ clipPath: 'polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)' }}
-          draggable={false}
-        />
-        {/* Casual (Left half) — clipped to the left of the wave seam */}
-        <motion.img
-          ref={casualImgRef}
-          src={profile.casual_avatar}
-          className="scroll-avatar-img"
-          alt=""
-          style={{ clipPath: 'polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)' }}
-          draggable={false}
-        />
+        <motion.div
+          className="scroll-avatar-tilt"
+          style={{
+            x: panX,
+            y: panY,
+            scale: hoverScale,
+            rotateX: tiltX,
+            rotateY: tiltY,
+            transformPerspective: 950,
+          }}
+        >
+          {/* Formal (Right half) — clipped to the right of the wave seam */}
+          <motion.img
+            ref={formalImgRef}
+            src={profile.formal_avatar}
+            className="scroll-avatar-img"
+            alt=""
+            style={{ clipPath: 'polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)' }}
+            draggable={false}
+          />
+          {/* Casual (Left half) — clipped to the left of the wave seam */}
+          <motion.img
+            ref={casualImgRef}
+            src={profile.casual_avatar}
+            className="scroll-avatar-img"
+            alt=""
+            style={{ clipPath: 'polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)' }}
+            draggable={false}
+          />
+        </motion.div>
       </motion.div>
 
       {/* Hero-only top-down fade, black 50% → 0 opacity */}

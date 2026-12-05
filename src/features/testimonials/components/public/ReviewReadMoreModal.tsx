@@ -5,6 +5,7 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { Review } from '../../api/reviews';
+import { ReviewAvatar } from '../ReviewAvatar';
 import {
   formatReviewDate,
   recommendationLabel,
@@ -65,10 +66,7 @@ export default function ReviewReadMoreModal({ review, onClose }: Props) {
         </button>
 
         <div className="rm-header">
-          <div
-            className={`review-avatar review-avatar--${review.avatar}`}
-            aria-hidden="true"
-          />
+          <ReviewAvatar avatarId={review.avatar} size={52} className="review-avatar" />
           <div>
             <p className="rm-name">{review.display_name}</p>
             <p className="rm-meta">
@@ -79,7 +77,7 @@ export default function ReviewReadMoreModal({ review, onClose }: Props) {
 
         <StarRow rating={review.rating} />
 
-        <blockquote className="rm-quote">"{review.public_review}"</blockquote>
+        <blockquote className="rm-quote">&ldquo;{review.public_review}&rdquo;</blockquote>
 
         <p className="rm-date">{formatReviewDate(review.created_at)}</p>
       </div>

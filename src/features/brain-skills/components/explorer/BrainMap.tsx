@@ -1,0 +1,340 @@
+/** @format */
+
+'use client';
+
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import { AnimatePresence, motion, useIsPresent, useReducedMotion, useSpring } from 'motion/react';
+import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
+import {
+  BRAIN_CUT_OFFSET,
+  BRAIN_LIP_OFFSET,
+  BRAIN_MIRROR,
+  BRAIN_OUTLINE_D,
+  BRAIN_REGIONS,
+  BRAIN_SIZE,
+  BRAIN_SPARK_PATHS,
+  BRAIN_SULCI_D,
+  BRAIN_VIEWBOX,
+  REGION_BY_ID,
+  type BrainRegion,
+} from '../../data/brainRegions';
+import { nodeAnchor } from '../../lib/allocateRegions';
+import type { MindExplorer, MindMove } from '../../hooks/useMindExplorer';
+
+const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
+/** The camera move: eases out of the old level and into the new one. */
+const EASE_ZOOM = [0.6, 0, 0.18, 1] as [number, number, number, number];
+
+/** How far a focused node lifts off the page, in viewBox units. */
+const LIFT = { x: -4.5, y: -6.5 };
+/** Max lean toward the cursor, degrees. */
+const TILT_DEG = 5;
+/** Zoom: the level being entered grows from EMERGE, the one being left swells to PUSH. */
+const EMERGE = 0.3;
+const PUSH = 3.1;
+
+const CUT = `translate(${BRAIN_CUT_OFFSET.x} ${BRAIN_CUT_OFFSET.y})`;
+const LIP = `translate(${BRAIN_LIP_OFFSET.x} ${BRAIN_LIP_OFFSET.y})`;
+const ALL_REGIONS_D = BRAIN_REGIONS.map((r) => r.d).join('');
+
+const levelVariants = {
+  enter: (m: MindMove) => (m.dir === 'none' ? { opacity: 0, scale: 1 } : { opacity: 0, scale: m.dir === 'in' ? EMERGE : PUSH }),
+  rest: (m: MindMove) => ({
+    opacity: 1,
+    scale: 1,
+    transition:
+      m.dir === 'none'
+        ? { duration: 0 }
+        : {
+            scale: { duration: m.duration, ease: EASE_ZOOM },
+            opacity: { duration: m.duration * 0.5, delay: m.duration * (m.dir === 'in' ? 0.18 : 0.3), ease: 'linear' as const },
+          },
+  }),
+  exit: (m: MindMove) =>
+    m.dir === 'none'
+      ? { opacity: 0, transition: { duration: 0 } }
+      : {
+          opacity: 0,
+          scale: m.dir === 'in' ? PUSH : EMERGE,
+          transition: {
+            scale: { duration: m.duration, ease: EASE_ZOOM },
+            opacity: { duration: m.duration * 0.55, delay: m.dir === 'in' ? m.duration * 0.12 : 0, ease: 'linear' as const },
+          },
+        },
+};
+
+/** The folds, crowns and lit edge that belong to one region and travel with it. */
+function RegionDecor({ region }: { region: BrainRegion }) {
+  const flip = region.mirrored ? BRAIN_MIRROR : undefined;
+  // the light comes from the same side on both hemispheres: shift after mirroring
+  const shifted = region.mirrored ? `${LIP} ${BRAIN_MIRROR}` : LIP;
+  return (
+    <>
+      <path className="mind-rim" d={region.rim} />
+      <path className="mind-crown-shadow" d={region.crowns} transform={shifted} />
+      <path className="mind-crown" d={region.crowns} transform={flip} />
+      <path className="mind-lip" d={region.folds} transform={shifted} />
+      <path className="mind-fold" d={region.folds} transform={flip} />
+    </>
+  );
+}
+
+interface LevelProps {
+  mind: MindExplorer;
+  /** False while this level is still zooming into place. */
+  landed: boolean;
+  label: string;
+  describe: (node: SkillTreeNode) => string;
+}
+
+/** One level of the tree drawn across the whole brain. Two of these overlap during a zoom. */
+function BrainLevel({ mind, landed, label, describe }: LevelProps) {
+  const isPresent = useIsPresent();
+  const reduced = useReducedMotion() ?? false;
+  const { alloc, focusId, selected, status } = mind;
+  // A level takes the pointer only once its zoom has landed: mid-move the
+  // regions are not where they will be, so hovering them would mislead.
+  const live = isPresent && landed;
+  const ready = status === 'ready';
+  const owners = ready ? mind.level.filter((n) => (alloc.regionsByNode.get(n.id)?.length ?? 0) > 0) : [];
+  const regionsOf = (id: string) =>
+    (alloc.regionsByNode.get(id) ?? []).map((r) => REGION_BY_ID.get(r)).filter((r): r is BrainRegion => !!r);
+  const lifted = live && focusId ? regionsOf(focusId) : [];
+
+  const onKey = (e: KeyboardEvent<SVGGElement>, node: SkillTreeNode) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      mind.open(node);
+    }
+  };
+
+  return (
+    <motion.div
+      className="mind-map__level"
+      custom={mind.move}
+      variants={levelVariants}
+      initial="enter"
+      animate="rest"
+      exit="exit"
+      style={{ pointerEvents: live ? undefined : 'none' }}
+      aria-hidden={isPresent ? undefined : true}
+    >
+      <svg className="mind-svg" viewBox={BRAIN_VIEWBOX} role="group" aria-label={label}>
+        <path className="mind-drop" d={BRAIN_OUTLINE_D} transform="translate(7 10)" />
+        <path className="mind-back" d={BRAIN_OUTLINE_D} />
+        <path className="mind-cut" d={ALL_REGIONS_D} transform={CUT} />
+
+        {ready ? (
+          owners.map((node) => {
+            const tone = alloc.toneByNode.get(node.id) ?? 0;
+            const state = `${node.id === focusId ? ' is-focus' : ''}${node.id === selected?.id ? ' is-selected' : ''}`;
+            const regions = regionsOf(node.id);
+            return (
+              <g
+                key={node.id}
+                className={`mind-node mind-node--tone${tone % 4}${state}`}
+                role="button"
+                tabIndex={isPresent ? 0 : -1}
+                aria-label={describe(node)}
+                aria-pressed={node.children.length === 0 ? node.id === selected?.id : undefined}
+                onPointerEnter={() => mind.setHovered(node.id)}
+                onPointerLeave={() => mind.setHovered(null)}
+                onFocus={() => mind.setHovered(node.id)}
+                onBlur={() => mind.setHovered(null)}
+                onClick={() => mind.open(node)}
+                onKeyDown={(e) => onKey(e, node)}
+              >
+                {regions.map((r) => (
+                  <path key={r.id} className="mind-region" d={r.d} />
+                ))}
+                <g className="mind-decor" aria-hidden="true">
+                  {regions.map((r) => (
+                    <RegionDecor key={r.id} region={r} />
+                  ))}
+                </g>
+              </g>
+            );
+          })
+        ) : (
+          <path className="mind-region mind-region--idle" d={ALL_REGIONS_D} />
+        )}
+
+        {/* the big sulci run along the region boundaries and never move */}
+        <g className="mind-sulci" aria-hidden="true">
+          <path className="mind-lip" d={BRAIN_SULCI_D} transform={LIP} />
+          <path className="mind-lip" d={BRAIN_SULCI_D} transform={`${LIP} ${BRAIN_MIRROR}`} />
+          <path className="mind-fold" d={BRAIN_SULCI_D} />
+          <path className="mind-fold" d={BRAIN_SULCI_D} transform={BRAIN_MIRROR} />
+        </g>
+
+        {/* faint lights travelling the big sulci, so the brain reads as alive at rest */}
+        {ready && !reduced && (
+          <g className="mind-sparks" aria-hidden="true">
+            {BRAIN_SPARK_PATHS.map((d, i) => (
+              <path
+                key={i}
+                className="mind-spark"
+                d={d}
+                pathLength={100}
+                style={{ animationDuration: `${6.5 + (i % 5) * 1.4}s`, animationDelay: `${-i * 1.9}s` }}
+              />
+            ))}
+          </g>
+        )}
+
+        {/* the focused node, lifted off the page as one piece of cut paper */}
+        <AnimatePresence>
+          {focusId && lifted.length > 0 && (
+            <motion.g
+              key={focusId}
+              className="mind-lift"
+              aria-hidden="true"
+              initial={{ x: 0, y: 0, opacity: 0 }}
+              animate={{ x: LIFT.x, y: LIFT.y, opacity: 1 }}
+              exit={{ x: 0, y: 0, opacity: 0 }}
+              transition={{ duration: reduced ? 0 : 0.26, ease: EASE }}
+            >
+              <g className="mind-lift__edge" transform="translate(2.4 3.4)">
+                {lifted.map((r) => (
+                  <path key={r.id} d={r.d} />
+                ))}
+              </g>
+              {lifted.map((r) => (
+                <path key={r.id} className="mind-region" d={r.d} />
+              ))}
+              {lifted.map((r) => (
+                <RegionDecor key={r.id} region={r} />
+              ))}
+            </motion.g>
+          )}
+        </AnimatePresence>
+      </svg>
+    </motion.div>
+  );
+}
+
+export interface BrainMapProps {
+  mind: MindExplorer;
+  /** `bindArt` from useMindExplorer: it measures where regions are on screen. */
+  artRef: (el: HTMLDivElement | null) => void;
+  /** Accessible name of the whole map. */
+  label: string;
+  /** Second line of the floating tag (the first is the node's name). */
+  tagMeta: (node: SkillTreeNode) => string | null;
+  /** Accessible name of one node's button. */
+  describe: (node: SkillTreeNode) => string;
+  /** Shown over the brain while it has nothing to show (loading, empty, failed). */
+  message?: ReactNode;
+}
+
+/**
+ * The paper-cut brain as an explorer: one level of the skill tree projected
+ * onto its regions, a lift and a tag for the node in focus, and a camera move
+ * between levels. The homepage section and /stats both use this one.
+ */
+export function BrainMap({ mind, artRef, label, tagMeta, describe, message }: BrainMapProps) {
+  const reduced = useReducedMotion() ?? false;
+  const { alloc, focusId, move, status } = mind;
+
+  // A light, springy lean toward the cursor, so the map feels handled.
+  const tiltX = useSpring(0, { stiffness: 120, damping: 18 });
+  const tiltY = useSpring(0, { stiffness: 120, damping: 18 });
+  const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (reduced || e.pointerType !== 'mouse') return;
+    const r = e.currentTarget.getBoundingClientRect();
+    tiltY.set(((e.clientX - r.left) / r.width - 0.5) * 2 * TILT_DEG);
+    tiltX.set(-((e.clientY - r.top) / r.height - 0.5) * 2 * TILT_DEG);
+  };
+  const onLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
+
+  const levelKey = `${status}:${mind.levelParent?.id ?? 'top'}`;
+
+  // A new level counts as landed once its camera move is over. If the move was
+  // started from the keyboard, the focus follows into the new level.
+  const box = useRef<HTMLDivElement | null>(null);
+  const viaKeys = useRef(false);
+  const [landedKey, setLandedKey] = useState(levelKey);
+  useEffect(() => {
+    if (landedKey === levelKey) return;
+    const timer = window.setTimeout(
+      () => {
+        setLandedKey(levelKey);
+        if (!viaKeys.current) return;
+        viaKeys.current = false;
+        box.current
+          ?.querySelector<SVGGElement>('.mind-map__level:not([aria-hidden]) .mind-node')
+          ?.focus({ preventScroll: true });
+      },
+      move.dir === 'none' ? 0 : move.duration * 1000,
+    );
+    return () => window.clearTimeout(timer);
+  }, [landedKey, levelKey, move.dir, move.duration]);
+  const landed = landedKey === levelKey || move.dir === 'none';
+  const onKeysUsed = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') viaKeys.current = true;
+  };
+
+  const focusNode = focusId ? mind.level.find((n) => n.id === focusId) : undefined;
+  const tagAt = focusNode && landed && status === 'ready' ? nodeAnchor(alloc, focusNode.id) : null;
+  const meta = focusNode ? tagMeta(focusNode) : null;
+  const origin = {
+    '--zx': `${(move.anchor.x / BRAIN_SIZE.width) * 100}%`,
+    '--zy': `${(move.anchor.y / BRAIN_SIZE.height) * 100}%`,
+  } as CSSProperties;
+
+  return (
+    <div
+      ref={box}
+      className={`mind-map mind-map--${status}`}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      onKeyDownCapture={onKeysUsed}
+      onPointerDownCapture={() => {
+        viaKeys.current = false;
+      }}
+    >
+      <motion.div className="mind-map__tilt" style={{ rotateX: tiltX, rotateY: tiltY, transformPerspective: 1000 }}>
+        <div className="mind-map__art" ref={artRef}>
+          {/* wider than the art and soft at the rim, so a zoom never ends on a hard edge */}
+          <div className="mind-map__lens">
+            <div className="mind-map__levels" style={origin}>
+              <AnimatePresence initial={false} custom={move}>
+                <BrainLevel key={levelKey} mind={mind} landed={landed} label={label} describe={describe} />
+              </AnimatePresence>
+            </div>
+          </div>
+
+          <AnimatePresence>
+            {focusNode && tagAt && (
+              <motion.div
+                key={focusNode.id}
+                className="mind-tag"
+                style={{
+                  left: `${(tagAt.x / BRAIN_SIZE.width) * 100}%`,
+                  top: `${(tagAt.y / BRAIN_SIZE.height) * 100}%`,
+                }}
+                initial={{ opacity: 0, y: 8, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                transition={{ duration: reduced ? 0 : 0.2, ease: EASE }}
+                aria-hidden="true"
+              >
+                <span className="mind-tag__name">{focusNode.name}</span>
+                {meta && <span className="mind-tag__meta">{meta}</span>}
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.div>
+
+      {message ? (
+        <div className="mind-map__status" role="status">
+          {message}
+        </div>
+      ) : null}
+    </div>
+  );
+}

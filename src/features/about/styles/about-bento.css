@@ -1,91 +1,101 @@
 /** @format */
 
 /* =========================================================
-   About — What I Do (Bento Grid)
+   Origin — 02 Core Disciplines
+   Four cards on the shared .op-card surface.
 ========================================================= */
 
-.about-bento {
-  position: relative;
-  padding: 80px 0;
-}
-
-.about-bento__container {
-  width: min(1200px, 92%);
-  margin: 0 auto;
-}
-
 .about-bento__grid {
-  margin-top: 40px;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  list-style: none;
 }
 
 .about-bento__card {
-  position: relative;
-  padding: 34px 32px 30px;
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  background: linear-gradient(160deg, #251717 0%, #1f1212 100%);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 28px;
   overflow: hidden;
-  cursor: default;
-  transition: border-color 350ms ease, transform 350ms ease, box-shadow 350ms ease;
 }
 
-.about-bento__card:hover {
-  transform: translateY(-8px);
-  border-color: rgba(245, 138, 31, 0.4);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.4), 0 0 48px rgba(245, 138, 31, 0.1);
-}
-
-.about-bento__glow {
+/* Warm wash that blooms from the icon corner on hover */
+.about-bento__card::before {
+  content: '';
   position: absolute;
   inset: 0;
-  z-index: 0;
   opacity: 0;
-  background: radial-gradient(circle at 30% 20%, rgba(245, 138, 31, 0.16), transparent 65%);
+  background: radial-gradient(circle at 18% 12%, rgba(245, 138, 31, 0.14), transparent 62%);
   transition: opacity 350ms ease;
   pointer-events: none;
 }
 
-.about-bento__card:hover .about-bento__glow {
+.about-bento__card:hover::before {
   opacity: 1;
 }
 
-.about-bento__icon {
+.about-bento__card:hover .op-icon {
+  background: rgba(245, 138, 31, 0.16);
+  border-color: rgba(245, 138, 31, 0.5);
+}
+
+.about-bento__top {
   position: relative;
-  z-index: 1;
-  display: block;
-  font-size: 2.4rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: clamp(28px, 3.4vw, 48px);
+}
+
+.about-bento__num {
+  color: var(--op-ink-3);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
   line-height: 1;
-  margin-bottom: 18px;
 }
 
 .about-bento__title {
   position: relative;
-  z-index: 1;
-  color: var(--text);
-  font-family: var(--font-heading);
-  font-size: 1.4rem;
   margin-bottom: 10px;
+  color: var(--op-ink);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .about-bento__desc {
   position: relative;
-  z-index: 1;
-  color: var(--text-muted);
+  color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: 0.98rem;
-  line-height: 1.65;
-  max-width: 42ch;
+  font-size: 0.96rem;
+  line-height: 1.6;
 }
 
-@media (max-width: 768px) {
-  .about-bento {
-    padding: 60px 0;
+@media (max-width: 1099px) {
+  .about-bento__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .about-bento__top {
+    margin-bottom: 28px;
+  }
+}
+
+@media (max-width: 619px) {
   .about-bento__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .about-bento__card {
+    padding: 20px 20px 24px;
+  }
+
+  .about-bento__top {
+    margin-bottom: 20px;
   }
 }

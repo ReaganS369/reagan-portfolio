@@ -1,6 +1,6 @@
 /** @format */
 
-import { projectAssetUrl } from '@/src/lib/storage';
+import { HEART_MODEL_THUMB_URL, HEART_MODEL_URL, projectAssetUrl } from '@/src/lib/storage';
 
 export type ProjectLink = {
   label: string;
@@ -48,6 +48,7 @@ export type ProjectItem = {
   logo?: string;
   thumbnail?: string;
   previewImages?: string[];
+  modelUrl?: string;
   links: ProjectLink[];
   aspectRatio?: '16/9' | '9/16' | '16/10' | '1/1';
   caseStudy?: {
@@ -787,6 +788,82 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     }
   },
   {
+    id: "08B",
+    slug: "human-heart",
+    title: "Human Heart",
+    shortTitle: "Human Heart 3D",
+    category: "3D MODEL & BAKED PBR",
+    filterCategory: "3d",
+    statusBadge: "3D MODEL",
+    statusType: "live",
+    tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
+    description: "Anatomically detailed 3D human heart featuring 2K Cycles-baked PBR textures and a continuous shape-key heartbeat animation.",
+    longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
+    thumbnail: HEART_MODEL_THUMB_URL,
+    modelUrl: HEART_MODEL_URL,
+    links: [
+      { label: "Sketchfab", href: "https://sketchfab.com" },
+      { label: "Fab (Unreal Engine)", href: "https://www.fab.com" },
+      { label: "CGTrader", href: "https://www.cgtrader.com" },
+    ],
+    metrics: {
+      label: "SPEC",
+      value: "9,416 POLYS · 2K PBR · 9.04 MB GLB"
+    },
+    technologies: ["Blender 5.0", "Cycles GPU Bake", "Shape Keys", "glTF 2.0", "Three.js", "React Three Fiber"],
+    highlights: [
+      "Organic sculpting & clean topology (9,416 polys / 9,539 verts)",
+      "Dual procedural shaders baked to 2048×2048 BaseColor, Roughness, and Normal maps",
+      "193-frame KeyAction heartbeat shape-key animation exported for WebGL"
+    ],
+    caseStudy: {
+      overview: {
+        id: "overview",
+        label: "01 — Model Overview",
+        content: {
+          sections: [
+            {
+              title: "Real-Time Animated Anatomical Asset",
+              body: "Built in Blender 5.0 and baked on Cycles GPU so the procedural surface detail transfers cleanly into any WebGL, Unreal Engine, Unity, or 3D marketplace viewer."
+            }
+          ]
+        }
+      },
+      design: {
+        id: "design",
+        label: "02 — Materials & Baking",
+        content: {
+          sections: [
+            {
+              title: "Procedural-to-PBR Pipeline",
+              bullets: [
+                "Authored two procedural node trees (Relastic Skin V1 and Bloody Organ) across 9,416 faces",
+                "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
+                "Packed all three 2K PNG maps directly inside the GLB binary"
+              ]
+            }
+          ]
+        }
+      },
+      implementation: {
+        id: "implementation",
+        label: "03 — Animation & Export",
+        content: {
+          sections: [
+            {
+              title: "Shape-Key Heartbeat",
+              bullets: [
+                "Keyframed Basis → Key 1 / Key 2 shape-key morphs across frames 1–193 (KeyAction)",
+                "Exported as glTF 2.0 Binary (.glb) with morph targets and normals intact",
+                "Interactive WebGL viewer supports drag-to-rotate and double-tap lens zoom"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     id: "09",
     slug: "flyku-ai-automation",
     title: "Flyku: AI Town Generation & Club Automation",
@@ -864,7 +941,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     }
   },
   {
-    id: "09",
+    id: "09B",
     slug: "hunter-proptech-facades",
     title: "Hunter: AI Building Facade Generation Pipeline",
     shortTitle: "Hunter AI Facades",
@@ -926,6 +1003,80 @@ export const OTHER_PROJECTS: ProjectItem[] = [
               bullets: [
                 "CGA shape grammar generation for automated 3D wall extrusions",
                 "FacadeWizard UV unwrapping and texture alignment"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    id: "09C",
+    slug: "heatfleet-3d-qa",
+    title: "HeatFleet: 3D Product Rendering & Visual QA",
+    shortTitle: "HeatFleet 3D & QA",
+    category: "3D RENDERING & UI/UX QA",
+    filterCategory: "3d",
+    statusBadge: "PRODUCTION WORK",
+    statusType: "live",
+    tags: ["BLENDER 3D", "3D RENDERING", "MARKETING GRAPHICS", "UI/UX QA"],
+    description: "Produced photorealistic 3D truck renderings, seasonal marketing assets, and served as primary UI/UX design tester for web and mobile interfaces.",
+    longDescription: "At SystemStar Infotech India Pvt. Ltd., produced photorealistic 3D truck renderings in Blender 3D, created seasonal marketing graphics, and served as primary UI/UX design tester across web and mobile product releases.",
+    links: [],
+    metrics: {
+      label: "CADENCE",
+      value: "WEEKLY RELEASES"
+    },
+    technologies: ["Blender 3D", "PBR Lighting", "Marketing Graphics", "UI/UX QA"],
+    highlights: [
+      "Produced photorealistic 3D truck renderings and seasonal campaign visuals in Blender 3D",
+      "Executed primary UI/UX design QA across web and mobile releases",
+      "Maintained visual consistency across weekly production drops"
+    ],
+    isCompanyWork: true,
+    caseStudy: {
+      overview: {
+        id: "overview",
+        label: "01 — Role & Deliverables",
+        content: {
+          sections: [
+            {
+              title: "3D Product Visualization",
+              body: "Created photorealistic 3D truck renders and seasonal marketing visuals in Blender 3D for product and campaign releases."
+            },
+            {
+              title: "Web & Mobile UI/UX QA",
+              body: "Reviewed weekly web and mobile builds as primary UI/UX design tester to catch layout, spacing, and visual polish issues before shipping."
+            }
+          ]
+        }
+      },
+      design: {
+        id: "design",
+        label: "02 — Visual Standards",
+        content: {
+          sections: [
+            {
+              title: "Rendering & Review Focus",
+              bullets: [
+                "Photorealistic lighting and material fidelity for fleet product assets",
+                "Seasonal marketing compositions ready for web and social distribution",
+                "Cross-device layout verification for weekly release cycles"
+              ]
+            }
+          ]
+        }
+      },
+      implementation: {
+        id: "implementation",
+        label: "03 — Release QA Workflow",
+        content: {
+          sections: [
+            {
+              title: "Weekly Production Cycle",
+              bullets: [
+                "Blender 3D asset rendering and look-dev sign-off",
+                "Web & mobile UI/UX inspection prior to weekly release deployments"
               ]
             }
           ]
@@ -1284,7 +1435,7 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
   },
   {
     id: "cp-04",
-    slug: "flyku-ai-automation",
+    slug: "heatfleet-3d-qa",
     company: "SystemStar Infotech",
     shortCompany: "SystemStar",
     projectTitle: "HeatFleet: 3D Product Rendering & QA",
@@ -1362,7 +1513,8 @@ export function getAllProjectSlugs(): string[] {
 }
 
 export function getNextPrevProjects(currentSlug: string): { prev: ProjectItem; next: ProjectItem } {
-  const currentIndex = ALL_PROJECTS.findIndex((p) => p.slug === currentSlug);
+  const idx = ALL_PROJECTS.findIndex((p) => p.slug === currentSlug);
+  const currentIndex = idx === -1 ? 0 : idx;
   const total = ALL_PROJECTS.length;
   const prevIndex = (currentIndex - 1 + total) % total;
   const nextIndex = (currentIndex + 1) % total;

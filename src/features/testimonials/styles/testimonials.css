@@ -11,6 +11,13 @@
   background: var(--dark);
   padding: 120px 0 140px;
   overflow: hidden;
+  /* Owns the full screen once snapped in, so Contact never peeks in. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .testimonials-section::before {
@@ -208,43 +215,21 @@
 =================================================== */
 
 .review-avatar {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: grid;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: inline-grid;
   place-items: center;
-  background: rgba(255, 255, 255, 0.04);
+  background: #231915;
+  overflow: hidden;
   flex-shrink: 0;
 }
 
-.review-avatar::before {
-  font-size: 1.5rem;
-}
-
-.review-avatar--short-hair::before {
-  content: '👨';
-}
-.review-avatar--beard::before {
-  content: '🧔';
-}
-.review-avatar--glasses::before {
-  content: '🤓';
-}
-.review-avatar--short-hair-female::before {
-  content: '👱‍♀️';
-}
-.review-avatar--long-hair::before {
-  content: '👩';
-}
-.review-avatar--curly-hair::before {
-  content: '👨‍🦱';
-}
-.review-avatar--neutral-1::before {
-  content: '🙂';
-}
-.review-avatar--neutral-2::before {
-  content: '😌';
+.review-avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* ===================================================
@@ -291,14 +276,14 @@
 .rvw-carousel-card {
   flex: 0 0 auto;
   width: clamp(260px, 27vw, 320px);
-  height: 272px;
+  height: 236px;
   background: #1c1111;
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 26px 26px 22px;
+  padding: 22px 22px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   user-select: none;
   transition:
     border-color 260ms ease,
@@ -485,6 +470,10 @@
 =================================================== */
 
 @media (max-width: 900px) {
+  .testimonials-section {
+    min-height: 0;
+  }
+
   .testimonials-container {
     max-width: 100%;
   }
@@ -547,10 +536,6 @@
   .review-avatar {
     width: 42px;
     height: 42px;
-  }
-
-  .review-avatar::before {
-    font-size: 1.2rem;
   }
 }
 

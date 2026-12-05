@@ -5,6 +5,10 @@
    (reuses the /builds archive grid + card from builds-page.css)
 ========================================================= */
 
+.work-cat-page .page-intro {
+  width: min(1320px, 92%);
+}
+
 .work-cat {
   gap: 72px;
 }

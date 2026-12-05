@@ -3,12 +3,19 @@
 'use client';
 
 import { motion, AnimatePresence } from 'motion/react';
+import { RotateCcw } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { BrainRegion } from '../data/brainTypes';
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
-export function BrainDetailPanel({ region }: { region: BrainRegion | null }) {
+export function BrainDetailPanel({
+  region,
+  onReset,
+}: {
+  region: BrainRegion | null;
+  onReset?: () => void;
+}) {
   return (
     <AnimatePresence mode="wait">
       {region && (
@@ -24,12 +31,27 @@ export function BrainDetailPanel({ region }: { region: BrainRegion | null }) {
           }
         >
           <header className="sl-panel__head">
-            {region.icon && (
-              <span className="sl-panel__icon">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={region.icon} alt="" width={28} height={28} />
-              </span>
-            )}
+            <div className="sl-panel__head-top">
+              {region.icon ? (
+                <span className="sl-panel__icon">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={region.icon} alt="" width={28} height={28} />
+                </span>
+              ) : (
+                <span />
+              )}
+              {onReset && (
+                <button
+                  type="button"
+                  className="sl-panel__reset"
+                  onClick={onReset}
+                  aria-label="Reset camera view and close panel"
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>Reset view</span>
+                </button>
+              )}
+            </div>
             <h3 className="sl-panel__title">{region.title}</h3>
             {region.subtitle && <p className="sl-panel__subtitle">{region.subtitle}</p>}
           </header>

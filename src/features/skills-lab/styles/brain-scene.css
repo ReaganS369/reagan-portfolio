@@ -1,0 +1,231 @@
+/** @format */
+
+/* =========================================================
+   The retired 3D brain exhibit: BrainScene.tsx (the GLB
+   model) and BrainDetailPanel.tsx (its card).
+
+   /stats no longer mounts them, so nothing imports this
+   file. It is kept beside them so they still have their
+   styles if they are ever mounted again: import it from
+   whatever does that.
+========================================================= */
+
+.sl-brain {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 50% 26%, rgba(223, 19, 138, 0.06), transparent 62%),
+    radial-gradient(ellipse at 50% 92%, rgba(245, 138, 31, 0.06), transparent 55%),
+    rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  height: 480px;
+  min-height: 480px;
+}
+
+.sl-brain__canvas {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+}
+
+.sl-brain__tooltip-anchor {
+  pointer-events: none;
+}
+
+.sl-brain__tooltip {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--light);
+  background: rgba(29, 16, 16, 0.86);
+  border: 1px solid rgba(245, 138, 31, 0.55);
+  border-radius: 12px;
+  padding: 0.5em 0.9em;
+  white-space: nowrap;
+  box-shadow:
+    0 0 18px rgba(245, 138, 31, 0.25),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+}
+
+.sl-brain__status {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  background: rgba(29, 16, 16, 0.7);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.5em 1.1em;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.sl-brain__status--error {
+  color: #f87171;
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.sl-brain__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 8px rgba(245, 138, 31, 0.7);
+  animation: sl-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes sl-pulse {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+/* =========================================================
+   Detail panel (right)
+========================================================= */
+
+.sl__right {
+  position: relative;
+}
+
+.sl-panel {
+  border: 1px solid rgba(245, 138, 31, 0.3);
+  border-radius: 20px;
+  background: rgba(29, 16, 16, 0.55);
+  padding: 1.6rem 1.7rem;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.35),
+    0 0 40px rgba(223, 19, 138, 0.1);
+  height: 100%;
+}
+
+.sl-panel--flat {
+  border-color: color-mix(in srgb, var(--sl-region-color, var(--primary)) 45%, transparent);
+}
+
+.sl-panel--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 2rem;
+}
+
+.sl-panel__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.sl-panel__head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sl-panel__reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+
+.sl-panel__reset:hover {
+  border-color: var(--primary);
+  color: var(--text);
+  background: rgba(245, 138, 31, 0.12);
+}
+
+.sl-panel__icon {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sl-region-color, var(--primary)) 18%, transparent);
+}
+
+.sl-panel__icon img {
+  width: 22px;
+  height: 22px;
+}
+
+.sl-panel__title {
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+  color: var(--light);
+}
+
+.sl-panel__subtitle {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sl-region-color, var(--primary));
+}
+
+.sl-panel__blurb {
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+
+@media (max-width: 1024px) {
+  .sl-brain {
+    height: 380px;
+    min-height: 380px;
+  }
+
+  .sl-panel {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 640px) {
+  .sl-brain {
+    height: 300px;
+    min-height: 300px;
+    border-radius: 18px;
+  }
+
+  .sl-panel {
+    padding: 1.2rem 1.3rem;
+    border-radius: 16px;
+  }
+
+  .sl-panel__title {
+    font-size: 1.35rem;
+  }
+
+  .sl-panel__blurb {
+    font-size: 0.88rem;
+  }
+}

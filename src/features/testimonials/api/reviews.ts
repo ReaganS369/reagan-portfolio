@@ -107,11 +107,18 @@ export async function getApprovedReviews(): Promise<Review[]> {
   }
 }
 
+export type CreateReviewResult = {
+  review: Review;
+  /** False when Supabase insert failed (e.g. missing table/network) and only localStorage was updated. */
+  synced: boolean;
+  syncError?: string;
+};
+
 /**
  * Submits a new review. Inserts into Supabase `reviews` table and
  * caches locally so it is never lost on refresh.
  */
-export async function createReview(input: ReviewInput): Promise<Review> {
+export async function createReview(input: ReviewInput): Promise<CreateReviewResult> {
   const newReviewData = {
     display_name: input.display_name,
     avatar: input.avatar,
@@ -136,7 +143,11 @@ export async function createReview(input: ReviewInput): Promise<Review> {
         'Supabase insert failed, saving to local cache:',
         error.message,
       );
-      return saveLocalReview(newReviewData);
+      return {
+        review: saveLocalReview(newReviewData),
+        synced: false,
+        syncError: error.message,
+      };
     }
 
     const created = data as Review;
@@ -148,10 +159,15 @@ export async function createReview(input: ReviewInput): Promise<Review> {
         JSON.stringify([created, ...existing.filter((r) => r.id !== created.id)]),
       );
     }
-    return created;
+    return { review: created, synced: true };
   } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error';
     console.warn('Network error inserting review, saving locally:', err);
-    return saveLocalReview(newReviewData);
+    return {
+      review: saveLocalReview(newReviewData),
+      synced: false,
+      syncError: message,
+    };
   }
 }
 

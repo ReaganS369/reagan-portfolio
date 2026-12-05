@@ -16,15 +16,18 @@ import { HomeFooter } from '@/src/components/home/HomeFooter';
 export default function OriginPage() {
   return (
     <>
-      <AboutHero />
-      <AboutStory />
-      <AboutBento />
-      <AboutQuote />
-      <OriginTimeline />
-      <CompanyExperienceTimeline />
-      <AboutBeyond />
-      <AboutFocus />
-      <AboutClosing />
+      {/* `op-page` scopes this page's tokens, content width and section rhythm */}
+      <main className="op-page">
+        <AboutHero />
+        <AboutStory />
+        <AboutBento />
+        <AboutQuote />
+        <OriginTimeline />
+        <CompanyExperienceTimeline />
+        <AboutBeyond />
+        <AboutFocus />
+        <AboutClosing />
+      </main>
       <HomeFooter />
     </>
   );

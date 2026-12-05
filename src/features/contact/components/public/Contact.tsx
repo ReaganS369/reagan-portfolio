@@ -19,7 +19,7 @@ export default function Contact() {
             <span className="section-label">WHERE CONNECTIONS BEGIN</span>
 
             <h2>
-              Let's build
+              Let&apos;s build
               <br />
               something
               <br />
@@ -27,8 +27,8 @@ export default function Contact() {
             </h2>
 
             <p>
-              Whether you're looking for a Game Designer, Technical Artist, 3D
-              Generalist, or simply want to collaborate, I'd love to hear about
+              Whether you&apos;re looking for a Game Designer, Technical Artist, 3D
+              Generalist, or simply want to collaborate, I&apos;d love to hear about
               your next project.
             </p>
           </div>
@@ -44,7 +44,7 @@ export default function Contact() {
 
                 <div>
                   <span>Email</span>
-                  <p>hello@nngtw.com</p>
+                  <p>reagan.gamedesign@gmail.com</p>
                 </div>
               </div>
 
@@ -76,7 +76,7 @@ export default function Contact() {
                 GitHub
               </a>
 
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer">
+              <a href="https://www.linkedin.com/in/reagans369" target="_blank" rel="noreferrer">
                 LinkedIn
               </a>
 

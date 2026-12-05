@@ -4,14 +4,7 @@
 
 import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
-
-
-import { PLAY_TRANSFORMATION_EVENT } from './HeroVideoStage';
 import '../../styles/buttons.css';
-
-function scrollToSection(selector: string) {
-  document.querySelector(selector)?.scrollIntoView({ behavior: 'smooth' });
-}
 
 export function HeroButtons() {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -28,16 +21,15 @@ export function HeroButtons() {
     span.style.left = `${ev.clientX - rect.left}px`;
     span.style.top = `${ev.clientY - rect.top}px`;
     btn.appendChild(span);
-    span.addEventListener('animationend', () => span.remove(), { once: true });
-  };
-
-  const onShowreel = () => {
-    // The hero video stage claims this event (preventDefault) when the
-    // transformation clip exists; until then, glide straight to Skills.
-    const unclaimed = window.dispatchEvent(
-      new CustomEvent(PLAY_TRANSFORMATION_EVENT, { cancelable: true }),
+    const cleanupTimer = window.setTimeout(() => span.remove(), 800);
+    span.addEventListener(
+      'animationend',
+      () => {
+        window.clearTimeout(cleanupTimer);
+        span.remove();
+      },
+      { once: true },
     );
-    if (unclaimed) scrollToSection('.brain-section');
   };
 
   return (
@@ -57,7 +49,13 @@ export function HeroButtons() {
         <button 
           className="secondary-btn" 
           onPointerDown={ripple} 
-          onClick={() => window.open('https://www.youtube.com/@reagans369', '_blank')}
+          onClick={() =>
+            window.open(
+              'https://www.youtube.com/@reagans369',
+              '_blank',
+              'noopener,noreferrer',
+            )
+          }
         >
           Watch Showreel
         </button>

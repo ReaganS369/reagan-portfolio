@@ -2,14 +2,13 @@
 
 'use client';
 
-import { useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 
 import { storyMessages } from '../../constants';
 import { useRibbonDock } from '../../hooks/useRibbonDock';
 import { useIsPhone } from '../../hooks/useIsPhone';
-import { MarqueeTrack } from './MarqueeTrack';
+import { StoryTrack } from './StoryTrack';
 import '../../styles/story-ribbon.css';
 
 interface HeroNavigationRibbonProps {
@@ -26,15 +25,15 @@ const REST_DEG_PHONE = -4;
 export function HeroNavigationRibbon({
   animated = false,
 }: HeroNavigationRibbonProps) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
   // Matches `top: 5px` in story-ribbon.css — the offset the ribbon sheds as
   // it flattens so the pinned bar sits flush with the viewport top.
   const isPhone = useIsPhone();
-  const { rotate, y, docked, settled } = useRibbonDock(
+  // No trackRef: StoryTrack drives (and stops) its own motion, then reports
+  // back through finishSpin.
+  const { rotate, y, docked, settled, spinning, finishSpin } = useRibbonDock(
     animated,
     isPhone ? REST_DEG_PHONE : REST_DEG,
     5,
-    trackRef,
   );
 
   return (
@@ -49,10 +48,10 @@ export function HeroNavigationRibbon({
         .join(' ')}
       style={{ rotate, y }}
     >
-      <MarqueeTrack
+      <StoryTrack
         messages={storyMessages}
-        className="story-track marquee-track"
-        trackRef={trackRef}
+        phase={settled ? 'settled' : spinning ? 'spinning' : 'hero'}
+        onSettled={finishSpin}
       />
 
       {/* Home. Only earns its place once the bar is a nav — over the hero it

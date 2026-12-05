@@ -1,0 +1,310 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2350" height="690" viewBox="0 0 2350 690" role="img" aria-labelledby="sheet-title sheet-description" style="--bg:#FFFFFF;--coat:#1B1B1F;--coat-shadow:#111114;--coat-hi:#2D2D32;--coat-edge:#3A3B43;--shirt:#353638;--shirt-shadow:#24262B;--shirt-hi:#414244;--pants:#1B1B1F;--pants-shadow:#111114;--pants-hi:#25252A;--boot:#111114;--boot-hi:#25252A;--boot-toe:#2D2D32;--sole:#4B4B4F;--lace:#4B4B4F;--body-hair:#2D2D32;--skin:#D99469;--skin-hi:#F0B487;--skin-shadow:#C4835A;--hair:#08090D;--hair-mid:#24262B;--pupil:#08090D;--eye-white:#F0B487;--lip:#D99469;--mouth:#08090D;--teeth:#F3EDE3;--wire:#9AA0A6;--lens:#C9CDD2;--glint:#FFFFFF">
+ <title id="sheet-title">Formal paper-cut character V5 expression sheet</title>
+ <desc id="sheet-description">Five portraits built from the V5 rig by swapping in the morph target paths (mouth, lower lip, mustache, eyebrows, upper and lower lids) and the per-expression pupil offsets.</desc>
+ <defs>
+  <clipPath id="face-pupil-left-clip">
+   <use href="#eye-white-left"/>
+  </clipPath>
+  <clipPath id="face-pupil-right-clip">
+   <use href="#eye-white-right"/>
+  </clipPath>
+  <clipPath id="brain-window">
+   <path d="M198 226C194 168 225 116 267 116C309 116 340 168 336 226C315 215 219 215 198 226Z"/>
+  </clipPath>
+  <clipPath id="lens-clip">
+   <circle cx="223.5" cy="276.5" r="29.2"/>
+   <circle cx="310.5" cy="276.5" r="29.2"/>
+  </clipPath>
+  <clipPath id="eye-clip">
+   <use href="#eye-white-left"/>
+   <use href="#eye-white-right"/>
+  </clipPath>
+  <g id="art-coat-back">
+   <path fill="var(--coat-shadow)" d="M119 598H401L438 855L457 1100L473 1348L492 1540L443 1561L438 1527L340 1513L262 1510L128 1518L91 1533L90 1561L51 1539L69 1347L80 1141L98 897Z"/>
+   <path fill="var(--coat)" d="M101 926L125 932L105 1182L90 1561L51 1539L69 1347L80 1141ZM412 922H446L457 1100L473 1348L492 1540L443 1561L434 1363Z"/>
+  </g>
+  <g id="art-joggers">
+   <path fill="var(--pants)" d="M123 887L153 878L266 885L388 878L416 897L423 944L421 996L413 1054L405 1147L402 1229L397 1325L399 1422L411 1495L397 1527L391 1554L361 1562L327 1553L319 1528L301 1507L299 1436L290 1326L279 1229L272 1125L259 1054L249 1111L242 1223L231 1327L217 1427V1501L206 1525L203 1552L170 1561L134 1554L130 1524L116 1502L126 1405L127 1326L118 1214L112 1098L104 1001L107 940Z"/>
+   <path fill="var(--pants-shadow)" d="M234 1015L261 1030L284 1023L281 1071L290 1219L312 1329V1421L332 1529L319 1528L301 1507L299 1436L279 1229L272 1125L259 1054L249 1111L242 1223L217 1427V1501L206 1525L188 1530L199 1431L213 1322L224 1200L228 1103ZM130 1524L159 1534L206 1525L203 1552L170 1561L134 1554ZM319 1528L351 1535L397 1527L391 1554L361 1562L327 1553Z"/>
+   <path fill="var(--pants-hi)" d="M141 1026L175 1047L212 1043L199 1100L194 1222L168 1272L150 1234ZM145 1340L174 1359L194 1345L178 1455L151 1484L144 1428ZM311 1044L344 1049L385 1023L376 1187L351 1270L326 1220ZM334 1345L356 1360L380 1340L384 1449L370 1485L348 1452Z"/>
+  </g>
+  <g id="art-boot">
+   <path fill="var(--boot)" d="M135 1536L207 1537L210 1568L204 1605L207 1660L202 1686L213 1703L216 1739L202 1751L184 1754L180 1774L154 1783L107 1786L76 1780L70 1769L71 1748L77 1732L110 1701L126 1655L129 1629L127 1594Z"/>
+   <path fill="var(--boot-hi)" d="M138 1549L182 1555L202 1548L194 1621L199 1658L194 1686L206 1708L207 1733L185 1744L177 1761L148 1768L103 1769L79 1761V1748L90 1730L118 1707L131 1682L136 1656V1627L133 1594Z"/>
+   <path fill="var(--boot)" d="M144 1575L180 1585V1621L174 1666L155 1700L134 1704L143 1662L144 1625L138 1596Z"/>
+   <path fill="var(--boot-toe)" d="M92 1731L120 1717L147 1713L169 1722L177 1740L155 1736L130 1734L105 1740L83 1751Z"/>
+   <path fill="var(--sole)" d="M75 1763L104 1773L148 1771L174 1765L171 1770L149 1776L104 1778L77 1770Z"/>
+  </g>
+  <g id="art-coat-front">
+   <path fill="var(--coat)" d="M184 441L207 462L210 502L195 553L194 650L185 750L168 836L143 899L130 944L108 967L86 956L76 944L75 916L71 877L69 839L65 809L63 764L68 739L77 699L83 617L87 547L92 496L101 479L123 466L151 456ZM350 441L378 452L415 465L439 474L452 490L459 536L465 606L472 683L476 723L485 749L483 796L477 835L466 884L464 920L451 949L434 964L409 959L393 925L382 892L358 838L343 768L334 670L332 560L326 500L330 467Z"/>
+   <path fill="var(--coat-shadow)" d="M92 496L104 560L96 693L81 744L93 767L80 800L98 882L77 918L71 877L65 809L63 764L77 699ZM163 569L190 590L185 713L175 802L150 872L130 914L104 933L130 828ZM365 566L390 549L400 687L409 762L430 867L445 934L420 932L399 886L379 826L363 758L348 669ZM452 490L465 606L476 723L485 749L477 835L464 920L451 947L443 933L457 836L462 795L454 766L466 744L447 708L443 580Z"/>
+   <path fill="var(--coat-hi)" d="M99 498L113 482L164 465L133 489L117 520L98 603ZM84 689L94 650L92 724L82 746L108 762L87 780L103 805L84 821L90 803L74 782L89 763L74 750ZM369 464L404 472L435 483L446 499V555L433 517L413 500ZM451 667L454 711L443 727L474 755L460 768L470 782L460 803L444 816L455 784L441 768L460 751L433 732Z"/>
+  </g>
+  <clipPath id="cut-coat-back">
+   <path d="M0 0H540V1051H400L437 1570H106L139 1051H0Z"/>
+  </clipPath>
+  <clipPath id="cut-coat-tail-left">
+   <path d="M0 1028H148L114 1580H0Z"/>
+  </clipPath>
+  <clipPath id="cut-coat-tail-right">
+   <path d="M393 1028H540V1580H428Z"/>
+  </clipPath>
+  <clipPath id="cut-coat-panels">
+   <path d="M135 424H404L410 513L419 591L420 675L416 753L414 826L426 912L433 981H106L112 909L123 826L126 748L125 668L127 584L132 510Z"/>
+  </clipPath>
+  <clipPath id="cut-jogger-pelvis">
+   <rect x="95" y="870" width="340" height="159"/>
+   <circle cx="178" cy="1017" r="76"/>
+   <circle cx="349" cy="1017" r="76"/>
+   <rect x="236" y="1010" width="48" height="56"/>
+  </clipPath>
+  <clipPath id="cut-jogger-thigh-left">
+   <rect x="95" y="997" width="168" height="331"/>
+   <circle cx="177" cy="1328" r="52"/>
+  </clipPath>
+  <clipPath id="cut-jogger-thigh-right">
+   <rect x="259" y="997" width="176" height="331"/>
+   <circle cx="352" cy="1328" r="58"/>
+  </clipPath>
+  <clipPath id="cut-jogger-shin-left">
+   <rect x="95" y="1328" width="167" height="245"/>
+   <circle cx="177" cy="1328" r="52"/>
+  </clipPath>
+  <clipPath id="cut-jogger-shin-right">
+   <rect x="259" y="1328" width="176" height="245"/>
+   <circle cx="352" cy="1328" r="58"/>
+  </clipPath>
+  <clipPath id="cut-boot-left">
+   <rect x="40" y="1520" width="200" height="178"/>
+   <circle cx="172" cy="1694" r="46"/>
+  </clipPath>
+  <clipPath id="cut-boot-right">
+   <rect x="280" y="1520" width="200" height="178"/>
+   <circle cx="364" cy="1694" r="46"/>
+  </clipPath>
+  <clipPath id="cut-foot-left">
+   <rect x="40" y="1694" width="200" height="120"/>
+   <circle cx="172" cy="1694" r="46"/>
+  </clipPath>
+  <clipPath id="cut-foot-right">
+   <rect x="280" y="1694" width="200" height="120"/>
+   <circle cx="364" cy="1694" r="46"/>
+  </clipPath>
+  <clipPath id="cut-sleeve-left">
+   <rect x="-110" y="474" width="239" height="72"/>
+  </clipPath>
+  <clipPath id="cut-sleeve-right">
+   <rect x="410" y="474" width="235" height="72"/>
+  </clipPath>
+  <g id="collar">
+   <path fill="var(--coat)" d="M139 410L168 390L205 366L224 359L268 381L306 360L330 363L364 385L401 411L358 452L337 516L198 515L179 449Z"/>
+   <path fill="var(--coat-shadow)" d="M151 412L219 367L240 407L220 460L193 484L178 446ZM310 365L392 412L359 447L341 485L316 459L295 411Z"/>
+   <path fill="var(--coat-hi)" d="M139 410L205 366L224 359L222 368L175 394L151 412L176 440ZM306 360L330 363L401 411L360 449L389 411L343 383L309 369Z"/>
+  </g>
+  <g id="neck">
+   <path fill="var(--skin)" d="M215 342L233 353L266 378L303 352L322 340L309 380L308 412L314 448L326 464L319 477L292 490L249 500L222 485L206 465L218 445L226 410L225 378Z"/>
+   <path fill="var(--skin-hi)" d="M294 382L284 426L268 462L264 484L240 490L250 459L271 424Z"/>
+  </g>
+  <g id="hair-back" data-pivot-x="267" data-pivot-y="190">
+   <path fill="var(--hair)" d="M199 339L169 345L180 326L154 327L136 317Q150 312 160 304Q123 299 104 272L125 271L133 259Q104 255 94 236L123 235Q102 220 103 197L84 171L103 178L121 174L102 155Q91 140 96 125L113 96Q109 118 121 135Q134 145 152 151L141 133L145 100Q157 108 166 129L173 132L156 89Q175 101 195 120Q167 81 170 57L187 30Q177 57 198 79Q197 52 222 37L218 60Q220 74 232 80L241 64L254 59L267 65L278 81Q279 62 266 51L237 40L263 34L289 47L302 29L320 20Q306 43 318 61L334 79Q343 93 338 106L357 94Q374 73 365 55L350 46L367 49L383 72Q384 91 371 120L390 109L400 91L403 116L394 136L415 141L422 151L401 153Q421 172 437 150L447 137Q451 170 421 195L441 182Q441 203 421 215Q429 225 423 237Q415 251 399 259Q410 257 421 252Q416 271 401 281L378 295L400 293Q386 306 364 311Q377 310 383 323L365 330L347 329L351 344L326 342L312 306L214 309Z"/>
+   <path fill="var(--hair-mid)" d="M178 80L196 91L219 99L238 123L254 166L231 147L214 125L195 112L184 99ZM300 53L314 72L323 97L318 118L303 138L283 154L294 129L300 104L294 79ZM112 167L137 174L155 166L176 154L195 154L214 166L229 183L204 172L182 176L154 187L133 183ZM419 169L406 186L380 198L359 194L331 190L352 177L374 179L397 180Z"/>
+  </g>
+  <g id="ears">
+   <path fill="var(--skin)" d="M199 269C188 259 175 259 171 272C167 288 177 310 190 315C198 318 205 309 207 299ZM335 269C346 259 359 259 363 272C367 288 357 310 344 315C336 318 329 309 327 299Z"/>
+  </g>
+  <g id="face">
+   <path fill="var(--skin)" d="M194 208L200 184L219 175L236 173L261 179L282 174L311 172L329 183L338 208L342 256L338 302L326 333L308 358L282 382L267 394L250 383L226 363L209 338L198 307L190 270Z"/>
+   <path fill="var(--skin-hi)" d="M214 187L235 175L261 179L282 174L311 172L329 183L337 211L334 251L336 283L325 313L310 331L309 352L279 379L265 380L242 358L227 331L214 294L207 259L209 224Z"/>
+  </g>
+  <g id="eye-sockets">
+   <path fill="var(--skin)" d="M196 256C203 244 236 242 252 257C254 273 243 288 224 290C207 290 198 277 196 256ZM338 256C331 244 298 242 282 257C280 273 291 288 310 290C327 290 336 277 338 256Z"/>
+  </g>
+  <g id="nose">
+   <path fill="var(--skin)" d="M259 268L268 258L265 289L259 307L269 315L284 313L277 322L261 324L248 316L249 307Z"/>
+  </g>
+  <g id="eye-whites" fill="var(--eye-white)">
+   <path id="eye-white-left" d="M198 257C210 249 238 249 250 258C249 272 239 282 225 283C212 283 202 274 198 257Z"/>
+   <path id="eye-white-right" d="M336 257C324 249 296 249 284 258C285 272 295 282 309 283C322 283 332 274 336 257Z"/>
+  </g>
+  <g id="pupil-left" data-pivot-x="225" data-pivot-y="266" data-sad-dx="-2.5" data-sad-dy="2.4" data-unsure-dx="7" data-unsure-dy="-0.5" data-pleased-dx="0" data-pleased-dy="-0.5" data-very-happy-dx="0" data-very-happy-dy="-1.2">
+   <ellipse cx="225" cy="266" rx="8.8" ry="10" fill="var(--pupil)"/>
+  </g>
+  <g id="pupil-right" data-pivot-x="309" data-pivot-y="266" data-sad-dx="-2.5" data-sad-dy="2.4" data-unsure-dx="7" data-unsure-dy="-0.5" data-pleased-dx="0" data-pleased-dy="-0.5" data-very-happy-dx="0" data-very-happy-dy="-1.2">
+   <ellipse cx="309" cy="266" rx="8.8" ry="10" fill="var(--pupil)"/>
+  </g>
+  <g id="goatee" data-pivot-x="267" data-pivot-y="359">
+   <path fill="var(--hair)" d="M261 359L273 359L274 368L270 373C275 377 282 379 288 385C291 396 278 409 267 420C259 409 247 402 245 389C245 380 254 379 261 373L259 365Z"/>
+  </g>
+  <g id="glasses" data-pivot-x="267" data-pivot-y="276.5" fill="none" stroke="var(--wire)" stroke-width="2.2">
+   <path id="frame-arm-left" d="M193.4 271.5L177 274.5"/>
+   <path id="frame-arm-right" d="M340.6 271.5L357 274.5"/>
+   <circle id="frame-left" cx="223.5" cy="276.5" r="30.3" fill="var(--lens)" fill-opacity="0.22"/>
+   <circle id="frame-right" cx="310.5" cy="276.5" r="30.3" fill="var(--lens)" fill-opacity="0.22"/>
+   <path id="frame-bridge" d="M253.6 273.5C258 265.5 276 265.5 280.4 273.5"/>
+   <g id="glasses-glint" data-pivot-x="267" data-pivot-y="276.5" clip-path="url(#lens-clip)" fill="var(--glint)" fill-opacity="0.34" stroke="none">
+    <path id="glint-left" d="M197 273.5L220 247.5L226 250L201 278.5ZM204 283.5L230 253.5L232 255L206.5 285.5Z"/>
+    <path id="glint-right" d="M284 273.5L307 247.5L313 250L288 278.5ZM291 283.5L317 253.5L319 255L293.5 285.5Z"/>
+   </g>
+  </g>
+  <g id="hair-front" data-pivot-x="267" data-pivot-y="150">
+   <path fill="var(--hair)" d="M191 175L204 164L208 184L196 207ZM343 175L330 164L326 184L338 207Z" id="hair-sides"/>
+   <path fill="var(--hair)" d="M191 175C212 151 236 149 264 167C281 153 312 151 333 173L338 203C329 195 329 184 317 178C304 172 284 174 270 180C263 182 256 179 249 178C233 173 218 171 208 184C203 191 202 201 196 207Z" id="hairline"/>
+   <path fill="var(--hair)" d="M254 166L264 167L278 160L282 174L270 180L256 179Z" id="hair-tuft"/>
+  </g>
+  <g id="t-shirt">
+   <path fill="var(--shirt)" d="M200 447L222 470L243 480L267 486L294 482L314 474L332 451L361 475L362 663L365 792L399 878L376 901L325 917L261 924L192 920L151 907L134 887L166 800L163 623L170 486Z"/>
+   <path fill="var(--shirt-shadow)" d="M200 447L222 470L243 480L267 486L294 482L314 474L332 451L345 464L328 488L306 498L265 505L228 499L209 484L193 466ZM166 801L206 852L262 881L321 885L365 873L386 863L399 878L376 901L325 917L261 924L192 920L151 907L134 887Z"/>
+   <path fill="var(--shirt-hi)" d="M213 520L239 535L272 539L314 523L292 551L257 563L229 549ZM196 753L227 787L266 800L300 798L329 777L309 809L268 827L230 815Z"/>
+  </g>
+  <g id="coat-panels">
+   <g clip-path="url(#cut-coat-panels)">
+    <use href="#art-coat-front"/>
+   </g>
+  </g>
+  <g id="left-lapel">
+   <path fill="var(--coat-shadow)" d="M186 434L209 456L208 501L197 581L178 699L168 635L134 531L139 520L159 510L151 472Z"/>
+   <path fill="var(--coat-hi)" d="M186 442L197 468L195 502L177 519L149 534L178 638L177 681L164 625L134 531L139 520L159 510L151 472Z"/>
+  </g>
+  <g id="right-lapel">
+   <path fill="var(--coat-shadow)" d="M350 434L377 469L376 510L408 529L397 559L367 636L355 709L341 629L330 540L326 496L330 460Z"/>
+   <path fill="var(--coat-hi)" d="M351 444L343 476L345 505L365 519L394 534L358 643L356 688L370 629L408 529L376 510L377 469Z"/>
+  </g>
+  <g id="left-sleeve-upper" data-pivot-x="129" data-pivot-y="509">
+   <circle cx="129" cy="509" r="37.5" fill="var(--coat)"/>
+   <g transform="translate(129 509) rotate(-83.18) scale(1.11 1) translate(-129 -510)">
+    <g clip-path="url(#cut-sleeve-left)">
+     <path fill="var(--coat)" d="M153 463L125 466L92 474L28 476L-99 475L-100 544L-22 546L33 548L89 553L114 562L136 574L153 553Z"/>
+     <path fill="var(--coat-shadow)" d="M-99 526L-33 527L30 531L76 535L113 534L135 550L136 574L114 562L89 553L33 548L-22 546L-100 544Z"/>
+     <path fill="var(--coat-hi)" d="M147 471L121 474L92 483L45 485L-7 484L-29 490L-66 486L-83 480L-29 482L23 479L78 478L120 469Z"/>
+    </g>
+   </g>
+  </g>
+  <g id="left-sleeve-forearm" data-pivot-x="101" data-pivot-y="743">
+   <circle cx="101" cy="743" r="34" fill="var(--coat)"/>
+   <g transform="translate(101 743) rotate(-92.33) scale(0.92 1) translate(83 -510)">
+    <path fill="var(--coat)" d="M-79 475L-106 475L-128 481L-171 481L-208 485L-252 488L-253 532L-212 535L-176 537L-143 542L-106 543L-78 546L-71 534L-73 487Z"/>
+    <path fill="var(--coat-shadow)" d="M-251 522L-215 524L-183 526L-145 530L-123 527L-100 531L-78 526L-71 534L-78 546L-106 543L-143 542L-176 537L-212 535L-253 532Z"/>
+    <path fill="var(--coat-hi)" d="M-247 490L-203 487L-169 484L-136 485L-104 478L-83 481L-113 486L-138 493L-173 489L-204 492Z"/>
+   </g>
+  </g>
+  <g id="pocket-hand-left" data-shape="pocket">
+   <path fill="var(--skin)" d="M93 907L123 898L134 916L121 950L113 963L100 953L91 935Z"/>
+   <path fill="var(--skin-hi)" d="M105 917L126 908L116 930L109 945L101 930Z"/>
+   <path fill="var(--body-hair)" d="M107 924L110 925L109 929L108 929ZM113 922L115 923L113 927L112 927Z" id="hand-hair-left"/>
+  </g>
+  <g id="cuff-left">
+   <g transform="translate(101 743) rotate(-92.33) scale(0.92 1) translate(83 -510)">
+    <path fill="var(--coat)" d="M-244 487L-268 488L-273 491L-273 529L-268 532L-244 534L-238 528L-239 493Z"/>
+    <path fill="var(--coat-shadow)" d="M-244 488L-240 492L-239 529L-244 534L-248 531L-247 491Z"/>
+    <path fill="var(--coat-hi)" d="M-271 492L-267 489L-251 490L-249 493L-266 494L-269 498L-269 521L-272 527Z"/>
+   </g>
+  </g>
+  <g id="right-sleeve-upper" data-pivot-x="410" data-pivot-y="509">
+   <circle cx="410" cy="509" r="37.5" fill="var(--coat)"/>
+   <g transform="translate(410 509) rotate(80.7) scale(1.14 1) translate(-410 -510)">
+    <g clip-path="url(#cut-sleeve-right)">
+     <path fill="var(--coat)" d="M381 463L409 466L442 474L506 476L633 475L634 544L556 546L501 548L445 553L420 562L398 574L381 553Z"/>
+     <path fill="var(--coat-shadow)" d="M633 526L567 527L504 531L458 535L421 534L399 550L398 574L420 562L445 553L501 548L556 546L634 544Z"/>
+     <path fill="var(--coat-hi)" d="M387 471L413 474L442 483L489 485L541 484L563 490L600 486L617 480L563 482L511 479L456 478L414 469Z"/>
+    </g>
+   </g>
+  </g>
+  <g id="right-sleeve-forearm" data-pivot-x="448" data-pivot-y="741">
+   <circle cx="448" cy="741" r="34" fill="var(--coat)"/>
+   <g transform="translate(448 741) rotate(97.53) scale(0.94 1) translate(-617 -510)">
+    <path fill="var(--coat)" d="M613 475L640 475L662 481L705 481L742 485L786 488L787 532L746 535L710 537L677 542L640 543L612 546L605 534L607 487Z"/>
+    <path fill="var(--coat-shadow)" d="M785 522L749 524L717 526L679 530L657 527L634 531L612 526L605 534L612 546L640 543L677 542L710 537L746 535L787 532Z"/>
+    <path fill="var(--coat-hi)" d="M781 490L737 487L703 484L670 485L638 478L617 481L647 486L672 493L707 489L738 492Z"/>
+   </g>
+  </g>
+  <g id="pocket-hand-right" data-shape="pocket">
+   <path fill="var(--skin)" d="M405 898L435 905L445 926L439 950L423 965L414 954L400 921Z"/>
+   <path fill="var(--skin-hi)" d="M408 908L428 917L435 930L428 946L418 928Z"/>
+   <path fill="var(--body-hair)" d="M421 923L423 922L425 927L424 927ZM427 925L429 924L430 930L429 929Z" id="hand-hair-right"/>
+  </g>
+  <g id="cuff-right">
+   <g transform="translate(448 741) rotate(97.53) scale(0.94 1) translate(-617 -510)">
+    <path fill="var(--coat)" d="M778 487L802 488L807 491L807 529L802 532L778 534L772 528L773 493Z"/>
+    <path fill="var(--coat-shadow)" d="M778 488L774 492L773 529L778 534L782 531L781 491Z"/>
+    <path fill="var(--coat-hi)" d="M805 492L801 489L785 490L783 493L800 494L803 498L803 521L806 527Z"/>
+   </g>
+  </g>
+  <g id="morph-targets">
+   <path id="mouth--sad" d="M245 358C255 344.5 279 344.5 289 358C279 350 255 350 245 358Z"/>
+   <path id="teeth--sad" d="M257 351.4C262 350 272 350 277 351.4C272 350 262 350 257 351.4Z"/>
+   <path id="lower-lip--sad" d="M254 357C261 352.5 273 352.5 280 357C275 362.5 259 362.5 254 357Z"/>
+   <path id="mustache--sad" d="M267 331C260 320 248.5 324.9 238.1 335.4C234 339.6 229.9 343.7 225.8 347.9C219.2 355.5 211.7 355.5 208 357C207 358 216.4 361.6 226.8 355.6C237.4 348.9 248.2 342.7 259 337C261.7 337.7 264.3 338.3 267 339C269.7 338.3 272.3 337.7 275 337C285.8 342.7 296.6 348.9 307.2 355.6C317.6 361.6 327 358 326 357C322.3 355.5 314.8 355.5 308.2 347.9C304.1 343.7 300 339.6 295.9 335.4C285.5 324.9 274 320 267 331Z"/>
+   <path id="eyebrow-left--sad" d="M255 208L253 198C243 203.6 233 209.1 223 214.7C219.3 217.8 215.7 221 212 224.1C208.7 230 205.3 236.1 202 242C214 230.7 228 221.8 255 208Z"/>
+   <path id="eyebrow-right--sad" d="M279 208L281 198C291 203.6 301 209.1 311 214.7C314.7 217.8 318.3 221 322 224.1C325.3 230 328.7 236.1 332 242C320 230.7 306 221.8 279 208Z"/>
+   <path id="eyelid-left--sad" d="M198 268.5C205 249 213 244 226 244C238 245 246 251 251 259C245.5 265 235.3 268 224.9 268C214.5 270 204 270.7 198 268.5Z"/>
+   <path id="eyelid-right--sad" d="M336 268.5C329 249 321 244 308 244C296 245 288 251 283 259C288.5 265 298.7 268 309.1 268C319.5 270 330 270.7 336 268.5Z"/>
+   <path id="lower-lid-left--sad" d="M200 270C212 284 238 284 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--sad" d="M334 270C322 284 296 284 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--unsure" d="M248 354C258 349.5 274 346.5 288 347C276 350.5 260 355.5 248 354Z"/>
+   <path id="teeth--unsure" d="M258 352.2C263 351.4 271 350 276 349.4C271 350 263 351.4 258 352.2Z"/>
+   <path id="lower-lip--unsure" d="M256 356C262 355.4 271 352.4 278 351.4C273 357 262 359.4 256 356Z"/>
+   <path id="mustache--unsure" d="M267 332C260 321 248 321.8 237 327.3C232.7 329.4 228.3 331.4 224 333.4C217 337.4 209 333.1 205 323.5C204 333.5 214 341.9 225 341.6C236.3 340.5 247.7 339.5 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C286.3 342.3 297.7 346.8 309 351.6C320 355.7 330 350.5 329 340.5C325 348.7 317 350.1 310 343.8C305.7 340.3 301.3 336.9 297 333.4C286 324.5 274 321 267 332Z"/>
+   <path id="eyebrow-left--unsure" d="M253 216L251 204.6C241 203.5 231 203.3 221 204.4C217.3 206.2 213.7 208.3 210 210.4C206.7 215.5 203.3 220.8 200 226C212 217.5 226 213.6 253 216Z"/>
+   <path id="eyebrow-right--unsure" d="M281 243L283 232C293 232.5 303 232.7 313 232.4C316.7 233.2 320.3 234.1 324 234.8C327.3 238.5 330.7 242.3 334 246C322 242.7 308 242.6 281 243Z"/>
+   <path id="eyelid-left--unsure" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 259.8 235.3 260 224.9 260C214.5 260 204 260.1 198 262Z"/>
+   <path id="eyelid-right--unsure" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 263.5C288.5 267.6 298.7 269 309.1 269C319.5 269 330 266.9 336 262Z"/>
+   <path id="lower-lid-left--unsure" d="M200 270C212 286 238 286 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--unsure" d="M334 270C322 280 296 280 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--neutral" d="M251 348C259 346.6 275 346.6 283 348C277 351.8 257 351.8 251 348Z"/>
+   <path id="teeth--neutral" d="M257 349.2C262 349.2 272 349.2 277 349.2C272 349.2 262 349.2 257 349.2Z"/>
+   <path id="lower-lip--neutral" d="M257 350.6C262 350.6 272 350.6 277 350.6C272 350.6 262 350.6 257 350.6Z"/>
+   <path id="mustache--neutral" d="M267 332C260 321 248 323 237 330C232.7 332.7 228.3 335.3 224 338C217 343 209 340 205 331C204 341 214 348 225 346C236.3 343.3 247.7 340.7 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C286.3 340.7 297.7 343.3 309 346C320 348 330 341 329 331C325 340 317 343 310 338C305.7 335.3 301.3 332.7 297 330C286 323 274 321 267 332Z"/>
+   <path id="eyebrow-left--neutral" d="M253 232L251 221C241 221.7 231 222.3 221 223C217.3 224.3 213.7 225.7 210 227C206.7 231.3 203.3 235.7 200 240C212 234.6 226 232.6 253 232Z"/>
+   <path id="eyebrow-right--neutral" d="M281 232L283 221C293 221.7 303 222.3 313 223C316.7 224.3 320.3 225.7 324 227C327.3 231.3 330.7 235.7 334 240C322 234.6 308 232.6 281 232Z"/>
+   <path id="eyelid-left--neutral" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 265 235.3 266.5 224.9 266.5C214.5 266.5 204 265 198 262Z"/>
+   <path id="eyelid-right--neutral" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 265 298.7 266.5 309.1 266.5C319.5 266.5 330 265 336 262Z"/>
+   <path id="lower-lid-left--neutral" d="M200 270C212 286 238 286 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--neutral" d="M334 270C322 286 296 286 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--pleased" d="M242 345C254 354 280 354 292 345C282 360 252 360 242 345Z"/>
+   <path id="teeth--pleased" d="M255 353.8C262 355.4 272 355.4 279 353.8C272 355.4 262 355.4 255 353.8Z"/>
+   <path id="lower-lip--pleased" d="M254 359.2C262 361.4 272 361.4 280 359.2C274 364.6 260 364.6 254 359.2Z"/>
+   <path id="mustache--pleased" d="M267 332C260 321 247.2 320.6 235.2 324.7C230.5 326.1 225.7 327.5 221 328.9C213.3 331.8 204.4 326.3 200 316C199 326 209.9 335.8 222.1 337.2C234.5 337.8 246.9 338.2 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C287.1 338.2 299.5 337.8 311.9 337.2C324.1 335.8 335 326 334 316C329.6 326.3 320.7 331.8 313 328.9C308.3 327.5 303.5 326.1 298.8 324.7C286.8 320.6 274 321 267 332Z"/>
+   <path id="eyebrow-left--pleased" d="M253 223L251 211.4C241 209.4 231 207.9 221 207.5C217.3 208.7 213.7 210.1 210 211.5C206.7 215.9 203.3 220.5 200 225C212 219 226 217.5 253 223Z"/>
+   <path id="eyebrow-right--pleased" d="M281 223L283 211.4C293 209.4 303 207.9 313 207.5C316.7 208.7 320.3 210.1 324 211.5C327.3 215.9 330.7 220.5 334 225C322 219 308 217.5 281 223Z"/>
+   <path id="eyelid-left--pleased" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 258.6 235.3 258.5 224.9 258.5C214.5 258.5 204 259 198 262Z"/>
+   <path id="eyelid-right--pleased" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 258.6 298.7 258.5 309.1 258.5C319.5 258.5 330 259 336 262Z"/>
+   <path id="lower-lid-left--pleased" d="M200 270C212 277 238 277 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--pleased" d="M334 270C322 277 296 277 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--very-happy" d="M237 343C250 349.5 284 349.5 297 343C287 366 247 366 237 343Z"/>
+   <path id="teeth--very-happy" d="M244.5 346.5C256 350.8 278 350.8 289.5 346.5C281 356.5 253 356.5 244.5 346.5Z"/>
+   <path id="lower-lip--very-happy" d="M250 362.4C259 365.4 275 365.4 284 362.4C277 369 257 369 250 362.4Z"/>
+   <path id="mustache--very-happy" d="M267 331C260 320 246.9 319.1 234.5 322.6C229.6 323.8 224.6 324.9 219.7 326.1C211.8 328.5 202.6 322.5 198 309C197 322 208.3 332.4 220.9 334.4C233.7 335.7 246.5 336.7 259 337C261.7 337.7 264.3 338.3 267 339C269.7 338.3 272.3 337.7 275 337C287.5 336.7 300.3 335.7 313.1 334.4C325.7 332.4 337 322 336 309C331.4 322.5 322.2 328.5 314.3 326.1C309.4 324.9 304.4 323.8 299.5 322.6C287.1 319.1 274 320 267 331Z"/>
+   <path id="eyebrow-left--very-happy" d="M253 217L251 205.3C241 203 231 201.6 221 202.1C217.3 203.7 213.7 205.6 210 207.6C206.7 212.6 203.3 217.9 200 223C212 214.8 226 211.6 253 217Z"/>
+   <path id="eyebrow-right--very-happy" d="M281 217L283 205.3C293 203 303 201.6 313 202.1C316.7 203.7 320.3 205.6 324 207.6C327.3 212.6 330.7 217.9 334 223C322 214.8 308 211.6 281 217Z"/>
+   <path id="eyelid-left--very-happy" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 255 235.3 253.5 224.9 253.5C214.5 253.5 204 255.8 198 262Z"/>
+   <path id="eyelid-right--very-happy" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 255 298.7 253.5 309.1 253.5C319.5 253.5 330 255.8 336 262Z"/>
+   <path id="lower-lid-left--very-happy" d="M200 270C212 261 238 261 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--very-happy" d="M334 270C322 261 296 261 285 270C294 292 324 292 334 270Z"/>
+   <path id="eyelid-left--closed" d="M198 263.5C205 249 213 244 226 244C238 245 246 251 251 263.5C245.5 276.8 235.3 280.5 224.9 280.5C214.5 281 204 276.6 198 263.5Z"/>
+   <path id="eyelid-right--closed" d="M336 263.5C329 249 321 244 308 244C296 245 288 251 283 263.5C288.5 276.8 298.7 280.5 309.1 280.5C319.5 281 330 276.6 336 263.5Z"/>
+  </g>
+ </defs>
+ <rect id="background" width="2350" height="690" fill="var(--bg)"/>
+ <svg id="expression-sad" x="0" y="0" width="470" height="640" viewBox="225 15 470 640">
+<g transform="translate(192 15)"><use href="#collar"/><use href="#neck"/><use href="#hair-back"/><use href="#ears"/><use href="#face"/><g clip-path="url(#brain-window)"/><use href="#eye-sockets"/><use href="#nose"/><use href="#eye-whites"/><g clip-path="url(#face-pupil-left-clip)"><use href="#pupil-left" transform="translate(-2.5 2.4)"/></g><g clip-path="url(#face-pupil-right-clip)"><use href="#pupil-right" transform="translate(-2.5 2.4)"/></g><g fill="var(--eye-white)" clip-path="url(#eye-clip)"><use href="#lower-lid-left--sad"/><use href="#lower-lid-right--sad"/></g><g fill="var(--skin)"><use href="#eyelid-left--sad"/><use href="#eyelid-right--sad"/></g><use href="#mouth--sad" fill="var(--mouth)"/><use href="#teeth--sad" fill="var(--teeth)"/><use href="#lower-lip--sad" fill="var(--lip)"/><use href="#mustache--sad" fill="var(--hair)"/><use href="#goatee"/><g fill="var(--hair)"><use href="#eyebrow-left--sad"/><use href="#eyebrow-right--sad"/></g><use href="#glasses"/><use href="#hair-front"/><use href="#t-shirt"/><use href="#coat-panels"/><use href="#left-lapel"/><use href="#right-lapel"/><use href="#left-sleeve-upper"/><use href="#left-sleeve-forearm"/><use href="#pocket-hand-left"/><use href="#cuff-left"/><use href="#right-sleeve-upper"/><use href="#right-sleeve-forearm"/><use href="#pocket-hand-right"/><use href="#cuff-right"/></g>
+</svg>
+ <svg id="expression-unsure" x="470" y="0" width="470" height="640" viewBox="225 15 470 640">
+<g transform="translate(192 15)"><use href="#collar"/><use href="#neck"/><use href="#hair-back"/><use href="#ears"/><use href="#face"/><g clip-path="url(#brain-window)"/><use href="#eye-sockets"/><use href="#nose"/><use href="#eye-whites"/><g clip-path="url(#face-pupil-left-clip)"><use href="#pupil-left" transform="translate(7 -0.5)"/></g><g clip-path="url(#face-pupil-right-clip)"><use href="#pupil-right" transform="translate(7 -0.5)"/></g><g fill="var(--eye-white)" clip-path="url(#eye-clip)"><use href="#lower-lid-left--unsure"/><use href="#lower-lid-right--unsure"/></g><g fill="var(--skin)"><use href="#eyelid-left--unsure"/><use href="#eyelid-right--unsure"/></g><use href="#mouth--unsure" fill="var(--mouth)"/><use href="#teeth--unsure" fill="var(--teeth)"/><use href="#lower-lip--unsure" fill="var(--lip)"/><use href="#mustache--unsure" fill="var(--hair)"/><use href="#goatee"/><g fill="var(--hair)"><use href="#eyebrow-left--unsure"/><use href="#eyebrow-right--unsure"/></g><use href="#glasses"/><use href="#hair-front"/><use href="#t-shirt"/><use href="#coat-panels"/><use href="#left-lapel"/><use href="#right-lapel"/><use href="#left-sleeve-upper"/><use href="#left-sleeve-forearm"/><use href="#pocket-hand-left"/><use href="#cuff-left"/><use href="#right-sleeve-upper"/><use href="#right-sleeve-forearm"/><use href="#pocket-hand-right"/><use href="#cuff-right"/></g>
+</svg>
+ <svg id="expression-neutral" x="940" y="0" width="470" height="640" viewBox="225 15 470 640">
+<g transform="translate(192 15)"><use href="#collar"/><use href="#neck"/><use href="#hair-back"/><use href="#ears"/><use href="#face"/><g clip-path="url(#brain-window)"/><use href="#eye-sockets"/><use href="#nose"/><use href="#eye-whites"/><g clip-path="url(#face-pupil-left-clip)"><use href="#pupil-left"/></g><g clip-path="url(#face-pupil-right-clip)"><use href="#pupil-right"/></g><g fill="var(--eye-white)" clip-path="url(#eye-clip)"><use href="#lower-lid-left--neutral"/><use href="#lower-lid-right--neutral"/></g><g fill="var(--skin)"><use href="#eyelid-left--neutral"/><use href="#eyelid-right--neutral"/></g><use href="#mouth--neutral" fill="var(--mouth)"/><use href="#teeth--neutral" fill="var(--teeth)"/><use href="#lower-lip--neutral" fill="var(--lip)"/><use href="#mustache--neutral" fill="var(--hair)"/><use href="#goatee"/><g fill="var(--hair)"><use href="#eyebrow-left--neutral"/><use href="#eyebrow-right--neutral"/></g><use href="#glasses"/><use href="#hair-front"/><use href="#t-shirt"/><use href="#coat-panels"/><use href="#left-lapel"/><use href="#right-lapel"/><use href="#left-sleeve-upper"/><use href="#left-sleeve-forearm"/><use href="#pocket-hand-left"/><use href="#cuff-left"/><use href="#right-sleeve-upper"/><use href="#right-sleeve-forearm"/><use href="#pocket-hand-right"/><use href="#cuff-right"/></g>
+</svg>
+ <svg id="expression-pleased" x="1410" y="0" width="470" height="640" viewBox="225 15 470 640">
+<g transform="translate(192 15)"><use href="#collar"/><use href="#neck"/><use href="#hair-back"/><use href="#ears"/><use href="#face"/><g clip-path="url(#brain-window)"/><use href="#eye-sockets"/><use href="#nose"/><use href="#eye-whites"/><g clip-path="url(#face-pupil-left-clip)"><use href="#pupil-left" transform="translate(0 -0.5)"/></g><g clip-path="url(#face-pupil-right-clip)"><use href="#pupil-right" transform="translate(0 -0.5)"/></g><g fill="var(--eye-white)" clip-path="url(#eye-clip)"><use href="#lower-lid-left--pleased"/><use href="#lower-lid-right--pleased"/></g><g fill="var(--skin)"><use href="#eyelid-left--pleased"/><use href="#eyelid-right--pleased"/></g><use href="#mouth--pleased" fill="var(--mouth)"/><use href="#teeth--pleased" fill="var(--teeth)"/><use href="#lower-lip--pleased" fill="var(--lip)"/><use href="#mustache--pleased" fill="var(--hair)"/><use href="#goatee"/><g fill="var(--hair)"><use href="#eyebrow-left--pleased"/><use href="#eyebrow-right--pleased"/></g><use href="#glasses"/><use href="#hair-front"/><use href="#t-shirt"/><use href="#coat-panels"/><use href="#left-lapel"/><use href="#right-lapel"/><use href="#left-sleeve-upper"/><use href="#left-sleeve-forearm"/><use href="#pocket-hand-left"/><use href="#cuff-left"/><use href="#right-sleeve-upper"/><use href="#right-sleeve-forearm"/><use href="#pocket-hand-right"/><use href="#cuff-right"/></g>
+</svg>
+ <svg id="expression-very-happy" x="1880" y="0" width="470" height="640" viewBox="225 15 470 640">
+<g transform="translate(192 15)"><use href="#collar"/><use href="#neck"/><use href="#hair-back"/><use href="#ears"/><use href="#face"/><g clip-path="url(#brain-window)"/><use href="#eye-sockets"/><use href="#nose"/><use href="#eye-whites"/><g clip-path="url(#face-pupil-left-clip)"><use href="#pupil-left" transform="translate(0 -1.2)"/></g><g clip-path="url(#face-pupil-right-clip)"><use href="#pupil-right" transform="translate(0 -1.2)"/></g><g fill="var(--eye-white)" clip-path="url(#eye-clip)"><use href="#lower-lid-left--very-happy"/><use href="#lower-lid-right--very-happy"/></g><g fill="var(--skin)"><use href="#eyelid-left--very-happy"/><use href="#eyelid-right--very-happy"/></g><use href="#mouth--very-happy" fill="var(--mouth)"/><use href="#teeth--very-happy" fill="var(--teeth)"/><use href="#lower-lip--very-happy" fill="var(--lip)"/><use href="#mustache--very-happy" fill="var(--hair)"/><use href="#goatee"/><g fill="var(--hair)"><use href="#eyebrow-left--very-happy"/><use href="#eyebrow-right--very-happy"/></g><use href="#glasses"/><use href="#hair-front"/><use href="#t-shirt"/><use href="#coat-panels"/><use href="#left-lapel"/><use href="#right-lapel"/><use href="#left-sleeve-upper"/><use href="#left-sleeve-forearm"/><use href="#pocket-hand-left"/><use href="#cuff-left"/><use href="#right-sleeve-upper"/><use href="#right-sleeve-forearm"/><use href="#pocket-hand-right"/><use href="#cuff-right"/></g>
+</svg>
+ <g id="labels" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#55585F" text-anchor="middle">
+  <text x="235" y="674">sad</text>
+  <text x="705" y="674">unsure</text>
+  <text x="1175" y="674">neutral</text>
+  <text x="1645" y="674">pleased</text>
+  <text x="2115" y="674">very-happy</text>
+ </g>
+</svg>

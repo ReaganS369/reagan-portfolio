@@ -211,7 +211,7 @@ export function AboutJourney() {
 
         <div className="about-container">
           <div className="about-years">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" onExitComplete={() => setHoveredYear(null)}>
               {activeIndex >= 0 && activeIndex < JOURNEY.length && (() => {
                 const entry = JOURNEY[activeIndex];
                 const composition = COMPOSITIONS[activeIndex % COMPOSITIONS.length];

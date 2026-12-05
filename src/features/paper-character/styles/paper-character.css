@@ -1,0 +1,26 @@
+/** @format */
+
+/* ===================================================
+   Paper-cut character: inline SVG of the v4 rig.
+   Size the box by height; its width follows the crop
+   (the component sets the aspect ratio). A second
+   outfit, when there is one, sits exactly on the first.
+=================================================== */
+
+.paper-character {
+  position: relative;
+  display: block;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.paper-character__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}

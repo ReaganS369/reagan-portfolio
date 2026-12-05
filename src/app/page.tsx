@@ -16,6 +16,10 @@ import { BrainSkills } from '@/src/features/brain-skills/components/public/Brain
 import { Testimonials } from '@/src/features/testimonials/components/public/Testimonials';
 import { ContactCTA } from '@/src/features/contact/components/public/ContactCTA';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
+import { HomeCharacter } from '@/src/components/home/HomeCharacter';
+import { useSectionSnap } from '@/src/components/home/useSectionSnap';
+
+const SNAP_SECTIONS = ['.brain-section', '.testimonials-section'];
 
 export default function Home() {
   const heroRef = useRef<HTMLElement | null>(null);
@@ -33,11 +37,18 @@ export default function Home() {
       window.history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
+    return () => {
+      if ('scrollRestoration' in window.history) {
+        window.history.scrollRestoration = 'auto';
+      }
+    };
   }, []);
 
   // Magnetic scroll: glide from Hero to the next section once the hero title
   // has left the viewport and the user's downward scroll comes to rest.
   useMagneticSnap(heroRef);
+  // Full-screen sections settle into place instead of resting half-way.
+  useSectionSnap(SNAP_SECTIONS);
 
   useEffect(() => {
     getProfile()
@@ -49,15 +60,17 @@ export default function Home() {
 
   return (
     <>
-      {/* Fixed avatar: 50/50 split in hero → formal-only in all sections below */}
+      {/* Fixed avatar: 50/50 split in hero → formal-only down to How I Think */}
       <ScrollAvatar
         heroRef={heroRef}
         profile={avatarProfile}
         suppressed={videoStageActive}
       />
+      {/* From How I Think to the footer the paper-cut character takes over */}
+      <HomeCharacter />
 
       <HomeHero sectionRef={heroRef} onVideoActiveChange={setVideoStageActive} />
-      <FeaturedWork />
+      <FeaturedWork formalAvatar={avatarProfile?.formal_avatar} />
       <AboutJourney />
       <BrainSkills />
       <Testimonials />

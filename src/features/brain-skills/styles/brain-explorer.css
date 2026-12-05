@@ -1,0 +1,587 @@
+/** @format */
+
+/* ===================================================
+   The brain explorer: everything the homepage section
+   and /stats share. Page layout lives with each page.
+=================================================== */
+
+.mind-theme {
+  /* One warm paper hue in four close steps. Touching nodes take different
+     steps, so each node's share of the brain reads at rest; magenta is kept
+     for the one node in focus. */
+  --mind-paper-0: #e9a24e;
+  --mind-paper-1: #d98a36;
+  --mind-paper-2: #f2b968;
+  --mind-paper-3: #c97a2c;
+  --mind-lit: #fde2b0;
+  --mind-fold: #7a3e16;
+  --mind-edge: #8a4a1c;
+  --mind-back: #3a1c0e;
+  --mind-drop: #0f0707;
+
+  --mind-focus: var(--secondary, #df138a);
+  --mind-focus-hi: #ff7cc4;
+  --mind-focus-lit: #ffd0ea;
+  --mind-focus-deep: #84094f;
+  --mind-focus-fold: #650640;
+  --mind-hole: #2b0a1a;
+}
+
+/* ===================================================
+   Stage
+=================================================== */
+
+.mind-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 460 / 540;
+}
+
+.mind-map__tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.mind-map__art {
+  position: absolute;
+  inset: 0;
+}
+
+/* A fifth wider than the art, fading out at the rim: during a zoom the brain
+   swells past its box and dissolves there instead of being cut square. */
+.mind-map__lens {
+  position: absolute;
+  inset: -18%;
+  -webkit-mask-image: radial-gradient(closest-side, #000 80%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 80%, transparent 100%);
+  pointer-events: none;
+}
+
+.mind-map__levels {
+  position: absolute;
+  /* back to the art box: 18 / (100 + 36) of the lens */
+  inset: 13.235%;
+  pointer-events: auto;
+  animation: mind-breathe 6.5s ease-in-out infinite;
+}
+
+.mind-map__level {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--zx, 50%) var(--zy, 50%);
+  will-change: transform, opacity;
+}
+
+@keyframes mind-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012);
+  }
+}
+
+.mind-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* ===================================================
+   Paper layers, bottom to top
+=================================================== */
+
+.mind-drop {
+  fill: var(--mind-drop);
+  stroke: var(--mind-drop);
+  stroke-width: 9;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.mind-back {
+  fill: var(--mind-back);
+  stroke: var(--mind-back);
+  stroke-width: 9;
+  stroke-linejoin: round;
+}
+
+.mind-cut {
+  fill: var(--mind-edge);
+}
+
+.mind-node {
+  --paper: var(--mind-paper-0);
+  cursor: pointer;
+  outline: none;
+}
+
+.mind-node--tone1 {
+  --paper: var(--mind-paper-1);
+}
+
+.mind-node--tone2 {
+  --paper: var(--mind-paper-2);
+}
+
+.mind-node--tone3 {
+  --paper: var(--mind-paper-3);
+}
+
+.mind-region {
+  fill: var(--paper);
+  transition: fill 220ms ease;
+}
+
+.mind-region--idle {
+  fill: #5b3a26;
+}
+
+.mind-decor,
+.mind-sulci,
+.mind-sparks,
+.mind-lift {
+  pointer-events: none;
+}
+
+.mind-decor {
+  transition: opacity 180ms ease;
+}
+
+.mind-rim,
+.mind-lip {
+  fill: var(--mind-lit);
+}
+
+.mind-crown {
+  fill: color-mix(in srgb, var(--paper) 45%, #ffeac2);
+}
+
+.mind-crown-shadow {
+  fill: color-mix(in srgb, var(--paper) 72%, #6b3410);
+}
+
+.mind-fold {
+  fill: var(--mind-fold);
+}
+
+/* The node in focus leaves a dark hole behind: its lit copy rises above it. */
+.mind-node.is-focus .mind-region {
+  fill: var(--mind-hole);
+}
+
+.mind-node.is-focus .mind-decor {
+  opacity: 0;
+}
+
+/* A picked leaf keeps a blush while something else is being hovered. */
+.mind-node.is-selected:not(.is-focus) .mind-region {
+  fill: color-mix(in srgb, var(--mind-focus) 42%, var(--paper));
+}
+
+.mind-lift {
+  --paper: var(--mind-focus);
+}
+
+.mind-lift__edge {
+  fill: var(--mind-focus-deep);
+}
+
+.mind-lift .mind-rim,
+.mind-lift .mind-lip {
+  fill: var(--mind-focus-lit);
+}
+
+.mind-lift .mind-crown {
+  fill: var(--mind-focus-hi);
+}
+
+.mind-lift .mind-crown-shadow {
+  fill: color-mix(in srgb, var(--mind-focus) 70%, #3d0325);
+}
+
+.mind-lift .mind-fold {
+  fill: var(--mind-focus-fold);
+}
+
+/* Keyboard focus: a light edge on the lifted piece. */
+.mind-node:focus-visible ~ .mind-lift .mind-region {
+  stroke: var(--light, #f2efe7);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+/* ===================================================
+   Sparks along the big sulci
+=================================================== */
+
+.mind-spark {
+  fill: none;
+  stroke: #fff6e0;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 2.4 97.6;
+  stroke-dashoffset: 100;
+  opacity: 0.75;
+  animation-name: mind-spark-run;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes mind-spark-run {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ===================================================
+   Tag over the node in focus: a paper label
+=================================================== */
+
+.mind-tag {
+  position: absolute;
+  z-index: 3;
+  translate: -50% calc(-100% - 14px);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 13px 8px;
+  border-radius: 3px;
+  background: var(--light, #f2efe7);
+  box-shadow: 3px 4px 0 rgba(8, 3, 3, 0.55);
+  font-family: var(--font-ui);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.mind-tag::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% -1px;
+  border: 7px solid transparent;
+  border-bottom-width: 0;
+  border-top-color: var(--light, #f2efe7);
+}
+
+.mind-tag__name {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #1d1010;
+}
+
+.mind-tag__meta {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: #a30d66;
+}
+
+/* ===================================================
+   Loading / empty / failed
+=================================================== */
+
+.mind-map--loading .mind-svg {
+  animation: mind-wait 1.7s ease-in-out infinite;
+}
+
+@keyframes mind-wait {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.mind-map--empty .mind-svg,
+.mind-map--error .mind-svg {
+  opacity: 0.4;
+}
+
+.mind-map__status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 80%;
+  padding: 14px 20px;
+  border-radius: 4px;
+  background: rgba(20, 9, 9, 0.9);
+  border: 1px solid rgba(242, 239, 231, 0.16);
+  box-shadow: 4px 5px 0 rgba(8, 3, 3, 0.5);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--light, #f2efe7);
+}
+
+.mind-retry {
+  padding: 8px 16px;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--primary);
+  cursor: pointer;
+  transition:
+    background 200ms ease,
+    color 200ms ease;
+}
+
+.mind-retry:hover,
+.mind-retry:focus-visible {
+  background: var(--primary);
+  color: #1d1010;
+  outline: none;
+}
+
+/* ===================================================
+   Rating: five dots
+=================================================== */
+
+.mind-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primary);
+  vertical-align: middle;
+}
+
+.mind-dots__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, currentColor var(--fill, 0%), transparent var(--fill, 0%));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+.mind-dots--small {
+  gap: 3px;
+}
+
+.mind-dots--small .mind-dots__dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 60%, transparent);
+}
+
+/* an average of what is inside, not the node's own number: paler fill */
+.mind-dots--derived .mind-dots__dot {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, currentColor 50%, transparent) var(--fill, 0%),
+    transparent var(--fill, 0%)
+  );
+}
+
+.mind-dots--none {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.mind-dots__value {
+  margin-left: 6px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ===================================================
+   Tool chips
+=================================================== */
+
+.mind-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mind-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 239, 231, 0.16);
+  background: rgba(242, 239, 231, 0.05);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--light, #f2efe7);
+  transition:
+    border-color 300ms ease,
+    background 300ms ease;
+}
+
+.mind-chip.is-highlight {
+  border-color: var(--mind-focus);
+  background: color-mix(in srgb, var(--mind-focus) 22%, transparent);
+}
+
+.mind-chip__icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--mind-paper-0);
+  box-shadow: 1px 1.5px 0 var(--mind-edge);
+  font-size: 12px;
+  line-height: 1;
+  color: #2a1206;
+}
+
+.mind-chip__icon img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.mind-chip__initials {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+/* ===================================================
+   Breadcrumb + Back
+=================================================== */
+
+.mind-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.mind-trail__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgba(242, 239, 231, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--light, #f2efe7);
+  cursor: pointer;
+  transition:
+    border-color 200ms ease,
+    color 200ms ease,
+    opacity 200ms ease;
+}
+
+.mind-trail__back:hover:not(:disabled),
+.mind-trail__back:focus-visible {
+  border-color: var(--primary);
+  color: var(--primary);
+  outline: none;
+}
+
+.mind-trail__back:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.mind-trail__crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mind-trail__crumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mind-trail__sep {
+  color: var(--text-muted);
+  opacity: 0.35;
+}
+
+.mind-trail__crumb {
+  padding: 2px 4px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: var(--primary);
+  cursor: pointer;
+  transition: opacity 200ms ease;
+}
+
+.mind-trail__crumb:hover:not(:disabled) {
+  opacity: 0.7;
+}
+
+.mind-trail__crumb:focus-visible {
+  outline: 1px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.mind-trail__crumb:disabled {
+  color: var(--light, #f2efe7);
+  cursor: default;
+}
+
+/* ===================================================
+   Reduced motion: no breathing, sparks, pulses or fades
+=================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .mind-map__levels,
+  .mind-map--loading .mind-svg {
+    animation: none;
+  }
+
+  .mind-spark {
+    display: none;
+  }
+
+  .mind-region,
+  .mind-decor {
+    transition: none;
+  }
+}

@@ -127,7 +127,7 @@ export function GlobalLoadingProvider({
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
 
-  const startRef = useRef(Date.now());
+  const startRef = useRef(0);
   const readyRef = useRef(false);
   const hiddenRef = useRef(false);
   const scheduleTimeoutRef = useRef<number | null>(null);
@@ -146,7 +146,9 @@ export function GlobalLoadingProvider({
   /** Phone / portrait-tablet layout (see src/lib/breakpoints). */
   const introCompactRef = useRef(false);
   const [introCompact, setIntroCompact] = useState(false);
+  const [introVideoEnded, setIntroVideoEnded] = useState(false);
   const introFadeTimeoutRef = useRef<number | null>(null);
+  const introLastFrameRafRef = useRef<number>(0);
 
   const setIntro = useCallback((phase: IntroPhase) => {
     introPhaseRef.current = phase;
@@ -176,7 +178,24 @@ export function GlobalLoadingProvider({
           video.currentTime = 999999; // Seek to end
         } else {
           video.play().then(() => {
-            // At 2.2s, trigger the zoom animation (video keeps playing)
+            // Pause on the second-to-last frame (~0.09s before duration) so
+            // it stops before the darker final frame without entering `ended`
+            // or swapping to a separate <img> / <canvas>.
+            const watchLastFrame = () => {
+              const dur = video.duration;
+              if (Number.isFinite(dur) && dur > 0 && video.currentTime >= dur - 0.09) {
+                video.pause();
+                setIntroVideoEnded(true);
+                introLastFrameRafRef.current = 0;
+                return;
+              }
+              if (!video.ended && !video.paused) {
+                introLastFrameRafRef.current = requestAnimationFrame(watchLastFrame);
+              }
+            };
+            introLastFrameRafRef.current = requestAnimationFrame(watchLastFrame);
+
+            // At 1.5s, trigger the zoom animation (video keeps playing)
             window.setTimeout(() => {
               if (introPhaseRef.current === 'playing') {
                 if (introCompactRef.current) {
@@ -231,8 +250,9 @@ export function GlobalLoadingProvider({
   // First home visit per session (desktop, full motion): preload the entire
   // intro clip behind the loading screen. Runs once for the app's lifetime.
   useEffect(() => {
-    if (introAttemptedRef.current || !isHome) return;
+    if (introAttemptedRef.current) return;
     introAttemptedRef.current = true;
+    if (!isHome) return;
 
     // Phones and portrait tablets get the intro too; their zoom target is
     // computed from the live avatar position (fitIntroToCompactAvatar).
@@ -241,7 +261,7 @@ export function GlobalLoadingProvider({
     const reduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
-    let watched = false;
+    // let watched = false;
     // try {
     //   watched = sessionStorage.getItem(INTRO_WATCHED_KEY) === '1';
     // } catch {
@@ -350,7 +370,6 @@ export function GlobalLoadingProvider({
   // The page comes back as soon as the clip ends (it holds its last frame
   // while the zoom finishes), not at the reveal: repainting the whole page in
   // the same frame the circle reveal starts made the reveal stutter.
-  const [introVideoEnded, setIntroVideoEnded] = useState(false);
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle(
@@ -438,6 +457,9 @@ export function GlobalLoadingProvider({
       }
       if (introTimeoutRef.current !== null) {
         window.clearTimeout(introTimeoutRef.current);
+      }
+      if (introLastFrameRafRef.current) {
+        cancelAnimationFrame(introLastFrameRafRef.current);
       }
       hlsRef.current?.destroy();
     };

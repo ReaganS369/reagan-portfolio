@@ -243,8 +243,8 @@
     padding-right: 0;
   }
 
+  /* Phone & tablet: tighten docked CV tracking on compact screens. */
   .cv-ribbon--settled .cv-ribbon__label--mobile {
-    font-size: 13px;
     letter-spacing: 2px;
   }
 }
@@ -257,9 +257,15 @@
     opacity: 0;
   }
 
-  .cv-ribbon__label--mobile {
+  .cv-ribbon__label--mobile,
+  .cv-ribbon--settled .cv-ribbon__label--mobile {
+    font-size: 16px;
     opacity: 1;
     transform: translateY(0);
+  }
+
+  .cv-ribbon:hover .cv-ribbon__label--mobile {
+    font-size: 18px;
   }
 
   .cv-ribbon__label--desktop {

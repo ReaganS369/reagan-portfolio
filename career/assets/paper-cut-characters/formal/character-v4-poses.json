@@ -1,0 +1,235 @@
+{
+  "version": 4,
+  "appliesTo": [
+    "formal/character-v4-rig.svg",
+    "casual/character-v4-rig.svg"
+  ],
+  "format": {
+    "joints": "Keyed by joint id. For each: transform = translate(x, y) then rotate(rotate) about the joint's data-pivot-x / data-pivot-y. Degrees, positive is clockwise on screen. x / y are rig px in the parent joint's space; unlisted joints stay at 0. Finger joint pivots are in hand-local units.",
+    "segments": "Foreshortening for a sleeve leaf: scale its y by scaleY about its own data-pivot-y (the shoulder), in the shoulder joint's space. The matching slide is already in the child elbow joint's y.",
+    "hands": "Hand shape per screen side: \"pocket\" shows #pocket-hand-{side}, \"open\" shows #hand-{side} (finger joints), \"curl\" shows #hand-{side}-curl. Hide the other two with display=\"none\".",
+    "sides": "left / right are screen sides, as in the rig ids.",
+    "feet": "Turn feet with joint-{side}-foot (the real ankle). joint-{side}-ankle is the v3 boot-top joint, kept for compatibility: leave it at 0.",
+    "anchors": "Optional points in rig viewBox units to line a pose up with the page, e.g. leaning.anchors.ledge is where the top of the ledge touches the underside of the elbow."
+  },
+  "poses": {
+    "idle": {
+      "note": "Rest pose, exactly as the rig file is drawn: hands in the pockets.",
+      "joints": {},
+      "segments": {},
+      "hands": {
+        "left": "pocket",
+        "right": "pocket"
+      }
+    },
+    "thinking": {
+      "note": "Screen-right hand curled under the chin, elbow tucked in front of the ribs (upper sleeve foreshortened). Other hand stays in the pocket.",
+      "joints": {
+        "joint-torso": {
+          "rotate": -1
+        },
+        "joint-neck": {
+          "rotate": 1.5
+        },
+        "joint-head": {
+          "rotate": 3.5
+        },
+        "joint-right-shoulder": {
+          "rotate": 28.2
+        },
+        "joint-right-elbow": {
+          "rotate": 127,
+          "y": -90.3
+        },
+        "joint-right-wrist": {
+          "rotate": 14
+        }
+      },
+      "segments": {
+        "right-sleeve-upper": {
+          "scaleY": 0.611
+        }
+      },
+      "hands": {
+        "left": "pocket",
+        "right": "curl"
+      }
+    },
+    "listening": {
+      "note": "Head tilted, weight eased onto one side, screen-right hand out of the pocket and hanging relaxed.",
+      "joints": {
+        "joint-pelvis": {
+          "rotate": 1
+        },
+        "joint-torso": {
+          "rotate": 1.5
+        },
+        "joint-neck": {
+          "rotate": -3
+        },
+        "joint-head": {
+          "rotate": -5
+        },
+        "joint-left-hip": {
+          "rotate": -1
+        },
+        "joint-right-hip": {
+          "rotate": -1
+        },
+        "joint-right-shoulder": {
+          "rotate": 5
+        },
+        "joint-right-elbow": {
+          "rotate": -9
+        },
+        "joint-right-wrist": {
+          "rotate": -8
+        }
+      },
+      "segments": {},
+      "hands": {
+        "left": "pocket",
+        "right": "curl"
+      }
+    },
+    "presenting": {
+      "note": "Screen-left arm swung out and down with an open palm, as if offering what is beside him. Mirror the arm entries for the other side.",
+      "joints": {
+        "joint-torso": {
+          "rotate": -1.5
+        },
+        "joint-neck": {
+          "rotate": -1
+        },
+        "joint-head": {
+          "rotate": -3
+        },
+        "joint-left-shoulder": {
+          "rotate": 16
+        },
+        "joint-left-elbow": {
+          "rotate": 36
+        },
+        "joint-left-wrist": {
+          "rotate": -18
+        },
+        "joint-left-thumb": {
+          "rotate": -14
+        },
+        "joint-left-index": {
+          "rotate": -5
+        },
+        "joint-left-ring": {
+          "rotate": 4
+        },
+        "joint-left-little": {
+          "rotate": 9
+        }
+      },
+      "segments": {},
+      "hands": {
+        "left": "open",
+        "right": "pocket"
+      }
+    },
+    "wave": {
+      "note": "Screen-right forearm raised beside the head, palm forward. Swing joint-right-elbow by about plus or minus 10 degrees to wave.",
+      "joints": {
+        "joint-torso": {
+          "rotate": 1
+        },
+        "joint-head": {
+          "rotate": 3
+        },
+        "joint-right-shoulder": {
+          "rotate": -34
+        },
+        "joint-right-elbow": {
+          "rotate": -141
+        },
+        "joint-right-wrist": {
+          "rotate": 8
+        },
+        "joint-right-thumb": {
+          "rotate": -16
+        },
+        "joint-right-index": {
+          "rotate": -7
+        },
+        "joint-right-ring": {
+          "rotate": 6
+        },
+        "joint-right-little": {
+          "rotate": 13
+        }
+      },
+      "segments": {},
+      "hands": {
+        "left": "pocket",
+        "right": "open"
+      }
+    },
+    "leaning": {
+      "note": "Leaning to the screen-left: weight on the screen-left leg, screen-left elbow out at chest height on a ledge (the ledge top is at the underside of that elbow), forearm lying along it, screen-right leg crossed in front with the toe down.",
+      "joints": {
+        "joint-pelvis": {
+          "rotate": -4.5,
+          "x": -62,
+          "y": 2
+        },
+        "joint-torso": {
+          "rotate": -2.5
+        },
+        "joint-neck": {
+          "rotate": 3
+        },
+        "joint-head": {
+          "rotate": 3.5
+        },
+        "joint-left-foot": {
+          "rotate": 4.5
+        },
+        "joint-right-hip": {
+          "rotate": 12.4
+        },
+        "joint-right-knee": {
+          "rotate": 15.2
+        },
+        "joint-right-foot": {
+          "rotate": 6.9
+        },
+        "joint-left-shoulder": {
+          "rotate": 54
+        },
+        "joint-left-elbow": {
+          "rotate": -140,
+          "y": -38
+        },
+        "joint-left-wrist": {
+          "rotate": 10
+        },
+        "joint-coat-tail-left": {
+          "rotate": 4
+        },
+        "joint-coat-tail-right": {
+          "rotate": 5
+        }
+      },
+      "segments": {
+        "left-sleeve-upper": {
+          "scaleY": 0.838
+        }
+      },
+      "hands": {
+        "left": "curl",
+        "right": "pocket"
+      },
+      "anchors": {
+        "ledge": {
+          "x": 42,
+          "y": 688
+        }
+      }
+    }
+  }
+}

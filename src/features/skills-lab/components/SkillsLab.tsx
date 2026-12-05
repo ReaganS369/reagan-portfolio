@@ -2,99 +2,138 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic';
-import { motion, AnimatePresence } from 'motion/react';
-import { BrainDetailPanel } from './BrainDetailPanel';
-import { getActiveBrainModelUrl, getBrainRegions } from '../data/brainRegions';
-import type { BrainRegion } from '../data/brainTypes';
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { motion } from 'motion/react';
+import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
+import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
+import { BrainMap } from '@/src/features/brain-skills/components/explorer/BrainMap';
+import { MindCharacter } from '@/src/features/brain-skills/components/explorer/MindCharacter';
+import { MindTrail, describeNode, plural } from '@/src/features/brain-skills/components/explorer/MindParts';
+import { useMediaQuery } from '@/src/hooks/useMediaQuery';
+import { useMindExplorer } from '@/src/features/brain-skills/hooks/useMindExplorer';
+import { useSkillMind } from '@/src/features/brain-skills/hooks/useSkillMind';
+import type { MindSearchEntry } from '@/src/features/brain-skills/lib/mindIndex';
+import { MindDetailPanel } from './MindDetailPanel';
+import { MindSearch } from './MindSearch';
+import '@/src/features/brain-skills/styles/brain-explorer.css';
 import '../styles/skills-lab.css';
 
 const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
+const PARAM = 'node';
 
-// The GLB and the whole three.js/R3F stack only load once this component
-// mounts on the client — never in the SSR bundle.
-const BrainScene = dynamic(() => import('./BrainScene').then((m) => m.BrainScene), {
-  ssr: false,
-});
+/** The address for a node (or for the top), keeping any other query parameters. */
+function addressFor(id: string | null): string {
+  const query = new URLSearchParams(window.location.search);
+  if (id) query.set(PARAM, id);
+  else query.delete(PARAM);
+  const text = query.toString();
+  return text ? `?${text}` : window.location.pathname;
+}
 
+/**
+ * /stats, "Explore the mind": the same brain explorer as the homepage section,
+ * with the whole skill tree behind it. The node in view lives in the address
+ * (`?node=<id>`), so any level can be linked to and Back / Forward walk the
+ * zooms. `window.history` is used directly: the Next router picks the change
+ * up and `useSearchParams` follows, with no navigation or reload.
+ */
 export function SkillsLab() {
-  const [regions, setRegions] = useState<BrainRegion[]>([]);
-  const [modelUrl, setModelUrl] = useState<string | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [selected, setSelected] = useState<BrainRegion | null>(null);
+  const target = useSearchParams().get(PARAM);
+  const compact = useMediaQuery(COMPACT_LAYOUT_QUERY, true);
+  const { status, index, retry } = useSkillMind();
+  const [foundTool, setFoundTool] = useState<string | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([getBrainRegions(), getActiveBrainModelUrl()])
-      .then(([loadedRegions, url]) => {
-        if (cancelled) return;
-        setRegions(loadedRegions);
-        setModelUrl(url);
-        setStatus('ready');
-      })
-      .catch((err) => {
-        console.error(err);
-        if (!cancelled) setStatus('error');
-      });
-    return () => {
-      cancelled = true;
-    };
+  const goTo = useCallback((id: string | null) => {
+    const current = new URLSearchParams(window.location.search).get(PARAM);
+    if (id === current) return;
+    window.history.pushState(null, '', addressFor(id));
   }, []);
 
+  const { mind, bindArt, bindRoot } = useMindExplorer({ status, index, target, onTarget: goTo });
+
+  // A link to a node that no longer exists opens at the top; tidy the address to match.
+  useEffect(() => {
+    if (index && target && !index.byId.has(target)) window.history.replaceState(null, '', addressFor(null));
+  }, [index, target]);
+
+  const tagMeta = (node: SkillTreeNode) => {
+    const stats = index?.statsById.get(node.id);
+    if (stats?.tools) return plural(stats.tools, 'tool');
+    return stats?.skills ? plural(stats.skills, 'skill') : null;
+  };
+
+  const onFound = (entry: MindSearchEntry) => {
+    setFoundTool(entry.toolId);
+    goTo(entry.nodeId);
+  };
+
   return (
-    <section className="sl" aria-label="Interactive skills exhibit">
-      <motion.header
-        className="sl__intro"
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.9, ease: EASE }}
-      >
-        <span className="sl__eyebrow">Exhibit 01 — The Operator</span>
-        <h1 className="sl__title">Explore the mind</h1>
-        <p className="sl__sub">
-          Every region of the brain is a piece of what I do — hover to see what it holds,
-          click to step inside it.
-        </p>
-      </motion.header>
+    <section className="sl mind-theme" ref={bindRoot} aria-labelledby="sl-title">
+      <div className="sl__layout">
+        <div className="sl__main">
+          <motion.header
+            className="sl__intro"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: EASE }}
+          >
+            <span className="sl__eyebrow">Exhibit 01 — The Operator</span>
+            <h1 id="sl-title" className="sl__title">
+              Explore the mind
+            </h1>
+            <p className="sl__sub">
+              Every region of the brain is a piece of what I do. Hover one to see what it holds, click to step inside
+              it, or search for a skill or a tool by name.
+            </p>
+          </motion.header>
 
-      <div className="sl__grid">
-        <div className="sl__left sl-brain">
-          {status === 'ready' && modelUrl && (
-            <BrainScene
-              modelUrl={modelUrl}
-              regions={regions}
-              selectedMeshName={selected?.meshName ?? null}
-              onSelectRegion={setSelected}
-            />
-          )}
+          <div className="sl__bar">
+            <MindTrail mind={mind} />
+            <MindSearch index={status === 'ready' ? index : null} onPick={onFound} />
+          </div>
 
-          <AnimatePresence>
-            {status !== 'ready' && (
-              <motion.div
-                className={`sl-brain__status${status === 'error' ? ' sl-brain__status--error' : ''}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
-              >
-                {status === 'loading' ? (
-                  <>
-                    <span className="sl-brain__status-dot" />
-                    Loading the mind…
-                  </>
-                ) : (
-                  "Couldn't load the brain."
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div className="sl__explorer">
+            <div className="sl__stage">
+              <BrainMap
+                mind={mind}
+                artRef={bindArt}
+                label="Brain map of skills: each region is a skill area"
+                tagMeta={tagMeta}
+                describe={(node) => describeNode(mind, node)}
+                message={
+                  status === 'loading' ? (
+                    'Loading the mind…'
+                  ) : status === 'empty' ? (
+                    'No skills published yet.'
+                  ) : status === 'error' ? (
+                    <>
+                      The skill map did not load.
+                      <button type="button" className="mind-retry" onClick={retry}>
+                        Try again
+                      </button>
+                    </>
+                  ) : null
+                }
+              />
+            </div>
 
+            <MindDetailPanel mind={mind} highlightToolId={foundTool} />
+          </div>
         </div>
 
-        <div className="sl__right">
-          <BrainDetailPanel region={selected} />
-        </div>
+        {!compact && (
+          <div className="sl__side" aria-hidden="true">
+            <motion.div
+              className="sl__character"
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.15, ease: EASE }}
+            >
+              <MindCharacter mind={mind} idPrefix="lab-" />
+            </motion.div>
+          </div>
+        )}
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
 import { SectionNumber } from '@/src/components/home/SectionNumber';
 import ReviewModal from '../ReviewModal';
+import { ReviewAvatar } from '../ReviewAvatar';
 import {
   createReview,
   getApprovedReviews,
@@ -23,6 +24,7 @@ export type ReviewFormValues = {
   publicReview: string;
   privateSuggestion: string;
   recommend: 'yes' | 'maybe' | 'no' | '';
+  recommendReason: string;
   relationship: string;
 };
 
@@ -45,7 +47,14 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function PendingPreviewCard({ review }: { review: ReviewFormValues }) {
+type SubmittedReviewState = {
+  values: ReviewFormValues;
+  synced: boolean | null;
+  syncError?: string;
+};
+
+function PendingPreviewCard({ state }: { state: SubmittedReviewState }) {
+  const { values: review, synced, syncError } = state;
   const recommendText = useMemo(() => {
     if (review.recommend === 'yes') return 'Would recommend';
     if (review.recommend === 'maybe') return 'May recommend';
@@ -53,14 +62,25 @@ function PendingPreviewCard({ review }: { review: ReviewFormValues }) {
     return 'No recommendation selected';
   }, [review.recommend]);
 
+  const badgeText =
+    synced === false
+      ? 'Saved locally only — database sync failed'
+      : synced === true
+        ? 'Review published'
+        : 'Submitting review…';
+
+  const noteText =
+    synced === false
+      ? `Your review is visible on this device, but could not be saved to Supabase (${syncError || 'reviews table unavailable'}).`
+      : synced === true
+        ? 'Thanks for your feedback! Your review has been added.'
+        : 'Saving your review…';
+
   return (
     <div className="review-preview-card">
-      <span className="review-preview-badge">Pending admin approval</span>
+      <span className="review-preview-badge">{badgeText}</span>
       <div className="review-preview-header">
-        <div
-          className={`review-avatar review-avatar--${review.avatar}`}
-          aria-hidden="true"
-        />
+        <ReviewAvatar avatarId={review.avatar} size={52} className="review-avatar" />
         <div>
           <span className="testimonial-name">{review.displayName}</span>
           <span className="testimonial-role">
@@ -70,11 +90,9 @@ function PendingPreviewCard({ review }: { review: ReviewFormValues }) {
       </div>
       <StarRating rating={review.rating} />
       <blockquote className="testimonial-review">
-        "{review.publicReview}"
+        &ldquo;{review.publicReview}&rdquo;
       </blockquote>
-      <p className="review-preview-note">
-        Thanks for your feedback! This will appear publicly once approved.
-      </p>
+      <p className="review-preview-note">{noteText}</p>
     </div>
   );
 }
@@ -85,7 +103,7 @@ export function Testimonials() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [submittedReview, setSubmittedReview] =
-    useState<ReviewFormValues | null>(null);
+    useState<SubmittedReviewState | null>(null);
 
   const [approvedReviews, setApprovedReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,10 +123,25 @@ export function Testimonials() {
   }, []);
 
   useEffect(() => {
-    void loadReviews();
+    let active = true;
+    getApprovedReviews()
+      .then((reviews) => {
+        if (!active) return;
+        setApprovedReviews(reviews);
+        setError(null);
+      })
+      .catch(() => {
+        if (active) setError('Unable to load reviews right now.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
     // Live sync: admin approvals/edits/deletes appear here without a refresh.
     const unsubscribe = subscribeToReviews(() => void loadReviews());
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [loadReviews]);
 
   const averageRating = useMemo(() => {
@@ -118,22 +151,45 @@ export function Testimonials() {
   }, [approvedReviews]);
 
   const handleSubmit = async (values: ReviewFormValues) => {
-    setSubmittedReview(values);
-    setModalOpen(false);
+    setSubmittedReview({ values, synced: null });
 
     try {
-      await createReview({
+      const reason =
+        values.recommend === 'no' ? values.recommendReason.trim() : '';
+      const suggestion = values.privateSuggestion.trim();
+      const combinedPrivateNote = [
+        reason ? `Why not recommend: ${reason}` : '',
+        suggestion,
+      ]
+        .filter(Boolean)
+        .join('\n\n');
+
+      const result = await createReview({
         avatar: values.avatar || 'neutral-1',
         rating: values.rating,
         display_name: values.displayName,
         public_review: values.publicReview,
-        private_suggestion: values.privateSuggestion || null,
+        private_suggestion: combinedPrivateNote || null,
         recommendation: values.recommend || 'maybe',
         relationship: values.relationship || null,
       });
+      setSubmittedReview({
+        values,
+        synced: result.synced,
+        syncError: result.syncError,
+      });
+      setApprovedReviews((prev) => [
+        result.review,
+        ...prev.filter((r) => r.id !== result.review.id),
+      ]);
       await loadReviews();
     } catch (err) {
       console.warn('Review submission error:', err);
+      setSubmittedReview({
+        values,
+        synced: false,
+        syncError: err instanceof Error ? err.message : 'Submission failed',
+      });
     }
   };
 
@@ -173,7 +229,7 @@ export function Testimonials() {
               className="review-cta-button"
               onClick={() => setModalOpen(true)}
             >
-              Leave a Review
+              Leave a Note
             </button>
           </motion.div>
         </div>
@@ -185,7 +241,7 @@ export function Testimonials() {
         animate={isInView ? { opacity: 1, y: 0 } : {}}
         transition={{ duration: 0.7, ease: EASE, delay: 0.15 }}
       >
-        {submittedReview && <PendingPreviewCard review={submittedReview} />}
+        {submittedReview && <PendingPreviewCard state={submittedReview} />}
 
         <ReviewsCarousel
           reviews={approvedReviews}

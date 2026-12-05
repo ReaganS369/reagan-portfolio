@@ -1,51 +1,55 @@
 /** @format */
 
 /* ===================================================
-   Brain Skills — skill_nodes projected onto the brain
+   Homepage section 03, "How I Think"
+   Brain explorer on the left; the right is kept free
+   for the fixed paper-cut character (HomeCharacter,
+   placed by characterSpots.ts). The brain itself is
+   styled in brain-explorer.css; this is the layout.
 =================================================== */
 
-/* No z-index: the background paints BELOW the fixed scroll-avatar (z 5) so
-   the character stays visible while traveling through; content lifts above. */
 .brain-section {
   position: relative;
   background: var(--dark);
-  padding: 96px 0 104px;
   overflow: hidden;
+  /* Owns the full screen once snapped in, so Section 04 never peeks in. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  /* the nav bar is pinned over the top of the section */
+  padding: calc(var(--nav-h) + 26px) 0 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 
-  /* The brain is one colour; hover is the only thing that recolours anything. */
-  --brain-amber: hsl(34, 72%, 56%);
-  --brain-focus: var(--secondary, #df138a);
+  /* Height of the explorer: whatever one screen leaves after the nav, the
+     heading and the paddings, so the whole section fits without scrolling. */
+  --mind-h: clamp(360px, calc(100dvh - var(--nav-h) - 206px), 660px);
 }
 
 .brain-section::before {
   content: '';
   position: absolute;
   top: 50%;
-  left: 50%;
+  left: 34%;
   transform: translate(-50%, -50%);
   width: 900px;
   height: 900px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(245, 138, 31, 0.04) 0%,
+    rgba(245, 138, 31, 0.05) 0%,
     rgba(223, 19, 138, 0.03) 40%,
     transparent 70%
   );
   pointer-events: none;
 }
 
-/* Full-width so it lines up with the section heading; the inner layout is what
-   stays left-biased, clearing the fixed scroll avatar on the right. */
 .brain-container {
   position: relative;
   z-index: 7;
   width: min(1600px, 92%);
   margin: 0 auto;
-}
-
-.brain-container > * {
-  max-width: 62%;
 }
 
 .brain-section .section-heading-wrapper {
@@ -59,166 +63,74 @@
   margin: 0 auto 0;
 }
 
+.brain-section .section-eyebrow {
+  margin-bottom: 26px;
+}
+
 /* ===================================================
-   Breadcrumb + hint
+   Explorer: brain beside its list
 =================================================== */
 
-.brain-trail {
+.brain-explorer {
+  display: grid;
+  /* the brain is as tall as the explorer; its width follows from the art's 460:540 */
+  grid-template-columns: calc(var(--mind-h) * 460 / 540) minmax(0, clamp(270px, 29vw, 430px));
+  grid-template-rows: var(--mind-h);
+  gap: clamp(22px, 3vw, 60px);
+  justify-content: start;
+}
+
+.brain-explorer__stage {
+  width: 100%;
+  height: 100%;
+}
+
+.brain-explorer__panel {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  margin-bottom: 14px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-}
-
-.brain-trail__step {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.brain-trail__sep {
-  color: var(--text-muted);
-  opacity: 0.35;
-}
-
-.brain-trail__crumb {
-  border: none;
-  background: none;
-  padding: 2px 4px;
-  font: inherit;
-  letter-spacing: inherit;
-  color: var(--primary);
-  cursor: pointer;
-  transition: opacity 200ms ease;
-}
-
-.brain-trail__crumb:hover {
-  opacity: 0.7;
-}
-
-.brain-trail__crumb:disabled {
-  color: var(--text-muted);
-  opacity: 0.55;
-  cursor: default;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 4px 0 2px;
 }
 
 .brain-hint {
+  margin: 12px 0 12px;
   font-family: var(--font-ui);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 1.5px;
+  line-height: 1.5;
   color: var(--text-muted);
-  opacity: 0.5;
-  margin-bottom: 28px;
+  opacity: 0.62;
 }
 
 /* ===================================================
-   Layout — brain beside the region list
+   The level as a list
 =================================================== */
-
-.brain-layout {
-  display: grid;
-  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-}
-
-.brain-stage {
-  position: relative;
-}
-
-/* ===================================================
-   Brain SVG
-=================================================== */
-
-.brain-svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 0 40px rgba(245, 138, 31, 0.1));
-}
-
-/* Uniform amber. Un-hovered lobes never change — no dimming, no tint shift —
-   so the single pink lobe is the only signal on the whole shape. */
-.brain-lobe {
-  fill: var(--brain-amber);
-  stroke: color-mix(in srgb, var(--brain-amber) 70%, transparent);
-  stroke-width: 0.35;
-  cursor: pointer;
-  outline: none;
-  transition:
-    fill 300ms ease,
-    stroke 300ms ease;
-}
-
-.brain-lobe--focus {
-  fill: var(--brain-focus);
-  stroke: var(--brain-focus);
-  stroke-width: 0.5;
-}
-
-.brain-lobe:focus-visible {
-  stroke: var(--light, #f2efe7);
-  stroke-width: 0.6;
-}
-
-/* The original artwork draws its contour as a filled path — recoloured here so
-   it reads as linework on the dark section instead of disappearing into it. */
-.brain-outline {
-  fill: rgba(242, 239, 231, 0.22);
-  pointer-events: none;
-}
-
-/* ===================================================
-   Region list
-=================================================== */
-
-.brain-panel {
-  min-width: 0;
-}
-
-.brain-back {
-  border: none;
-  background: none;
-  padding: 0 0 16px;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: color 200ms ease;
-}
-
-.brain-back:hover {
-  color: var(--primary);
-}
 
 .brain-list {
-  list-style: none;
+  flex: 0 1 auto;
+  min-height: 0;
   margin: 0;
   padding: 0;
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* only ever scrolls if a level somehow outgrows the screen */
+  overflow-y: auto;
 }
 
-/* Rows are white at rest; the focused one is the only coloured thing. */
+/* Rows are ivory at rest; the one in focus is the only coloured thing. */
 .brain-row {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto 16px;
+  grid-template-columns: 8px minmax(0, 1fr) auto 14px;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 9px 14px;
+  min-height: 36px;
+  padding: 7px 12px;
   border: none;
   border-left: 2px solid transparent;
   border-radius: 4px;
@@ -227,16 +139,32 @@
   text-align: left;
   cursor: pointer;
   transition:
-    background 250ms ease,
-    border-color 250ms ease,
-    color 250ms ease;
+    background 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.brain-list--dense .brain-row {
+  min-height: 30px;
+  padding: 4px 12px;
 }
 
 .brain-row:hover,
-.brain-row--focus {
-  color: var(--brain-focus);
-  background: color-mix(in srgb, var(--brain-focus) 12%, transparent);
-  border-left-color: var(--brain-focus);
+.brain-row:focus-visible,
+.brain-row.is-focus {
+  color: var(--mind-focus-hi);
+  background: color-mix(in srgb, var(--mind-focus) 14%, transparent);
+  border-left-color: var(--mind-focus);
+  outline: none;
+}
+
+.brain-row.is-selected {
+  border-left-color: var(--mind-focus);
+  background: color-mix(in srgb, var(--mind-focus) 20%, transparent);
+}
+
+.brain-row:focus-visible {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mind-focus) 70%, transparent);
 }
 
 .brain-row__dot {
@@ -244,20 +172,13 @@
   height: 8px;
   border-radius: 50%;
   background: currentColor;
-  transition: box-shadow 250ms ease;
-}
-
-.brain-row:hover .brain-row__dot,
-.brain-row--focus .brain-row__dot {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--brain-focus) 80%, transparent);
 }
 
 .brain-row__name {
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 700;
-  letter-spacing: 1.5px;
-  color: currentColor;
+  letter-spacing: 1.4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -269,228 +190,245 @@
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: currentColor;
   opacity: 0.55;
 }
 
 .brain-row:hover .brain-row__share,
-.brain-row--focus .brain-row__share,
 .brain-row:hover .brain-row__go,
-.brain-row--focus .brain-row__go {
+.brain-row.is-focus .brain-row__share,
+.brain-row.is-focus .brain-row__go {
   opacity: 1;
 }
 
-/* Skills past the eighth: still listed and clickable, just not on the map. */
-.brain-row--overflow .brain-row__dot {
+/* Listed, but past the last region of the brain. */
+.brain-row--off .brain-row__dot {
   background: transparent;
-  border: 1px solid currentColor;
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
-.brain-row--overflow .brain-row__name {
-  opacity: 0.6;
+.brain-row--off .brain-row__name {
+  opacity: 0.65;
 }
 
 .brain-note {
-  margin-top: 14px;
-  padding-left: 16px;
+  margin: 10px 0 0;
+  padding-left: 14px;
   font-family: var(--font-ui);
   font-size: 10px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
+  line-height: 1.5;
   color: var(--text-muted);
-  opacity: 0.5;
+  opacity: 0.55;
 }
 
 /* ===================================================
-   Leaf detail
+   Leaf card: a slip of paper under the list
 =================================================== */
 
-.brain-detail {
-  /* Matches the hover highlight, so a selected leaf and its lobe read as one. */
-  color: var(--brain-focus);
-  margin-top: 20px;
-  padding: 18px 20px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  background: color-mix(in srgb, currentColor 7%, transparent);
+.brain-card {
+  flex: none;
+  margin-top: 14px;
+  padding: 13px 16px 14px;
+  border-radius: 3px;
+  background: var(--light, #f2efe7);
+  box-shadow: 4px 5px 0 rgba(8, 3, 3, 0.55);
+  color: #1d1010;
 }
 
-.brain-detail__name {
-  margin: 0;
-  font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: currentColor;
-}
-
-.brain-detail__rating {
-  margin: 4px 0 0;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  letter-spacing: 2px;
-  color: var(--text-muted);
-}
-
-.brain-detail__body {
-  margin: 12px 0 0;
-  font-size: 14px;
-  line-height: 1.65;
-  color: var(--text-muted);
-}
-
-.brain-detail__tools {
-  list-style: none;
-  margin: 16px 0 0;
-  padding: 0;
+.brain-card__head {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
 }
 
-.brain-detail__tool {
-  padding: 6px 14px;
-  border-radius: 50px;
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+.brain-card__name {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.brain-card .mind-dots {
+  color: var(--primarydark, #d46b08);
+}
+
+.brain-card .mind-dots--none {
+  color: #1d1010;
+}
+
+.brain-card .mind-dots__value {
+  color: rgba(29, 16, 16, 0.65);
+}
+
+.brain-card__place {
+  margin: 3px 0 0;
   font-family: var(--font-ui);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.5px;
-  color: currentColor;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #a30d66;
+}
+
+.brain-card__body {
+  margin: 9px 0 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.55;
+  color: rgba(29, 16, 16, 0.82);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.brain-card__none {
+  margin: 9px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(29, 16, 16, 0.6);
+}
+
+.brain-card .mind-chips {
+  margin-top: 11px;
+  gap: 6px;
+}
+
+.brain-card .mind-chip {
+  border-color: rgba(29, 16, 16, 0.18);
+  background: rgba(29, 16, 16, 0.05);
+  color: #1d1010;
 }
 
 /* ===================================================
-   Attribution
+   Way out to the full breakdown
 =================================================== */
 
-.brain-credit {
-  margin-top: 32px;
+.brain-more {
+  flex: none;
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 14px 2px 0;
   font-family: var(--font-ui);
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  color: var(--text-muted);
-  opacity: 0.45;
-}
-
-.brain-credit a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--primary);
   transition: color 200ms ease;
 }
 
-.brain-credit a:hover {
-  color: var(--primary);
+.brain-more span {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+
+.brain-more:hover,
+.brain-more:focus-visible {
+  color: var(--light, #f2efe7);
+  outline: none;
+}
+
+.brain-more:hover span,
+.brain-more:focus-visible span {
+  transform: translateX(4px);
 }
 
 /* ===================================================
-   Responsive
+   Narrow desktops (landscape, under 1200px)
 =================================================== */
 
-@media (max-width: 1100px) {
-  .brain-layout {
-    gap: 36px;
-    grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 900px) {
-  .brain-container > * {
-    max-width: 100%;
-  }
-
-  .brain-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
-    justify-items: center;
-  }
-
-  .brain-stage {
-    width: min(320px, 85vw);
-  }
-
-  .brain-panel {
-    width: 100%;
-  }
-}
-
-@media (max-width: 640px) {
+@media (max-width: 1199px) {
   .brain-section {
-    padding: 60px 0 80px;
+    --mind-h: clamp(340px, calc(100dvh - var(--nav-h) - 226px), 470px);
   }
 
-  .brain-hint {
-    margin-bottom: 24px;
-    font-size: 11px;
-    letter-spacing: 2px;
-  }
-
-  .brain-stage {
-    width: min(260px, 85vw);
+  .brain-explorer {
+    gap: 22px;
+    grid-template-columns: calc(var(--mind-h) * 460 / 540) minmax(0, 250px);
   }
 
   .brain-row {
-    padding: 10px 10px;
-    gap: 8px;
+    gap: 9px;
+    padding: 6px 9px;
   }
 
   .brain-row__name {
     font-size: 12px;
-    letter-spacing: 0.5px;
+    letter-spacing: 1px;
+  }
+}
+
+/* ===================================================
+   Phones and upright tablets: stacked, no character
+   (same query as COMPACT_LAYOUT_QUERY)
+=================================================== */
+
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .brain-section {
+    display: block;
+    min-height: 0;
+    padding: 64px 0 76px;
   }
 
-  .brain-row__share {
-    font-size: 10px;
+  .brain-explorer {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    height: auto;
   }
 
-  .brain-detail {
-    padding: 14px 16px;
+  .brain-explorer__stage {
+    width: min(100%, 520px);
+    height: auto;
+    margin: 0 auto;
+    aspect-ratio: 460 / 540;
   }
 
-  .brain-detail__name {
-    font-size: 14px;
+  .brain-explorer__panel {
+    height: auto;
+    padding: 0;
   }
 
-  .brain-detail__body {
+  .brain-list {
+    overflow: visible;
+  }
+
+  /* rows are tap targets */
+  .brain-row,
+  .brain-list--dense .brain-row {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+
+  .brain-row__name {
     font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .brain-card__body {
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  .brain-more {
+    margin-top: 22px;
   }
 }
 
 @media (max-width: 480px) {
-  .brain-stage {
-    width: min(220px, 88vw);
-  }
-}
-
-/* Tablet portrait: larger brain and a readable, centred list instead of
-   desktop-sized 13px rows stretched across the full width. */
-@media (min-width: 641px) and (max-width: 900px) {
-  .brain-stage {
-    width: min(400px, 56vw);
-  }
-
-  .brain-panel {
-    max-width: 560px;
-  }
-
   .brain-row {
-    padding: 14px 18px;
+    gap: 9px;
   }
 
   .brain-row__name {
-    font-size: 15px;
-  }
-
-  .brain-row__share,
-  .brain-row__go {
-    font-size: 13px;
-  }
-}
-
-/* Phone: rows are tap targets — keep them ≥44px tall. */
-@media (max-width: 640px) {
-  .brain-row {
-    min-height: 44px;
-    padding: 12px 12px;
+    letter-spacing: 0.6px;
   }
 }

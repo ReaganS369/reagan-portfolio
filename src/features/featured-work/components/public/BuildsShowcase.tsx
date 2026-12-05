@@ -2,413 +2,744 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  ExternalLink, 
-  Download, 
-  Layers, 
-  Gamepad2, 
-  Smartphone, 
-  Code2, 
-  Briefcase,
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import type { Variants } from 'motion/react';
+import {
+  ArrowLeft,
   ArrowRight,
-  Box
+  Box,
+  Cuboid,
+  Download,
+  ExternalLink,
+  Gamepad2,
+  Images,
+  LayoutGrid,
+  Smartphone,
 } from 'lucide-react';
-import { SELECTED_WORKS, ALL_PROJECTS, COMPANY_PROJECT_CARDS } from '../../data/projectsData';
-import '../../styles/builds-page.css';
-import { ProjectArchiveCard } from './ProjectArchiveCard';
+import {
+  SELECTED_WORKS,
+  ALL_PROJECTS,
+  COMPANY_PROJECT_CARDS,
+  type CompanyProjectCard,
+  type ProjectItem,
+} from '../../data/projectsData';
+import '../../styles/builds-showcase.css';
 
-const EASE_SPRING = [0.23, 1, 0.32, 1] as [number, number, number, number];
+const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const ROTATE_INTERVAL_MS = 6000;
+const SCREENSHOT_INTERVAL_MS = 2200;
 
-const SLIDE_VARIANTS = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 36 : -36,
-    opacity: 0,
-    filter: 'blur(6px)',
-    scale: 0.98,
+/** Everything that isn't company work — featured projects included. */
+const INDEPENDENT_PROJECTS = ALL_PROJECTS.filter((p) => !p.isCompanyWork);
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/* =========================================================
+   Shared atoms
+========================================================= */
+
+function StatusBadge({ project, solid }: { project: ProjectItem; solid?: boolean }) {
+  return (
+    <span
+      className={`bp-badge bp-badge--${project.statusType || 'dev'}${solid ? ' bp-badge--solid' : ''}`}
+      title={project.statusBadge}
+    >
+      <span className="bp-badge__dot" aria-hidden />
+      <span className="bp-badge__text">{project.statusBadge}</span>
+    </span>
+  );
+}
+
+/** The one section header used down the page: rule + eyebrow, title, optional
+    sub line, and an optional slot on the right for that section's controls. */
+function SectionHead({
+  id,
+  eyebrow,
+  title,
+  sub,
+  children,
+}: {
+  id: string;
+  eyebrow: string;
+  title: string;
+  sub?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <motion.header
+      className="bp-head"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-60px' }}
+      transition={{ duration: 0.7, ease: EASE }}
+    >
+      <div className="bp-head__text">
+        <div className="bp-eyebrow">
+          <span className="bp-eyebrow__rule" aria-hidden />
+          <span>{eyebrow}</span>
+        </div>
+        <h2 id={id} className="bp-head__title">
+          {title}
+        </h2>
+        {sub && <p className="bp-head__sub">{sub}</p>}
+      </div>
+      {children && <div className="bp-head__aside">{children}</div>}
+    </motion.header>
+  );
+}
+
+/* =========================================================
+   Page-top count strip — doubles as in-page navigation
+========================================================= */
+
+const JUMP_ITEMS = [
+  { href: '#featured', count: SELECTED_WORKS.length, label: 'Featured' },
+  { href: '#catalog', count: INDEPENDENT_PROJECTS.length, label: 'Catalog' },
+  { href: '#professional', count: COMPANY_PROJECT_CARDS.length, label: 'Professional' },
+];
+
+export function BuildsJumpNav() {
+  const reduceMotion = useReducedMotion();
+
+  function jump(e: MouseEvent<HTMLAnchorElement>, href: string) {
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  return (
+    <motion.nav
+      className="bp-jump"
+      aria-label="On this page"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
+    >
+      {JUMP_ITEMS.map((item) => (
+        <a
+          key={item.href}
+          href={item.href}
+          className="bp-jump__item"
+          onClick={(e) => jump(e, item.href)}
+        >
+          <span className="bp-jump__count">{pad(item.count)}</span>
+          <span className="bp-jump__label">{item.label}</span>
+        </a>
+      ))}
+    </motion.nav>
+  );
+}
+
+/* =========================================================
+   1. Featured showcase — rotating selected works
+========================================================= */
+
+type SlideMotion = { dir: number; shift: number };
+
+const SLIDE_VARIANTS: Variants = {
+  active: ({ dir, shift }: SlideMotion) => ({
+    opacity: [0, 1],
+    x: [dir * shift, 0],
+    visibility: 'visible',
+    transition: { duration: 0.5, delay: 0.16, ease: EASE },
   }),
-  center: {
-    x: 0,
-    opacity: 1,
-    filter: 'blur(0px)',
-    scale: 1,
-    transition: {
-      duration: 0.35,
-      ease: EASE_SPRING,
-    },
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -36 : 36,
+  inactive: ({ dir, shift }: SlideMotion) => ({
     opacity: 0,
-    filter: 'blur(6px)',
-    scale: 0.98,
-    transition: {
-      duration: 0.22,
-      ease: EASE_SPRING,
-    },
+    x: -dir * shift,
+    transition: { duration: 0.2, ease: 'easeIn' },
+    transitionEnd: { visibility: 'hidden' },
   }),
 };
 
-type ArchiveFilter = 'apps' | 'games' | '3d';
+function FeatureSlide({
+  work,
+  isActive,
+  custom,
+  previewing,
+  shot,
+  onPreviewChange,
+}: {
+  work: ProjectItem;
+  isActive: boolean;
+  custom: SlideMotion;
+  previewing: boolean;
+  shot: number;
+  onPreviewChange: (next: boolean | 'toggle') => void;
+}) {
+  // Hover drives the preview for a mouse; touch and keyboard toggle it.
+  const lastPointer = useRef('mouse');
 
-const ARCHIVE_FILTERS: { id: ArchiveFilter; label: string; icon: any }[] = [
-  { id: 'apps', label: 'Apps & Products', icon: Smartphone },
-  { id: 'games', label: 'Games', icon: Gamepad2 },
-  { id: '3d', label: '3D Models & Showreel', icon: Box },
-];
+  const thumbnail = work.thumbnail || work.logo || null;
+  const thumbnailIsLogo = !!thumbnail && thumbnail === work.logo;
+  const shots = work.previewImages ?? [];
+  const showingShot = previewing && shots.length > 0;
+  const mediaSrc = showingShot ? shots[shot % shots.length] : thumbnail;
+  const ratio = (work.aspectRatio || '16/10').replace('/', '-');
 
-export function BuildsShowcase() {
-  // Hero Carousel State with direction tracking
-  const [[activeHeroIndex, direction], setSlide] = useState([0, 0]);
-  const [isVisualHovered, setIsVisualHovered] = useState(false);
-  const [screenshotIndex, setScreenshotIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-
-  // Archive Filter State (Apps vs Games)
-  const [archiveFilter, setArchiveFilter] = useState<ArchiveFilter>('apps');
-
-  const validIndex = activeHeroIndex < SELECTED_WORKS.length ? activeHeroIndex : 0;
-  const currentWork = SELECTED_WORKS[validIndex] || SELECTED_WORKS[0];
-
-  // Reset active preview state when active hero project changes
-  useEffect(() => {
-    setIsVisualHovered(false);
-    setScreenshotIndex(0);
-  }, [validIndex, currentWork]);
-
-  // Auto rotation timer (6s), pauses when interacting with actions/visual
-  useEffect(() => {
-    if (isPaused || isVisualHovered) return;
-
-    const timer = setInterval(() => {
-      setSlide(([prevIdx]) => [(prevIdx + 1) % SELECTED_WORKS.length, 1]);
-    }, ROTATE_INTERVAL_MS);
-
-    return () => clearInterval(timer);
-  }, [isPaused, isVisualHovered, activeHeroIndex]);
-
-  // Cycle through screenshots while hovered over visual
-  useEffect(() => {
-    if (!isVisualHovered || !currentWork.previewImages || currentWork.previewImages.length <= 1) {
-      setScreenshotIndex(0);
-      return;
-    }
-
-    const interval = setInterval(() => {
-      setScreenshotIndex((prev) => (prev + 1) % currentWork.previewImages!.length);
-    }, 2200);
-
-    return () => clearInterval(interval);
-  }, [isVisualHovered, currentWork]);
-
-  function goToSlide(newIndex: number) {
-    if (newIndex === activeHeroIndex) return;
-    const dir = newIndex > activeHeroIndex ? 1 : -1;
-    setSlide([newIndex, dir]);
+  function onPointerEnter(e: PointerEvent) {
+    if (e.pointerType === 'mouse') onPreviewChange(true);
   }
 
-  function prevHero() {
-    const prevIdx = (activeHeroIndex - 1 + SELECTED_WORKS.length) % SELECTED_WORKS.length;
-    setSlide([prevIdx, -1]);
+  function onPointerLeave(e: PointerEvent) {
+    if (e.pointerType === 'mouse') onPreviewChange(false);
   }
-
-  function nextHero() {
-    const nextIdx = (activeHeroIndex + 1) % SELECTED_WORKS.length;
-    setSlide([nextIdx, 1]);
-  }
-
-  // All Independent Projects (Including Selected Works & 3D Showreel, Excluding Company Work)
-  const allIndependentProjects = ALL_PROJECTS.filter((p) => !p.isCompanyWork);
-  const filteredArchive = allIndependentProjects.filter((p) => {
-    if (archiveFilter === 'games') {
-      return p.filterCategory === 'games';
-    }
-    if (archiveFilter === '3d') {
-      return p.filterCategory === '3d';
-    }
-    return p.filterCategory === 'products' || p.filterCategory === 'ai';
-  });
-
-  const defaultThumbnailImg = currentWork.thumbnail || currentWork.logo || null;
-  const activeScreenshot = currentWork.previewImages?.[screenshotIndex] || currentWork.previewImages?.[0] || defaultThumbnailImg;
-  const activeDisplayImg = isVisualHovered ? activeScreenshot : defaultThumbnailImg;
-  const isShowingThumbnail = !isVisualHovered;
 
   return (
-    <div className="builds-container">
-      {/* =========================================================
-          1. BIG ROTATING HERO (5 SELECTED WORKS)
-      ========================================================= */}
-      <section className="builds-hero-section">
-        {/* Hero Card Presentation */}
-        <div className="builds-hero-card">
-          <AnimatePresence custom={direction} mode="wait">
-            <motion.div
-              key={currentWork.id}
-              custom={direction}
-              variants={SLIDE_VARIANTS}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="builds-hero-card__inner"
+    <motion.article
+      className="bp-slide"
+      aria-hidden={!isActive}
+      aria-label={work.title}
+      custom={custom}
+      variants={SLIDE_VARIANTS}
+      initial={false}
+      animate={isActive ? 'active' : 'inactive'}
+    >
+      <div className="bp-slide__info">
+        <div className="bp-slide__top">
+          <span className="bp-kicker">{work.category}</span>
+          <StatusBadge project={work} />
+        </div>
+
+        <div className="bp-slide__title-row">
+          {work.logo && (
+            <span className="bp-logo">
+              <img src={work.logo} alt="" />
+            </span>
+          )}
+          <h2 className="bp-slide__title">{work.title}</h2>
+        </div>
+
+        <p className="bp-slide__desc">{work.description}</p>
+
+        <ul className="bp-tags">
+          {work.tags.map((tag) => (
+            <li key={tag} className="bp-tag">
+              {tag}
+            </li>
+          ))}
+        </ul>
+
+        {work.metrics && (
+          <dl className="bp-metric">
+            <dt>{work.metrics.label}</dt>
+            <dd>{work.metrics.value}</dd>
+          </dl>
+        )}
+
+        <div className="bp-slide__actions">
+          <Link href={`/builds/${work.slug}`} className="bp-btn bp-btn--primary">
+            <span>View Project</span>
+            <ArrowRight size={14} />
+          </Link>
+
+          {work.links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target="_blank"
+              rel="noreferrer"
+              download={link.download}
+              className="bp-btn bp-btn--ghost"
             >
-              {/* Left: Metadata & Story */}
-              <div className="builds-hero-details">
-                <div className="builds-hero-meta">
-                  <div className="builds-hero-topline">
-                    <span className="builds-hero-category">{currentWork.category}</span>
-                    <div className={`builds-badge builds-badge--${currentWork.statusType || 'dev'}`}>
-                      <span className="builds-badge-dot" />
-                      <span>{currentWork.statusBadge}</span>
-                    </div>
-                  </div>
+              <span>{link.label}</span>
+              {link.download ? <Download size={14} /> : <ExternalLink size={14} />}
+            </a>
+          ))}
+        </div>
+      </div>
 
-                  <div className="builds-hero-title-row">
-                    {currentWork.logo && (
-                      <div className="builds-hero-logo-box">
-                        <img src={currentWork.logo} alt="" className="builds-hero-logo-img" />
-                      </div>
-                    )}
-                    <h2 className="builds-hero-title">{currentWork.title}</h2>
-                  </div>
-                  <p className="builds-hero-description">{currentWork.description}</p>
-
-                  {/* Tags */}
-                  <div className="builds-hero-tags">
-                    {currentWork.tags.map((tag) => (
-                      <span key={tag} className="builds-tag">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Key Metric Highlight */}
-                  {currentWork.metrics && (
-                    <div className="builds-hero-metric">
-                      <span className="builds-hero-metric__label">{currentWork.metrics.label}</span>
-                      <span className="builds-hero-metric__val">{currentWork.metrics.value}</span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Action Buttons */}
-                <div 
-                  className="builds-hero-actions"
-                  onMouseEnter={() => setIsPaused(true)}
-                  onMouseLeave={() => setIsPaused(false)}
-                >
-                  <Link
-                    href={`/builds/${currentWork.slug}`}
-                    className="builds-btn builds-btn--primary"
-                  >
-                    <span>View Dedicated Page</span>
-                    <ArrowRight size={14} />
-                  </Link>
-
-                  {currentWork.links.map((link) => (
-                    <a
-                      key={link.label}
-                      href={link.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      download={link.download}
-                      className="builds-btn builds-btn--secondary"
-                    >
-                      <span>{link.label}</span>
-                      {link.download ? <Download size={14} /> : <ExternalLink size={14} />}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right: Adaptive Media Stage */}
-              <div 
-                className="builds-hero-visual"
-                onMouseEnter={() => setIsVisualHovered(true)}
-                onMouseLeave={() => setIsVisualHovered(false)}
-              >
-                <div className={`builds-hero-media-box builds-hero-media-box--${currentWork.aspectRatio?.replace('/', '-') || '16-10'}`}>
-                  <AnimatePresence mode="wait">
-                    {activeDisplayImg ? (
-                      <motion.div
-                        key={`${currentWork.id}-${isShowingThumbnail ? 'thumb' : activeDisplayImg}`}
-                        className="builds-hero-media-inner"
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 1.02 }}
-                        transition={{ duration: 0.28, ease: EASE_SPRING }}
-                      >
-                        <img
-                          src={activeDisplayImg}
-                          alt={currentWork.title}
-                          className={isShowingThumbnail ? 'builds-hero-thumbnail-img' : 'builds-hero-screenshot-img'}
-                        />
-                      </motion.div>
-                    ) : (
-                      <div className="builds-card__noise" />
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            </motion.div>
+      <div className="bp-stage">
+        <div
+          className={`bp-media bp-media--${ratio}${showingShot ? ' is-previewing' : ''}`}
+          onPointerEnter={onPointerEnter}
+          onPointerLeave={onPointerLeave}
+          onPointerDown={(e) => {
+            lastPointer.current = e.pointerType;
+          }}
+          onClick={() => {
+            if (lastPointer.current !== 'mouse') onPreviewChange('toggle');
+          }}
+        >
+          <AnimatePresence initial={false}>
+            {mediaSrc && (
+              <motion.img
+                key={mediaSrc}
+                src={mediaSrc}
+                alt={showingShot ? `${work.title} screenshot ${(shot % shots.length) + 1}` : work.title}
+                className={`bp-media__img${!showingShot && thumbnailIsLogo ? ' bp-media__img--logo' : ''}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.4, ease: 'easeOut' }}
+              />
+            )}
           </AnimatePresence>
         </div>
 
-        {/* Bottom Edge Navigation & Segmented Pagination */}
-        <div 
-          className="builds-hero-bottom-nav"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
-          <button 
-            onClick={prevHero} 
-            className="builds-edge-dot" 
-            aria-label="Previous project"
-            title="Previous project"
-          />
+        {shots.length > 0 && (
+          <button
+            type="button"
+            className="bp-hint"
+            aria-pressed={showingShot}
+            aria-label={`Preview ${work.title} screenshots`}
+            onClick={() => onPreviewChange('toggle')}
+          >
+            <Images size={12} aria-hidden />
+            {showingShot ? (
+              <span>
+                {pad((shot % shots.length) + 1)} / {pad(shots.length)}
+              </span>
+            ) : (
+              <span>
+                <span className="bp-hint__hover">Hover</span>
+                <span className="bp-hint__touch">Tap</span> to preview · {shots.length}
+              </span>
+            )}
+          </button>
+        )}
+      </div>
+    </motion.article>
+  );
+}
 
-          <div className="builds-hero-pagination">
-            {SELECTED_WORKS.map((_, idx) => {
-              const isActive = idx === activeHeroIndex;
+function FeaturedShowcase() {
+  const works = SELECTED_WORKS;
+  const reduceMotion = useReducedMotion();
+
+  const [[active, dir], setSlide] = useState<[number, number]>([0, 1]);
+  const [hovering, setHovering] = useState(false);
+  const [focusInside, setFocusInside] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  const [shot, setShot] = useState(0);
+
+  const shotCount = works[active]?.previewImages?.length ?? 0;
+
+  function goTo(target: number, direction: number) {
+    setSlide([(target + works.length) % works.length, direction]);
+    setPreviewing(false);
+    setShot(0);
+  }
+
+  const next = () => goTo(active + 1, 1);
+  const prev = () => goTo(active - 1, -1);
+
+  function onPreviewChange(value: boolean | 'toggle') {
+    setPreviewing((current) => (value === 'toggle' ? !current : value));
+    setShot(0);
+  }
+
+  // Cycle screenshots while the active project's artwork is being previewed
+  useEffect(() => {
+    if (!previewing || shotCount <= 1) return;
+    const timer = setInterval(() => setShot((s) => (s + 1) % shotCount), SCREENSHOT_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [previewing, shotCount, active]);
+
+  // The progress bar on the active tab IS the rotation timer: it advances the
+  // carousel when its CSS animation ends, so pausing it (hover, keyboard focus,
+  // previewing) pauses rotation and resumes from the same point.
+  const paused = hovering || focusInside || previewing;
+  const slideMotion: SlideMotion = { dir, shift: reduceMotion ? 0 : 28 };
+
+  return (
+    <motion.section
+      id="featured"
+      className="bp-feature"
+      aria-roledescription="carousel"
+      aria-label="Selected work"
+      initial={{ opacity: 0, y: 32 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.9, delay: 0.45, ease: EASE }}
+    >
+      <div
+        className="bp-feature__card"
+        style={{ '--bp-rotate': `${ROTATE_INTERVAL_MS}ms` } as CSSProperties}
+        onPointerEnter={(e) => {
+          if (e.pointerType === 'mouse') setHovering(true);
+        }}
+        onPointerLeave={() => setHovering(false)}
+        onFocus={(e) => {
+          if (e.target.matches(':focus-visible')) setFocusInside(true);
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setFocusInside(false);
+        }}
+      >
+        <div className="bp-feature__slides">
+          {works.map((work, i) => (
+            <FeatureSlide
+              key={work.id}
+              work={work}
+              isActive={i === active}
+              custom={slideMotion}
+              previewing={i === active && previewing}
+              shot={i === active ? shot : 0}
+              onPreviewChange={onPreviewChange}
+            />
+          ))}
+        </div>
+
+        <div className="bp-feature__rail">
+          <div className="bp-tabs">
+            {works.map((work, i) => {
+              const isActive = i === active;
               return (
                 <button
-                  key={idx}
-                  onClick={() => goToSlide(idx)}
-                  className={`builds-pagination-pill ${isActive ? 'is-active' : ''}`}
-                  aria-label={`Go to slide ${idx + 1}`}
+                  key={work.id}
+                  type="button"
+                  className={`bp-tab${isActive ? ' is-active' : ''}`}
+                  aria-current={isActive ? 'true' : undefined}
+                  aria-label={`Show ${work.title} (${i + 1} of ${works.length})`}
+                  onClick={() => {
+                    if (!isActive) goTo(i, i > active ? 1 : -1);
+                  }}
                 >
-                  {isActive && (
-                    <motion.span
-                      key={`progress-${activeHeroIndex}`}
-                      className="builds-pagination-progress"
-                      initial={{ scaleX: 0 }}
-                      animate={{ scaleX: 1 }}
-                      transition={{
-                        duration: ROTATE_INTERVAL_MS / 1000,
-                        ease: 'linear',
-                      }}
-                    />
-                  )}
+                  <span className="bp-tab__track" aria-hidden>
+                    {isActive && (
+                      <span
+                        key={active}
+                        className="bp-tab__fill"
+                        style={{ animationPlayState: paused ? 'paused' : 'running' }}
+                        onAnimationEnd={next}
+                      />
+                    )}
+                  </span>
+                  <span className="bp-tab__num">{pad(i + 1)}</span>
+                  <span className="bp-tab__name">{work.shortTitle || work.title}</span>
                 </button>
               );
             })}
           </div>
 
-          <button 
-            onClick={nextHero} 
-            className="builds-edge-dot" 
-            aria-label="Next project"
-            title="Next project"
-          />
+          <div className="bp-arrows">
+            <button type="button" className="bp-arrow" aria-label="Previous project" onClick={prev}>
+              <ArrowLeft size={16} />
+            </button>
+            <button type="button" className="bp-arrow" aria-label="Next project" onClick={next}>
+              <ArrowRight size={16} />
+            </button>
+          </div>
         </div>
-      </section>
+      </div>
+    </motion.section>
+  );
+}
 
-      {/* =========================================================
-          2. CATEGORIZED STANDALONE BUILDS & TOOLS ARCHIVE
-      ========================================================= */}
-      <section className="builds-archive-section">
-        <div className="builds-archive-header">
-          <span className="builds-archive-eyebrow">Catalog Library</span>
-          <h3 className="builds-archive-title">All Projects</h3>
-          <p className="builds-archive-sub">
-            Filter through playable game prototypes, developer tools, fintech applications, and system pipelines.
-          </p>
+/* =========================================================
+   2. Catalog — every independent build, filterable
+========================================================= */
+
+type CatalogFilter = 'all' | 'apps' | 'games' | '3d' | 'models';
+
+function matchesFilter(project: ProjectItem, filter: CatalogFilter) {
+  if (filter === 'all') return true;
+  if (filter === 'games') return project.filterCategory === 'games';
+  if (filter === '3d') return project.filterCategory === '3d';
+  if (filter === 'models') return Boolean(project.modelUrl);
+  return project.filterCategory === 'products' || project.filterCategory === 'ai';
+}
+
+const CATALOG_FILTERS = (
+  [
+    { id: 'all', label: 'All', icon: LayoutGrid },
+    { id: 'apps', label: 'Apps & Products', icon: Smartphone },
+    { id: 'games', label: 'Games', icon: Gamepad2 },
+    { id: '3d', label: '3D & Showreel', icon: Box },
+    { id: 'models', label: '3D Models', icon: Cuboid },
+  ] as const
+).map((f) => ({
+  ...f,
+  count: INDEPENDENT_PROJECTS.filter((p) => matchesFilter(p, f.id)).length,
+}));
+
+function BuildCard({
+  project,
+  index,
+  ref,
+}: {
+  project: ProjectItem;
+  index: number;
+  /** AnimatePresence `popLayout` measures exiting children through a ref. */
+  ref?: Ref<HTMLElement>;
+}) {
+  return (
+    <motion.article
+      ref={ref}
+      layout
+      className="bp-card"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.45, delay: (index % 3) * 0.06, ease: EASE }}
+    >
+      <div className="bp-card__media">
+        {project.thumbnail ? (
+          <img src={project.thumbnail} alt="" loading="lazy" className="bp-card__img" />
+        ) : (
+          <span className="bp-card__ghost" aria-hidden>
+            {project.shortTitle || project.title}
+          </span>
+        )}
+        <div className="bp-card__media-top">
+          <StatusBadge project={project} solid />
+          <span className="bp-card__num">{project.id}</span>
+        </div>
+      </div>
+
+      <div className="bp-card__body">
+        <span className="bp-kicker">{project.category}</span>
+
+        <div className="bp-card__title-row">
+          {project.logo && (
+            <span className="bp-logo bp-logo--sm">
+              <img src={project.logo} alt="" />
+            </span>
+          )}
+          <h3 className="bp-card__title">
+            <Link href={`/builds/${project.slug}`} className="bp-card__link">
+              {project.title}
+            </Link>
+          </h3>
         </div>
 
-        {/* Category Filters */}
-        <div className="builds-archive-filters">
-          {ARCHIVE_FILTERS.map((f) => {
+        <p className="bp-card__desc">{project.description}</p>
+
+        <ul className="bp-tags bp-tags--sm">
+          {project.tags.slice(0, 3).map((tag) => (
+            <li key={tag} className="bp-tag">
+              {tag}
+            </li>
+          ))}
+        </ul>
+
+        <div className="bp-card__foot">
+          <span className="bp-more" aria-hidden>
+            View Project
+            <ArrowRight size={13} />
+          </span>
+
+          {project.links.length > 0 && (
+            <div className="bp-card__ext">
+              {project.links.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  download={link.download}
+                  className="bp-icon-btn"
+                  title={link.label}
+                  aria-label={`${link.label} — ${project.title}`}
+                >
+                  {link.download ? <Download size={14} /> : <ExternalLink size={14} />}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+function Catalog() {
+  const [filter, setFilter] = useState<CatalogFilter>('all');
+  const visible = INDEPENDENT_PROJECTS.filter((p) => matchesFilter(p, filter));
+
+  return (
+    <section id="catalog" className="bp-section" aria-labelledby="bp-catalog-title">
+      <SectionHead
+        id="bp-catalog-title"
+        eyebrow="Catalog Library"
+        title="All Projects"
+        sub="Filter through playable game prototypes, developer tools, fintech applications, and system pipelines."
+      >
+        <div className="bp-filters" role="group" aria-label="Filter projects">
+          {CATALOG_FILTERS.map((f) => {
             const Icon = f.icon;
-            const count = allIndependentProjects.filter((p) => {
-              if (f.id === 'games') return p.filterCategory === 'games';
-              if (f.id === '3d') return p.filterCategory === '3d';
-              return p.filterCategory === 'products' || p.filterCategory === 'ai';
-            }).length;
-            const isActive = archiveFilter === f.id;
-
+            const isActive = filter === f.id;
             return (
               <button
                 key={f.id}
-                onClick={() => setArchiveFilter(f.id)}
-                className={`builds-archive-filter-btn ${isActive ? 'is-active' : ''}`}
+                type="button"
+                className={`bp-filter${isActive ? ' is-active' : ''}`}
+                aria-pressed={isActive}
+                onClick={() => setFilter(f.id)}
               >
-                <Icon size={14} />
+                <Icon size={14} aria-hidden />
                 <span>{f.label}</span>
-                <span className="builds-filter-count">{count}</span>
+                <span className="bp-filter__count">{f.count}</span>
               </button>
             );
           })}
         </div>
+      </SectionHead>
 
-        {/* Archive Cards Grid */}
-        <motion.div layout className="builds-archive-grid">
-          <AnimatePresence mode="popLayout">
-            {filteredArchive.map((project, i) => (
-              <ProjectArchiveCard key={project.id} project={project} index={i} />
-            ))}
-          </AnimatePresence>
-        </motion.div>
-      </section>
+      <div className="bp-grid">
+        <AnimatePresence mode="popLayout">
+          {visible.map((project, i) => (
+            <BuildCard key={project.id} project={project} index={i} />
+          ))}
+        </AnimatePresence>
+      </div>
+    </section>
+  );
+}
 
-      {/* =========================================================
-          3. COMPANY & INDUSTRY WORK (AUTO-ROTATING MARQUEE AT THE END)
-      ========================================================= */}
-      <section className="builds-company-section">
-        <div className="builds-company-header">
-          <div className="builds-company-header__text">
-            <div className="builds-company-badge">
-              <Briefcase size={14} />
-              <span>Professional Work</span>
-            </div>
-            <h3 className="builds-company-title">Company Projects</h3>
-          </div>
+/* =========================================================
+   3. Company work — swipeable rail
+========================================================= */
+
+function CompanyCard({ card, index }: { card: CompanyProjectCard; index: number }) {
+  return (
+    <motion.li
+      className="bp-card bp-pro-card"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.5, delay: Math.min(index, 4) * 0.06, ease: EASE }}
+    >
+      <div className="bp-card__body">
+        <div className="bp-pro-card__top">
+          <span className="bp-tag bp-tag--accent">{card.company}</span>
+          <span className="bp-pro-card__period">{card.period}</span>
         </div>
 
-        {/* Auto-Rotating Seamless Marquee Strip */}
-        <div className="builds-company-marquee-wrapper">
-          <div className="builds-company-marquee-track">
-            {[...COMPANY_PROJECT_CARDS, ...COMPANY_PROJECT_CARDS].map((card, cIdx) => (
-              <article key={`${card.id}-${cIdx}`} className="builds-company-card">
-                <div className="builds-company-card__top">
-                  <div className="builds-company-card__meta">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="builds-company-status-badge">{card.company}</span>
-                      <span className="builds-company-period">{card.period}</span>
-                    </div>
-                    <h4 className="builds-company-name">{card.projectTitle}</h4>
-                    <p className="builds-company-role">{card.role}</p>
-                  </div>
+        <h3 className="bp-card__title">
+          <Link href={`/builds/${card.slug}`} className="bp-card__link">
+            {card.projectTitle}
+          </Link>
+        </h3>
+        <p className="bp-pro-card__role">{card.role}</p>
 
-                  <div className="builds-company-scale-box">
-                    <span className="builds-company-scale-val">{card.scaleMetric}</span>
-                  </div>
-                </div>
+        <p className="bp-card__desc bp-card__desc--3">{card.description}</p>
 
-                <p className="builds-company-desc">{card.description}</p>
+        <ul className="bp-tags bp-tags--sm">
+          {card.tags.map((tag) => (
+            <li key={tag} className="bp-tag">
+              {tag}
+            </li>
+          ))}
+        </ul>
 
-                {/* Tags */}
-                <div className="builds-company-tags">
-                  {card.tags.map((tag) => (
-                    <span key={tag} className="builds-tag builds-tag--company">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="builds-company-card__footer">
-                  <Link href={`/builds/${card.slug}`} className="builds-company-link">
-                    <span>View Project Breakdown</span>
-                    <ArrowRight size={13} />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+        <div className="bp-card__foot">
+          <span className="bp-more" aria-hidden>
+            View Project
+            <ArrowRight size={13} />
+          </span>
+          <span className="bp-pro-card__metric">{card.scaleMetric}</span>
         </div>
-      </section>
+      </div>
+    </motion.li>
+  );
+}
+
+function CompanyWork() {
+  const railRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+  const [edges, setEdges] = useState({ atStart: true, atEnd: false });
+
+  // Keep the arrows, edge fades and progress bar in step with the scroll position
+  const sync = useCallback(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+
+    const max = rail.scrollWidth - rail.clientWidth;
+    const atStart = rail.scrollLeft <= 4;
+    const atEnd = rail.scrollLeft >= max - 4;
+    setEdges((prev) => (prev.atStart === atStart && prev.atEnd === atEnd ? prev : { atStart, atEnd }));
+
+    if (barRef.current) {
+      const visible = Math.min(1, rail.clientWidth / rail.scrollWidth);
+      const progress = max > 0 ? rail.scrollLeft / max : 0;
+      barRef.current.style.width = `${visible * 100}%`;
+      barRef.current.style.left = `${progress * (1 - visible) * 100}%`;
+    }
+  }, []);
+
+  useEffect(() => {
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, [sync]);
+
+  function step(direction: 1 | -1) {
+    const rail = railRef.current;
+    const track = rail?.firstElementChild;
+    const card = track?.firstElementChild as HTMLElement | null;
+    if (!rail || !track || !card) return;
+
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const unit = card.offsetWidth + gap;
+    // Page by however many whole cards are on screen
+    const perPage = Math.max(1, Math.floor((rail.clientWidth * 0.88) / unit));
+    rail.scrollBy({ left: direction * perPage * unit, behavior: 'smooth' });
+  }
+
+  return (
+    <section id="professional" className="bp-section" aria-labelledby="bp-professional-title">
+      <SectionHead
+        id="bp-professional-title"
+        eyebrow="Professional Work"
+        title="Company Projects"
+        sub="Production work delivered inside studios and product teams."
+      >
+        <button
+          type="button"
+          className="bp-arrow"
+          aria-label="Scroll company projects back"
+          disabled={edges.atStart}
+          onClick={() => step(-1)}
+        >
+          <ArrowLeft size={16} />
+        </button>
+        <button
+          type="button"
+          className="bp-arrow"
+          aria-label="Scroll company projects forward"
+          disabled={edges.atEnd}
+          onClick={() => step(1)}
+        >
+          <ArrowRight size={16} />
+        </button>
+      </SectionHead>
+
+      <div
+        ref={railRef}
+        className="bp-rail"
+        data-at-start={edges.atStart}
+        data-at-end={edges.atEnd}
+        onScroll={sync}
+      >
+        <ul className="bp-rail__track">
+          {COMPANY_PROJECT_CARDS.map((card, i) => (
+            <CompanyCard key={card.id} card={card} index={i} />
+          ))}
+        </ul>
+      </div>
+
+      <div className="bp-rail-progress" aria-hidden>
+        <span ref={barRef} className="bp-rail-progress__bar" />
+      </div>
+    </section>
+  );
+}
+
+/* =========================================================
+   Page body
+========================================================= */
+
+export function BuildsShowcase() {
+  return (
+    <div className="bp-wrap">
+      <FeaturedShowcase />
+      <Catalog />
+      <CompanyWork />
     </div>
   );
 }

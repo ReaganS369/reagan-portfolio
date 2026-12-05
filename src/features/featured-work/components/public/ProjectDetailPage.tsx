@@ -2,12 +2,17 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { type ProjectItem } from '../../data/projectsData';
 import '../../styles/project-detail.css';
+
+const HeartViewport = dynamic(
+  () => import('./HeartModelViewer').then((m) => m.HeartViewport),
+  { ssr: false },
+);
 
 interface ProjectDetailPageProps {
   project: ProjectItem;
@@ -20,17 +25,6 @@ export function ProjectDetailPage({
   nextProject,
   prevProject,
 }: ProjectDetailPageProps) {
-  const router = useRouter();
-
-  const handleBack = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (typeof window !== 'undefined' && window.history.length > 1) {
-      router.back();
-    } else {
-      router.push('/builds');
-    }
-  };
-
   const images = project.previewImages && project.previewImages.length > 0
     ? project.previewImages
     : project.thumbnail
@@ -39,6 +33,15 @@ export function ProjectDetailPage({
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false);
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [lightboxOpen]);
 
   const defaultTabs = project.caseStudy
     ? [
@@ -54,85 +57,128 @@ export function ProjectDetailPage({
 
   const activeTab = defaultTabs.find((t) => t.id === activeTabId) || defaultTabs[0];
 
+  const is3D = Boolean(project.modelUrl);
+
   return (
-    <article className="project-detail-container">
+    <article className={`project-detail-container${is3D ? ' project-detail-container--3d' : ''}`}>
       {/* --- Breadcrumb Navigation --- */}
       <nav className="project-detail-nav" aria-label="Project Navigation">
-        <button type="button" onClick={handleBack} className="project-back-btn">
-          <span>←</span> Back to All Builds
-        </button>
+        <Link href="/builds" className="project-back-btn">
+          <span aria-hidden="true">←</span> Back to All Builds
+        </Link>
         <span className="project-index-badge">
           {project.id ? `BUILD // ${project.id}` : 'PROJECT ARCHIVE'}
         </span>
       </nav>
 
-      {/* --- Project Hero Header --- */}
-      <header className="project-detail-hero">
-        <div className="project-meta-row">
-          <span className="project-category-pill">{project.category}</span>
-          <span
-            className={`project-status-pill ${
-              project.statusType ? project.statusType : ''
-            }`}
-          >
-            {project.statusBadge}
-          </span>
-        </div>
-
-        <div className="project-title-row">
-          {project.logo && (
-            <div className="project-detail-logo-box">
-              <Image
-                src={project.logo}
-                alt={`${project.title} logo`}
-                width={56}
-                height={56}
-                className="project-detail-logo-img"
-              />
-            </div>
-          )}
-          <h1 className="project-detail-title">{project.title}</h1>
-        </div>
-
-        <p className="project-detail-pitch">
-          {project.longDescription || project.description}
-        </p>
-
-        {/* --- Action Links & Scale Metrics --- */}
-        <div className="project-actions-bar">
-          <div className="project-links-group">
-            {project.links.map((link, idx) => (
-              <a
-                key={idx}
-                href={link.href}
-                target={link.download ? undefined : '_blank'}
-                rel={link.download ? undefined : 'noopener noreferrer'}
-                download={link.download ? true : undefined}
-                className={`project-cta-btn ${
-                  link.primary ? 'primary' : 'secondary'
-                }`}
-              >
-                {link.download ? '📥 ' : link.href.includes('github') ? '💻 ' : '🔗 '}
-                {link.label}
-              </a>
-            ))}
+      {/* --- Project Hero Header (2-column split when 3D model is present) --- */}
+      <div className={is3D ? 'project-detail-3d-hero' : undefined}>
+        <header className="project-detail-hero">
+          <div className="project-meta-row">
+            <span className="project-category-pill">{project.category}</span>
+            <span
+              className={`project-status-pill ${
+                project.statusType ? project.statusType : ''
+              }`}
+            >
+              {project.statusBadge}
+            </span>
           </div>
 
-          {project.metrics && (
-            <div className="project-scale-badge">
-              <span className="project-scale-label">{project.metrics.label}</span>
-              <span className="project-scale-value">{project.metrics.value}</span>
+          <div className="project-title-row">
+            {project.logo && (
+              <div className="project-detail-logo-box">
+                <Image
+                  src={project.logo}
+                  alt={`${project.title} logo`}
+                  width={56}
+                  height={56}
+                  className="project-detail-logo-img"
+                />
+              </div>
+            )}
+            <h1 className="project-detail-title">{project.title}</h1>
+          </div>
+
+          {is3D && project.technologies && project.technologies.length > 0 && (
+            <div className="project-detail-3d-tools" aria-label="Tools and Pipeline">
+              {project.technologies.map((tech) => (
+                <span key={tech} className="project-detail-3d-tools__chip">
+                  {tech}
+                </span>
+              ))}
             </div>
           )}
-        </div>
-      </header>
+
+          {is3D && project.highlights && project.highlights.length > 0 ? (
+            <ul className="project-detail-3d-points">
+              {project.highlights.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="project-detail-pitch">
+              {project.longDescription || project.description}
+            </p>
+          )}
+
+          {/* --- Action Links & Scale Metrics --- */}
+          <div className="project-actions-bar">
+            <div className="project-links-group">
+              {project.links.map((link, idx) => (
+                <a
+                  key={idx}
+                  href={link.href}
+                  target={link.download ? undefined : '_blank'}
+                  rel={link.download ? undefined : 'noopener noreferrer'}
+                  download={link.download ? true : undefined}
+                  className={`project-cta-btn ${
+                    link.primary ? 'primary' : 'secondary'
+                  }`}
+                >
+                  {link.download ? '📥 ' : link.href.includes('github') ? '💻 ' : '🔗 '}
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
+            {!is3D && project.metrics && (
+              <div className="project-scale-badge">
+                <span className="project-scale-label">{project.metrics.label}</span>
+                <span className="project-scale-value">{project.metrics.value}</span>
+              </div>
+            )}
+          </div>
+        </header>
+
+        {project.modelUrl && (
+          <div className="project-detail-3d-stage" aria-label="Interactive 3D Model">
+            <HeartViewport modelUrl={project.modelUrl} />
+            {project.metrics && (
+              <div className="project-detail-3d-spec">
+                <span className="project-scale-label">{project.metrics.label}</span>
+                <span className="project-scale-value">{project.metrics.value}</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* --- Media Gallery & Fullscreen Lightbox --- */}
-      {images.length > 0 && (
+      {!project.modelUrl && images.length > 0 && (
         <section className="project-gallery-wrapper" aria-label="Project Media Gallery">
           <div
             className="project-main-media"
+            role="button"
+            tabIndex={0}
+            aria-label={`Expand ${project.title} screenshot`}
             onClick={() => setLightboxOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                setLightboxOpen(true);
+              }
+            }}
             title="Click to expand fullscreen"
           >
             <Image
@@ -143,7 +189,9 @@ export function ProjectDetailPage({
               sizes="(max-width: 1280px) 100vw, 1280px"
               style={{ objectFit: 'contain' }}
             />
-            <span className="project-expand-hint">🔍 Expand View</span>
+            <span className="project-expand-hint">
+              <span aria-hidden="true">🔍 </span>Expand View
+            </span>
           </div>
 
           {images.length > 1 && (
@@ -286,6 +334,9 @@ export function ProjectDetailPage({
       {lightboxOpen && images[activeImageIndex] && (
         <div
           className="project-lightbox-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.title} image preview`}
           onClick={() => setLightboxOpen(false)}
         >
           <div

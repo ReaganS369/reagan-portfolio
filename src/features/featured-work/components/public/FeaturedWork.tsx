@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useLayoutEffect, useRef, useState, useEffect } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, useEffect, type PointerEvent, type Ref } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import NextLink from 'next/link';
 import Image from 'next/image';
@@ -16,14 +16,15 @@ import {
   LayoutGrid, 
   Image as ImageIcon, 
   Clapperboard,
-  User,
   Trees,
   WandSparkles,
   Play,
   Workflow,
   Link,
   Code2,
-  PenTool
+  PenTool,
+  Box,
+  Layers
 } from 'lucide-react';
 import '../../styles/featured-work.css';
 import {
@@ -37,6 +38,10 @@ import { SEO_CONFIG, PERSON_SCHEMA } from '@/src/config/seo';
 const CARDS = [
   {
     key: 'game',
+    slug: 'game-development' as WorkCategorySlug,
+    linkLabel: 'Game Development',
+    visualClass: 'bento-visual bento-visual--game',
+    sizes: '(max-width: 900px) 100vw, 1400px',
     category: 'GAME DEVELOPMENT',
     title: 'Every World Begins Here',
     description:
@@ -57,26 +62,38 @@ const CARDS = [
   },
   {
     key: '3d',
-    category: 'TECHNICAL 3D ART',
-    title: 'Engineering Imagination',
+    slug: 'technical-3d-art' as WorkCategorySlug,
+    linkLabel: '3D Design',
+    visualClass: 'bento-visual bento-visual--3d',
+    sizes: '',
+    category: '3D DESIGN',
+    title: 'Crafted in Three Dimensions',
     description:
-      'Producing production-ready 3D assets, procedural systems, shaders, rigging, cinematic animation, and optimized pipelines for games and interactive experiences.',
+      'Producing production-ready 3D assets, procedural systems, environments, shaders, rigging, animation, and Blender Python pipelines in Blender 3D and SolidWorks.',
+    mainSoftware: [
+      { label: 'Blender 3D', icon: Box },
+      { label: 'SolidWorks', icon: Layers },
+    ],
     hoverHeading: 'Specializations',
     hoverItems: [
-      { label: 'Character Creation', icon: User },
+      { label: 'Procedural Systems', icon: Workflow },
       { label: 'Environment Art', icon: Trees },
-      { label: 'Materials & Shaders', icon: WandSparkles },
+      { label: 'Materials & Shaders', icon: WandSparkles, breakBefore: true },
       { label: 'Rigging', icon: Link },
       { label: 'Animation', icon: Play },
-      { label: 'Procedural Systems', icon: Workflow },
+      { label: 'Blender Python', icon: Code2 },
     ],
     className: 'bento-card bento-card--3d',
     schemaType: 'VisualArtwork',
     dateCreated: '2026',
-    softwareRequirements: 'Houdini, Blender, Substance Designer',
+    softwareRequirements: 'Blender 3D, SolidWorks, Blender Python',
   },
   {
     key: 'xr',
+    slug: 'xr-app-development' as WorkCategorySlug,
+    linkLabel: 'XR & App Development',
+    visualClass: 'bento-visual bento-visual--ui',
+    sizes: '(max-width: 900px) 66vw, 960px',
     category: 'XR & APP DEVELOPMENT',
     title: 'Beyond Traditional Interfaces',
     description:
@@ -97,6 +114,10 @@ const CARDS = [
   },
   {
     key: 'design',
+    slug: 'graphic-design' as WorkCategorySlug,
+    linkLabel: 'Graphic Design',
+    visualClass: 'bento-visual bento-visual--design',
+    sizes: '(max-width: 900px) 66vw, 960px',
     category: 'GRAPHIC DESIGN',
     title: 'Design With Purpose',
     description:
@@ -132,41 +153,87 @@ const chipAnim = {
   hover: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE } },
 };
 
+const HOVER_BUFFER_MS = 2000;
+const SCREENSHOT_INTERVAL_MS = 2200;
 const MEDIA_INTERVAL_MS = 4500;
 
-/** Rotating project images behind a card, captioned with the project name. */
-function CardMedia({ slug, sizes }: { slug: WorkCategorySlug; sizes: string }) {
-  const media: WorkMedia[] = getWorkCategory(slug)?.cardMedia ?? [];
-  const [index, setIndex] = useState(0);
+/**
+ * Rotating category thumbnail by default (one at a time); after hovering for > 2s,
+ * fades in and cycles project screenshots, then immediately reverts on mouse leave.
+ */
+function CardMedia({
+  slug,
+  sizes,
+  showScreenshots,
+  shotIndex,
+}: {
+  slug: WorkCategorySlug;
+  sizes: string;
+  showScreenshots: boolean;
+  shotIndex: number;
+}) {
+  const category = getWorkCategory(slug);
+  const thumbnails: WorkMedia[] = category?.cardMedia ?? [];
+  const screenshots: WorkMedia[] = category?.hoverScreenshots ?? [];
+  const [thumbIndex, setThumbIndex] = useState(0);
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    if (reduced || media.length <= 1) return;
+    if (reduced || thumbnails.length <= 1 || showScreenshots) return;
     const id = setInterval(
-      () => setIndex((prev) => (prev + 1) % media.length),
+      () => setThumbIndex((prev) => (prev + 1) % thumbnails.length),
       MEDIA_INTERVAL_MS,
     );
     return () => clearInterval(id);
-  }, [media.length, reduced]);
+  }, [thumbnails.length, reduced, showScreenshots]);
 
-  if (media.length === 0) return null;
-  const item = media[index];
+  if (thumbnails.length === 0 && screenshots.length === 0) return null;
+
+  const activeThumb = thumbnails.length > 0 ? thumbnails[thumbIndex % thumbnails.length] : null;
+  const activeShot =
+    showScreenshots && screenshots.length > 0
+      ? screenshots[shotIndex % screenshots.length]
+      : null;
 
   return (
     <div className="bento-media" aria-hidden="true">
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={item.src}
-          className={`bento-media__frame bento-media__frame--${item.fit ?? 'cover'}`}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 1.1, ease: EASE }}
-        >
-          <Image src={item.src} alt="" fill sizes={sizes} className="bento-media__img" />
-        </motion.div>
+      {activeThumb && (
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={activeThumb.src}
+            className={`bento-media__frame bento-media__frame--${activeThumb.fit ?? 'cover'}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.1, ease: EASE }}
+          >
+            <Image src={activeThumb.src} alt="" fill sizes={sizes} className="bento-media__img" />
+          </motion.div>
+        </AnimatePresence>
+      )}
+
+      <AnimatePresence>
+        {activeShot && (
+          <motion.div
+            key={activeShot.src}
+            className={`bento-media__frame bento-media__screenshot-frame${
+              activeShot.fit === 'contain' ? ' bento-media__frame--contain' : ''
+            }`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: EASE }}
+          >
+            <Image src={activeShot.src} alt="" fill sizes={sizes} className="bento-media__img" />
+          </motion.div>
+        )}
       </AnimatePresence>
-      <span className="bento-media__caption">{item.label}</span>
+
+      {activeShot ? (
+        <span className="bento-media__caption">{activeShot.label}</span>
+      ) : (
+        activeThumb && <span className="bento-media__caption">{activeThumb.label}</span>
+      )}
     </div>
   );
 }
@@ -182,6 +249,132 @@ function CardLink({ slug, label }: { slug: WorkCategorySlug; label: string }) {
   );
 }
 
+type CardConfig = (typeof CARDS)[number];
+
+function BentoCategoryCard({
+  card,
+  cardRef,
+  formalAvatar,
+}: {
+  card: CardConfig;
+  cardRef?: Ref<HTMLDivElement>;
+  formalAvatar?: string | null;
+}) {
+  const category = getWorkCategory(card.slug);
+  const screenshotCount = category?.hoverScreenshots?.length ?? 0;
+  const reduced = useReducedMotion();
+
+  const [isHovered, setIsHovered] = useState(false);
+  const [showScreenshots, setShowScreenshots] = useState(false);
+  const [shotIndex, setShotIndex] = useState(0);
+
+  // Wait 2s of continuous hover before revealing and rotating screenshots.
+  useEffect(() => {
+    if (!isHovered || screenshotCount === 0) return;
+    const timer = setTimeout(() => {
+      setShotIndex(0);
+      setShowScreenshots(true);
+    }, HOVER_BUFFER_MS);
+    return () => clearTimeout(timer);
+  }, [isHovered, screenshotCount]);
+
+  useEffect(() => {
+    if (!showScreenshots || reduced || screenshotCount <= 1) return;
+    const id = setInterval(
+      () => setShotIndex((prev) => (prev + 1) % screenshotCount),
+      SCREENSHOT_INTERVAL_MS,
+    );
+    return () => clearInterval(id);
+  }, [showScreenshots, reduced, screenshotCount]);
+
+  const handlePointerEnter = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    setIsHovered(true);
+  };
+
+  const handlePointerLeave = () => {
+    setIsHovered(false);
+    setShowScreenshots(false);
+    setShotIndex(0);
+  };
+
+  return (
+    <motion.div
+      ref={cardRef}
+      className={card.className}
+      variants={cardAnim}
+      whileHover="hover"
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+    >
+      <CardLink slug={card.slug} label={card.linkLabel} />
+      <div className={card.visualClass}>
+        {card.slug === 'technical-3d-art' ? (
+          formalAvatar && (
+            <div className="bento-3d-avatar" aria-hidden="true">
+              <img
+                src={formalAvatar}
+                alt=""
+                className="bento-3d-avatar__img"
+                draggable={false}
+              />
+            </div>
+          )
+        ) : (
+          <CardMedia
+            slug={card.slug}
+            sizes={card.sizes}
+            showScreenshots={showScreenshots}
+            shotIndex={shotIndex}
+          />
+        )}
+        <div className="bento-noise" />
+      </div>
+      <div className="bento-body">
+        <span className="bento-category">{card.category}</span>
+        <h3 className="bento-title">{card.title}</h3>
+        <p className="bento-desc">{card.description}</p>
+
+        {'mainSoftware' in card && card.mainSoftware && card.mainSoftware.length > 0 && (
+          <div className="bento-software">
+            <span className="bento-software-heading">Main Software</span>
+            <div className="bento-chip-list">
+              {card.mainSoftware.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <div key={i} className="bento-chip bento-chip--software">
+                    <Icon size={14} className="bento-chip-icon" />
+                    <span>{item.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        <div className="bento-hover-content">
+          <span className="bento-hover-heading">{card.hoverHeading}</span>
+          <motion.div className="bento-chip-list" variants={chipContainer}>
+            {card.hoverItems?.map((item, i) => {
+              const Icon = item.icon;
+              const breakBefore = 'breakBefore' in item && item.breakBefore;
+              return (
+                <Fragment key={i}>
+                  {breakBefore && <span className="bento-chip-break" aria-hidden="true" />}
+                  <motion.div className="bento-chip" variants={chipAnim}>
+                    <Icon size={14} className="bento-chip-icon" />
+                    <span>{item.label}</span>
+                  </motion.div>
+                </Fragment>
+              );
+            })}
+          </motion.div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 // Cards emerge from darkness: unlit and low, then rise as the light comes up
 const cardAnim = {
   hidden: { opacity: 0, y: 48, filter: 'brightness(0.3)' },
@@ -193,7 +386,12 @@ const cardAnim = {
   },
 };
 
-export function FeaturedWork() {
+interface FeaturedWorkProps {
+  /** Formal avatar URL shown inside the 3D card on compact viewports where ScrollAvatar is hidden. */
+  formalAvatar?: string | null;
+}
+
+export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
   const ref = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
@@ -299,140 +497,14 @@ export function FeaturedWork() {
           initial="hidden"
           animate={isInView ? 'show' : 'hidden'}
         >
-          {/* Game — large top-left card */}
-          <motion.div className={CARDS[0].className} variants={cardAnim} whileHover="hover">
-            <CardLink slug="game-development" label="Game Development" />
-            <div className="bento-visual bento-visual--game">
-              <CardMedia slug="game-development" sizes="(max-width: 900px) 100vw, 640px" />
-              <div className="bento-noise" />
-            </div>
-            <div className="bento-body">
-              <span className="bento-category">{CARDS[0].category}</span>
-              <h3 className="bento-title">{CARDS[0].title}</h3>
-              <p className="bento-desc">{CARDS[0].description}</p>
-              
-              <div className="bento-hover-content">
-                <span className="bento-hover-heading">{CARDS[0].hoverHeading}</span>
-                <motion.div 
-                  className="bento-chip-list"
-                  variants={chipContainer}
-                >
-                  {CARDS[0].hoverItems?.map((item, i) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.div key={i} className="bento-chip" variants={chipAnim}>
-                        <Icon size={14} className="bento-chip-icon" />
-                        <span>{item.label}</span>
-                      </motion.div>
-                    );
-                  })}
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* 3D Modeling — tall right card; transparent window: the fixed
-              scroll avatar docks behind it and shows through, standing on the
-              section's hole background (glow) while the black cover hides it
-              everywhere else */}
-          <motion.div
-            ref={cardRef}
-            className={CARDS[1].className}
-            variants={cardAnim}
-            whileHover="hover"
-          >
-            <CardLink slug="technical-3d-art" label="Technical 3D Art" />
-            <div className="bento-visual bento-visual--3d">
-              <div className="bento-noise" />
-            </div>
-            <div className="bento-body">
-              <span className="bento-category">{CARDS[1].category}</span>
-              <h3 className="bento-title">{CARDS[1].title}</h3>
-              <p className="bento-desc">{CARDS[1].description}</p>
-              
-              <div className="bento-hover-content">
-                <span className="bento-hover-heading">{CARDS[1].hoverHeading}</span>
-                <motion.div 
-                  className="bento-chip-list"
-                  variants={chipContainer}
-                >
-                  {CARDS[1].hoverItems?.map((item, i) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.div key={i} className="bento-chip" variants={chipAnim}>
-                        <Icon size={14} className="bento-chip-icon" />
-                        <span>{item.label}</span>
-                      </motion.div>
-                    );
-                  })}
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* UI / App */}
-          <motion.div className={CARDS[2].className} variants={cardAnim} whileHover="hover">
-            <CardLink slug="xr-app-development" label="XR & App Development" />
-            <div className="bento-visual bento-visual--ui">
-              <CardMedia slug="xr-app-development" sizes="(max-width: 900px) 100vw, 360px" />
-              <div className="bento-noise" />
-            </div>
-            <div className="bento-body">
-              <span className="bento-category">{CARDS[2].category}</span>
-              <h3 className="bento-title">{CARDS[2].title}</h3>
-              <p className="bento-desc">{CARDS[2].description}</p>
-              
-              <div className="bento-hover-content">
-                <span className="bento-hover-heading">{CARDS[2].hoverHeading}</span>
-                <motion.div 
-                  className="bento-chip-list"
-                  variants={chipContainer}
-                >
-                  {CARDS[2].hoverItems?.map((item, i) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.div key={i} className="bento-chip" variants={chipAnim}>
-                        <Icon size={14} className="bento-chip-icon" />
-                        <span>{item.label}</span>
-                      </motion.div>
-                    );
-                  })}
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Graphic Design */}
-          <motion.div className={CARDS[3].className} variants={cardAnim} whileHover="hover">
-            <CardLink slug="graphic-design" label="Graphic Design" />
-            <div className="bento-visual bento-visual--design">
-              <CardMedia slug="graphic-design" sizes="(max-width: 900px) 100vw, 360px" />
-              <div className="bento-noise" />
-            </div>
-            <div className="bento-body">
-              <span className="bento-category">{CARDS[3].category}</span>
-              <h3 className="bento-title">{CARDS[3].title}</h3>
-              <p className="bento-desc">{CARDS[3].description}</p>
-              
-              <div className="bento-hover-content">
-                <span className="bento-hover-heading">{CARDS[3].hoverHeading}</span>
-                <motion.div 
-                  className="bento-chip-list"
-                  variants={chipContainer}
-                >
-                  {CARDS[3].hoverItems?.map((item, i) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.div key={i} className="bento-chip" variants={chipAnim}>
-                        <Icon size={14} className="bento-chip-icon" />
-                        <span>{item.label}</span>
-                      </motion.div>
-                    );
-                  })}
-                </motion.div>
-              </div>
-            </div>
-          </motion.div>
+          {CARDS.map((card) => (
+            <BentoCategoryCard
+              key={card.key}
+              card={card}
+              cardRef={card.key === '3d' ? cardRef : undefined}
+              formalAvatar={card.key === '3d' ? formalAvatar : undefined}
+            />
+          ))}
         </motion.div>
       </div>
     </section>

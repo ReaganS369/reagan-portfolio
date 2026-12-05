@@ -124,9 +124,10 @@ export function useJourneySnap(trackRef: RefObject<HTMLElement | null>) {
         return;
       }
 
-      // Upward snap: user is in the transition gap scrolling up towards Journey
-      // (bottom >= -15 and bottom < vh - MIN_SNAP_DISTANCE).
-      if (direction === -1 && bottom >= -15 && bottom < vh - MIN_SNAP_DISTANCE) {
+      // Upward snap: user is in the transition gap scrolling up towards Journey,
+      // well past How I Think's snap zone (bottom > vh * 0.4) so scrolling up
+      // into How I Think never gets hijacked back to The Vision.
+      if (direction === -1 && bottom > vh * 0.4 && bottom < vh - MIN_SNAP_DISTANCE) {
         if (currentY - upTarget <= MIN_SNAP_DISTANCE) return;
 
         idleTimer = window.setTimeout(() => {
@@ -134,7 +135,7 @@ export function useJourneySnap(trackRef: RefObject<HTMLElement | null>) {
           const trk = trackRef.current;
           if (!trk || animating || touchActive || isAutoJourneyActive()) return;
           const m = getMetrics(trk);
-          if (m.bottom < m.vh - MIN_SNAP_DISTANCE && m.bottom >= -15) {
+          if (m.bottom < m.vh - MIN_SNAP_DISTANCE && m.bottom > m.vh * 0.4) {
             glideTo(m.upTarget, -1);
           }
         }, IDLE_DELAY_MS);

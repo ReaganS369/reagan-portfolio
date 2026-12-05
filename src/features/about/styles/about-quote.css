@@ -1,63 +1,70 @@
 /** @format */
 
 /* =========================================================
-   About — Full-width Quote
+   Origin — full-bleed quote band
+   A pause between "what I do" and "how I got here".
 ========================================================= */
 
 .about-quote {
   position: relative;
-  background: var(--dark);
-  padding: 140px 0;
+  margin-block: calc(var(--op-gap) / 2);
+  padding: clamp(84px, 10vw, 140px) 0;
+  border-block: 1px solid var(--op-line);
+  background:
+    radial-gradient(ellipse 60% 70% at 50% 50%, rgba(245, 138, 31, 0.075), transparent 70%),
+    var(--op-well);
   overflow: hidden;
-}
-
-.about-quote::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, rgba(245, 138, 31, 0.08), transparent 65%);
-  pointer-events: none;
 }
 
 .about-quote__container {
   position: relative;
-  z-index: 1;
-  width: min(1100px, 90%);
+  width: min(1100px, 92%);
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 3vw, 36px);
   text-align: center;
 }
 
 .about-quote__mark {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 16px;
   color: var(--primary);
-  font-family: var(--font-heading);
-  font-size: 5rem;
-  line-height: 1;
-  opacity: 0.5;
-  margin-bottom: 8px;
+}
+
+.about-quote__mark-rule {
+  width: clamp(40px, 7vw, 88px);
+  height: 1px;
+  background: linear-gradient(90deg, rgba(245, 138, 31, 0), rgba(245, 138, 31, 0.6));
+}
+
+.about-quote__mark-rule--flip {
+  background: linear-gradient(90deg, rgba(245, 138, 31, 0.6), rgba(245, 138, 31, 0));
 }
 
 .about-quote__text {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  color: var(--text);
+  gap: 4px;
+  color: var(--op-ink);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(1.7rem, 3.6vw, 3.1rem);
-  line-height: 1.25;
+  font-size: clamp(1.5rem, 3.4vw, 2.9rem);
+  line-height: 1.2;
 }
 
 .about-quote__line {
   display: block;
 }
 
-@media (max-width: 768px) {
-  .about-quote {
-    padding: 100px 0;
-  }
-
-  .about-quote__mark {
-    font-size: 3.5rem;
-  }
+/* The payoff line picks up the page accent */
+.about-quote__line:last-child {
+  width: fit-content;
+  margin-inline: auto;
+  background: linear-gradient(100deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

@@ -42,12 +42,9 @@ export const PERSON_SCHEMA = {
   },
   sameAs: [
     'https://nngtw.com',
-    'https://linkedin.com/in/reagansagolsem', // Replace with actual
+    'https://www.linkedin.com/in/reagans369',
     'https://github.com/ReaganS369',
-    'https://www.imdb.com/name/nm0000000', // Replace with actual
-    'https://instagram.com/reagansagolsem', // Replace with actual
-    'https://youtube.com/@reagansagolsem', // Replace with actual
-    'https://x.com/ReaganSagolsem', // Replace with actual
+    'https://www.youtube.com/@reagans369',
   ],
 };
 

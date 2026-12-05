@@ -1,5 +1,22 @@
 /** @format */
 
+import {
+  BookOpen,
+  Boxes,
+  Clapperboard,
+  Cpu,
+  Gamepad2,
+  Globe,
+  Joystick,
+  Palette,
+  Rocket,
+  Sparkles,
+  TrendingUp,
+  Workflow,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
+
 export const PORTRAIT_STORAGE_PATH = 'profile/reagan_profile.png';
 export { RESUME_STORAGE_PATH } from '@/src/lib/storage';
 
@@ -17,30 +34,31 @@ export const ORIGIN_JOURNEY: OriginJourneyEntry[] = [
   { year: 'Today', description: 'Architecting NNGTW Studio and pushing the boundaries of interactive design.' },
 ];
 
+/** Icons are lucide components so they inherit the page's stroke + accent colour. */
 export interface BentoItem {
-  icon: string;
+  icon: LucideIcon;
   title: string;
   description: string;
 }
 
 export const WHAT_I_DO: BentoItem[] = [
   {
-    icon: '🎮',
+    icon: Gamepad2,
     title: 'Game Development',
     description: 'Architecting gameplay systems, multiplayer architectures, and immersive interactive worlds.',
   },
   {
-    icon: '🧩',
+    icon: Boxes,
     title: 'Technical Art',
     description: 'Engineering rendering pipelines, procedural workflows, and tools that bridge art with logic.',
   },
   {
-    icon: '🎨',
+    icon: Palette,
     title: 'Design',
     description: 'Crafting premium visual identities, motion graphics, and fluid user interfaces.',
   },
   {
-    icon: '🚀',
+    icon: Sparkles,
     title: 'Creative Technology',
     description: 'Pioneering AI workflows, automation, and advanced web technologies for next-generation products.',
   },
@@ -48,34 +66,39 @@ export const WHAT_I_DO: BentoItem[] = [
 
 export const BEYOND_WORK: BentoItem[] = [
   {
-    icon: '🎮',
+    icon: Joystick,
     title: 'Gaming',
     description: 'Studying mechanics in strategy, survival, and open-world ecosystems.',
   },
   {
-    icon: '🎬',
+    icon: Clapperboard,
     title: 'Storytelling',
     description: 'Deconstructing cinematic composition and visual narratives.',
   },
   {
-    icon: '📚',
+    icon: TrendingUp,
     title: 'Progression',
     description: 'Constantly adopting new frameworks, engines, and methodologies.',
   },
   {
-    icon: '💡',
+    icon: Cpu,
     title: 'Systems',
     description: 'Reverse-engineering complex mechanisms to understand their core logic.',
   },
 ];
 
-export const CURRENT_FOCUS = [
-  'Building NNGTW Studio',
-  'Next-Gen Web Experiences',
-  'AI-Driven Workflows',
-  'Real-Time Technical Art',
-  'Immersive Storytelling',
-] as const;
+export interface FocusItem {
+  icon: LucideIcon;
+  label: string;
+}
+
+export const CURRENT_FOCUS: FocusItem[] = [
+  { icon: Rocket, label: 'Building NNGTW Studio' },
+  { icon: Globe, label: 'Next-Gen Web Experiences' },
+  { icon: Workflow, label: 'AI-Driven Workflows' },
+  { icon: Wrench, label: 'Real-Time Technical Art' },
+  { icon: BookOpen, label: 'Immersive Storytelling' },
+];
 
 /**
  * Journey milestones moved to ./journey.ts when they grew rich structured

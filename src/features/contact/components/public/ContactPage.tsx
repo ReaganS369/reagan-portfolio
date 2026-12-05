@@ -25,18 +25,40 @@ export function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'pending' | 'success' | 'error'>('idle');
 
   useEffect(() => {
-    getSocialLinks().then(setSocialLinks).catch(console.error);
+    let active = true;
+    getSocialLinks()
+      .then((links) => {
+        if (active) setSocialLinks(links);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
+    };
   }, []);
+
+  function updateField(field: keyof typeof EMPTY_FORM, value: string) {
+    if (status === 'success' || status === 'error') setStatus('idle');
+    setForm((prev) => ({ ...prev, [field]: value }));
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const project = form.project.trim();
+    const message = form.message.trim();
+    if (!name || !email || !message) {
+      setStatus('error');
+      return;
+    }
+
     setStatus('pending');
     try {
       await createContactSubmission({
-        name: form.name,
-        email: form.email,
-        project: form.project || null,
-        message: form.message,
+        name,
+        email,
+        project: project || null,
+        message,
       });
       setStatus('success');
       setForm(EMPTY_FORM);
@@ -88,7 +110,11 @@ export function ContactPage() {
                 <Mail size={18} />
                 <div>
                   <span>Email</span>
-                  <p>hello@nngtw.com</p>
+                  <p>
+                    <a href="mailto:reagan.gamedesign@gmail.com" className="contact-mail-link">
+                      reagan.gamedesign@gmail.com
+                    </a>
+                  </p>
                 </div>
               </div>
 
@@ -134,33 +160,37 @@ export function ContactPage() {
             <input
               type="text"
               placeholder="Your Name"
+              aria-label="Your Name"
               required
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onChange={(e) => updateField('name', e.target.value)}
             />
 
             <input
               type="email"
               placeholder="Email Address"
+              aria-label="Email Address"
               required
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onChange={(e) => updateField('email', e.target.value)}
             />
           </div>
 
           <input
             type="text"
             placeholder="Project / Company"
+            aria-label="Project or Company"
             value={form.project}
-            onChange={(e) => setForm({ ...form, project: e.target.value })}
+            onChange={(e) => updateField('project', e.target.value)}
           />
 
           <textarea
             rows={7}
             placeholder="Tell me about your project..."
+            aria-label="Message"
             required
             value={form.message}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
+            onChange={(e) => updateField('message', e.target.value)}
           />
 
           <button type="submit" className="send-btn" disabled={status === 'pending'}>
@@ -172,6 +202,8 @@ export function ContactPage() {
             {status === 'success' && (
               <motion.p
                 className="contact-form__status contact-form__status--success"
+                role="status"
+                aria-live="polite"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
@@ -184,13 +216,15 @@ export function ContactPage() {
             {status === 'error' && (
               <motion.p
                 className="contact-form__status contact-form__status--error"
+                role="alert"
+                aria-live="assertive"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4, ease: EASE }}
               >
                 <AlertCircle size={16} />
-                Something went wrong — please try again.
+                Please fill in your name, email, and message and try again.
               </motion.p>
             )}
           </AnimatePresence>

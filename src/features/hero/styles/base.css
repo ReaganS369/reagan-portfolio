@@ -275,7 +275,7 @@
 /* Phone (≤600px) */
 @media (max-width: 600px) {
   .hero-name {
-    font-size: clamp(2.5rem, 12vw, 3.75rem);
+    font-size: clamp(2.05rem, 11vw, 3.75rem);
   }
 
   .hero-role-container {

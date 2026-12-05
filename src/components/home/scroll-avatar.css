@@ -34,6 +34,13 @@
   transform-origin: top center;
 }
 
+.scroll-avatar-tilt {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 20%;
+  will-change: transform;
+}
+
 .scroll-avatar-img {
   position: absolute;
   inset: 0;

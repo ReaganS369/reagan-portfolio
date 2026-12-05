@@ -6,8 +6,16 @@ import { useEffect, useState, useRef } from 'react';
 import { getProfile } from '@/src/features/profile/api/profile';
 import VariableProximity from '@/src/components/effects/VariableProximity';
 
+interface ProjectProfile {
+  full_name?: string;
+  title?: string;
+  bio?: string;
+  hero_title?: string;
+  hero_subtitle?: string;
+}
+
 export default function Projects() {
-  const [profile, setProfile] = useState<any>(null);
+  const [profile, setProfile] = useState<ProjectProfile | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const fontPresets = [

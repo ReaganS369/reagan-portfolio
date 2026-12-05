@@ -1,0 +1,565 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1840" viewBox="0 0 920 1840" role="img" aria-labelledby="character-title character-description" style="--bg:#FFFFFF;--shirt:#EF6379;--shirt-shadow:#B84659;--flower:#F1DBB1;--flower-mid:#F0B487;--flower-center:#B84659;--leaf:#396D58;--button:#F1DBB1;--shorts:#F5DA99;--shorts-shadow:#D6AE6E;--sandal:#ECC43D;--sandal-shadow:#D6AE6E;--body-hair:#D6AE6E;--skin:#D99469;--skin-hi:#F0B487;--skin-shadow:#C4835A;--hair:#08090D;--hair-mid:#24262B;--pupil:#08090D;--eye-white:#F0B487;--lip:#D99469;--mouth:#08090D;--teeth:#F3EDE3;--wire:#9AA0A6;--lens:#C9CDD2;--glint:#FFFFFF">
+ <title id="character-title">Casual paper-cut character V5 rig</title>
+ <desc id="character-description">Casual outfit on the shared V5 rig: joints carry data-pivot-x/y, expression morph targets are in defs, hands rest in the pockets. Left and right refer to the screen.</desc>
+ <defs>
+  <clipPath id="face-pupil-left-clip">
+   <use href="#eye-white-left"/>
+  </clipPath>
+  <clipPath id="face-pupil-right-clip">
+   <use href="#eye-white-right"/>
+  </clipPath>
+  <clipPath id="brain-window">
+   <path d="M198 226C194 168 225 116 267 116C309 116 340 168 336 226C315 215 219 215 198 226Z"/>
+  </clipPath>
+  <clipPath id="lens-clip">
+   <circle cx="223.5" cy="276.5" r="29.2"/>
+   <circle cx="310.5" cy="276.5" r="29.2"/>
+  </clipPath>
+  <clipPath id="eye-clip">
+   <use href="#eye-white-left"/>
+   <use href="#eye-white-right"/>
+  </clipPath>
+  <g id="hibiscus">
+   <path fill="var(--flower)" d="M0 -6L-19 -17L-34 -35L-25 -50L-8 -48L4 -29L16 -48L33 -44L43 -29L31 -14L15 -3L38 -5L55 9L49 26L33 31L13 13L19 35L11 52L-7 53L-21 39L-11 16L-33 28L-52 18L-49 0L-34 -10Z"/>
+   <path fill="var(--flower-mid)" d="M-23 -28L2 -9L25 -27L12 -5L37 12L12 6L5 30L-2 8L-31 13L-10 1Z"/>
+   <path fill="var(--flower-center)" d="M-5 -2L3 -7L10 0L5 7L-3 6Z"/>
+  </g>
+  <path fill="var(--leaf)" d="M-3 7L4 -37L12 -75L23 -94L20 -69L9 -38L32 -66L58 -77L47 -55L13 -30L42 -45L65 -44L49 -29L10 -19L37 -23L54 -14L37 -7L7 -11L2 6ZM5 -33L-15 -52L-24 -78L-6 -64L8 -43ZM1 -21L-30 -35L-48 -59L-23 -49L2 -29ZM-1 -10L-29 -13L-53 -31L-29 -29L1 -17Z" id="frond"/>
+  <clipPath id="shirt-clip">
+   <path d="M211 395L226 387L218 426L222 462L267 552L305 477L315 437L307 387L322 391L340 415L430 457L450 477L502 676L403 713L406 786L416 852L411 901L372 930L289 958L256 895L233 943L205 960L145 944L109 917L117 876L113 835L125 781L131 717L37 689L92 483L108 467L174 434Z"/>
+  </clipPath>
+  <clipPath id="sleeve-left-clip">
+   <path d="M155 448L119 450L68 453L24 456Q18 479 20 506L20 540Q21 556 29 565L64 568L108 566L149 566L155 537L160 490Z"/>
+  </clipPath>
+  <clipPath id="sleeve-right-clip">
+   <path d="M379 448L415 450L466 453L510 456Q516 479 514 506L514 540Q513 556 505 565L470 568L426 566L385 566L379 537L374 490Z"/>
+  </clipPath>
+  <clipPath id="cut-sleeve-left">
+   <rect x="-90" y="440" width="185" height="135"/>
+   <circle cx="95" cy="508" r="60"/>
+  </clipPath>
+  <clipPath id="cut-sleeve-right">
+   <rect x="439" y="440" width="185" height="135"/>
+   <circle cx="439" cy="508" r="60"/>
+  </clipPath>
+  <g id="art-shirt">
+   <path fill="var(--shirt)" d="M211 395L226 387L218 426L222 462L267 552L305 477L315 437L307 387L322 391L340 415L430 457L450 477L502 676L403 713L406 786L416 852L411 901L372 930L289 958L256 895L233 943L205 960L145 944L109 917L117 876L113 835L125 781L131 717L37 689L92 483L108 467L174 434Z"/>
+   <path fill="var(--shirt-shadow)" d="M107 587L118 648L132 703L131 717L106 713ZM437 586L420 657L404 713L391 716L407 642ZM129 771L137 817L132 862L146 928L109 917L117 876L113 835ZM405 786L416 852L411 901L372 930L388 889L395 835Z"/>
+   <g id="botanical-print" clip-path="url(#shirt-clip)">
+    <use href="#frond" transform="translate(135 452) rotate(163) scale(0.7)"/>
+    <use href="#frond" transform="translate(371 545) rotate(67) scale(0.96)"/>
+    <use href="#frond" transform="translate(374 549) rotate(-135) scale(0.77)"/>
+    <use href="#frond" transform="translate(169 663) rotate(-16) scale(0.73)"/>
+    <use href="#frond" transform="translate(173 666) rotate(154) scale(0.89)"/>
+    <use href="#frond" transform="translate(246 753) rotate(60) scale(0.86)"/>
+    <use href="#frond" transform="translate(357 800) rotate(25) scale(0.92)"/>
+    <use href="#frond" transform="translate(350 797) rotate(-135) scale(0.8)"/>
+    <use href="#frond" transform="translate(145 864) rotate(-37) scale(0.69)"/>
+    <use href="#frond" transform="translate(141 870) rotate(152) scale(0.68)"/>
+    <use href="#hibiscus" transform="translate(157 550) rotate(-12) scale(0.83)"/>
+    <use href="#hibiscus" transform="translate(389 459) rotate(27) scale(0.5)"/>
+    <use href="#hibiscus" transform="translate(78 646) rotate(32) scale(0.71)"/>
+    <use href="#hibiscus" transform="translate(339 674) rotate(15) scale(0.93)"/>
+    <use href="#hibiscus" transform="translate(183 789) rotate(-21) scale(0.9)"/>
+    <use href="#hibiscus" transform="translate(340 919) rotate(14) scale(0.81)"/>
+    <use href="#hibiscus" transform="translate(475 650) rotate(22) scale(0.79)"/>
+    <path fill="var(--flower-mid)" d="M216 569L200 545L224 551L230 582L240 593L216 585L199 591L206 579ZM444 552L459 537L455 561L443 581L447 603L432 584L431 562ZM105 742L119 721L120 747L135 758L119 767L104 759ZM286 822L303 802L300 826L314 835L292 839L275 857L271 844ZM203 918L213 897L222 883L222 907L233 920L218 922L207 942Z"/>
+   </g>
+   <path fill="var(--shirt-shadow)" d="M211 395L226 387L218 426L222 462L203 477L178 499L188 451ZM307 387L322 391L340 415L359 494L332 478L310 465L315 437ZM263 551L273 550L264 817L276 931L256 895L249 909L251 815Z"/>
+   <path fill="var(--shirt)" d="M213 401L211 441L190 473L199 434ZM319 400L341 470L322 451L320 431Z"/>
+   <g fill="var(--button)">
+    <circle cx="268" cy="618" r="5"/>
+    <circle cx="264" cy="681" r="5"/>
+    <circle cx="260" cy="744" r="5"/>
+    <circle cx="258" cy="807" r="5"/>
+    <circle cx="260" cy="869" r="5"/>
+   </g>
+  </g>
+  <g id="art-shorts">
+   <path fill="var(--shorts)" d="M136 887L201 881L265 878L359 881L396 903L417 940L426 988L422 1044L435 1173L452 1234L411 1251L367 1255L281 1248L275 1144L261 1062L249 1125L246 1248L170 1255L129 1252L90 1236L98 1182L105 1044L93 993L101 953Z"/>
+   <path fill="var(--shorts-shadow)" d="M125 918L153 914L127 949L110 996L117 1043L104 1195L90 1236L98 1182L105 1044L93 993L101 953ZM219 973L251 993L271 985L305 969L275 1020L281 1098L261 1062L250 1130L247 1058L231 1022ZM399 918L417 940L426 988L422 1044L435 1173L452 1234L433 1241L419 1189L409 1056L410 988ZM92 1225L150 1244L210 1244L246 1236L246 1248L170 1255L129 1252L90 1236ZM282 1239L351 1244L406 1242L448 1225L452 1234L411 1251L367 1255L281 1248Z"/>
+  </g>
+  <g id="art-leg-left">
+   <path fill="var(--skin)" d="M133 1204L231 1202L237 1246C230 1274 219 1307 225 1348C233 1383 235 1411 229 1441C220 1493 208 1552 204 1607C202 1626 207 1644 215 1663C222 1680 224 1696 215 1707C208 1717 193 1718 180 1718C157 1720 147 1733 131 1742C118 1750 103 1751 93 1745C86 1748 79 1747 75 1744C68 1747 62 1744 62 1739C62 1733 68 1728 74 1724C90 1715 105 1704 117 1690C135 1670 149 1655 154 1633C162 1603 155 1558 151 1536L142 1421C141 1390 147 1364 151 1329L149 1285Z"/>
+   <path fill="var(--skin-hi)" d="M171 1253L212 1248L198 1292L184 1303L171 1287ZM178 1354L195 1329L208 1396L201 1451L182 1515C175 1557 174 1595 176 1622C179 1644 165 1672 142 1690C127 1702 112 1711 99 1718C114 1706 135 1684 150 1664C163 1646 166 1624 166 1606L170 1534L176 1458L175 1415ZM97 1733C101 1727 112 1723 121 1726C125 1728 123 1733 117 1737C108 1743 100 1741 96 1738ZM72 1733C75 1728 85 1725 88 1727C90 1731 83 1737 77 1738C73 1739 70 1737 72 1733Z"/>
+  </g>
+  <g id="art-leg-right">
+   <path fill="var(--skin)" d="M291 1209L391 1215L387 1260C393 1299 399 1333 406 1363C414 1398 411 1428 404 1460C394 1505 389 1556 392 1606C393 1624 401 1635 401 1648C400 1663 408 1676 416 1690C425 1706 438 1714 450 1724C457 1730 460 1736 457 1742C455 1748 449 1751 443 1749C439 1755 432 1756 427 1753C424 1758 417 1759 411 1756C407 1761 397 1762 390 1758C378 1753 377 1742 370 1733C360 1735 348 1731 343 1725C336 1717 339 1703 343 1691C349 1672 352 1661 349 1643C347 1632 347 1616 347 1606C347 1592 341 1583 338 1567L327 1494C316 1450 311 1428 312 1389C313 1368 317 1355 318 1337L307 1289Z"/>
+   <path fill="var(--skin-hi)" d="M315 1253L365 1255L363 1290L349 1304L327 1289ZM352 1350L372 1335L388 1387L386 1441L369 1507C364 1542 363 1588 367 1617C370 1639 383 1658 388 1676C394 1696 407 1710 419 1721C397 1712 377 1696 368 1673C359 1652 357 1629 355 1607L348 1526L340 1467L340 1400ZM385 1747C385 1741 395 1736 402 1740C407 1743 408 1750 404 1754C399 1759 386 1753 385 1747ZM418 1745C415 1739 416 1735 420 1735C424 1737 429 1745 426 1749C423 1752 420 1749 418 1745ZM434 1739C431 1732 433 1730 437 1733C441 1737 445 1743 441 1746C438 1748 435 1743 434 1739Z"/>
+  </g>
+  <clipPath id="cut-shirt-body">
+   <path d="M147 350H396V448L389 492L395 552L400 620L401 718L450 784V990H85V775L133 717L139 610L146 547L155 489L147 448Z"/>
+   <circle cx="129" cy="509" r="62"/>
+   <circle cx="410" cy="509" r="62"/>
+  </clipPath>
+  <clipPath id="cut-shorts-waist">
+   <path d="M15 860H525V989L385 1003L328 1024L261 1062L195 1024L141 1003L15 989Z"/>
+  </clipPath>
+  <clipPath id="cut-shorts-left">
+   <rect x="15" y="1017" width="246.3" height="251"/>
+   <circle cx="178" cy="1017" r="83"/>
+  </clipPath>
+  <clipPath id="cut-shorts-right">
+   <rect x="260.7" y="1017" width="262" height="251"/>
+   <circle cx="349" cy="1017" r="86"/>
+  </clipPath>
+  <clipPath id="cut-thigh-left">
+   <rect x="40" y="1180" width="228" height="148"/>
+   <circle cx="177" cy="1328" r="46"/>
+  </clipPath>
+  <clipPath id="cut-thigh-right">
+   <rect x="268" y="1180" width="228" height="148"/>
+   <circle cx="352" cy="1328" r="50"/>
+  </clipPath>
+  <clipPath id="cut-shin-left">
+   <rect x="40" y="1328" width="228" height="226"/>
+   <circle cx="177" cy="1328" r="46"/>
+  </clipPath>
+  <clipPath id="cut-shin-right">
+   <rect x="268" y="1328" width="228" height="226"/>
+   <circle cx="352" cy="1328" r="50"/>
+  </clipPath>
+  <clipPath id="cut-ankle-left">
+   <rect x="40" y="1550" width="228" height="148"/>
+  </clipPath>
+  <clipPath id="cut-ankle-right">
+   <rect x="268" y="1550" width="228" height="148"/>
+  </clipPath>
+  <clipPath id="cut-foot-left">
+   <rect x="40" y="1694" width="228" height="120"/>
+   <circle cx="172" cy="1694" r="50"/>
+  </clipPath>
+  <clipPath id="cut-foot-right">
+   <rect x="268" y="1694" width="228" height="120"/>
+   <circle cx="364" cy="1694" r="50"/>
+  </clipPath>
+  <g id="morph-targets">
+   <path id="mouth--sad" d="M245 358C255 344.5 279 344.5 289 358C279 350 255 350 245 358Z"/>
+   <path id="teeth--sad" d="M257 351.4C262 350 272 350 277 351.4C272 350 262 350 257 351.4Z"/>
+   <path id="lower-lip--sad" d="M254 357C261 352.5 273 352.5 280 357C275 362.5 259 362.5 254 357Z"/>
+   <path id="mustache--sad" d="M267 331C260 320 248.5 324.9 238.1 335.4C234 339.6 229.9 343.7 225.8 347.9C219.2 355.5 211.7 355.5 208 357C207 358 216.4 361.6 226.8 355.6C237.4 348.9 248.2 342.7 259 337C261.7 337.7 264.3 338.3 267 339C269.7 338.3 272.3 337.7 275 337C285.8 342.7 296.6 348.9 307.2 355.6C317.6 361.6 327 358 326 357C322.3 355.5 314.8 355.5 308.2 347.9C304.1 343.7 300 339.6 295.9 335.4C285.5 324.9 274 320 267 331Z"/>
+   <path id="eyebrow-left--sad" d="M255 208L253 198C243 203.6 233 209.1 223 214.7C219.3 217.8 215.7 221 212 224.1C208.7 230 205.3 236.1 202 242C214 230.7 228 221.8 255 208Z"/>
+   <path id="eyebrow-right--sad" d="M279 208L281 198C291 203.6 301 209.1 311 214.7C314.7 217.8 318.3 221 322 224.1C325.3 230 328.7 236.1 332 242C320 230.7 306 221.8 279 208Z"/>
+   <path id="eyelid-left--sad" d="M198 268.5C205 249 213 244 226 244C238 245 246 251 251 259C245.5 265 235.3 268 224.9 268C214.5 270 204 270.7 198 268.5Z"/>
+   <path id="eyelid-right--sad" d="M336 268.5C329 249 321 244 308 244C296 245 288 251 283 259C288.5 265 298.7 268 309.1 268C319.5 270 330 270.7 336 268.5Z"/>
+   <path id="lower-lid-left--sad" d="M200 270C212 284 238 284 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--sad" d="M334 270C322 284 296 284 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--unsure" d="M248 354C258 349.5 274 346.5 288 347C276 350.5 260 355.5 248 354Z"/>
+   <path id="teeth--unsure" d="M258 352.2C263 351.4 271 350 276 349.4C271 350 263 351.4 258 352.2Z"/>
+   <path id="lower-lip--unsure" d="M256 356C262 355.4 271 352.4 278 351.4C273 357 262 359.4 256 356Z"/>
+   <path id="mustache--unsure" d="M267 332C260 321 248 321.8 237 327.3C232.7 329.4 228.3 331.4 224 333.4C217 337.4 209 333.1 205 323.5C204 333.5 214 341.9 225 341.6C236.3 340.5 247.7 339.5 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C286.3 342.3 297.7 346.8 309 351.6C320 355.7 330 350.5 329 340.5C325 348.7 317 350.1 310 343.8C305.7 340.3 301.3 336.9 297 333.4C286 324.5 274 321 267 332Z"/>
+   <path id="eyebrow-left--unsure" d="M253 216L251 204.6C241 203.5 231 203.3 221 204.4C217.3 206.2 213.7 208.3 210 210.4C206.7 215.5 203.3 220.8 200 226C212 217.5 226 213.6 253 216Z"/>
+   <path id="eyebrow-right--unsure" d="M281 243L283 232C293 232.5 303 232.7 313 232.4C316.7 233.2 320.3 234.1 324 234.8C327.3 238.5 330.7 242.3 334 246C322 242.7 308 242.6 281 243Z"/>
+   <path id="eyelid-left--unsure" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 259.8 235.3 260 224.9 260C214.5 260 204 260.1 198 262Z"/>
+   <path id="eyelid-right--unsure" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 263.5C288.5 267.6 298.7 269 309.1 269C319.5 269 330 266.9 336 262Z"/>
+   <path id="lower-lid-left--unsure" d="M200 270C212 286 238 286 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--unsure" d="M334 270C322 280 296 280 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--neutral" d="M251 348C259 346.6 275 346.6 283 348C277 351.8 257 351.8 251 348Z"/>
+   <path id="teeth--neutral" d="M257 349.2C262 349.2 272 349.2 277 349.2C272 349.2 262 349.2 257 349.2Z"/>
+   <path id="lower-lip--neutral" d="M257 350.6C262 350.6 272 350.6 277 350.6C272 350.6 262 350.6 257 350.6Z"/>
+   <path id="mustache--neutral" d="M267 332C260 321 248 323 237 330C232.7 332.7 228.3 335.3 224 338C217 343 209 340 205 331C204 341 214 348 225 346C236.3 343.3 247.7 340.7 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C286.3 340.7 297.7 343.3 309 346C320 348 330 341 329 331C325 340 317 343 310 338C305.7 335.3 301.3 332.7 297 330C286 323 274 321 267 332Z"/>
+   <path id="eyebrow-left--neutral" d="M253 232L251 221C241 221.7 231 222.3 221 223C217.3 224.3 213.7 225.7 210 227C206.7 231.3 203.3 235.7 200 240C212 234.6 226 232.6 253 232Z"/>
+   <path id="eyebrow-right--neutral" d="M281 232L283 221C293 221.7 303 222.3 313 223C316.7 224.3 320.3 225.7 324 227C327.3 231.3 330.7 235.7 334 240C322 234.6 308 232.6 281 232Z"/>
+   <path id="eyelid-left--neutral" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 265 235.3 266.5 224.9 266.5C214.5 266.5 204 265 198 262Z"/>
+   <path id="eyelid-right--neutral" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 265 298.7 266.5 309.1 266.5C319.5 266.5 330 265 336 262Z"/>
+   <path id="lower-lid-left--neutral" d="M200 270C212 286 238 286 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--neutral" d="M334 270C322 286 296 286 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--pleased" d="M242 345C254 354 280 354 292 345C282 360 252 360 242 345Z"/>
+   <path id="teeth--pleased" d="M255 353.8C262 355.4 272 355.4 279 353.8C272 355.4 262 355.4 255 353.8Z"/>
+   <path id="lower-lip--pleased" d="M254 359.2C262 361.4 272 361.4 280 359.2C274 364.6 260 364.6 254 359.2Z"/>
+   <path id="mustache--pleased" d="M267 332C260 321 247.2 320.6 235.2 324.7C230.5 326.1 225.7 327.5 221 328.9C213.3 331.8 204.4 326.3 200 316C199 326 209.9 335.8 222.1 337.2C234.5 337.8 246.9 338.2 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C287.1 338.2 299.5 337.8 311.9 337.2C324.1 335.8 335 326 334 316C329.6 326.3 320.7 331.8 313 328.9C308.3 327.5 303.5 326.1 298.8 324.7C286.8 320.6 274 321 267 332Z"/>
+   <path id="eyebrow-left--pleased" d="M253 223L251 211.4C241 209.4 231 207.9 221 207.5C217.3 208.7 213.7 210.1 210 211.5C206.7 215.9 203.3 220.5 200 225C212 219 226 217.5 253 223Z"/>
+   <path id="eyebrow-right--pleased" d="M281 223L283 211.4C293 209.4 303 207.9 313 207.5C316.7 208.7 320.3 210.1 324 211.5C327.3 215.9 330.7 220.5 334 225C322 219 308 217.5 281 223Z"/>
+   <path id="eyelid-left--pleased" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 258.6 235.3 258.5 224.9 258.5C214.5 258.5 204 259 198 262Z"/>
+   <path id="eyelid-right--pleased" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 258.6 298.7 258.5 309.1 258.5C319.5 258.5 330 259 336 262Z"/>
+   <path id="lower-lid-left--pleased" d="M200 270C212 277 238 277 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--pleased" d="M334 270C322 277 296 277 285 270C294 292 324 292 334 270Z"/>
+   <path id="mouth--very-happy" d="M237 343C250 349.5 284 349.5 297 343C287 366 247 366 237 343Z"/>
+   <path id="teeth--very-happy" d="M244.5 346.5C256 350.8 278 350.8 289.5 346.5C281 356.5 253 356.5 244.5 346.5Z"/>
+   <path id="lower-lip--very-happy" d="M250 362.4C259 365.4 275 365.4 284 362.4C277 369 257 369 250 362.4Z"/>
+   <path id="mustache--very-happy" d="M267 331C260 320 246.9 319.1 234.5 322.6C229.6 323.8 224.6 324.9 219.7 326.1C211.8 328.5 202.6 322.5 198 309C197 322 208.3 332.4 220.9 334.4C233.7 335.7 246.5 336.7 259 337C261.7 337.7 264.3 338.3 267 339C269.7 338.3 272.3 337.7 275 337C287.5 336.7 300.3 335.7 313.1 334.4C325.7 332.4 337 322 336 309C331.4 322.5 322.2 328.5 314.3 326.1C309.4 324.9 304.4 323.8 299.5 322.6C287.1 319.1 274 320 267 331Z"/>
+   <path id="eyebrow-left--very-happy" d="M253 217L251 205.3C241 203 231 201.6 221 202.1C217.3 203.7 213.7 205.6 210 207.6C206.7 212.6 203.3 217.9 200 223C212 214.8 226 211.6 253 217Z"/>
+   <path id="eyebrow-right--very-happy" d="M281 217L283 205.3C293 203 303 201.6 313 202.1C316.7 203.7 320.3 205.6 324 207.6C327.3 212.6 330.7 217.9 334 223C322 214.8 308 211.6 281 217Z"/>
+   <path id="eyelid-left--very-happy" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 255 235.3 253.5 224.9 253.5C214.5 253.5 204 255.8 198 262Z"/>
+   <path id="eyelid-right--very-happy" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 255 298.7 253.5 309.1 253.5C319.5 253.5 330 255.8 336 262Z"/>
+   <path id="lower-lid-left--very-happy" d="M200 270C212 261 238 261 249 270C240 292 210 292 200 270Z"/>
+   <path id="lower-lid-right--very-happy" d="M334 270C322 261 296 261 285 270C294 292 324 292 334 270Z"/>
+   <path id="eyelid-left--closed" d="M198 263.5C205 249 213 244 226 244C238 245 246 251 251 263.5C245.5 276.8 235.3 280.5 224.9 280.5C214.5 281 204 276.6 198 263.5Z"/>
+   <path id="eyelid-right--closed" d="M336 263.5C329 249 321 244 308 244C296 245 288 251 283 263.5C288.5 276.8 298.7 280.5 309.1 280.5C319.5 281 330 276.6 336 263.5Z"/>
+  </g>
+ </defs>
+ <rect id="background" width="920" height="1840" fill="var(--bg)"/>
+ <g id="character" transform="translate(192 15)">
+  <g id="joint-pelvis" data-pivot-x="264" data-pivot-y="993" transform="rotate(0 264 993)">
+   <g id="coat-back">
+    <g id="coat-back-center"/>
+    <g id="joint-coat-tail-left" data-pivot-x="119" data-pivot-y="1036" transform="rotate(0 119 1036)">
+     <g id="coat-tail-left"/>
+    </g>
+    <g id="joint-coat-tail-right" data-pivot-x="420" data-pivot-y="1036" transform="rotate(0 420 1036)">
+     <g id="coat-tail-right"/>
+    </g>
+   </g>
+   <g id="joggers">
+    <g id="joint-left-hip" data-pivot-x="178" data-pivot-y="1017" transform="rotate(0 178 1017)">
+     <g id="joint-left-knee" data-pivot-x="177" data-pivot-y="1328" transform="rotate(0 177 1328)">
+      <g id="joint-left-ankle" data-pivot-x="171" data-pivot-y="1550" transform="rotate(0 171 1550)">
+       <g id="boot-left" data-pivot-x="171" data-pivot-y="1550">
+        <g clip-path="url(#cut-ankle-left)">
+         <use href="#art-leg-left"/>
+        </g>
+       </g>
+       <g id="joint-left-foot" data-pivot-x="172" data-pivot-y="1694" transform="rotate(0 172 1694)">
+        <g id="foot-left">
+         <path fill="var(--sandal-shadow)" d="M58 1740C70 1734 94 1733 113 1727L193 1708C205 1705 217 1700 225 1706C230 1710 228 1719 223 1723C216 1728 205 1729 194 1732L158 1741C140 1746 131 1755 111 1761C91 1767 66 1766 58 1760C54 1757 54 1746 58 1740Z"/>
+         <path fill="var(--sandal)" d="M57 1740C67 1734 93 1731 112 1724L190 1705C204 1701 217 1698 225 1703C230 1706 229 1713 224 1716C218 1721 205 1723 193 1726L157 1735C137 1740 130 1750 110 1755C90 1761 68 1760 59 1755C53 1752 53 1744 57 1740Z"/>
+         <g clip-path="url(#cut-foot-left)">
+          <use href="#art-leg-left"/>
+         </g>
+         <path fill="var(--sandal)" d="M97 1705Q102 1695 112 1695Q111 1712 114 1721C126 1700 145 1695 160 1698C172 1700 181 1707 188 1717L180 1721C171 1711 160 1706 149 1707C131 1709 121 1720 116 1731L111 1740L106 1739L108 1730Q101 1719 97 1705Z" id="laces-left"/>
+         <path fill="var(--sandal-shadow)" d="M116 1730C126 1715 135 1709 149 1707C160 1706 171 1711 180 1721L177 1722C166 1712 157 1710 149 1711C132 1713 123 1724 118 1732L113 1740L111 1740Z"/>
+        </g>
+       </g>
+      </g>
+      <g id="left-jogger-shin" data-pivot-x="177" data-pivot-y="1328">
+       <g clip-path="url(#cut-shin-left)">
+        <use href="#art-leg-left"/>
+       </g>
+       <path fill="var(--body-hair)" d="M188 1372Q187 1362 192 1358Q191 1365 192 1374ZM183 1400Q177 1392 181 1385Q181 1392 186 1399ZM199 1419Q198 1409 203 1402Q203 1411 202 1420ZM178 1431Q172 1422 176 1416Q176 1423 181 1430ZM191 1450Q189 1441 195 1434Q193 1444 194 1450ZM177 1471Q174 1461 180 1455Q179 1464 180 1471ZM178 1496Q177 1487 182 1483Q181 1490 181 1497Z"/>
+      </g>
+     </g>
+     <g id="left-jogger-thigh" data-pivot-x="178" data-pivot-y="1017">
+      <g clip-path="url(#cut-thigh-left)">
+       <use href="#art-leg-left"/>
+      </g>
+      <g clip-path="url(#cut-shorts-left)">
+       <use href="#art-shorts"/>
+      </g>
+     </g>
+    </g>
+    <g id="joint-right-hip" data-pivot-x="349" data-pivot-y="1017" transform="rotate(0 349 1017)">
+     <g id="joint-right-knee" data-pivot-x="352" data-pivot-y="1328" transform="rotate(0 352 1328)">
+      <g id="joint-right-ankle" data-pivot-x="365" data-pivot-y="1550" transform="rotate(0 365 1550)">
+       <g id="boot-right" data-pivot-x="365" data-pivot-y="1550">
+        <g clip-path="url(#cut-ankle-right)">
+         <use href="#art-leg-right"/>
+        </g>
+       </g>
+       <g id="joint-right-foot" data-pivot-x="364" data-pivot-y="1694" transform="rotate(0 364 1694)">
+        <g id="foot-right">
+         <path fill="var(--sandal-shadow)" d="M334 1717C335 1710 349 1707 362 1712L389 1729C415 1737 446 1740 460 1749C466 1754 465 1763 461 1768C451 1776 417 1778 397 1771C379 1766 375 1759 363 1750L342 1738C336 1734 332 1725 334 1717Z"/>
+         <path fill="var(--sandal)" d="M335 1712C341 1705 352 1705 364 1709L391 1724C418 1736 446 1735 460 1746C466 1750 466 1757 461 1761C451 1770 419 1771 400 1765C383 1759 376 1753 364 1743L342 1732C336 1728 332 1719 335 1712Z"/>
+         <g clip-path="url(#cut-foot-right)">
+          <use href="#art-leg-right"/>
+         </g>
+         <path fill="var(--sandal)" d="M348 1728C354 1712 367 1701 383 1704C396 1705 408 1714 414 1724C421 1715 431 1708 437 1707L443 1713C434 1719 422 1726 417 1734L415 1746L410 1747L409 1734C403 1722 393 1717 382 1715C371 1713 360 1721 356 1733Z" id="laces-right"/>
+         <path fill="var(--sandal-shadow)" d="M356 1733C360 1721 371 1713 382 1715C393 1717 403 1722 409 1734L410 1747L408 1746L406 1735C399 1724 390 1720 382 1718C372 1717 363 1724 358 1735Z"/>
+        </g>
+       </g>
+      </g>
+      <g id="right-jogger-shin" data-pivot-x="352" data-pivot-y="1328">
+       <g clip-path="url(#cut-shin-right)">
+        <use href="#art-leg-right"/>
+       </g>
+       <path fill="var(--body-hair)" d="M358 1365Q353 1356 358 1351Q358 1359 361 1365ZM371 1390Q369 1380 373 1374Q373 1383 374 1390ZM351 1409Q347 1400 351 1395Q351 1402 354 1408ZM378 1428Q376 1420 380 1413Q380 1422 381 1429ZM360 1442Q357 1432 362 1427Q361 1436 363 1442ZM372 1470Q368 1461 373 1455Q372 1465 375 1469ZM358 1490Q354 1483 357 1477Q357 1484 361 1489Z"/>
+      </g>
+     </g>
+     <g id="right-jogger-thigh" data-pivot-x="349" data-pivot-y="1017">
+      <g clip-path="url(#cut-thigh-right)">
+       <use href="#art-leg-right"/>
+      </g>
+      <g clip-path="url(#cut-shorts-right)">
+       <use href="#art-shorts"/>
+      </g>
+     </g>
+    </g>
+    <g id="jogger-pelvis">
+     <g clip-path="url(#cut-shorts-waist)">
+      <use href="#art-shorts"/>
+     </g>
+     <path fill="var(--shorts-shadow)" d="M123 932L128 932L119 944L112 961L106 963L112 948ZM409 932L414 932L424 949L429 964L422 961L416 945Z"/>
+    </g>
+    <g id="drawstring">
+     <path fill="var(--shorts-shadow)" d="M242 918L249 921L237 997L231 997ZM268 923L274 924L278 997L272 997Z"/>
+    </g>
+   </g>
+   <g id="joint-torso" data-pivot-x="266" data-pivot-y="914" transform="rotate(0 266 914)">
+    <g id="joint-collar" data-pivot-x="267" data-pivot-y="453" transform="rotate(0 267 453)">
+     <g id="collar"/>
+    </g>
+    <g id="joint-neck" data-pivot-x="265" data-pivot-y="473" transform="rotate(0 265 473)">
+     <g id="neck">
+      <path fill="var(--skin)" d="M215 342L266 378L322 340L309 381L316 419L324 454L311 485L265 583L247 565L207 471L212 437L218 403L225 376Z"/>
+      <path fill="var(--skin-hi)" d="M293 387L289 430L276 468L291 473L268 538L263 563L249 526L252 486L275 435Z"/>
+     </g>
+     <g id="joint-head" data-pivot-x="267" data-pivot-y="375" transform="rotate(0 267 375)">
+      <metadata id="face-rig-metadata">{"headPivot":[267,375],"expressions":["sad","unsure","neutral","pleased","very-happy"],"morphParts":["mouth","teeth","lower-lip","mustache","eyebrow-left","eyebrow-right","eyelid-left","eyelid-right","lower-lid-left","lower-lid-right"],"targetId":"{part}--{expression}","blink":["eyelid-left--closed","eyelid-right--closed"],"eyePupils":["pupil-left","pupil-right"],"eyeApertures":["eye-white-left","eye-white-right"],"turn":"slide #face-features within data-turn-max-x/y; slide #hair-front by about 0.6 of that"}</metadata>
+      <g id="head">
+       <g id="hair">
+        <g id="hair-back" data-pivot-x="267" data-pivot-y="190">
+         <path fill="var(--hair)" d="M199 339L169 345L180 326L154 327L136 317Q150 312 160 304Q123 299 104 272L125 271L133 259Q104 255 94 236L123 235Q102 220 103 197L84 171L103 178L121 174L102 155Q91 140 96 125L113 96Q109 118 121 135Q134 145 152 151L141 133L145 100Q157 108 166 129L173 132L156 89Q175 101 195 120Q167 81 170 57L187 30Q177 57 198 79Q197 52 222 37L218 60Q220 74 232 80L241 64L254 59L267 65L278 81Q279 62 266 51L237 40L263 34L289 47L302 29L320 20Q306 43 318 61L334 79Q343 93 338 106L357 94Q374 73 365 55L350 46L367 49L383 72Q384 91 371 120L390 109L400 91L403 116L394 136L415 141L422 151L401 153Q421 172 437 150L447 137Q451 170 421 195L441 182Q441 203 421 215Q429 225 423 237Q415 251 399 259Q410 257 421 252Q416 271 401 281L378 295L400 293Q386 306 364 311Q377 310 383 323L365 330L347 329L351 344L326 342L312 306L214 309Z"/>
+         <path fill="var(--hair-mid)" d="M178 80L196 91L219 99L238 123L254 166L231 147L214 125L195 112L184 99ZM300 53L314 72L323 97L318 118L303 138L283 154L294 129L300 104L294 79ZM112 167L137 174L155 166L176 154L195 154L214 166L229 183L204 172L182 176L154 187L133 183ZM419 169L406 186L380 198L359 194L331 190L352 177L374 179L397 180Z"/>
+        </g>
+       </g>
+       <g id="ears">
+        <path fill="var(--skin)" d="M199 269C188 259 175 259 171 272C167 288 177 310 190 315C198 318 205 309 207 299ZM335 269C346 259 359 259 363 272C367 288 357 310 344 315C336 318 329 309 327 299Z"/>
+       </g>
+       <g id="face">
+        <path fill="var(--skin)" d="M194 208L200 184L219 175L236 173L261 179L282 174L311 172L329 183L338 208L342 256L338 302L326 333L308 358L282 382L267 394L250 383L226 363L209 338L198 307L190 270Z"/>
+        <path fill="var(--skin-hi)" d="M214 187L235 175L261 179L282 174L311 172L329 183L337 211L334 251L336 283L325 313L310 331L309 352L279 379L265 380L242 358L227 331L214 294L207 259L209 224Z"/>
+       </g>
+       <g id="brain-slot" clip-path="url(#brain-window)" data-x="195" data-y="116" data-width="144" data-height="110"/>
+       <g id="face-features" data-turn-max-x="8" data-turn-max-y="5">
+        <g id="eye-sockets">
+         <path fill="var(--skin)" d="M196 256C203 244 236 242 252 257C254 273 243 288 224 290C207 290 198 277 196 256ZM338 256C331 244 298 242 282 257C280 273 291 288 310 290C327 290 336 277 338 256Z"/>
+        </g>
+        <g id="nose">
+         <path fill="var(--skin)" d="M259 268L268 258L265 289L259 307L269 315L284 313L277 322L261 324L248 316L249 307Z"/>
+        </g>
+        <g id="eye-whites" fill="var(--eye-white)">
+         <path id="eye-white-left" d="M198 257C210 249 238 249 250 258C249 272 239 282 225 283C212 283 202 274 198 257Z"/>
+         <path id="eye-white-right" d="M336 257C324 249 296 249 284 258C285 272 295 282 309 283C322 283 332 274 336 257Z"/>
+        </g>
+        <g id="pupils">
+         <g clip-path="url(#face-pupil-left-clip)">
+          <g id="pupil-left" data-pivot-x="225" data-pivot-y="266" data-sad-dx="-2.5" data-sad-dy="2.4" data-unsure-dx="7" data-unsure-dy="-0.5" data-pleased-dx="0" data-pleased-dy="-0.5" data-very-happy-dx="0" data-very-happy-dy="-1.2">
+           <ellipse cx="225" cy="266" rx="8.8" ry="10" fill="var(--pupil)"/>
+          </g>
+         </g>
+         <g clip-path="url(#face-pupil-right-clip)">
+          <g id="pupil-right" data-pivot-x="309" data-pivot-y="266" data-sad-dx="-2.5" data-sad-dy="2.4" data-unsure-dx="7" data-unsure-dy="-0.5" data-pleased-dx="0" data-pleased-dy="-0.5" data-very-happy-dx="0" data-very-happy-dy="-1.2">
+           <ellipse cx="309" cy="266" rx="8.8" ry="10" fill="var(--pupil)"/>
+          </g>
+         </g>
+        </g>
+        <g id="lower-lids" fill="var(--eye-white)" clip-path="url(#eye-clip)">
+         <path id="lower-lid-left" data-pivot-x="225" data-pivot-y="280" d="M200 270C212 286 238 286 249 270C240 292 210 292 200 270Z"/>
+         <path id="lower-lid-right" data-pivot-x="309" data-pivot-y="280" d="M334 270C322 286 296 286 285 270C294 292 324 292 334 270Z"/>
+        </g>
+        <g id="eyelids" fill="var(--skin)">
+         <path id="eyelid-left" data-pivot-x="225" data-pivot-y="256" d="M198 262C205 249 213 244 226 244C238 245 246 251 251 262C245.5 265 235.3 266.5 224.9 266.5C214.5 266.5 204 265 198 262Z"/>
+         <path id="eyelid-right" data-pivot-x="309" data-pivot-y="256" d="M336 262C329 249 321 244 308 244C296 245 288 251 283 262C288.5 265 298.7 266.5 309.1 266.5C319.5 266.5 330 265 336 262Z"/>
+        </g>
+        <path id="mouth" data-pivot-x="267" data-pivot-y="349" d="M251 348C259 346.6 275 346.6 283 348C277 351.8 257 351.8 251 348Z" fill="var(--mouth)"/>
+        <path id="teeth" data-pivot-x="267" data-pivot-y="349" d="M257 349.2C262 349.2 272 349.2 277 349.2C272 349.2 262 349.2 257 349.2Z" fill="var(--teeth)"/>
+        <path id="lower-lip" data-pivot-x="267" data-pivot-y="354" d="M257 350.6C262 350.6 272 350.6 277 350.6C272 350.6 262 350.6 257 350.6Z" fill="var(--lip)"/>
+        <path id="mustache" data-pivot-x="267" data-pivot-y="336" d="M267 332C260 321 248 323 237 330C232.7 332.7 228.3 335.3 224 338C217 343 209 340 205 331C204 341 214 348 225 346C236.3 343.3 247.7 340.7 259 338C261.7 338.7 264.3 339.3 267 340C269.7 339.3 272.3 338.7 275 338C286.3 340.7 297.7 343.3 309 346C320 348 330 341 329 331C325 340 317 343 310 338C305.7 335.3 301.3 332.7 297 330C286 323 274 321 267 332Z" fill="var(--hair)"/>
+        <g id="goatee" data-pivot-x="267" data-pivot-y="359">
+         <path fill="var(--hair)" d="M261 359L273 359L274 368L270 373C275 377 282 379 288 385C291 396 278 409 267 420C259 409 247 402 245 389C245 380 254 379 261 373L259 365Z"/>
+        </g>
+        <g id="eyebrows" fill="var(--hair)">
+         <path id="eyebrow-left" data-pivot-x="227" data-pivot-y="229" d="M253 232L251 221C241 221.7 231 222.3 221 223C217.3 224.3 213.7 225.7 210 227C206.7 231.3 203.3 235.7 200 240C212 234.6 226 232.6 253 232Z"/>
+         <path id="eyebrow-right" data-pivot-x="307" data-pivot-y="229" d="M281 232L283 221C293 221.7 303 222.3 313 223C316.7 224.3 320.3 225.7 324 227C327.3 231.3 330.7 235.7 334 240C322 234.6 308 232.6 281 232Z"/>
+        </g>
+        <g id="glasses" data-pivot-x="267" data-pivot-y="276.5" fill="none" stroke="var(--wire)" stroke-width="2.2">
+         <path id="frame-arm-left" d="M193.4 271.5L177 274.5"/>
+         <path id="frame-arm-right" d="M340.6 271.5L357 274.5"/>
+         <circle id="frame-left" cx="223.5" cy="276.5" r="30.3" fill="var(--lens)" fill-opacity="0.22"/>
+         <circle id="frame-right" cx="310.5" cy="276.5" r="30.3" fill="var(--lens)" fill-opacity="0.22"/>
+         <path id="frame-bridge" d="M253.6 273.5C258 265.5 276 265.5 280.4 273.5"/>
+         <g id="glasses-glint" data-pivot-x="267" data-pivot-y="276.5" clip-path="url(#lens-clip)" fill="var(--glint)" fill-opacity="0.34" stroke="none">
+          <path id="glint-left" d="M197 273.5L220 247.5L226 250L201 278.5ZM204 283.5L230 253.5L232 255L206.5 285.5Z"/>
+          <path id="glint-right" d="M284 273.5L307 247.5L313 250L288 278.5ZM291 283.5L317 253.5L319 255L293.5 285.5Z"/>
+         </g>
+        </g>
+       </g>
+       <g id="hair-front" data-pivot-x="267" data-pivot-y="150">
+        <path fill="var(--hair)" d="M191 175L204 164L208 184L196 207ZM343 175L330 164L326 184L338 207Z" id="hair-sides"/>
+        <path fill="var(--hair)" d="M191 175C212 151 236 149 264 167C281 153 312 151 333 173L338 203C329 195 329 184 317 178C304 172 284 174 270 180C263 182 256 179 249 178C233 173 218 171 208 184C203 191 202 201 196 207Z" id="hairline"/>
+        <path fill="var(--hair)" d="M254 166L264 167L278 160L282 174L270 180L256 179Z" id="hair-tuft"/>
+       </g>
+      </g>
+     </g>
+    </g>
+    <g id="chest" data-pivot-x="266" data-pivot-y="900">
+     <g id="t-shirt"/>
+     <g id="coat-front">
+      <g id="coat-front-panels">
+       <g id="coat-panels">
+        <g clip-path="url(#cut-shirt-body)">
+         <use href="#art-shirt"/>
+        </g>
+       </g>
+       <g id="joint-left-lapel" data-pivot-x="188" data-pivot-y="459" transform="rotate(0 188 459)">
+        <g id="left-lapel"/>
+       </g>
+       <g id="joint-right-lapel" data-pivot-x="348" data-pivot-y="459" transform="rotate(0 348 459)">
+        <g id="right-lapel"/>
+       </g>
+      </g>
+     </g>
+    </g>
+    <g id="shoulder-left" data-pivot-x="205" data-pivot-y="470">
+     <g id="joint-left-shoulder" data-pivot-x="129" data-pivot-y="509" transform="rotate(0 129 509)">
+      <g id="left-sleeve-upper" data-pivot-x="129" data-pivot-y="509">
+       <g transform="translate(129 509) rotate(-83.18) scale(1.13 1) translate(-143 -510)">
+        <g clip-path="url(#cut-sleeve-left)">
+         <path fill="var(--skin)" d="M47 476L9 478L-31 483L-58 486Q-68 488 -76 495Q-83 505 -79 519Q-76 530 -63 533L-36 534L6 538L42 544L51 529L53 499Z"/>
+         <path fill="var(--skin-hi)" d="M49 479L13 482L-26 487L-54 489L-66 494L-70 503L-48 500L-17 500L14 505L45 507Z"/>
+         <path fill="var(--shirt)" d="M155 448L119 450L68 453L24 456Q18 479 20 506L20 540Q21 556 29 565L64 568L108 566L149 566L155 537L160 490Z"/>
+         <g clip-path="url(#sleeve-left-clip)">
+          <use href="#frond" transform="translate(119 487) rotate(54) scale(0.65)"/>
+          <use href="#frond" transform="translate(92 546) rotate(134) scale(0.68)"/>
+          <use href="#hibiscus" transform="translate(64 510) rotate(-21) scale(0.68)"/>
+         </g>
+         <path fill="var(--shirt-shadow)" d="M24 456L35 455L34 487L36 528L43 551L75 558L114 558L150 550L149 566L108 566L64 568L29 565Q21 556 20 540L20 506Q18 479 24 456Z"/>
+        </g>
+       </g>
+      </g>
+      <g id="joint-left-elbow" data-pivot-x="101" data-pivot-y="743" transform="rotate(0 101 743)">
+       <g id="left-sleeve-forearm" data-pivot-x="101" data-pivot-y="743">
+        <g transform="translate(101 743) rotate(-92.33) scale(0.84 1) translate(66 -510)">
+         <path fill="var(--skin)" d="M-58 490Q-68 484 -83 486L-111 484Q-130 483 -153 490L-215 495L-274 497L-274 523L-219 524L-155 531Q-126 540 -106 537L-83 535Q-69 536 -59 530Q-50 522 -51 507Q-51 497 -58 490Z"/>
+         <path fill="var(--skin-hi)" d="M-60 490Q-71 486 -84 489L-109 488L-149 495L-214 501L-274 502L-274 510L-213 508L-156 505L-112 503L-82 503L-62 508Z"/>
+        </g>
+       </g>
+       <g id="left-sleeve-tip"/>
+       <g id="joint-left-wrist" data-pivot-x="108" data-pivot-y="915" transform="rotate(0 108 915)">
+        <g id="pocket-hand-left" data-shape="pocket">
+         <path fill="var(--skin)" d="M94 922C103 922 109 917 115 915C123 913 128 915 131 919L138 921L140 926L137 931L129 932L122 926L115 931L123 938L121 945L113 947L111 954L105 956L99 948Z"/>
+         <path fill="var(--skin-hi)" d="M99 926C109 926 115 919 124 919L135 922L137 926L134 929L127 928L122 924L115 931L120 937L117 944L111 945L109 951L104 950Z"/>
+         <path fill="var(--body-hair)" d="M107 932Q107 926 111 923L109 932ZM110 938Q110 932 114 930L112 938Z" id="hand-hair-left"/>
+        </g>
+        <g id="hand-left" display="none" data-joint="joint-left-wrist" data-shape="open" transform="translate(108 915) rotate(87.7) scale(1.42 -1.3)">
+         <g id="joint-left-thumb" data-pivot-x="21" data-pivot-y="-12" transform="rotate(0 21 -12)">
+          <g id="thumb-left">
+           <path fill="var(--skin)" d="M12 -11Q17 -20 24 -25L34 -35Q38 -38 41 -35Q44 -32 41 -28L36 -19Q29 -11 25 -7Z"/>
+           <path fill="var(--skin-hi)" d="M24 -24L34 -34Q37 -36 39 -34L34 -26L27 -19Z"/>
+          </g>
+         </g>
+         <g id="joint-left-index" data-pivot-x="44" data-pivot-y="-10" transform="rotate(0 44 -10)">
+          <g id="index-left">
+           <path fill="var(--skin)" d="M40 -13L55 -17L71 -22Q76 -24 79 -20Q82 -16 77 -13L59 -6L44 -3Z"/>
+           <path fill="var(--skin-hi)" d="M56 -15L72 -21Q76 -22 78 -19L63 -13L52 -11Z"/>
+          </g>
+         </g>
+         <g id="joint-left-middle" data-pivot-x="47" data-pivot-y="-2" transform="rotate(0 47 -2)">
+          <g id="middle-left">
+           <path fill="var(--skin)" d="M45 -5L65 -9L81 -11Q86 -12 88 -8Q90 -4 84 -2L65 2L45 5Z"/>
+           <path fill="var(--skin-hi)" d="M61 -6L81 -10Q85 -11 87 -8L73 -5L61 -3Z"/>
+          </g>
+         </g>
+         <g id="joint-left-ring" data-pivot-x="47" data-pivot-y="7" transform="rotate(0 47 7)">
+          <g id="ring-left">
+           <path fill="var(--skin)" d="M44 4L64 2L78 1Q83 1 85 5Q86 9 81 11L64 13L44 14Z"/>
+           <path fill="var(--skin-hi)" d="M61 5L78 3Q82 2 83 5L69 7L61 8Z"/>
+          </g>
+         </g>
+         <g id="joint-left-little" data-pivot-x="42" data-pivot-y="15" transform="rotate(0 42 15)">
+          <g id="little-left">
+           <path fill="var(--skin)" d="M39 13L56 14L69 16Q74 17 73 21Q72 25 67 24L53 22L39 20Z"/>
+           <path fill="var(--skin-hi)" d="M53 16L68 17Q71 18 71 20L60 19Z"/>
+          </g>
+         </g>
+         <g id="palm-left">
+          <path fill="var(--skin)" d="M-10 -9L3 -9L18 -15L31 -16L43 -13Q49 -11 51 -5L53 6Q53 13 45 17L34 21L21 19L8 13L3 9L-10 9Z"/>
+          <path fill="var(--skin-hi)" d="M-8 -5.3L3 -5.3L8 -7L21 -12L33 -12L42 -8L44 1L40 12L33 16L22 14L13 10L6 6L-8 0Z"/>
+          <path fill="var(--skin)" d="M22 -11L28 -10L37 -3L40 6L36 8L31 1L24 -4L18 -6Z"/>
+         </g>
+        </g>
+        <g id="hand-left-curl" display="none" data-joint="joint-left-wrist" data-shape="curl" transform="translate(108 915) rotate(87.7) scale(1.42 -1.3)">
+         <path fill="var(--skin)" d="M-10 -9L4 -10L19 -17L35 -18L49 -13L56 -3L55 9L47 17L33 20L18 16L4 10L-10 9Z"/>
+         <path fill="var(--skin-hi)" d="M6 -6L20 -13L34 -14L45 -9L49 -1L38 -4L24 -3L10 0Z"/>
+         <path fill="var(--skin-shadow)" d="M44 -11L56 -3L55 9L47 17L41 16L48 8L49 0L41 -8Z"/>
+         <path fill="var(--skin-shadow)" d="M33 20L47 17L43 11L31 13Z"/>
+         <path fill="var(--skin)" d="M15 -15L27 -26Q32 -29 37 -26L43 -20Q46 -14 40 -10L30 -7L22 -8Z"/>
+         <path fill="var(--skin-hi)" d="M27 -24Q32 -27 36 -24L39 -20L31 -16Z"/>
+        </g>
+       </g>
+       <g id="cuff-left"/>
+      </g>
+     </g>
+    </g>
+    <g id="shoulder-right" data-pivot-x="335" data-pivot-y="470">
+     <g id="joint-right-shoulder" data-pivot-x="410" data-pivot-y="509" transform="rotate(0 410 509)">
+      <g id="right-sleeve-upper" data-pivot-x="410" data-pivot-y="509">
+       <g transform="translate(410 509) rotate(80.7) scale(1.12 1) translate(-391 -510)">
+        <g clip-path="url(#cut-sleeve-right)">
+         <path fill="var(--skin)" d="M487 476L525 478L565 483L592 486Q602 488 610 495Q617 505 613 519Q610 530 597 533L570 534L528 538L492 544L483 529L481 499Z"/>
+         <path fill="var(--skin-hi)" d="M485 479L521 482L560 487L588 489L600 494L604 503L582 500L551 500L520 505L489 507Z"/>
+         <path fill="var(--shirt)" d="M379 448L415 450L466 453L510 456Q516 479 514 506L514 540Q513 556 505 565L470 568L426 566L385 566L379 537L374 490Z"/>
+         <g clip-path="url(#sleeve-right-clip)">
+          <use href="#frond" transform="translate(441 491) rotate(-68) scale(0.66)"/>
+          <use href="#frond" transform="translate(454 553) rotate(207) scale(0.68)"/>
+          <use href="#hibiscus" transform="translate(479 513) rotate(18) scale(0.67)"/>
+         </g>
+         <path fill="var(--shirt-shadow)" d="M510 456L499 455L500 487L498 528L491 551L459 558L420 558L384 550L385 566L426 566L470 568L505 565Q513 556 514 540L514 506Q516 479 510 456Z"/>
+        </g>
+       </g>
+      </g>
+      <g id="joint-right-elbow" data-pivot-x="448" data-pivot-y="741" transform="rotate(0 448 741)">
+       <g id="right-sleeve-forearm" data-pivot-x="448" data-pivot-y="741">
+        <g transform="translate(448 741) rotate(97.53) scale(0.86 1) translate(-600 -510)">
+         <path fill="var(--skin)" d="M592 490Q602 484 617 486L645 484Q664 483 687 490L749 495L808 497L808 523L753 524L689 531Q660 540 640 537L617 535Q603 536 593 530Q584 522 585 507Q585 497 592 490Z"/>
+         <path fill="var(--skin-hi)" d="M594 490Q605 486 618 489L643 488L683 495L748 501L808 502L808 510L747 508L690 505L646 503L616 503L596 508Z"/>
+        </g>
+       </g>
+       <g id="right-sleeve-tip"/>
+       <g id="joint-right-wrist" data-pivot-x="425" data-pivot-y="915" transform="rotate(0 425 915)">
+        <g id="pocket-hand-right" data-shape="pocket">
+         <path fill="var(--skin)" d="M441 918C432 916 426 914 419 915C411 916 407 920 401 921L395 926L398 932L405 932L412 926L419 930L411 936L412 944L419 947L420 953L426 958L434 948Z"/>
+         <path fill="var(--skin-hi)" d="M435 925C428 923 421 918 413 920L401 924L399 927L403 929L410 927L413 923L421 929L416 936L418 944L424 947L424 953L429 951Z"/>
+         <path fill="var(--body-hair)" d="M426 932L423 923Q427 926 428 932ZM425 938L422 930Q426 933 427 938Z" id="hand-hair-right"/>
+        </g>
+        <g id="hand-right" display="none" data-joint="joint-right-wrist" data-shape="open" transform="translate(425 915) rotate(97.5) scale(1.42 1.3)">
+         <g id="joint-right-thumb" data-pivot-x="21" data-pivot-y="-12" transform="rotate(0 21 -12)">
+          <g id="thumb-right">
+           <path fill="var(--skin)" d="M12 -11Q17 -20 24 -25L34 -35Q38 -38 41 -35Q44 -32 41 -28L36 -19Q29 -11 25 -7Z"/>
+           <path fill="var(--skin-hi)" d="M24 -24L34 -34Q37 -36 39 -34L34 -26L27 -19Z"/>
+          </g>
+         </g>
+         <g id="joint-right-index" data-pivot-x="44" data-pivot-y="-10" transform="rotate(0 44 -10)">
+          <g id="index-right">
+           <path fill="var(--skin)" d="M40 -13L55 -17L71 -22Q76 -24 79 -20Q82 -16 77 -13L59 -6L44 -3Z"/>
+           <path fill="var(--skin-hi)" d="M56 -15L72 -21Q76 -22 78 -19L63 -13L52 -11Z"/>
+          </g>
+         </g>
+         <g id="joint-right-middle" data-pivot-x="47" data-pivot-y="-2" transform="rotate(0 47 -2)">
+          <g id="middle-right">
+           <path fill="var(--skin)" d="M45 -5L65 -9L81 -11Q86 -12 88 -8Q90 -4 84 -2L65 2L45 5Z"/>
+           <path fill="var(--skin-hi)" d="M61 -6L81 -10Q85 -11 87 -8L73 -5L61 -3Z"/>
+          </g>
+         </g>
+         <g id="joint-right-ring" data-pivot-x="47" data-pivot-y="7" transform="rotate(0 47 7)">
+          <g id="ring-right">
+           <path fill="var(--skin)" d="M44 4L64 2L78 1Q83 1 85 5Q86 9 81 11L64 13L44 14Z"/>
+           <path fill="var(--skin-hi)" d="M61 5L78 3Q82 2 83 5L69 7L61 8Z"/>
+          </g>
+         </g>
+         <g id="joint-right-little" data-pivot-x="42" data-pivot-y="15" transform="rotate(0 42 15)">
+          <g id="little-right">
+           <path fill="var(--skin)" d="M39 13L56 14L69 16Q74 17 73 21Q72 25 67 24L53 22L39 20Z"/>
+           <path fill="var(--skin-hi)" d="M53 16L68 17Q71 18 71 20L60 19Z"/>
+          </g>
+         </g>
+         <g id="palm-right">
+          <path fill="var(--skin)" d="M-10 -9L3 -9L18 -15L31 -16L43 -13Q49 -11 51 -5L53 6Q53 13 45 17L34 21L21 19L8 13L3 9L-10 9Z"/>
+          <path fill="var(--skin-hi)" d="M-8 -5.3L3 -5.3L8 -7L21 -12L33 -12L42 -8L44 1L40 12L33 16L22 14L13 10L6 6L-8 0Z"/>
+          <path fill="var(--skin)" d="M22 -11L28 -10L37 -3L40 6L36 8L31 1L24 -4L18 -6Z"/>
+         </g>
+        </g>
+        <g id="hand-right-curl" display="none" data-joint="joint-right-wrist" data-shape="curl" transform="translate(425 915) rotate(97.5) scale(1.42 1.3)">
+         <path fill="var(--skin)" d="M-10 -9L4 -10L19 -17L35 -18L49 -13L56 -3L55 9L47 17L33 20L18 16L4 10L-10 9Z"/>
+         <path fill="var(--skin-hi)" d="M6 -6L20 -13L34 -14L45 -9L49 -1L38 -4L24 -3L10 0Z"/>
+         <path fill="var(--skin-shadow)" d="M44 -11L56 -3L55 9L47 17L41 16L48 8L49 0L41 -8Z"/>
+         <path fill="var(--skin-shadow)" d="M33 20L47 17L43 11L31 13Z"/>
+         <path fill="var(--skin)" d="M15 -15L27 -26Q32 -29 37 -26L43 -20Q46 -14 40 -10L30 -7L22 -8Z"/>
+         <path fill="var(--skin-hi)" d="M27 -24Q32 -27 36 -24L39 -20L31 -16Z"/>
+        </g>
+       </g>
+       <g id="cuff-right"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="pocket-openings">
+    <g id="joint-left-pocket" data-pivot-x="139" data-pivot-y="902" transform="rotate(0 139 902)">
+     <g id="left-pocket"/>
+    </g>
+    <g id="joint-right-pocket" data-pivot-x="396" data-pivot-y="905" transform="rotate(0 396 905)">
+     <g id="right-pocket"/>
+    </g>
+   </g>
+  </g>
+ </g>
+</svg>

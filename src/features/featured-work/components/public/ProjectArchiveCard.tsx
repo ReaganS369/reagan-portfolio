@@ -61,6 +61,13 @@ export function ProjectArchiveCard({
         )}
       </div>
 
+      {/* Touch / mobile shortcut: 1-tap open directly from card */}
+      <Link
+        href={`/builds/${project.slug}`}
+        className="builds-archive-card__mobile-link"
+        aria-label={`Open ${project.title}`}
+      />
+
       {/* Base Teaser Info (Identical layout on all cards at rest) */}
       <div className="builds-archive-card__teaser">
         <div className="builds-archive-card__title-row">
@@ -77,39 +84,42 @@ export function ProjectArchiveCard({
               {tag}
             </span>
           ))}
+          <span className="builds-archive-card__mobile-open" aria-hidden="true">
+            Open <ArrowRight size={11} />
+          </span>
         </div>
       </div>
 
       {/* Expanded Details Overlay (Slides up ON HOVER) */}
       <div className="builds-archive-card__body">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between gap-2">
+        <div className="builds-archive-card__body-inner">
+          <div className="builds-archive-card__body-meta">
             <div className={`builds-badge builds-badge--${project.statusType || 'dev'}`}>
               <span className="builds-badge-dot" />
               <span>{project.statusBadge}</span>
             </div>
-            <span className="font-mono text-xs text-[#f58a1f]">{project.id}</span>
+            <span className="builds-archive-card__body-id">{project.id}</span>
           </div>
 
-          <div className="builds-archive-card__title-row mt-1">
+          <div className="builds-archive-card__title-row">
             {project.logo && (
               <div className="builds-archive-card__icon-box">
                 <img src={project.logo} alt="" className="builds-archive-card__icon-img" />
               </div>
             )}
-            <h4 className="builds-archive-card__title text-white">{project.title}</h4>
+            <h4 className="builds-archive-card__title">{project.title}</h4>
           </div>
 
-          <p className="builds-archive-card__desc line-clamp-2 text-[12px] text-white/70 leading-relaxed mt-0.5">
+          <p className="builds-archive-card__desc">
             {project.description}
           </p>
         </div>
 
         {/* Actions */}
-        <div className="builds-archive-card__actions mt-auto">
+        <div className="builds-archive-card__actions">
           <Link
             href={`/builds/${project.slug}`}
-            className="builds-btn builds-btn--primary flex-1 justify-center"
+            className="builds-btn builds-btn--primary builds-archive-card__open-btn"
           >
             <span>Open Project</span>
             <ArrowRight size={14} />

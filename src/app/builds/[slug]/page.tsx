@@ -54,13 +54,15 @@ export default async function ProjectPage({ params }: PageProps) {
   const { next, prev } = getNextPrevProjects(slug);
 
   return (
-    <main className="min-h-screen bg-[#0d0707] text-white">
-      <ProjectDetailPage
-        project={project}
-        nextProject={next}
-        prevProject={prev}
-      />
+    <div className="project-detail-shell">
+      <main>
+        <ProjectDetailPage
+          project={project}
+          nextProject={next}
+          prevProject={prev}
+        />
+      </main>
       <HomeFooter />
-    </main>
+    </div>
   );
 }

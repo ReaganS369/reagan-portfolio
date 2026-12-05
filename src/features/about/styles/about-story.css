@@ -1,49 +1,47 @@
 /** @format */
 
 /* =========================================================
-   About — My Story
+   Origin — 01 My Story
+   Header on the left, editorial copy on the right.
 ========================================================= */
 
-.about-story {
-  position: relative;
-  padding: 60px 0;
-}
-
-.about-story__container {
-  width: min(1200px, 92%);
-  margin: 0 auto;
-}
-
-.about-story__heading {
-  margin-top: 18px;
-  color: var(--text);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: clamp(2.2rem, 4vw, 3.4rem);
-  line-height: 1.05;
-}
-
 .about-story__body {
-  margin-top: 34px;
-  width: clamp(320px, 62vw, 860px);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: clamp(28px, 3.2vw, 40px);
+  min-width: 0;
+}
+
+/* Opening paragraph carries the section: larger, full-strength ink */
+.about-story__lead {
+  color: var(--op-ink);
+  font-family: var(--font-description);
+  font-size: clamp(1.2rem, 1.75vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
+.about-story__columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(24px, 3.4vw, 48px);
+  padding-top: clamp(24px, 3vw, 36px);
+  border-top: 1px solid var(--op-line);
 }
 
 .about-story__paragraph {
-  color: var(--text-muted);
+  color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: clamp(1rem, 1vw + 0.55rem, 1.15rem);
+  font-size: 1.02rem;
   line-height: 1.75;
+  text-wrap: pretty;
 }
 
-@media (max-width: 860px) {
-  .about-story {
-    padding: 44px 0;
-  }
-
-  .about-story__body {
-    width: 100%;
+@media (max-width: 619px) {
+  .about-story__columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
   }
 }

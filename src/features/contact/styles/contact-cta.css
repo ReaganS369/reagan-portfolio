@@ -28,6 +28,7 @@
 =================================================== */
 
 .contact-cta-type {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -43,13 +44,36 @@
   letter-spacing: -4px;
 }
 
-.contact-cta-line:first-child {
+/* The line drifts sideways with the scroll; its text does the one-off reveal. */
+.contact-cta-line__text {
+  display: inline-block;
+}
+
+.contact-cta-line:first-of-type {
   color: transparent;
   -webkit-text-stroke: 1px rgba(242, 239, 231, 0.5);
 }
 
-.contact-cta-line:last-child {
+.contact-cta-line:last-of-type {
   color: var(--primary);
+}
+
+/* A small still figure beside the heading, on phones and upright tablets only:
+   the fixed character that leans on the heading is hidden there. It takes its
+   size from the heading block, so it grows and shrinks with the type. */
+.contact-cta-figure {
+  display: none;
+}
+
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .contact-cta-figure {
+    display: block;
+    position: absolute;
+    right: 0;
+    bottom: -3%;
+    height: 124%;
+    pointer-events: none;
+  }
 }
 
 /* ===================================================

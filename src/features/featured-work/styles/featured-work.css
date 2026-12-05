@@ -90,7 +90,7 @@
 }
 
 /* ===================================================
-   Bento Grid Layout
+   Bento Grid Layout (Desktop: 3 cols; Tablet/Mobile: 2 cols)
    3 cols: [28fr] [28fr] [44fr]
    Row 1: game spans col 1-2, 3d spans col 3
    Row 2: ui col 1, design col 2, 3d continues col 3
@@ -224,9 +224,14 @@
   );
 }
 
-/* Transparent — the glow lives in .featured-hole-glow BEHIND the character */
+/* Transparent — the glow lives in .featured-hole-glow BEHIND the character on desktop.
+   On compact viewports, .bento-3d-avatar renders the character directly inside. */
 .bento-visual--3d {
   background: none;
+}
+
+.bento-3d-avatar {
+  display: none;
 }
 
 .bento-visual--ui {
@@ -330,6 +335,37 @@
 }
 
 /* ===================================================
+   Always-Visible Main Software (3D Card)
+   =================================================== */
+
+.bento-software {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.bento-software-heading {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.bento-chip--software {
+  background: rgba(245, 138, 31, 0.08);
+  border-color: rgba(245, 138, 31, 0.24);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.bento-chip-break {
+  flex-basis: 100%;
+  height: 0;
+}
+
+/* ===================================================
    Hover Content (Chips)
 =================================================== */
 
@@ -346,7 +382,8 @@
   transition-delay: 0s;
 }
 
-.bento-card:hover .bento-hover-content {
+.bento-card:hover .bento-hover-content,
+.bento-card:focus-within .bento-hover-content {
   max-height: 250px;
   opacity: 1;
   margin-top: 16px;
@@ -411,36 +448,29 @@
 
 @media (max-width: 1024px) {
   .bento-grid {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto;
-    gap: 14px;
+    grid-template-columns: 66fr 34fr;
+    grid-template-rows: 230px minmax(270px, 3fr) minmax(180px, 2fr);
+    gap: 12px;
   }
 
-  .bento-card {
-    min-height: 220px;
+  .bento-card--game {
+    grid-column: 1 / 3;
+    grid-row: 1 / 2;
   }
 
-  .bento-card--game   { grid-column: 1 / 3; grid-row: 1 / 2; }
-  .bento-card--3d     { grid-column: 1 / 3; grid-row: 3 / 4; }
-  .bento-card--ui     { grid-column: 1 / 2; grid-row: 2 / 3; }
-  .bento-card--design { grid-column: 2 / 3; grid-row: 2 / 3; }
+  .bento-card--ui {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+  }
 
-  /* Mobile/Tablet fallback for 3D card when fixed ScrollAvatar is hidden */
+  .bento-card--design {
+    grid-column: 1 / 2;
+    grid-row: 3 / 4;
+  }
+
   .bento-card--3d {
-    background: #231818;
-  }
-
-  .bento-visual--3d {
-    background: radial-gradient(
-      ellipse at 50% 50%,
-      rgba(223, 19, 138, 0.2) 0%,
-      transparent 70%
-    );
-  }
-
-  .featured-cover,
-  .featured-hole-bg {
-    display: none;
+    grid-column: 2 / 3;
+    grid-row: 2 / 4;
   }
 }
 
@@ -450,42 +480,96 @@
   }
 
   .bento-grid {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto;
-    gap: 12px;
+    grid-template-columns: 65fr 35fr;
+    grid-template-rows: minmax(180px, auto) minmax(225px, 3fr) minmax(150px, 2fr);
+    gap: 10px;
   }
 
-  .bento-card--game,
-  .bento-card--3d,
-  .bento-card--ui,
+  .bento-card--game {
+    grid-column: 1 / 3;
+    grid-row: 1 / 2;
+  }
+
+  .bento-card--ui {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+  }
+
   .bento-card--design {
     grid-column: 1 / 2;
-    min-height: 200px;
+    grid-row: 3 / 4;
   }
 
-  .bento-card--game   { grid-row: 1 / 2; }
-  .bento-card--ui     { grid-row: 2 / 3; }
-  .bento-card--design { grid-row: 3 / 4; }
-  .bento-card--3d     { grid-row: 4 / 5; }
+  .bento-card--3d {
+    grid-column: 2 / 3;
+    grid-row: 2 / 4;
+  }
 
   .bento-body {
-    padding: 24px 22px 20px;
+    padding: 18px 16px 16px;
+  }
+
+  .bento-card--3d .bento-body {
+    padding: 16px 12px 14px;
   }
 
   .bento-category {
-    font-size: clamp(1.2rem, 4vw, 1.5rem);
+    font-size: clamp(1rem, 3.6vw, 1.35rem);
+    margin-bottom: 5px;
+  }
+
+  .bento-card--3d .bento-category {
+    font-size: clamp(0.9rem, 3.2vw, 1.15rem);
+    letter-spacing: 0.6px;
   }
 
   .bento-title {
-    font-size: 0.72rem;
-    letter-spacing: 2px;
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
   }
 
-  /* On mobile touch devices, reveal core skill chips cleanly */
+  .bento-card--3d .bento-title {
+    font-size: 0.56rem;
+    letter-spacing: 1.1px;
+  }
+
+  /* On mobile touch devices, reveal core skill chips cleanly on the left/top cards */
   .bento-hover-content {
     max-height: 200px;
     opacity: 1;
-    margin-top: 14px;
+    margin-top: 10px;
+    gap: 6px;
+  }
+
+  /* Keep the narrow 35% right character card unobstructed */
+  .bento-card--3d .bento-hover-content {
+    display: none;
+  }
+
+  .bento-hover-heading,
+  .bento-software-heading {
+    font-size: 8.5px;
+    letter-spacing: 1.5px;
+  }
+
+  .bento-software {
+    margin-top: 8px;
+    gap: 5px;
+  }
+
+  .bento-chip-list {
+    gap: 5px;
+  }
+
+  .bento-chip {
+    padding: 3px 8px;
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .bento-chip-icon {
+    width: 11px;
+    height: 11px;
   }
 
   .bento-chip-list .bento-chip {
@@ -500,42 +584,128 @@
     padding: 60px 0 48px;
   }
 
+  .featured-container {
+    width: 94%;
+  }
+
   .bento-grid {
-    gap: 10px;
+    grid-template-columns: 65fr 35fr;
+    grid-template-rows: minmax(165px, auto) minmax(216px, 3fr) minmax(144px, 2fr);
+    gap: 8px;
   }
 
   .bento-card {
-    min-height: 190px;
     border-radius: 14px;
   }
 
   .bento-body {
-    padding: 18px 16px 16px;
+    padding: 14px 12px 12px;
+  }
+
+  .bento-card--3d .bento-body {
+    padding: 12px 10px 12px;
   }
 
   .bento-category {
-    font-size: 1.15rem;
-    margin-bottom: 6px;
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+
+  .bento-card--3d .bento-category {
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  .bento-title {
+    font-size: 0.56rem;
+    letter-spacing: 1.3px;
+  }
+
+  .bento-card--3d .bento-title {
+    font-size: 0.5rem;
+    letter-spacing: 1px;
+  }
+
+  .bento-hover-content {
+    margin-top: 8px;
+    gap: 5px;
+  }
+
+  .bento-chip-list {
+    gap: 4px;
   }
 
   .bento-chip {
-    padding: 4px 10px;
-    font-size: 11px;
+    padding: 3px 7px;
+    font-size: 9.5px;
   }
 }
 
-
-/* Portrait tablets up to 1199px also drop the fixed ScrollAvatar (see
-   src/lib/breakpoints), so the 3D card needs the same no-avatar fallback the
-   ≤1024 layout uses — otherwise its window shows an empty black hole. */
-@media (max-width: 1199px) and (orientation: portrait) {
+/* Compact layout fallback (≤900px, or portrait tablets up to 1199px) where the
+   fixed ScrollAvatar is hidden (see src/lib/breakpoints): hide the cutout cover
+   and render our character directly inside the 3D card with its pink glow. */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .featured-cover,
   .featured-hole-bg {
     display: none;
   }
 
   .bento-card--3d {
-    background: #231818;
+    background: #0c0509;
+  }
+
+  .bento-visual--3d {
+    background: radial-gradient(
+      ellipse at 50% 30%,
+      rgba(223, 19, 138, 0.28) 0%,
+      transparent 65%
+    );
+  }
+
+  .bento-3d-avatar {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .bento-3d-avatar__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 8%;
+    opacity: 1;
+    user-select: none;
+    pointer-events: none;
+    transform-origin: 50% 35%;
+    transform: perspective(950px)
+      translate3d(calc(var(--spot-px, 0px) * 0.5), calc(var(--spot-py, 0px) * 0.1), 0)
+      scale(1.02);
+    transition: transform 180ms ease-out;
+    will-change: transform;
+  }
+
+  .bento-3d-avatar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(12, 5, 9, 0.96) 0%,
+      rgba(12, 5, 9, 0.72) 28%,
+      rgba(12, 5, 9, 0.12) 55%,
+      transparent 100%
+    );
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+
+  .bento-card:hover .bento-3d-avatar::after,
+  .bento-card:focus-within .bento-3d-avatar::after {
+    opacity: 1;
   }
 }
 
@@ -550,9 +720,39 @@
   overflow: hidden;
 }
 
+.bento-thumbs {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  background: #140c0c;
+}
+
+.bento-thumb {
+  position: relative;
+  overflow: hidden;
+  background: #1b1111;
+}
+
+.bento-thumb--contain .bento-media__img {
+  object-fit: contain;
+  padding: 14% 16%;
+  box-sizing: border-box;
+  border-radius: 14px;
+  opacity: 0.95;
+}
+
 .bento-media__frame {
   position: absolute;
   inset: 0;
+}
+
+.bento-media__screenshot-frame {
+  z-index: 1;
+  background: #140c0c;
 }
 
 .bento-media__img {
@@ -579,7 +779,7 @@
 
 .bento-card:hover .bento-media__img,
 .bento-card:focus-within .bento-media__img {
-  opacity: 0.72;
+  opacity: 0.85;
   transform: scale(1.06);
 }
 
@@ -593,6 +793,7 @@
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     to top,
     rgba(18, 10, 10, 0.96) 0%,
@@ -603,9 +804,30 @@
   pointer-events: none;
 }
 
+/* Subtle bottom scrim on desktop 3D card hover so text reads over the character. */
+.bento-visual--3d::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(12, 5, 9, 0.92) 0%,
+    rgba(12, 5, 9, 0.55) 36%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+.bento-card:hover .bento-visual--3d::after,
+.bento-card:focus-within .bento-visual--3d::after {
+  opacity: 1;
+}
+
 .bento-media__caption {
   position: absolute;
-  z-index: 1;
+  z-index: 3;
   top: 20px;
   right: 22px;
   padding: 5px 10px;
@@ -635,6 +857,29 @@
   outline-offset: -2px;
 }
 
+/* Touch devices without hover: keep card labels and contrast scrim visible. */
+@media (hover: none) {
+  .bento-body {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .bento-media::after,
+  .bento-3d-avatar::after,
+  .bento-visual--3d::after {
+    opacity: 1;
+  }
+
+  .bento-media__img,
+  .bento-thumb--contain .bento-media__img {
+    opacity: 0.55;
+  }
+
+  .bento-media__frame--contain {
+    inset: 14% 6% 14% 52%;
+  }
+}
+
 /* Phone / portrait tablet: the card text runs full width from the top, so the
    name pill would sit on the title and logos behind the chips. */
 @media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
@@ -643,7 +888,8 @@
   }
 
   .bento-media__frame--contain {
-    inset: 10% 4% 10% 58%;
+    inset: 10% 5% 30% 58%;
+    transform: none;
   }
 
   .bento-media__frame--contain .bento-media__img {
