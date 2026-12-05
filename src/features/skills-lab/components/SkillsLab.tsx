@@ -18,8 +18,12 @@ import { MindDetailPanel } from './MindDetailPanel';
 import { MindSearch } from './MindSearch';
 import '@/src/features/brain-skills/styles/brain-explorer.css';
 import '../styles/skills-lab.css';
+import { EASE } from '@/src/lib/motion';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { SlotImage } from '@/src/components/media/SlotImage';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
+const MAP_FALLBACK = getV2Asset('stats-map-fallback');
+
 const PARAM = 'node';
 
 /** The address for a node (or for the top), keeping any other query parameters. */
@@ -78,7 +82,7 @@ export function SkillsLab() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: EASE }}
           >
-            <span className="sl__eyebrow">Exhibit 01 — The Operator</span>
+            <span className="sl__eyebrow">What I&apos;m Made Of</span>
             <h1 id="sl-title" className="sl__title">
               Explore the mind
             </h1>
@@ -95,6 +99,13 @@ export function SkillsLab() {
 
           <div className="sl__explorer">
             <div className="sl__stage">
+              {/* A subdued drawing holds the map's footprint until the live
+                  map is ready, then crossfades away. Decorative. */}
+              {MAP_FALLBACK && (
+                <div className={`sl__fallback${status === 'ready' ? ' is-done' : ''}`} aria-hidden="true">
+                  <SlotImage src={MAP_FALLBACK.src} alt="" fill sizes="(max-width: 900px) 92vw, 760px" />
+                </div>
+              )}
               <BrainMap
                 mind={mind}
                 artRef={bindArt}

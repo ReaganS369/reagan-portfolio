@@ -1,0 +1,195 @@
+/** @format */
+
+/* =========================================================
+   Button — the site's one button system
+   variants: primary | secondary | ghost | link
+   sizes:    md (44px) | lg (54px)
+   modifier: --lift (the hero's layered 3D face), --block
+========================================================= */
+
+.btn {
+  --btn-h: 44px;
+  --btn-pad: 20px;
+  --btn-fs: 0.875rem;
+  --btn-bg: transparent;
+  --btn-fg: var(--ink);
+  --btn-border: transparent;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: var(--btn-h);
+  padding: 0 var(--btn-pad);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-sm);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-ui);
+  font-size: var(--btn-fs);
+  font-weight: 700;
+  letter-spacing: 1px;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-base) ease,
+    transform var(--dur-fast) var(--ease-out-expo);
+}
+
+.btn--lg {
+  --btn-h: 54px;
+  --btn-pad: 28px;
+  --btn-fs: 0.9375rem;
+}
+
+.btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.btn__icon {
+  display: inline-flex;
+  flex: none;
+  transition: transform var(--dur-fast) var(--ease-out-expo);
+}
+
+.btn__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.btn:hover .btn__icon--end {
+  transform: translateX(3px);
+}
+
+/* ---------- primary: orange face, dark ink (≈ 7.5:1) ---------- */
+.btn--primary {
+  --btn-bg: var(--primary);
+  --btn-fg: var(--dark);
+  --btn-border: var(--primary);
+}
+
+.btn--primary:hover {
+  --btn-bg: color-mix(in srgb, var(--primary) 86%, white);
+  box-shadow: 0 10px 28px -10px color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+/* ---------- secondary: outlined ---------- */
+.btn--secondary {
+  --btn-fg: var(--ink);
+  --btn-border: var(--line-strong);
+}
+
+.btn--secondary:hover {
+  --btn-fg: var(--primary);
+  --btn-border: var(--primary);
+  --btn-bg: var(--tint-1);
+}
+
+/* ---------- ghost: no chrome until hovered ---------- */
+.btn--ghost {
+  --btn-fg: var(--ink-2);
+}
+
+.btn--ghost:hover {
+  --btn-fg: var(--ink);
+  --btn-bg: rgba(242, 239, 231, 0.06);
+}
+
+/* ---------- link: inline, still a 44px target ---------- */
+.btn--link {
+  --btn-pad: 2px;
+  --btn-fg: var(--primary);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-size: var(--fs-micro);
+}
+
+.btn--link .btn__label {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: text-decoration-color var(--dur-fast) ease;
+}
+
+.btn--link:hover {
+  --btn-fg: var(--light);
+}
+
+.btn--link:hover .btn__label {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- shared states ---------- */
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+/* ---------- lift: the hero's layered 3D face ----------
+   A base layer sits under the face; pressing pushes the face down into it. */
+.btn--lift {
+  --lift: 4px;
+  margin-bottom: var(--lift);
+  box-shadow: 0 var(--lift) 0 0 var(--light);
+}
+
+.btn--lift.btn--secondary {
+  --btn-bg: var(--dark);
+  --btn-border: var(--text);
+}
+
+.btn--lift:hover {
+  transform: translateY(1px);
+  box-shadow:
+    0 calc(var(--lift) - 1px) 0 0 var(--light),
+    0 14px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+.btn--lift:active {
+  transform: translateY(var(--lift));
+  box-shadow: 0 0 0 0 var(--light);
+  transition-duration: 90ms;
+}
+
+@media (max-width: 480px) {
+  .btn--lg {
+    --btn-h: 50px;
+    --btn-pad: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn__icon {
+    transition: none;
+  }
+
+  .btn:active,
+  .btn--lift:hover,
+  .btn--lift:active,
+  .btn:hover .btn__icon--end {
+    transform: none;
+  }
+}

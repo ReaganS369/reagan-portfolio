@@ -33,8 +33,63 @@ export type CaseStudyTab = {
   };
 };
 
+/** The four crafts. Drives the template, filters, category pages and prev/next. */
+export type Discipline = 'game' | '3d' | 'app' | 'graphic';
+
+export const DISCIPLINE_LABEL: Record<Discipline, string> = {
+  game: 'Games',
+  '3d': '3D',
+  app: 'Apps',
+  graphic: 'Graphic Design',
+};
+
+export type ProjectMeta = {
+  role?: string;
+  year?: string;
+  platform?: string;
+};
+
+/** GameTemplate: the "Play it" panel. */
+export type ProjectBuild = {
+  platform: string;
+  href: string;
+  /** Human-readable download size, measured from the hosted file. */
+  size?: string;
+  version?: string;
+};
+
+/** GameTemplate: how the game is played. Only facts from the project. */
+export type ProjectControls = {
+  input: string;
+  notes: { label: string; value: string }[];
+};
+
+/** ThreeDTemplate: the spec panel and breakdown (moved out of the viewer). */
+export type ProjectModel = {
+  specs: { label: string; value: string }[];
+  workDone: string[];
+  software: string[];
+  /** Shown only once a real listing URL exists. */
+  marketplaces?: { label: string; href: string }[];
+};
+
+/** GraphicTemplate: identity work. */
+export type ProjectBrand = {
+  /** Slot id of the design board (gd-*). */
+  boardSlot: string;
+  /** Hex values sampled from the real logo. */
+  palette: { hex: string; name: string }[];
+  /** Typefaces the live product actually ships, read from its CSS. */
+  typefaces?: { name: string; role: string; family: 'geist' | 'fraunces' | 'open-sans' }[];
+  /** Raw screen vs. presented composition, for the before/after slider. */
+  compare?: { before: { src: string; label: string }; after: { slot: string; label: string } };
+  /** The product this identity belongs to. */
+  productSlug: string;
+};
+
 export type ProjectItem = {
   id: string;
+  discipline: Discipline;
   slug: string;
   title: string;
   shortTitle?: string;
@@ -64,6 +119,13 @@ export type ProjectItem = {
   technologies?: string[];
   isSelectedWork?: boolean;
   isCompanyWork?: boolean;
+  meta?: ProjectMeta;
+  /** YouTube video id for a trailer / showreel (lite embed). */
+  youtubeId?: string;
+  build?: ProjectBuild;
+  controls?: ProjectControls;
+  model?: ProjectModel;
+  brand?: ProjectBrand;
 };
 
 export type CompanyWorkDeliverable = {
@@ -102,11 +164,13 @@ export type CompanyWorkItem = {
 export const SELECTED_WORKS: ProjectItem[] = [
   {
     id: "01",
+    discipline: "app",
     slug: "aeimate",
     title: "AeiMate",
     shortTitle: "AeiMate",
     category: "AI & ADAPTIVE PRODUCTIVITY",
     filterCategory: "products",
+    meta: { role: "Design & development", platform: "Web app" },
     statusBadge: "IN DEVELOPMENT (~3-4/10)",
     statusType: "dev",
     tags: ["AI", "PRODUCT", "GAMIFICATION", "DEVELOPMENT", "PRODUCTIVITY", "AUTOMATION"],
@@ -212,11 +276,22 @@ export const SELECTED_WORKS: ProjectItem[] = [
   },
   {
     id: "02",
+    discipline: "game",
     slug: "kingsummon",
     title: "KingSummon",
     shortTitle: "KingSummon",
     category: "GAME DESIGN & MULTIPLAYER",
     filterCategory: "games",
+    meta: { role: "Game design & development · B.Tech capstone", platform: "Unity · 2D top-down" },
+    controls: {
+      input: "Local (offline) multiplayer",
+      notes: [
+        { label: "Teams", value: "Blue Runners vs Red Chasers" },
+        { label: "Runner goal", value: "Get the secret King to the end line" },
+        { label: "Chaser goal", value: "Find and eliminate the King" },
+        { label: "Pickups", value: "Speed boosters, shields, traps, path blockers" },
+      ],
+    },
     statusBadge: "IN DEVELOPMENT (UNITY V1)",
     statusType: "dev",
     tags: ["GAME DESIGN", "GAMEPLAY", "UNITY", "MULTIPLAYER", "STRATEGY", "B.TECH CAPSTONE"],
@@ -325,11 +400,13 @@ export const SELECTED_WORKS: ProjectItem[] = [
   },
   {
     id: "03",
+    discipline: "app",
     slug: "sanaease",
     title: "SanaEase",
     shortTitle: "SanaEase",
     category: "LOCAL COMMERCE & LOYALTY",
     filterCategory: "products",
+    meta: { role: "Product design & development", platform: "Web · React Native" },
     statusBadge: "V2 MVP LIVE",
     statusType: "live",
     tags: ["PRODUCT", "UX/UI", "E-COMMERCE", "DEVELOPMENT", "LOCAL COMMERCE", "NEXT.JS", "SUPABASE", "REACT NATIVE"],
@@ -426,11 +503,27 @@ export const SELECTED_WORKS: ProjectItem[] = [
 export const OTHER_PROJECTS: ProjectItem[] = [
   {
     id: "04",
+    discipline: "game",
     slug: "arithmetic-destination",
     title: "Arithmetic Destination",
     shortTitle: "Arithmetic Dest.",
     category: "MOBILE GAMEPLAY & MATH PUZZLE",
     filterCategory: "games",
+    meta: { role: "Game design & development", platform: "Android" },
+    aspectRatio: "9/16",
+    build: {
+      platform: "Android (APK)",
+      href: projectAssetUrl("AD/AD1.apk"),
+      size: "41.2 MB",
+    },
+    controls: {
+      input: "Touch",
+      notes: [
+        { label: "Levels", value: "12, rising difficulty" },
+        { label: "Goal", value: "Solve along the path to reach the destination tile" },
+        { label: "Pressure", value: "Every level runs against a countdown" },
+      ],
+    },
     statusBadge: "PLAYABLE PROTOTYPE",
     statusType: "playable",
     tags: ["GAMEPLAY", "PUZZLE", "MOBILE", "UNITY", "C#", "ANDROID"],
@@ -508,11 +601,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "05",
+    discipline: "app",
     slug: "richingness",
     title: "Richingness",
     shortTitle: "Richingness",
     category: "FINTECH & PERSONAL FINANCE",
     filterCategory: "products",
+    meta: { role: "Design & development", platform: "Web app" },
     statusBadge: "IN DEVELOPMENT (EARLY BASE ~2/10)",
     statusType: "dev",
     tags: ["FINTECH", "BUDGETING", "PERSONAL FINANCE", "WEB"],
@@ -579,11 +674,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "06",
+    discipline: "app",
     slug: "nngtest",
     title: "NngTest",
     shortTitle: "NngTest",
     category: "MOBILE UTILITY & TESTING",
     filterCategory: "products",
+    meta: { role: "Design & development", platform: "Android" },
     statusBadge: "READY TO TEST (~90% COMPLETE)",
     statusType: "live",
     tags: ["UTILITY", "MOBILE TESTING", "DEVELOPER TOOLS", "ANDROID"],
@@ -649,11 +746,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "07",
+    discipline: "app",
     slug: "witheye-vision-break",
     title: "WithEye (20/20/20 Reminder)",
     shortTitle: "WithEye",
     category: "COMPUTER VISION & ACCESSIBILITY",
     filterCategory: "ai",
+    meta: { role: "Concept & prototype", platform: "Desktop (on-device CV)" },
     statusBadge: "EARLY CONCEPT (~1/10)",
     statusType: "dev",
     tags: ["COMPUTER VISION", "ACCESSIBILITY", "EXPERIMENTAL", "ERGONOMICS"],
@@ -716,11 +815,14 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "08",
+    discipline: "3d",
     slug: "3d-showreel",
     title: "Technical 3D Artist Showreel",
     shortTitle: "3D Showreel",
     category: "3D ART & REAL-TIME SHADING",
     filterCategory: "3d",
+    meta: { role: "3D art, shading & lighting", year: "2024–2026", platform: "YouTube · 4K" },
+    youtubeId: "wMPfjgD2la8",
     statusBadge: "SHOWREEL VIDEO",
     statusType: "live",
     tags: ["3D MODELING", "BLENDER", "UNREAL ENGINE", "SHADING", "SHOWREEL"],
@@ -728,7 +830,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     longDescription: "Reagan's comprehensive Technical 3D Artist Showreel (2024–2026), highlighting hard-surface 3D modeling in Blender, procedural material graphs, real-time Unreal Engine 5 rendering, and performance-optimized topology for interactive games and XR.",
     thumbnail: projectAssetUrl("sr_thumbnail.jpg"),
     links: [
-      { label: "Watch Showreel", href: "https://www.youtube.com/watch?v=wMPfjgD2la8", primary: true }
+      { label: "Watch on YouTube", href: "https://www.youtube.com/watch?v=wMPfjgD2la8", primary: true }
     ],
     metrics: {
       label: "FORMAT",
@@ -789,11 +891,30 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "08B",
+    discipline: "3d",
     slug: "human-heart",
     title: "Human Heart",
     shortTitle: "Human Heart 3D",
     category: "3D MODEL & BAKED PBR",
     filterCategory: "3d",
+    meta: { role: "Modelling, shading & animation", platform: "glTF 2.0 · WebGL" },
+    model: {
+      specs: [
+        { label: "File", value: "Human Heart with Texture.glb" },
+        { label: "Size", value: "9.04 MB" },
+        { label: "Geometry", value: "9,416 polys · 9,539 verts" },
+        { label: "Textures", value: "2K PBR (colour, roughness, normal)" },
+        { label: "Animation", value: "KeyAction (193 frames)" },
+      ],
+      workDone: [
+        "Organic sculpting and clean topology for real-time anatomical presentation",
+        "Two procedural materials (skin and organ) baked to 2K PBR maps",
+        "Shape-key heartbeat cycle (Basis → Key 1 / Key 2) exported as KeyAction",
+        "glTF 2.0 binary export with embedded textures for WebGL playback",
+      ],
+      software: ["Blender 5.0", "Cycles GPU Bake", "Three.js", "React Three Fiber"],
+      marketplaces: [],
+    },
     statusBadge: "3D MODEL",
     statusType: "live",
     tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
@@ -801,11 +922,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
     thumbnail: HEART_MODEL_THUMB_URL,
     modelUrl: HEART_MODEL_URL,
-    links: [
-      { label: "Sketchfab", href: "https://sketchfab.com" },
-      { label: "Fab (Unreal Engine)", href: "https://www.fab.com" },
-      { label: "CGTrader", href: "https://www.cgtrader.com" },
-    ],
+    // Marketplace listings go here once they have real listing URLs.
+    links: [],
     metrics: {
       label: "SPEC",
       value: "9,416 POLYS · 2K PBR · 9.04 MB GLB"
@@ -865,11 +983,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "09",
+    discipline: "app",
     slug: "flyku-ai-automation",
     title: "Flyku: AI Town Generation & Club Automation",
     shortTitle: "Flyku AI Pipelines",
     category: "AI BATCH AUTOMATION",
     filterCategory: "ai",
+    meta: { role: "Creative technologist · AI automation", year: "2025 – present", platform: "SystemStar Infotech" },
     statusBadge: "PRODUCTION PIPELINE",
     statusType: "scale",
     tags: ["OPENAI BATCH API", "AUTOMATION", "IMAGE GENERATION", "PHOTOSHOP SCRIPTING", "BRANDING"],
@@ -942,11 +1062,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "09B",
+    discipline: "app",
     slug: "hunter-proptech-facades",
     title: "Hunter: AI Building Facade Generation Pipeline",
     shortTitle: "Hunter AI Facades",
     category: "PROPTECH 3D PIPELINE",
     filterCategory: "ai",
+    meta: { role: "AI workflow specialist", year: "2025 – present", platform: "SystemStar Infotech" },
     statusBadge: "PRODUCTION PIPELINE",
     statusType: "scale",
     tags: ["OPENAI BATCH API", "CITYENGINE", "FACADEWIZARD", "3D MODELING", "PROPTECH"],
@@ -1012,11 +1134,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "09C",
+    discipline: "3d",
     slug: "heatfleet-3d-qa",
     title: "HeatFleet: 3D Product Rendering & Visual QA",
     shortTitle: "HeatFleet 3D & QA",
     category: "3D RENDERING & UI/UX QA",
     filterCategory: "3d",
+    meta: { role: "3D artist & visual QA", year: "2025 – present", platform: "SystemStar Infotech" },
     statusBadge: "PRODUCTION WORK",
     statusType: "live",
     tags: ["BLENDER 3D", "3D RENDERING", "MARKETING GRAPHICS", "UI/UX QA"],
@@ -1086,11 +1210,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "10",
+    discipline: "game",
     slug: "arkham-unreal-systems",
     title: "Arkham Archives: Unreal Engine 5 Systems",
     shortTitle: "Arkham UE5 Systems",
     category: "GAMEPLAY SYSTEMS & REAL-TIME 3D",
     filterCategory: "games",
+    meta: { role: "Game design & development intern", year: "Aug 2024 – Apr 2025", platform: "Unreal Engine 5 · Arkham Archives" },
     statusBadge: "PROFESSIONAL WORK",
     statusType: "live",
     tags: ["UNREAL ENGINE 5", "METAHUMAN", "GAMEPLAY SYSTEMS", "BLUEPRINTS", "MULTIPLAYER"],
@@ -1156,11 +1282,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   },
   {
     id: "11",
+    discipline: "3d",
     slug: "lamzing-3d-xr",
     title: "Lamzing Technologies: 200+ 3D Assets & XR",
     shortTitle: "Lamzing 3D & XR",
     category: "3D MODELING & INTERACTIVE XR",
     filterCategory: "3d",
+    meta: { role: "3D designer", year: "Nov 2022 – Aug 2024", platform: "Lamzing Technologies" },
     statusBadge: "PROFESSIONAL WORK",
     statusType: "live",
     tags: ["3D MODELING", "BLENDER", "UNITY", "AR/VR", "EDPOLY MARKETPLACE"],
@@ -1225,7 +1353,131 @@ export const OTHER_PROJECTS: ProjectItem[] = [
   }
 ];
 
-export const ALL_PROJECTS: ProjectItem[] = [...SELECTED_WORKS, ...OTHER_PROJECTS];
+/* =========================================================================
+   GRAPHIC DESIGN — identity work for the products above, shown as boards
+   (gd-* slots). Palettes are sampled from the real logos; typefaces are the
+   ones the live products ship (read from their CSS).
+========================================================================= */
+
+export const GRAPHIC_PROJECTS: ProjectItem[] = [
+  {
+    id: "G1",
+    discipline: "graphic",
+    slug: "kingsummon-identity",
+    title: "KingSummon — Identity",
+    shortTitle: "KingSummon ID",
+    category: "GAME BRANDING & UI",
+    filterCategory: "games",
+    meta: { role: "Logo, palette & HUD", platform: "Game identity" },
+    statusBadge: "IDENTITY",
+    statusType: "live",
+    tags: ["BRANDING", "LOGO", "GAME UI"],
+    description: "The crest-style logo, warm gold palette and HUD language for KingSummon — a royal chase game that had to read as playful and regal at once.",
+    logo: projectAssetUrl("KS/ks_logo.png"),
+    thumbnail: projectAssetUrl("KS/ks_logo.png"),
+    links: [],
+    technologies: ["Photoshop", "Aseprite", "Unity UI"],
+    highlights: [
+      "Crest logo that holds up as an app icon and a title card",
+      "Gold-on-umber palette shared by the logo and the in-game HUD",
+      "HUD timers, stamina bars and buttons drawn in one style",
+    ],
+    brand: {
+      boardSlot: "gd-kingsummon-board",
+      productSlug: "kingsummon",
+      palette: [
+        { hex: "#19130B", name: "Umber" },
+        { hex: "#E7A333", name: "Crown gold" },
+        { hex: "#8E551A", name: "Bronze" },
+        { hex: "#CAB29E", name: "Parchment" },
+      ],
+    },
+  },
+  {
+    id: "G2",
+    discipline: "graphic",
+    slug: "aeimate-identity",
+    title: "AeiMate — Identity",
+    shortTitle: "AeiMate ID",
+    category: "PRODUCT BRANDING & UI",
+    filterCategory: "products",
+    meta: { role: "Logo, palette & interface", platform: "Product identity" },
+    statusBadge: "IDENTITY",
+    statusType: "live",
+    tags: ["BRANDING", "LOGO", "UX/UI"],
+    description: "A gold triquetra mark and a quiet dark interface for AeiMate — three linked loops for tasks, routines and goals.",
+    logo: projectAssetUrl("AM/aeimate_logo.png"),
+    thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
+    links: [{ label: "Visit Website", href: "https://aeimate.nngtw.com/", primary: true }],
+    technologies: ["Figma", "Photoshop", "Next.js"],
+    highlights: [
+      "Three interlocking loops: tasks, routines and long-term goals",
+      "Warm metallic mark set against a near-black workspace",
+      "Interface type set in Geist for dense planning tables",
+    ],
+    brand: {
+      boardSlot: "gd-aeimate-board",
+      productSlug: "aeimate",
+      palette: [
+        { hex: "#1D0E02", name: "Night" },
+        { hex: "#F3C77D", name: "Gilt" },
+        { hex: "#8F602B", name: "Brass" },
+        { hex: "#FEF4BF", name: "Cream" },
+      ],
+      typefaces: [{ name: "Geist", role: "Interface", family: "geist" }],
+      compare: {
+        before: { src: projectAssetUrl("AM/Plan Table.png"), label: "Raw screen" },
+        after: { slot: "mock-aeimate-01", label: "Presented" },
+      },
+    },
+  },
+  {
+    id: "G3",
+    discipline: "graphic",
+    slug: "sanaease-identity",
+    title: "SanaEase — Identity",
+    shortTitle: "SanaEase ID",
+    category: "PRODUCT BRANDING & UI",
+    filterCategory: "products",
+    meta: { role: "Logo, palette & interface", platform: "Product identity" },
+    statusBadge: "IDENTITY",
+    statusType: "live",
+    tags: ["BRANDING", "LOGO", "UX/UI"],
+    description: "A sun-and-dragon mark, a bright saffron palette and a friendly shop-front interface for SanaEase, a local commerce app.",
+    logo: projectAssetUrl("SE/se_logo.png"),
+    thumbnail: projectAssetUrl("SE/se_logo.png"),
+    links: [
+      { label: "Live Platform", href: "https://sanaease.nngtw.com/", primary: true },
+      { label: "Figma System", href: "https://www.figma.com/design/6pw8m92s2S9UDcCPZ4GE1O/SanaEase-All?node-id=0-1" },
+    ],
+    technologies: ["Figma", "Photoshop", "Next.js", "React Native"],
+    highlights: [
+      "Sun-and-dragon mark rooted in Manipuri motifs",
+      "Saffron and umber palette carried from logo to buttons",
+      "Fraunces headlines over Open Sans body copy",
+    ],
+    brand: {
+      boardSlot: "gd-sanaease-board",
+      productSlug: "sanaease",
+      palette: [
+        { hex: "#40230E", name: "Umber" },
+        { hex: "#FFA300", name: "Saffron" },
+        { hex: "#8B4513", name: "Saddle" },
+        { hex: "#FF8C00", name: "Ember" },
+      ],
+      typefaces: [
+        { name: "Fraunces", role: "Headlines", family: "fraunces" },
+        { name: "Open Sans", role: "Body", family: "open-sans" },
+      ],
+      compare: {
+        before: { src: projectAssetUrl("SE/Find Shops.jpeg"), label: "Raw screen" },
+        after: { slot: "mock-sanaease-01", label: "Presented" },
+      },
+    },
+  },
+];
+
+export const ALL_PROJECTS: ProjectItem[] = [...SELECTED_WORKS, ...OTHER_PROJECTS, ...GRAPHIC_PROJECTS];
 
 /* =========================================================================
    3. DEDICATED COMPANY & PROFESSIONAL WORK (HORIZONTAL CAROUSEL & ORIGIN)
@@ -1512,14 +1764,23 @@ export function getAllProjectSlugs(): string[] {
   return ALL_PROJECTS.map((p) => p.slug);
 }
 
+/** Previous / next project within the same discipline (wraps around). */
 export function getNextPrevProjects(currentSlug: string): { prev: ProjectItem; next: ProjectItem } {
-  const idx = ALL_PROJECTS.findIndex((p) => p.slug === currentSlug);
-  const currentIndex = idx === -1 ? 0 : idx;
-  const total = ALL_PROJECTS.length;
-  const prevIndex = (currentIndex - 1 + total) % total;
-  const nextIndex = (currentIndex + 1) % total;
-  return {
-    prev: ALL_PROJECTS[prevIndex],
-    next: ALL_PROJECTS[nextIndex],
-  };
+  const current = getProjectBySlug(currentSlug);
+  const pool = current
+    ? ALL_PROJECTS.filter((p) => p.discipline === current.discipline)
+    : ALL_PROJECTS;
+  const idx = pool.findIndex((p) => p.slug === currentSlug);
+  const i = idx === -1 ? 0 : idx;
+  const n = pool.length;
+  return { prev: pool[(i - 1 + n) % n], next: pool[(i + 1) % n] };
+}
+
+/** Other projects in the same discipline, for the "More …" strip. */
+export function getRelatedProjects(currentSlug: string, limit = 3): ProjectItem[] {
+  const current = getProjectBySlug(currentSlug);
+  if (!current) return [];
+  return ALL_PROJECTS.filter(
+    (p) => p.discipline === current.discipline && p.slug !== currentSlug,
+  ).slice(0, limit);
 }

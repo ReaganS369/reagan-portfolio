@@ -4,8 +4,8 @@
 
 import { motion } from 'motion/react';
 import type { JourneyMilestone } from '../../constants/journey';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 /** Bars are drawn on a 0–10 track, matching JourneySkill.level. */
 const SCALE = 10;

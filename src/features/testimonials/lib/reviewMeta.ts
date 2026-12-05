@@ -14,20 +14,16 @@ import type { ReviewRecommendation } from '../api/reviews';
 
 /* ------------------------ recommendation ------------------------ */
 
-const RECOMMENDATION_LABEL: Record<
-  Exclude<ReviewRecommendation, ''>,
-  string
-> = {
-  yes: 'Recommends',
-  maybe: 'Maybe',
-  no: 'Does not recommend',
-};
-
+/**
+ * Only a "yes" is shown on the public cards. "Maybe" / "Does not recommend"
+ * were printed next to the reviewer's name (Round 3 audit), which reads as
+ * the site advertising its own negative feedback; that answer is for Reagan,
+ * and it stays in the admin.
+ */
 export function recommendationLabel(
   recommendation: ReviewRecommendation,
 ): string | null {
-  if (!recommendation) return null;
-  return RECOMMENDATION_LABEL[recommendation] ?? null;
+  return recommendation === 'yes' ? 'Recommends' : null;
 }
 
 /* ------------------------ relationship ------------------------ */

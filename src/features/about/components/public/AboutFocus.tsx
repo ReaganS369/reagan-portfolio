@@ -4,7 +4,8 @@
 
 import { motion } from 'motion/react';
 import { CURRENT_FOCUS } from '../../constants';
-import { OriginHead } from './OriginHead';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import '../../styles/origin-page.css';
 import { reveal } from './originMotion';
 import '../../styles/about-focus.css';
 
@@ -12,7 +13,7 @@ export function AboutFocus() {
   return (
     <section className="op-section about-focus">
       <div className="op-split">
-        <OriginHead
+        <SectionHead
           index="06"
           eyebrow="Right Now"
           title="Active Initiatives"
@@ -22,7 +23,8 @@ export function AboutFocus() {
               In progress
             </span>
           }
-          bare
+          variant="bare"
+          reveal
         />
 
         <ol className="about-focus__list">

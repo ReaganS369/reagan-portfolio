@@ -2,8 +2,9 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'fs';
 import path from 'path';
 
-const supabaseUrl = 'https://mmppezzzykbbfiqturvz.supabase.co';
-const supabaseKey = 'sb_publishable_zvqIDIePaf0fB3IQ4KEDOg_CY_Kz5nl';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+// Run with: node --env-file=.env.local scripts/upload_to_supabase.mjs
+const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 

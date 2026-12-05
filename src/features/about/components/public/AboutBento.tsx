@@ -4,14 +4,15 @@
 
 import { motion } from 'motion/react';
 import { WHAT_I_DO } from '../../constants';
-import { OriginHead } from './OriginHead';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import '../../styles/origin-page.css';
 import { reveal } from './originMotion';
 import '../../styles/about-bento.css';
 
 export function AboutBento() {
   return (
     <section className="op-section about-bento">
-      <OriginHead index="02" eyebrow="What I Do" title="Core Disciplines" />
+      <SectionHead index="02" eyebrow="What I Do" title="Core Disciplines" variant="rule" reveal />
 
       <ul className="about-bento__grid">
         {WHAT_I_DO.map((item, i) => {

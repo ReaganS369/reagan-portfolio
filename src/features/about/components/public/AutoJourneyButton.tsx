@@ -7,6 +7,7 @@ import { Play, Square } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
+import { useMediaQuality } from '@/src/lib/media/quality';
 import { useHeroVideos } from '@/src/features/hero/hooks/useHeroVideos';
 
 gsap.registerPlugin(ScrollToPlugin);
@@ -29,6 +30,7 @@ export function AutoJourneyButton({
   videoRef,
 }: AutoJourneyButtonProps) {
   const { sources } = useHeroVideos();
+  const { tier, known } = useMediaQuality();
   const [visible, setVisible] = useState(false);
   const [active, setActive] = useState(false);
   const tweenRef = useRef<gsap.core.Tween | null>(null);
@@ -114,7 +116,7 @@ export function AutoJourneyButton({
 
   useEffect(() => stop, [stop]);
 
-  if (!sources.journey) return null;
+  if (!sources.journey || !known || tier === 'lite') return null;
 
   return (
     <div

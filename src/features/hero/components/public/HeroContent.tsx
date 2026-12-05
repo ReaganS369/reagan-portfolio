@@ -10,12 +10,6 @@ import { HeroButtons } from './HeroButtons';
 import { HeroSocials } from './HeroSocials';
 import { HeroMorphRoles } from './HeroMorphRoles';
 
-const HERO_TITLE_ENTRANCE = {
-  letterDuration: 0.5,
-  staggerDelay: 0.08,
-  wordGap: 0.2,
-} as const;
-
 interface HeroContentProps {
   roles: HeroRole[];
   socialLinks: SocialLink[];
@@ -36,7 +30,6 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
             lineHeight: 0.9375,
             letterSpacing: 0,
           }}
-          entrance={HERO_TITLE_ENTRANCE}
         />
 
         <VariableProximity
@@ -49,14 +42,13 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
             letterSpacing: 0,
             marginTop: 0,
           }}
-          entrance={HERO_TITLE_ENTRANCE}
         />
       </h1>
 
       <HeroMorphRoles roles={roles} />
 
       <p className="hero-description">
-        Designing and building immersive worlds through games, XR and animation.
+        I design and build games, real-time 3D and XR — from the first sketch to the shipped build.
       </p>
 
       <HeroButtons />

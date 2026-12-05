@@ -3,9 +3,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getStorageUrl } from '@/src/lib/storage';
 
-const MODEL_PATHS: Record<string, string> = {
+/** The allow-list: only these slugs are ever proxied. Add new models here. */
+const MODEL_PATHS: Readonly<Record<string, string>> = Object.freeze({
   'human-heart': 'models/human-heart.glb',
-};
+});
+
+const SLUG_RE = /^[a-z0-9-]{1,64}$/;
 
 // Simple XOR mask so any file saved from DevTools Network is unreadable by
 // Blender / 3D viewers without the client-side unmask step.
@@ -20,7 +23,7 @@ export async function GET(
   context: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await context.params;
-  const storagePath = MODEL_PATHS[slug];
+  const storagePath = SLUG_RE.test(slug) && Object.hasOwn(MODEL_PATHS, slug) ? MODEL_PATHS[slug] : undefined;
   if (!storagePath) {
     return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
@@ -60,7 +63,10 @@ export async function GET(
     headers: {
       'Content-Type': 'application/octet-stream',
       'Content-Disposition': 'inline',
-      'Cache-Control': 'no-store, private',
+      // The browser may keep its (scrambled) copy for a week; shared caches
+      // and CDNs may not, so the same-site check runs on every fresh fetch.
+      'Cache-Control': 'private, max-age=604800',
+      Vary: 'Sec-Fetch-Site, Referer',
       'X-Content-Type-Options': 'nosniff',
     },
   });

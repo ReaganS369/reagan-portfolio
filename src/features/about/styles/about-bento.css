@@ -25,7 +25,7 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  background: radial-gradient(circle at 18% 12%, rgba(245, 138, 31, 0.14), transparent 62%);
+  background: radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 62%);
   transition: opacity 350ms ease;
   pointer-events: none;
 }
@@ -35,8 +35,8 @@
 }
 
 .about-bento__card:hover .op-icon {
-  background: rgba(245, 138, 31, 0.16);
-  border-color: rgba(245, 138, 31, 0.5);
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .about-bento__top {
@@ -51,7 +51,7 @@
 .about-bento__num {
   color: var(--op-ink-3);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   line-height: 1;

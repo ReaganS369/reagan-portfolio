@@ -2,7 +2,9 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -17,6 +19,7 @@ import {
   Gamepad2,
   Images,
   LayoutGrid,
+  Palette,
   Smartphone,
 } from 'lucide-react';
 import {
@@ -24,11 +27,17 @@ import {
   ALL_PROJECTS,
   COMPANY_PROJECT_CARDS,
   type CompanyProjectCard,
+  type Discipline,
   type ProjectItem,
 } from '../../data/projectsData';
 import '../../styles/builds-showcase.css';
+import { EASE } from '@/src/lib/motion';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import { getEnhancedShots, getV2Asset } from '@/src/config/v2Assets';
+import { getCardImage, getGallery } from '../../lib/projectMedia';
+import { FadeImage, Lightbox, TypographicCover } from '../project/media';
+import { Tilt } from '@/src/components/effects/Tilt';
 
-const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const ROTATE_INTERVAL_MS = 6000;
 const SCREENSHOT_INTERVAL_MS = 2200;
 
@@ -53,15 +62,17 @@ function StatusBadge({ project, solid }: { project: ProjectItem; solid?: boolean
   );
 }
 
-/** The one section header used down the page: rule + eyebrow, title, optional
-    sub line, and an optional slot on the right for that section's controls. */
-function SectionHead({
+/** /builds flavour of the site-wide SectionHead: ruled, with the section's
+    controls (filters, rail arrows) in the aside slot. */
+function BuildsHead({
+  index,
   id,
   eyebrow,
   title,
   sub,
   children,
 }: {
+  index: string;
   id: string;
   eyebrow: string;
   title: string;
@@ -69,25 +80,16 @@ function SectionHead({
   children?: ReactNode;
 }) {
   return (
-    <motion.header
-      className="bp-head"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.7, ease: EASE }}
-    >
-      <div className="bp-head__text">
-        <div className="bp-eyebrow">
-          <span className="bp-eyebrow__rule" aria-hidden />
-          <span>{eyebrow}</span>
-        </div>
-        <h2 id={id} className="bp-head__title">
-          {title}
-        </h2>
-        {sub && <p className="bp-head__sub">{sub}</p>}
-      </div>
-      {children && <div className="bp-head__aside">{children}</div>}
-    </motion.header>
+    <SectionHead
+      index={index}
+      id={id}
+      eyebrow={eyebrow}
+      title={title}
+      lead={sub}
+      aside={children}
+      variant="rule"
+      reveal
+    />
   );
 }
 
@@ -173,12 +175,24 @@ function FeatureSlide({
   // Hover drives the preview for a mouse; touch and keyboard toggle it.
   const lastPointer = useRef('mouse');
 
-  const thumbnail = work.thumbnail || work.logo || null;
-  const thumbnailIsLogo = !!thumbnail && thumbnail === work.logo;
-  const shots = work.previewImages ?? [];
+  const cover = getV2Asset(`proj-${work.slug}-cover`);
+  const thumbnail = cover?.src || work.thumbnail || work.logo || null;
+  const thumbnailIsLogo = !cover && !!thumbnail && thumbnail === work.logo;
+  const shots = getGallery(work).map((g) => g.src);
   const showingShot = previewing && shots.length > 0;
   const mediaSrc = showingShot ? shots[shot % shots.length] : thumbnail;
   const ratio = (work.aspectRatio || '16/10').replace('/', '-');
+  // The cover's delivered sm/md copies; the full file only on wide, dense screens.
+  const coverSrcSet =
+    cover?.variants && !showingShot
+      ? [
+          cover.variants.sm && `${cover.variants.sm} 640w`,
+          cover.variants.md && `${cover.variants.md} 1280w`,
+          `${cover.src} ${cover.w}w`,
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : undefined;
 
   function onPointerEnter(e: PointerEvent) {
     if (e.pointerType === 'mouse') onPreviewChange(true);
@@ -207,7 +221,7 @@ function FeatureSlide({
         <div className="bp-slide__title-row">
           {work.logo && (
             <span className="bp-logo">
-              <img src={work.logo} alt="" />
+              <Image src={work.logo} alt="" width={40} height={40} />
             </span>
           )}
           <h2 className="bp-slide__title">{work.title}</h2>
@@ -269,6 +283,9 @@ function FeatureSlide({
               <motion.img
                 key={mediaSrc}
                 src={mediaSrc}
+                srcSet={coverSrcSet}
+                sizes={coverSrcSet ? '(max-width: 900px) 92vw, 58vw' : undefined}
+                decoding="async"
                 alt={showingShot ? `${work.title} screenshot ${(shot % shots.length) + 1}` : work.title}
                 className={`bp-media__img${!showingShot && thumbnailIsLogo ? ' bp-media__img--logo' : ''}`}
                 initial={{ opacity: 0 }}
@@ -433,23 +450,57 @@ function FeaturedShowcase() {
    2. Catalog — every independent build, filterable
 ========================================================= */
 
-type CatalogFilter = 'all' | 'apps' | 'games' | '3d' | 'models';
+type CatalogFilter = 'all' | Discipline | 'models';
+
+/* The catalog filter lives in the URL (?d=game), so a filtered view can be
+   shared and Back from a project lands on the same filter. replaceState keeps
+   it out of the history stack; listeners re-read it on popstate. */
+const FILTER_IDS: CatalogFilter[] = ['all', 'game', '3d', 'models', 'app', 'graphic'];
+const filterListeners = new Set<() => void>();
+
+function readFilter(): CatalogFilter {
+  const d = new URLSearchParams(window.location.search).get('d') as CatalogFilter | null;
+  return d && FILTER_IDS.includes(d) ? d : 'all';
+}
+
+function subscribeFilter(l: () => void) {
+  filterListeners.add(l);
+  window.addEventListener('popstate', l);
+  return () => {
+    filterListeners.delete(l);
+    window.removeEventListener('popstate', l);
+  };
+}
+
+function writeFilter(next: CatalogFilter) {
+  const url = new URL(window.location.href);
+  if (next === 'all') url.searchParams.delete('d');
+  else url.searchParams.set('d', next);
+  // Keep Next's router state on the entry (history.state) so Back still works.
+  window.history.replaceState(window.history.state, '', url.toString());
+  filterListeners.forEach((l) => l());
+}
+
+function useCatalogFilter(): [CatalogFilter, (f: CatalogFilter) => void] {
+  const filter = useSyncExternalStore(subscribeFilter, readFilter, () => 'all' as CatalogFilter);
+  return [filter, writeFilter];
+}
 
 function matchesFilter(project: ProjectItem, filter: CatalogFilter) {
   if (filter === 'all') return true;
-  if (filter === 'games') return project.filterCategory === 'games';
-  if (filter === '3d') return project.filterCategory === '3d';
   if (filter === 'models') return Boolean(project.modelUrl);
-  return project.filterCategory === 'products' || project.filterCategory === 'ai';
+  return project.discipline === filter;
 }
 
+/** Driven by `discipline`; "3D Models" is a sub-filter of 3D (has a viewer). */
 const CATALOG_FILTERS = (
   [
     { id: 'all', label: 'All', icon: LayoutGrid },
-    { id: 'apps', label: 'Apps & Products', icon: Smartphone },
-    { id: 'games', label: 'Games', icon: Gamepad2 },
-    { id: '3d', label: '3D & Showreel', icon: Box },
+    { id: 'game', label: 'Games', icon: Gamepad2 },
+    { id: '3d', label: '3D', icon: Box },
     { id: 'models', label: '3D Models', icon: Cuboid },
+    { id: 'app', label: 'Apps', icon: Smartphone },
+    { id: 'graphic', label: 'Graphic Design', icon: Palette },
   ] as const
 ).map((f) => ({
   ...f,
@@ -466,9 +517,43 @@ function BuildCard({
   /** AnimatePresence `popLayout` measures exiting children through a ref. */
   ref?: Ref<HTMLElement>;
 }) {
+  const card = getCardImage(project);
+  // Hover (mouse) cycles the project's screenshots over the card image.
+  const shots = getGallery(project).map((g) => g.src);
+  const [hover, setHover] = useState(false);
+  const [shot, setShot] = useState(0);
+  useEffect(() => {
+    if (!hover || shots.length === 0) return;
+    const id = window.setInterval(() => setShot((n) => n + 1), 1400);
+    return () => window.clearInterval(id);
+  }, [hover, shots.length]);
+  const preview = hover && shots.length > 0 ? shots[shot % shots.length] : null;
+  // Explicit preview: the screenshots in a viewer, medium (1280px) copies by
+  // default. Closing returns focus to this button (the viewer's focus trap).
+  const [viewing, setViewing] = useState<number | null>(null);
+  const previewItems = (() => {
+    if (viewing === null) return [];
+    const enh = getEnhancedShots(project.slug);
+    return getGallery(project).map((g, i) => ({
+      src: enh[i]?.variants?.md ?? g.src,
+      alt: g.alt,
+      w: g.w,
+      h: g.h,
+    }));
+  })();
+
   return (
+    <Tilt
+      ref={ref as Ref<HTMLDivElement>}
+      className="bp-tilt"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        setShot(0);
+        setHover(true);
+      }}
+      onPointerLeave={() => setHover(false)}
+    >
     <motion.article
-      ref={ref}
       layout
       className="bp-card"
       initial={{ opacity: 0, y: 24 }}
@@ -478,18 +563,42 @@ function BuildCard({
       transition={{ duration: 0.45, delay: (index % 3) * 0.06, ease: EASE }}
     >
       <div className="bp-card__media">
-        {project.thumbnail ? (
-          <img src={project.thumbnail} alt="" loading="lazy" className="bp-card__img" />
+        {card ? (
+          <FadeImage
+            src={card.src}
+            alt=""
+            sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 420px"
+            fit={card.src === project.logo ? 'contain' : 'cover'}
+            className="bp-card__img"
+          />
         ) : (
-          <span className="bp-card__ghost" aria-hidden>
-            {project.shortTitle || project.title}
-          </span>
+          <TypographicCover title={project.shortTitle || project.title} discipline={project.discipline} compact />
+        )}
+        {preview && (
+          <FadeImage key={preview} src={preview} alt="" sizes="(max-width: 700px) 92vw, 420px" className="bp-card__img bp-card__img--shot" />
         )}
         <div className="bp-card__media-top">
           <StatusBadge project={project} solid />
           <span className="bp-card__num">{project.id}</span>
         </div>
+        {shots.length > 0 && (
+          <button
+            type="button"
+            className="bp-preview-btn"
+            onClick={() => setViewing(0)}
+            aria-label={`Preview ${shots.length} screenshot${shots.length === 1 ? '' : 's'} of ${project.title}`}
+          >
+            <Images size={14} aria-hidden />
+            <span>Preview</span>
+          </button>
+        )}
       </div>
+      {viewing !== null &&
+        previewItems.length > 0 &&
+        createPortal(
+          <Lightbox items={previewItems} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} title={project.title} />,
+          document.body,
+        )}
 
       <div className="bp-card__body">
         <span className="bp-kicker">{project.category}</span>
@@ -497,7 +606,7 @@ function BuildCard({
         <div className="bp-card__title-row">
           {project.logo && (
             <span className="bp-logo bp-logo--sm">
-              <img src={project.logo} alt="" />
+              <Image src={project.logo} alt="" width={40} height={40} />
             </span>
           )}
           <h3 className="bp-card__title">
@@ -544,20 +653,23 @@ function BuildCard({
         </div>
       </div>
     </motion.article>
+    </Tilt>
   );
 }
 
 function Catalog() {
-  const [filter, setFilter] = useState<CatalogFilter>('all');
+  const [filter, setFilter] = useCatalogFilter();
   const visible = INDEPENDENT_PROJECTS.filter((p) => matchesFilter(p, filter));
+  const label = CATALOG_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
 
   return (
     <section id="catalog" className="bp-section" aria-labelledby="bp-catalog-title">
-      <SectionHead
+      <BuildsHead
+        index="02"
         id="bp-catalog-title"
         eyebrow="Catalog Library"
         title="All Projects"
-        sub="Filter through playable game prototypes, developer tools, fintech applications, and system pipelines."
+        sub="Filter by discipline — playable games, shipped apps, real-time 3D and identity work."
       >
         <div className="bp-filters" role="group" aria-label="Filter projects">
           {CATALOG_FILTERS.map((f) => {
@@ -567,7 +679,7 @@ function Catalog() {
               <button
                 key={f.id}
                 type="button"
-                className={`bp-filter${isActive ? ' is-active' : ''}`}
+                className={`bp-filter${isActive ? ' is-active' : ''}${f.id === 'models' ? ' bp-filter--sub' : ''}`}
                 aria-pressed={isActive}
                 onClick={() => setFilter(f.id)}
               >
@@ -578,7 +690,11 @@ function Catalog() {
             );
           })}
         </div>
-      </SectionHead>
+      </BuildsHead>
+
+      <p className="sr-only" aria-live="polite">
+        {filter === 'all' ? `Showing all ${visible.length} projects` : `${label}: ${visible.length} project${visible.length === 1 ? '' : 's'}`}
+      </p>
 
       <div className="bp-grid">
         <AnimatePresence mode="popLayout">
@@ -597,11 +713,14 @@ function Catalog() {
 
 function CompanyCard({ card, index }: { card: CompanyProjectCard; index: number }) {
   return (
+    // Cards in a horizontal rail can sit off-screen sideways, where a
+    // per-card in-view reveal would leave them invisible; they rise only
+    // vertically, with the rail, and are never hidden.
     <motion.li
       className="bp-card bp-pro-card"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
+      initial={{ y: 16 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true }}
       transition={{ duration: 0.5, delay: Math.min(index, 4) * 0.06, ease: EASE }}
     >
       <div className="bp-card__body">
@@ -683,7 +802,8 @@ function CompanyWork() {
 
   return (
     <section id="professional" className="bp-section" aria-labelledby="bp-professional-title">
-      <SectionHead
+      <BuildsHead
+        index="03"
         id="bp-professional-title"
         eyebrow="Professional Work"
         title="Company Projects"
@@ -707,14 +827,28 @@ function CompanyWork() {
         >
           <ArrowRight size={16} />
         </button>
-      </SectionHead>
+      </BuildsHead>
 
+      {/* Focusable scroll region: ← / → page through the cards, Home / End jump. */}
       <div
         ref={railRef}
         className="bp-rail"
         data-at-start={edges.atStart}
         data-at-end={edges.atEnd}
         onScroll={sync}
+        tabIndex={0}
+        role="region"
+        aria-label="Company projects — use the arrow keys to scroll"
+        onKeyDown={(e) => {
+          const rail = railRef.current;
+          if (!rail) return;
+          if (e.key === 'ArrowRight') step(1);
+          else if (e.key === 'ArrowLeft') step(-1);
+          else if (e.key === 'Home') rail.scrollTo({ left: 0, behavior: 'smooth' });
+          else if (e.key === 'End') rail.scrollTo({ left: rail.scrollWidth, behavior: 'smooth' });
+          else return;
+          e.preventDefault();
+        }}
       >
         <ul className="bp-rail__track">
           {COMPANY_PROJECT_CARDS.map((card, i) => (
@@ -734,7 +868,68 @@ function CompanyWork() {
    Page body
 ========================================================= */
 
+/* Back from a project returns to the exact spot in the list. The router's own
+   restoration lands short here (cards animate in and the list height settles
+   after mount), so the position is saved when a project link is followed and
+   put back on a back/forward return to the same URL (filter included). */
+const SCROLL_KEY = 'rs-builds-scroll';
+let poppedAt = 0;
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    poppedAt = Date.now();
+  });
+}
+
+function useBuildsScrollMemory() {
+  useEffect(() => {
+    const here = () => window.location.pathname + window.location.search;
+    let timer = 0;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SCROLL_KEY) || 'null') as { url: string; y: number } | null;
+      if (saved && saved.url === here() && Date.now() - poppedAt < 4000) {
+        // A few passes while late content settles; stops if the visitor scrolls.
+        // The router may set its own position after mount, so this re-applies
+        // for ~1s — but stops the moment the visitor scrolls themselves.
+        let n = 0;
+        let user = false;
+        const stop = () => {
+          user = true;
+        };
+        window.addEventListener('wheel', stop, { once: true, passive: true });
+        window.addEventListener('touchstart', stop, { once: true, passive: true });
+        window.addEventListener('keydown', stop, { once: true });
+        const go = () => {
+          if (user) return;
+          if (Math.abs(window.scrollY - saved.y) > 2) window.scrollTo(0, saved.y);
+          if (++n < 9) timer = window.setTimeout(go, 120);
+        };
+        requestAnimationFrame(go);
+      }
+    } catch {
+      /* storage off */
+    }
+    const save = () => {
+      try {
+        sessionStorage.setItem(SCROLL_KEY, JSON.stringify({ url: here(), y: Math.round(window.scrollY) }));
+      } catch {
+        /* storage off */
+      }
+    };
+    const onClick = (e: globalThis.MouseEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('a[href^="/builds/"]')) save();
+    };
+    document.addEventListener('click', onClick, true);
+    window.addEventListener('pagehide', save);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('click', onClick, true);
+      window.removeEventListener('pagehide', save);
+    };
+  }, []);
+}
+
 export function BuildsShowcase() {
+  useBuildsScrollMemory();
   return (
     <div className="bp-wrap">
       <FeaturedShowcase />

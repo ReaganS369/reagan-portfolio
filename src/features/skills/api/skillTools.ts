@@ -13,15 +13,18 @@ export type SkillToolRow = {
   name: string;
   icon: string | null;
   rating: number | null;
-  notes: string | null;
+  notes?: string | null;
   sort_order: number;
-  created_at: string;
+  created_at?: string;
 };
+
+/** Only the columns the explorer reads (see skillNodes.ts). */
+const TOOL_COLUMNS = 'id,skill_node_id,name,icon,rating,sort_order';
 
 export async function getAllSkillTools(): Promise<SkillToolRow[]> {
   const { data, error } = await supabase
     .from('skill_tools')
-    .select('*')
+    .select(TOOL_COLUMNS)
     .order('sort_order');
 
   if (error) throw error;

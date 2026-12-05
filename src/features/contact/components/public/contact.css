@@ -7,18 +7,19 @@
 
 .contact-section {
   position: relative;
-  padding: 150px 7% 120px;
+  /* Content-page top: clears the pinned nav, then the shared section rhythm */
+  padding: clamp(104px, 11vw, 150px) 0 var(--section-pad-y);
   background:
     radial-gradient(ellipse 60% 40% at 80% 8%, rgba(223, 19, 138, 0.06), transparent),
-    radial-gradient(ellipse 50% 35% at 10% 70%, rgba(245, 138, 31, 0.05), transparent),
+    radial-gradient(ellipse 50% 35% at 10% 70%, color-mix(in srgb, var(--primary) 5%, transparent), transparent),
     var(--dark);
   color: var(--text);
   overflow: hidden;
 }
 
 .contact-container {
-  max-width: 1500px;
-  margin: auto;
+  width: var(--container);
+  margin: 0 auto;
 }
 
 .contact-back {
@@ -61,10 +62,10 @@
   content: '';
   width: 40px;
   height: 1px;
-  background: linear-gradient(90deg, var(--primary), rgba(245, 138, 31, 0));
+  background: linear-gradient(90deg, var(--primary), transparent);
 }
 
-.contact-left h2 {
+.contact-left h1 {
   margin: 20px 0;
   font-family: var(--font-heading);
   font-size: clamp(3.5rem, 6vw, 6.5rem);
@@ -75,7 +76,9 @@
 
 .contact-accent {
   font-style: normal;
-  background: linear-gradient(100deg, var(--primary), var(--secondary));
+  /* 60:30:10 — magenta is never a fill: the run ends on a coral tint of the
+     accent, keeping only a hint of the magenta (Round 3). */
+  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--secondary)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -94,8 +97,10 @@
 
 .contact-card {
   position: relative;
+  /* Hug its content — no dead band under the last row */
+  align-self: start;
   border: 1px solid var(--border);
-  background: linear-gradient(165deg, rgba(245, 138, 31, 0.05), rgba(29, 16, 16, 0.4) 55%);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--primary) 5%, transparent), rgba(29, 16, 16, 0.4) 55%);
   backdrop-filter: blur(20px);
   border-radius: 28px;
   padding: 40px;
@@ -103,14 +108,38 @@
   transition: border-color 350ms ease, box-shadow 350ms ease;
 }
 
-.contact-card:hover {
-  border-color: rgba(245, 138, 31, 0.35);
-  box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.35),
-    0 0 44px rgba(245, 138, 31, 0.08);
+/* comms-door-detail: warm doorway light tucked into the bottom-right corner,
+   behind the card's text (the image fades to transparent at its edges). */
+.contact-card {
+  overflow: hidden;
+  isolation: isolate;
 }
 
-.contact-card h4 {
+.contact-card__door {
+  position: absolute;
+  right: -24px;
+  bottom: -24px;
+  width: min(240px, 55%);
+  aspect-ratio: 1;
+  z-index: -1;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.contact-card__door img {
+  object-fit: contain;
+}
+
+.contact-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.35),
+    0 0 44px color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.contact-card h2 {
+  font-size: var(--fs-small);
+  font-weight: 700;
   font-family: var(--font-subtitle);
   letter-spacing: 4px;
   color: var(--primary);
@@ -136,7 +165,7 @@
 
 .info span {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   letter-spacing: 1.5px;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -193,7 +222,7 @@
 .socials a:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background: rgba(245, 138, 31, 0.08);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
   transform: translateY(-2px);
 }
 
@@ -226,15 +255,15 @@
 
 .contact-form input::placeholder,
 .contact-form textarea::placeholder {
-  color: rgba(243, 240, 232, 0.4);
+  color: var(--ink-3);
 }
 
 .contact-form input:focus,
 .contact-form textarea:focus {
   outline: none;
-  border-color: rgba(245, 138, 31, 0.6);
-  background: rgba(245, 138, 31, 0.03);
-  box-shadow: 0 0 0 4px rgba(245, 138, 31, 0.08);
+  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  background: color-mix(in srgb, var(--primary) 3%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .contact-form textarea {
@@ -242,32 +271,73 @@
   min-height: 220px;
 }
 
-.send-btn {
-  width: max-content;
+/* ---------- labelled fields ---------- */
+
+.contact-field {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 36px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(100deg, var(--primary), var(--primarydark));
-  color: var(--dark);
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.contact-field label {
+  color: var(--ink-2);
   font-family: var(--font-ui);
+  font-size: var(--fs-micro);
   font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.contact-field__opt {
+  color: var(--ink-3);
+  font-weight: 600;
   letter-spacing: 0.5px;
-  cursor: pointer;
-  box-shadow: 0 8px 28px rgba(245, 138, 31, 0.25);
-  transition: box-shadow 300ms ease, transform 300ms ease;
+  text-transform: none;
 }
 
-.send-btn:hover:not(:disabled) {
-  box-shadow: 0 10px 36px rgba(245, 138, 31, 0.45);
-  transform: translateY(-2px);
+.contact-form input[aria-invalid='true'],
+.contact-form textarea[aria-invalid='true'] {
+  border-color: #f87171;
 }
 
-.send-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.contact-field__error {
+  margin: 0;
+  color: #fca5a5;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+}
+
+.contact-field__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-field__count {
+  flex: none;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-send {
+  justify-self: start;
+  min-width: 220px;
+}
+
+.contact-form__live:empty {
+  display: none;
 }
 
 .contact-form__status {
@@ -286,6 +356,76 @@
   color: #f87171;
 }
 
+/* Error / offline: message + Retry, Copy email and the address */
+.contact-form__status--block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.contact-form__status--block p {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.contact-form__status--block svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.contact-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.contact-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.contact-retry:hover {
+  border-color: color-mix(in srgb, var(--light) 45%, transparent);
+}
+
+.contact-retry:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Sending: the icon turns (static under reduced motion) */
+.contact-spin {
+  animation: contact-spin 900ms linear infinite;
+}
+
+@keyframes contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-spin {
+    animation: none;
+  }
+}
+
 /* ---------------------- responsive ---------------------- */
 
 @media (max-width: 1000px) {
@@ -294,7 +434,7 @@
     gap: 56px;
   }
 
-  .contact-left h2 {
+  .contact-left h1 {
     font-size: 3.5rem;
   }
 
@@ -313,7 +453,7 @@
     margin-bottom: 48px;
   }
 
-  .contact-left h2 {
+  .contact-left h1 {
     font-size: clamp(2.2rem, 8vw, 3.2rem);
     letter-spacing: -1px;
   }
@@ -323,8 +463,10 @@
     border-radius: 20px;
   }
 
-  .contact-card h4 {
-    font-size: 0.72rem;
+  .contact-card h2 {
+  font-size: var(--fs-small);
+  font-weight: 700;
+    font-size: var(--fs-micro);
   }
 
   .contact-form {
@@ -342,7 +484,7 @@
     min-height: 160px;
   }
 
-  .send-btn {
+  .contact-send {
     width: 100%;
     justify-content: center;
     padding: 16px 24px;

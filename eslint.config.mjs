@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Offline art-pipeline tooling (paper-cut character builders), not site
+    // code: its `use()` helpers trip react-hooks/rules-of-hooks.
+    "career/**",
   ]),
 ]);
 

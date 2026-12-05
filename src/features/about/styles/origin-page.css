@@ -11,28 +11,29 @@
 ========================================================= */
 
 .op-page {
-  /* Layout */
-  --op-max: 1320px;
-  --op-w: min(var(--op-max), 92%);
+  /* Aliases of the global tokens (src/styles/tokens.css) — kept so the
+     page's selectors read the same; there are no page-only values left. */
+  --op-max: var(--container-max);
+  --op-w: var(--container);
   /* Vertical distance between two consecutive sections */
-  --op-gap: clamp(80px, 10vw, 148px);
+  --op-gap: var(--section-pad-y);
 
   /* Surfaces & lines */
-  --op-surface: linear-gradient(165deg, #261717 0%, #150a0a 100%);
-  --op-well: #150b0b;
-  --op-line: rgba(242, 239, 231, 0.09);
-  --op-line-strong: rgba(242, 239, 231, 0.16);
-  --op-hot: rgba(245, 138, 31, 0.5);
+  --op-surface: var(--surface-card);
+  --op-well: var(--surface-well);
+  --op-line: var(--line);
+  --op-line-strong: var(--line-strong);
+  --op-hot: var(--line-hot);
 
   /* Ink */
-  --op-ink: var(--text);
-  --op-ink-2: rgba(243, 240, 232, 0.72);
-  --op-ink-3: rgba(243, 240, 232, 0.5);
+  --op-ink: var(--ink);
+  --op-ink-2: var(--ink-2);
+  --op-ink-3: var(--ink-3);
 
   /* Shape & motion */
-  --op-radius-lg: 24px;
+  --op-radius-lg: var(--radius-lg);
   --op-radius: 18px;
-  --op-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --op-ease: var(--ease-out-expo);
 
   position: relative;
   display: block;
@@ -65,85 +66,9 @@
   align-items: start;
 }
 
-.op-split > .op-head {
+.op-split > .sh {
   position: sticky;
   top: calc(var(--nav-h, 64px) + 40px);
-}
-
-/* ---------- Section header (one pattern for every section) ---------- */
-
-.op-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 20px 40px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--op-line);
-}
-
-.op-head--bare {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.op-head__text {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  min-width: 0;
-  max-width: 720px;
-}
-
-.op-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--primary);
-  font-family: var(--font-subtitle);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 3.5px;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-.op-eyebrow__rule {
-  flex: none;
-  width: 32px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--primary), rgba(245, 138, 31, 0));
-}
-
-.op-eyebrow__num {
-  color: var(--op-ink-3);
-  font-family: var(--font-ui);
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-.op-head__title {
-  color: var(--op-ink);
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
-  line-height: 1.08;
-  text-wrap: balance;
-}
-
-.op-head__sub {
-  max-width: 620px;
-  color: var(--op-ink-2);
-  font-family: var(--font-description);
-  font-size: 1rem;
-  line-height: 1.6;
-}
-
-.op-head__aside {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
 }
 
 /* =========================================================
@@ -169,7 +94,7 @@
   translate: 0 -4px;
   box-shadow:
     0 22px 48px rgba(0, 0, 0, 0.55),
-    0 0 32px rgba(245, 138, 31, 0.08);
+    0 0 32px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .op-icon {
@@ -179,8 +104,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: rgba(245, 138, 31, 0.08);
-  border: 1px solid rgba(245, 138, 31, 0.24);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
   color: var(--primary);
   transition:
     background 300ms ease,
@@ -190,7 +115,7 @@
 .op-kicker {
   color: var(--primary);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   line-height: 1.4;
@@ -206,15 +131,15 @@
   padding: 5px 11px;
   border-radius: 999px;
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1px;
   line-height: 1.3;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--primary);
-  background: rgba(245, 138, 31, 0.1);
-  border: 1px solid rgba(245, 138, 31, 0.3);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .op-badge--live {
@@ -257,7 +182,7 @@
 
 .op-tag {
   font-family: var(--font-ui);
-  font-size: 10.5px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.6px;
   line-height: 1.3;
@@ -270,7 +195,7 @@
 }
 
 .op-tags--sm .op-tag {
-  font-size: 9.5px;
+  font-size: var(--fs-micro);
   padding: 4px 8px;
 }
 
@@ -278,14 +203,7 @@
    Responsive
 ========================================================= */
 
-/* The site's scroll track is pinned 20–48px in from the right edge on
-   anything wider than a phone. Below ~1400px a 4% gutter is narrower than
-   that, so hold a fixed 56px gutter until the percentage one clears it. */
-@media (min-width: 769px) and (max-width: 1399px) {
-  .op-page {
-    --op-w: min(var(--op-max), 100% - 112px);
-  }
-}
+/* The 769–1399px scroll-track gutter now lives in tokens.css (--container). */
 
 @media (max-width: 899px) {
   .op-split {
@@ -293,29 +211,14 @@
     gap: clamp(24px, 4vw, 32px);
   }
 
-  .op-split > .op-head {
+  .op-split > .sh {
     position: static;
   }
 
   /* Stacked, the bare header gets the same rule as every other section */
-  .op-split > .op-head--bare {
+  .op-split > .sh--bare {
     padding-bottom: 24px;
     border-bottom: 1px solid var(--op-line);
-  }
-}
-
-@media (max-width: 619px) {
-  .op-page {
-    --op-gap: 72px;
-  }
-
-  .op-head {
-    padding-bottom: 20px;
-  }
-
-  .op-eyebrow {
-    font-size: 11px;
-    letter-spacing: 3px;
   }
 }
 

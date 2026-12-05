@@ -122,7 +122,7 @@ const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>(
     const entranceInitial = useMemo(
       () =>
         entrance
-          ? { rotateX: 90, y: 20, opacity: 0, filter: 'blur(8px)' }
+          ? { rotateX: 90, y: 20, opacity: 0 }
           : undefined,
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [],
@@ -131,7 +131,7 @@ const VariableProximity = forwardRef<HTMLSpanElement, VariableProximityProps>(
     const entranceAnimate = useMemo(
       () =>
         entrance
-          ? { rotateX: 0, y: 0, opacity: 1, filter: 'blur(0px)' }
+          ? { rotateX: 0, y: 0, opacity: 1 }
           : undefined,
       // eslint-disable-next-line react-hooks/exhaustive-deps
       [],

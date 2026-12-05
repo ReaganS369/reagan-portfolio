@@ -14,6 +14,8 @@ export const chillax = localFont({
   variable: '--font-subtitle',
   weight: '100 900',
   display: 'swap',
+  // Only the hero's two faces are preloaded; the rest load on use.
+  preload: false,
 });
 
 export const cabinetGrotesk = localFont({
@@ -28,6 +30,8 @@ export const posteramaTextBold = localFont({
   variable: '--font-ui',
   weight: '700',
   display: 'swap',
+  // Only the hero's two faces are preloaded; the rest load on use.
+  preload: false,
 });
 
 export const posteramaTextRegular = localFont({
@@ -35,6 +39,8 @@ export const posteramaTextRegular = localFont({
   variable: '--font-body',
   weight: '400',
   display: 'swap',
+  // Only the hero's two faces are preloaded; the rest load on use.
+  preload: false,
 });
 
 export const posterama2001Regular = localFont({
@@ -42,6 +48,8 @@ export const posterama2001Regular = localFont({
   variable: '--font-heading-regular',
   weight: '400',
   display: 'swap',
+  // Only the hero's two faces are preloaded; the rest load on use.
+  preload: false,
 });
 
 export const posterama2001UltraBlack = localFont({
@@ -49,4 +57,6 @@ export const posterama2001UltraBlack = localFont({
   variable: '--font-heading-ultra',
   weight: '900',
   display: 'swap',
+  // Only the hero's two faces are preloaded; the rest load on use.
+  preload: false,
 });

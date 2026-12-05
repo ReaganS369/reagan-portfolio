@@ -24,7 +24,7 @@
 
 .sl__layout {
   flex: 1;
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -45,11 +45,13 @@
 .sl__eyebrow {
   display: inline-block;
   font-family: var(--font-body);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   letter-spacing: 0.35em;
   text-transform: uppercase;
-  color: var(--primary);
-  border: 1px solid rgba(245, 138, 31, 0.35);
+  /* 60:30:10 — the warm brain drawing fills this view, so the eyebrow goes
+     neutral and the accent is left to the active / focus states. */
+  color: var(--ink-2);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   padding: 0.4rem 1rem;
   margin-bottom: 0.9rem;
@@ -96,8 +98,8 @@
   align-items: center;
   gap: 9px;
   padding: 0 10px 0 13px;
-  height: 40px;
-  border: 1px solid rgba(242, 239, 231, 0.2);
+  height: 44px;
+  border: 1px solid rgba(242, 239, 231, 0.3);
   border-radius: 4px;
   background: rgba(12, 6, 6, 0.55);
   transition: border-color 200ms ease;
@@ -128,8 +130,9 @@
 }
 
 .sl-search__input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.5;
+  /* IDEAS.md: the placeholder was too faint on the dark field (now ≈ 6:1) */
+  color: var(--ink-2);
+  opacity: 1;
 }
 
 .sl-search__clear {
@@ -189,7 +192,7 @@
   border-radius: 3px;
   background: #1d1010;
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.2px;
   text-align: center;
@@ -213,7 +216,7 @@
 
 .sl-search__path {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 0.8px;
   text-transform: uppercase;
   color: rgba(29, 16, 16, 0.6);
@@ -244,6 +247,26 @@
   top: calc(var(--nav-h) + 18px);
   height: var(--sl-h);
   aspect-ratio: 460 / 540;
+}
+
+/* Static drawing while the skill map loads (stats-map-fallback) */
+.sl__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out-expo);
+}
+
+.sl__fallback img {
+  object-fit: cover;
+}
+
+.sl__fallback.is-done {
+  opacity: 0;
 }
 
 /* ------------------------ character ------------------------ */
@@ -300,7 +323,7 @@
   border-radius: 3px;
   background: #1d1010;
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -328,7 +351,7 @@
 .sl-focus__path {
   margin: 4px 0 0;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -344,7 +367,7 @@
 
 .sl-focus__facts dt {
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -390,7 +413,7 @@
 
 .sl-focus__tools span {
   font-family: var(--font-ui);
-  font-size: 9px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.6px;
   text-transform: uppercase;
@@ -408,7 +431,7 @@
   padding-bottom: 7px;
   border-bottom: 1px solid rgba(242, 239, 231, 0.14);
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -509,7 +532,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.6px;
   text-align: right;
@@ -538,7 +561,7 @@
 .sl-row__count,
 .sl-row__go {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -672,4 +695,54 @@
   .sl__side {
     display: none;
   }
+}
+
+/* ------------------------ Used in (verified project links) ------------------------ */
+.sl-used__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-used__link {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(242, 239, 231, 0.12);
+  color: var(--light);
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.sl-used__link:hover {
+  border-color: rgba(242, 239, 231, 0.32);
+  background: rgba(242, 239, 231, 0.04);
+}
+
+.sl-used__link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sl-used__kind {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.sl-used__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

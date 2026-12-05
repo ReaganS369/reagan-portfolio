@@ -11,15 +11,19 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import { Mail, Link2, GitBranch, FileText } from 'lucide-react';
+import { Mail, FileText } from 'lucide-react';
+import { GitHubIcon, LinkedInIcon } from '@/src/components/icons/BrandIcons';
+import { buttonClass } from '@/src/components/ui/Button';
+import { CONTACT_EMAIL, SOCIAL } from '@/src/config/site';
 import { RESUME_URL } from '@/src/lib/storage';
 import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import { PaperCharacter } from '@/src/features/paper-character/components/PaperCharacter';
 import { setCharacterCue } from '@/src/features/paper-character/stage';
+import '@/src/components/site/section-head.css';
 import '../../styles/contact-cta.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const LINES = ["LET'S", 'BUILD', 'SOMETHING', 'TOGETHER'];
 
@@ -33,30 +37,30 @@ const ACTIONS = [
   {
     key: 'email',
     label: 'Email',
-    href: 'mailto:reagan.gamedesign@gmail.com',
+    href: `mailto:${CONTACT_EMAIL}`,
     icon: Mail,
     variant: 'primary' as const,
   },
   {
     key: 'linkedin',
     label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/reagans369',
-    icon: Link2,
-    variant: 'outline' as const,
+    href: SOCIAL.linkedin,
+    icon: LinkedInIcon,
+    variant: 'secondary' as const,
   },
   {
     key: 'github',
     label: 'GitHub',
-    href: 'https://github.com/ReaganS369',
-    icon: GitBranch,
-    variant: 'outline' as const,
+    href: SOCIAL.github,
+    icon: GitHubIcon,
+    variant: 'secondary' as const,
   },
   {
     key: 'resume',
     label: 'Resume',
     href: RESUME_URL,
     icon: FileText,
-    variant: 'outline' as const,
+    variant: 'secondary' as const,
   },
 ];
 
@@ -79,7 +83,7 @@ function HeadingLine({
   const x = useTransform(progress, [0, 1], [DRIFT[index] ?? 0, 0]);
   return (
     // the server cannot know about reduced motion, so its starting offset may differ from the client's
-    <motion.div className="contact-cta-line" style={{ x }} suppressHydrationWarning>
+    <motion.span className="contact-cta-line" style={{ x }} suppressHydrationWarning>
       <motion.span
         className="contact-cta-line__text"
         initial={{ opacity: 0, x: -60 }}
@@ -88,7 +92,7 @@ function HeadingLine({
       >
         {text}
       </motion.span>
-    </motion.div>
+    </motion.span>
   );
 }
 
@@ -120,13 +124,26 @@ export function ContactCTA() {
 
   return (
     <section className="contact-cta-section" ref={ref} aria-labelledby="contact-heading">
-      <h2 id="contact-heading" className="sr-only">Contact and Connect with Reagan Sagolsem</h2>
       <div className="contact-cta-container">
-        {/* Editorial big type */}
+        <motion.p
+          className="sh__eyebrow contact-cta-eyebrow"
+          initial={{ opacity: 0, y: 16 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
+          <span className="sh__rule" aria-hidden="true" />
+          <span className="sh__num">05</span>
+          <span className="sh__slash" aria-hidden="true">/</span>
+          <span className="sh__label">Let&apos;s Talk</span>
+        </motion.p>
+
+        {/* Editorial big type — the section's one visible heading */}
         <div className="contact-cta-type">
-          {LINES.map((line, i) => (
-            <HeadingLine key={line} text={line} index={i} shown={isInView} progress={progress} />
-          ))}
+          <h2 id="contact-heading" className="contact-cta-heading" aria-label="Let's build something together">
+            {LINES.map((line, i) => (
+              <HeadingLine key={line} text={line} index={i} shown={isInView} progress={progress} />
+            ))}
+          </h2>
 
           {/* a span, so the lines stay the first and last <div> for their own styles */}
           {compact && (
@@ -148,15 +165,17 @@ export function ContactCTA() {
               key={key}
               href={href}
               target={href.startsWith('mailto') ? undefined : '_blank'}
-              rel="noreferrer"
-              className={`cta-action cta-action--${variant}`}
+              rel={href.startsWith('mailto') ? undefined : 'noopener noreferrer'}
+              className={buttonClass({ variant, size: 'lg', className: 'cta-action' })}
               onPointerEnter={point}
               onPointerLeave={unpoint}
               onFocus={point}
               onBlur={unpoint}
             >
-              <Icon size={18} strokeWidth={2} />
-              <span>{label}</span>
+              <span className="btn__icon" aria-hidden="true">
+                <Icon size={18} />
+              </span>
+              <span className="btn__label">{label}</span>
             </a>
           ))}
         </motion.div>

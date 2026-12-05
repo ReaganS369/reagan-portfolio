@@ -31,7 +31,7 @@ export const ORIGIN_JOURNEY: OriginJourneyEntry[] = [
   { year: '2022', description: 'Engineered early game prototypes in Unity, refining UI/UX principles.' },
   { year: '2023', description: 'Pivoted into technical art and scalable web experiences.' },
   { year: '2024', description: 'Earned my degree in Computer Science, solidifying core systems architecture.' },
-  { year: 'Today', description: 'Architecting NNGTW Studio and pushing the boundaries of interactive design.' },
+  { year: 'Today', description: 'Building NNGTW Studio and the interactive work that comes out of it.' },
 ];
 
 /** Icons are lucide components so they inherit the page's stroke + accent colour. */
@@ -45,7 +45,7 @@ export const WHAT_I_DO: BentoItem[] = [
   {
     icon: Gamepad2,
     title: 'Game Development',
-    description: 'Architecting gameplay systems, multiplayer architectures, and immersive interactive worlds.',
+    description: 'Gameplay systems, multiplayer and interactive worlds — from prototype to playable build.',
   },
   {
     icon: Boxes,
@@ -60,7 +60,7 @@ export const WHAT_I_DO: BentoItem[] = [
   {
     icon: Sparkles,
     title: 'Creative Technology',
-    description: 'Pioneering AI workflows, automation, and advanced web technologies for next-generation products.',
+    description: 'AI workflows, automation and web technology, put to work in real products.',
   },
 ];
 

@@ -5,6 +5,7 @@
 import { RefObject, useEffect, useState } from 'react';
 import { useScroll } from 'motion/react';
 import { useHeroVideos } from '@/src/features/hero/hooks/useHeroVideos';
+import { useMediaQuality } from '@/src/lib/media/quality';
 
 interface JourneyScrubProps {
   /** The .journey-scroll-track element — scroll progress through it drives time. */
@@ -51,7 +52,11 @@ const SEEK_WATCHDOG_MS = 400;
  * section is untouched when the render is missing.
  */
 export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
-  const { sources } = useHeroVideos();
+  const { sources: all } = useHeroVideos();
+  // Lite tier (Save-Data / 2g): no footage at all — the chapters, cards and
+  // particles carry the section on its dark ground.
+  const { tier, known } = useMediaQuality();
+  const sources = !known || tier === 'lite' ? { ...all, journey: null } : all;
   /** Gates the fade-in: held back until a real frame is decoded, so the
    *  footage dissolves in instead of popping from black. */
   const [ready, setReady] = useState(false);
@@ -191,10 +196,10 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
         src={sources.journey}
         muted
         playsInline
-        // metadata only until the section nears — tiny with faststart, and it
-        // keeps video.duration known so the scroll scrub can seek immediately.
-        // The observer above upgrades to a full buffer ~800px ahead.
-        preload="metadata"
+        // Nothing until the section nears: the observer above calls load()
+        // ~800px ahead, which is in time for duration and the first seek, and
+        // keeps the footage off the home page's initial load.
+        preload="none"
       />
       <div className="journey-bg__scrim" />
       <div className="journey-bg__vignette" />

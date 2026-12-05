@@ -3,6 +3,9 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { projectsUsing } from '../lib/usedIn';
 import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
 import {
   RatingDots,
@@ -12,7 +15,7 @@ import {
 } from '@/src/features/brain-skills/components/explorer/MindParts';
 import { useKeyboardCarry } from '@/src/features/brain-skills/hooks/useKeyboardCarry';
 import type { MindExplorer } from '@/src/features/brain-skills/hooks/useMindExplorer';
-import { nodeWeight } from '@/src/features/brain-skills/lib/allocateRegions';
+import { levelHasRatings, nodeWeight } from '@/src/features/brain-skills/lib/allocateRegions';
 import { childrenOf, pathTo, type MindIndex } from '@/src/features/brain-skills/lib/mindIndex';
 
 /** A node's share among its own siblings, from their ratings. */
@@ -83,6 +86,8 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
   const activeTools = active ? (index.toolsByNode.get(active.id) ?? []) : [];
   const activeStats = active ? index.statsById.get(active.id) : undefined;
   const innerTools = (activeStats?.tools ?? index.totals.tools) - activeTools.length;
+  // Verified only: projects whose own stack names this skill or one of its tools.
+  const usedIn = active ? projectsUsing([active.name, ...activeTools.map((t) => t.name)]) : [];
 
   return (
     <aside
@@ -181,10 +186,14 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
                   onClick={() => mind.open(node)}
                 >
                   <span className="sl-row__name">{node.name}</span>
-                  <span className="sl-row__share" style={{ '--share': `${Math.round(share * 100)}%` } as CSSProperties}>
-                    <span className="sl-row__bar" aria-hidden="true" />
-                    {percent(share)}
-                  </span>
+                  {levelHasRatings(level) ? (
+                    <span className="sl-row__share" style={{ '--share': `${Math.round(share * 100)}%` } as CSSProperties}>
+                      <span className="sl-row__bar" aria-hidden="true" />
+                      {percent(share)}
+                    </span>
+                  ) : (
+                    <span className="sl-row__share" aria-hidden="true" />
+                  )}
                   <RatingDots rating={s?.rating ?? null} derived={s?.ratingDerived} size="small" />
                   <span className="sl-row__count">
                     {s?.skills ? plural(s.skills, 'skill') : s?.tools ? plural(s.tools, 'tool') : ''}
@@ -229,6 +238,27 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
           </p>
         )}
       </section>
+
+      {/* ---------------- where it shows up in the work ---------------- */}
+      {usedIn.length > 0 && (
+        <section className="sl-used" aria-labelledby="sl-used-title">
+          <h3 id="sl-used-title" className="sl-detail__heading">
+            Used in
+            <span>{usedIn.length}</span>
+          </h3>
+          <ul className="sl-used__list">
+            {usedIn.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/builds/${p.slug}`} className="sl-used__link">
+                  <span className="sl-used__name">{p.title}</span>
+                  <span className="sl-used__kind">{p.category}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </aside>
   );
 }

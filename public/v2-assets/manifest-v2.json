@@ -1,0 +1,1141 @@
+{
+  "slots": {
+    "og-default": {
+      "file": "og-default.jpg",
+      "alt": "Reagan Sagolsem — Technical Artist, Game Developer and XR Creator",
+      "w": 1200,
+      "h": 630,
+      "version": 2
+    },
+    "og-builds": {
+      "file": "og-builds.jpg",
+      "alt": "Selected Work, with screenshots from KingSummon, AeiMate and SanaEase",
+      "w": 1200,
+      "h": 630,
+      "version": 2
+    },
+    "og-origin": {
+      "file": "og-origin.jpg",
+      "alt": "Where It All Began, with sunrise over layered hills",
+      "w": 1200,
+      "h": 630,
+      "version": 2
+    },
+    "og-stats": {
+      "file": "og-stats.jpg",
+      "alt": "What I’m Made Of, with a copper neural brain motif",
+      "w": 1200,
+      "h": 630,
+      "version": 2
+    },
+    "og-comms": {
+      "file": "og-comms.jpg",
+      "alt": "Let's build something worth remembering, beside an open illuminated doorway",
+      "w": 1200,
+      "h": 630,
+      "version": 2
+    },
+    "icon-512": {
+      "file": "icon-512.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 512,
+      "h": 512,
+      "version": 1
+    },
+    "icon-maskable-512": {
+      "file": "icon-maskable-512.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 512,
+      "h": 512,
+      "version": 1
+    },
+    "apple-touch-icon": {
+      "file": "apple-touch-icon.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 180,
+      "h": 180,
+      "version": 1
+    },
+    "notfound-art": {
+      "file": "notfound-art.webp",
+      "alt": "A broken floating level dissolving into orange wireframe and fragments",
+      "w": 1600,
+      "h": 1000,
+      "version": 1,
+      "variants": {
+        "sm": "notfound-art-sm.webp",
+        "md": "notfound-art-md.webp"
+      }
+    },
+    "bento-3d-cover": {
+      "file": "bento-3d-cover.webp",
+      "alt": "A relit screenshot of the Human Heart 3D model with visible wireframe",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "bento-3d-cover-sm.webp",
+        "md": "bento-3d-cover-md.webp"
+      }
+    },
+    "bento-graphic-cover": {
+      "file": "bento-graphic-cover-v2.webp",
+      "alt": "Three separate brand boards for KingSummon, AeiMate, and SanaEase",
+      "w": 1600,
+      "h": 1200,
+      "version": 2,
+      "previous": "bento-graphic-cover.webp",
+      "variants": {
+        "sm": "bento-graphic-cover-sm.webp",
+        "md": "bento-graphic-cover-md.webp"
+      }
+    },
+    "bento-game-cover": {
+      "file": "bento-game-cover.webp",
+      "alt": "KingSummon gameplay beside Arithmetic Destination on a phone",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "bento-game-cover-sm.webp",
+        "md": "bento-game-cover-md.webp"
+      }
+    },
+    "bento-xr-cover": {
+      "file": "bento-xr-cover-v2.webp",
+      "alt": "A brighter AeiMate Plan Table browser beside SanaEase in a phone frame",
+      "w": 1600,
+      "h": 1200,
+      "version": 2,
+      "previous": "bento-xr-cover.webp",
+      "variants": {
+        "sm": "bento-xr-cover-sm.webp",
+        "md": "bento-xr-cover-md.webp"
+      }
+    },
+    "cat-games-hero": {
+      "file": "cat-games-hero.webp",
+      "alt": "KingSummon gameplay and Arithmetic Destination on a phone",
+      "w": 2400,
+      "h": 1000,
+      "version": 1,
+      "variants": {
+        "sm": "cat-games-hero-sm.webp",
+        "md": "cat-games-hero-md.webp"
+      }
+    },
+    "cat-3d-hero": {
+      "file": "cat-3d-hero-v2.webp",
+      "alt": "Human Heart 3D mesh on the right with quiet space for the page heading at left",
+      "w": 2400,
+      "h": 1000,
+      "version": 2,
+      "previous": "cat-3d-hero.webp",
+      "variants": {
+        "sm": "cat-3d-hero-sm.webp",
+        "md": "cat-3d-hero-md.webp"
+      }
+    },
+    "cat-apps-hero": {
+      "file": "cat-apps-hero-v2.webp",
+      "alt": "Brightened AeiMate Plan Table with SanaEase on a phone",
+      "w": 2400,
+      "h": 1000,
+      "version": 2,
+      "previous": "cat-apps-hero.webp",
+      "variants": {
+        "sm": "cat-apps-hero-sm.webp",
+        "md": "cat-apps-hero-md.webp"
+      }
+    },
+    "cat-graphic-hero": {
+      "file": "cat-graphic-hero-v2.webp",
+      "alt": "Three graphic-design boards aligned on the right",
+      "w": 2400,
+      "h": 1000,
+      "version": 2,
+      "previous": "cat-graphic-hero.webp",
+      "variants": {
+        "sm": "cat-graphic-hero-sm.webp",
+        "md": "cat-graphic-hero-md.webp"
+      }
+    },
+    "proj-kingsummon-cover": {
+      "file": "proj-kingsummon-cover.webp",
+      "alt": "KingSummon gameplay screenshots layered over the game’s castle key art",
+      "w": 1920,
+      "h": 1080,
+      "version": 1,
+      "variants": {
+        "sm": "proj-kingsummon-cover-sm.webp",
+        "md": "proj-kingsummon-cover-md.webp"
+      }
+    },
+    "proj-kingsummon-card": {
+      "file": "proj-kingsummon-card.webp",
+      "alt": "KingSummon gameplay screenshots layered over the game’s castle key art",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-arithmetic-destination-cover": {
+      "file": "proj-arithmetic-destination-cover.webp",
+      "alt": "Arithmetic Destination menu, gameplay and level-complete screens in phone frames",
+      "w": 1920,
+      "h": 1080,
+      "version": 1,
+      "variants": {
+        "sm": "proj-arithmetic-destination-cover-sm.webp",
+        "md": "proj-arithmetic-destination-cover-md.webp"
+      }
+    },
+    "proj-arithmetic-destination-card": {
+      "file": "proj-arithmetic-destination-card.webp",
+      "alt": "Arithmetic Destination menu, gameplay and level-complete screens in phone frames",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-sanaease-cover": {
+      "file": "proj-sanaease-cover.webp",
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "w": 1920,
+      "h": 1080,
+      "version": 1,
+      "variants": {
+        "sm": "proj-sanaease-cover-sm.webp",
+        "md": "proj-sanaease-cover-md.webp"
+      }
+    },
+    "proj-sanaease-card": {
+      "file": "proj-sanaease-card.webp",
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-aeimate-cover": {
+      "file": "proj-aeimate-cover.webp",
+      "alt": "AeiMate Plan Table and AI Chat in layered browser frames",
+      "w": 1920,
+      "h": 1080,
+      "version": 1,
+      "variants": {
+        "sm": "proj-aeimate-cover-sm.webp",
+        "md": "proj-aeimate-cover-md.webp"
+      }
+    },
+    "proj-aeimate-card": {
+      "file": "proj-aeimate-card-v2.webp",
+      "alt": "AeiMate Plan Table and AI Chat in browser frames with lifted midtones",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-aeimate-card.webp"
+    },
+    "proj-3d-showreel-cover": {
+      "file": "proj-3d-showreel-cover.webp",
+      "alt": "3D Showreel poster with the original courtyard and horse sculpture thumbnail",
+      "w": 1920,
+      "h": 1080,
+      "version": 1,
+      "variants": {
+        "sm": "proj-3d-showreel-cover-sm.webp",
+        "md": "proj-3d-showreel-cover-md.webp"
+      }
+    },
+    "proj-3d-showreel-card": {
+      "file": "proj-3d-showreel-card.webp",
+      "alt": "3D Showreel poster with the original courtyard and horse sculpture thumbnail",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-human-heart-cover": {
+      "file": "proj-human-heart-cover.webp",
+      "alt": "Human Heart 3D model with visible mesh and warm rim lighting",
+      "w": 1920,
+      "h": 1080,
+      "version": 1,
+      "variants": {
+        "sm": "proj-human-heart-cover-sm.webp",
+        "md": "proj-human-heart-cover-md.webp"
+      }
+    },
+    "proj-human-heart-card": {
+      "file": "proj-human-heart-card.webp",
+      "alt": "Human Heart 3D model with visible mesh and warm rim lighting",
+      "w": 1200,
+      "h": 900,
+      "version": 1
+    },
+    "proj-richingness-cover": {
+      "file": "proj-richingness-cover-v2.webp",
+      "alt": "Richingness title with a rising chart line",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-richingness-cover.webp",
+      "variants": {
+        "sm": "proj-richingness-cover-sm.webp",
+        "md": "proj-richingness-cover-md.webp"
+      }
+    },
+    "proj-richingness-card": {
+      "file": "proj-richingness-card-v2.webp",
+      "alt": "Richingness title with a rising chart line",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-richingness-card.webp"
+    },
+    "proj-nngtest-cover": {
+      "file": "proj-nngtest-cover-v2.webp",
+      "alt": "NngTest title with a grid of checkmarks",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-nngtest-cover.webp",
+      "variants": {
+        "sm": "proj-nngtest-cover-sm.webp",
+        "md": "proj-nngtest-cover-md.webp"
+      }
+    },
+    "proj-nngtest-card": {
+      "file": "proj-nngtest-card-v2.webp",
+      "alt": "NngTest title with a grid of checkmarks",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-nngtest-card.webp"
+    },
+    "proj-witheye-vision-break-cover": {
+      "file": "proj-witheye-vision-break-cover-v2.webp",
+      "alt": "WithEye Vision Break title with a concentric eye and iris",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-witheye-vision-break-cover.webp",
+      "variants": {
+        "sm": "proj-witheye-vision-break-cover-sm.webp",
+        "md": "proj-witheye-vision-break-cover-md.webp"
+      }
+    },
+    "proj-witheye-vision-break-card": {
+      "file": "proj-witheye-vision-break-card-v2.webp",
+      "alt": "WithEye Vision Break title with a concentric eye and iris",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-witheye-vision-break-card.webp"
+    },
+    "proj-flyku-ai-automation-cover": {
+      "file": "proj-flyku-ai-automation-cover-v2.webp",
+      "alt": "Flyku title with a stack of outlined frames",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-flyku-ai-automation-cover.webp",
+      "variants": {
+        "sm": "proj-flyku-ai-automation-cover-sm.webp",
+        "md": "proj-flyku-ai-automation-cover-md.webp"
+      }
+    },
+    "proj-flyku-ai-automation-card": {
+      "file": "proj-flyku-ai-automation-card-v2.webp",
+      "alt": "Flyku title with a stack of outlined frames",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-flyku-ai-automation-card.webp"
+    },
+    "proj-hunter-proptech-facades-cover": {
+      "file": "proj-hunter-proptech-facades-cover-v2.webp",
+      "alt": "Hunter Proptech title with an architectural facade grid",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-hunter-proptech-facades-cover.webp",
+      "variants": {
+        "sm": "proj-hunter-proptech-facades-cover-sm.webp",
+        "md": "proj-hunter-proptech-facades-cover-md.webp"
+      }
+    },
+    "proj-hunter-proptech-facades-card": {
+      "file": "proj-hunter-proptech-facades-card-v2.webp",
+      "alt": "Hunter Proptech title with an architectural facade grid",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-hunter-proptech-facades-card.webp"
+    },
+    "proj-heatfleet-3d-qa-cover": {
+      "file": "proj-heatfleet-3d-qa-cover-v2.webp",
+      "alt": "Heatfleet title with a wireframe vehicle silhouette",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-heatfleet-3d-qa-cover.webp",
+      "variants": {
+        "sm": "proj-heatfleet-3d-qa-cover-sm.webp",
+        "md": "proj-heatfleet-3d-qa-cover-md.webp"
+      }
+    },
+    "proj-heatfleet-3d-qa-card": {
+      "file": "proj-heatfleet-3d-qa-card-v2.webp",
+      "alt": "Heatfleet title with a wireframe vehicle silhouette",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-heatfleet-3d-qa-card.webp"
+    },
+    "proj-arkham-unreal-systems-cover": {
+      "file": "proj-arkham-unreal-systems-cover-v2.webp",
+      "alt": "Arkham title with a gameplay system node graph",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-arkham-unreal-systems-cover.webp",
+      "variants": {
+        "sm": "proj-arkham-unreal-systems-cover-sm.webp",
+        "md": "proj-arkham-unreal-systems-cover-md.webp"
+      }
+    },
+    "proj-arkham-unreal-systems-card": {
+      "file": "proj-arkham-unreal-systems-card-v2.webp",
+      "alt": "Arkham title with a gameplay system node graph",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-arkham-unreal-systems-card.webp"
+    },
+    "proj-lamzing-3d-xr-cover": {
+      "file": "proj-lamzing-3d-xr-cover-v2.webp",
+      "alt": "Lamzing title with a low-poly mesh and XR headset outline",
+      "w": 1920,
+      "h": 1080,
+      "version": 2,
+      "previous": "proj-lamzing-3d-xr-cover.webp",
+      "variants": {
+        "sm": "proj-lamzing-3d-xr-cover-sm.webp",
+        "md": "proj-lamzing-3d-xr-cover-md.webp"
+      }
+    },
+    "proj-lamzing-3d-xr-card": {
+      "file": "proj-lamzing-3d-xr-card-v2.webp",
+      "alt": "Lamzing title with a low-poly mesh and XR headset outline",
+      "w": 1200,
+      "h": 900,
+      "version": 2,
+      "previous": "proj-lamzing-3d-xr-card.webp"
+    },
+    "mock-sanaease-01": {
+      "file": "mock-sanaease-01.webp",
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-sanaease-01-sm.webp",
+        "md": "mock-sanaease-01-md.webp"
+      }
+    },
+    "mock-sanaease-02": {
+      "file": "mock-sanaease-02.webp",
+      "alt": "SanaEase shop scanner and scanner result on two phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-sanaease-02-sm.webp",
+        "md": "mock-sanaease-02-md.webp"
+      }
+    },
+    "mock-sanaease-03": {
+      "file": "mock-sanaease-03.webp",
+      "alt": "SanaEase notifications, order completion and shop sharing on phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-sanaease-03-sm.webp",
+        "md": "mock-sanaease-03-md.webp"
+      }
+    },
+    "mock-aeimate-01": {
+      "file": "mock-aeimate-01.webp",
+      "alt": "AeiMate Plan Table and AI Chat in layered browser frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-aeimate-01-sm.webp",
+        "md": "mock-aeimate-01-md.webp"
+      }
+    },
+    "mock-aeimate-02": {
+      "file": "mock-aeimate-02.webp",
+      "alt": "AeiMate specialist models and chat setup in browser frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-aeimate-02-sm.webp",
+        "md": "mock-aeimate-02-md.webp"
+      }
+    },
+    "mock-aeimate-03": {
+      "file": "mock-aeimate-03.webp",
+      "alt": "AeiMate provider models and admin dashboard in browser frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-aeimate-03-sm.webp",
+        "md": "mock-aeimate-03-md.webp"
+      }
+    },
+    "mock-arithmetic-01": {
+      "file": "mock-arithmetic-01.webp",
+      "alt": "Arithmetic Destination menu and gameplay on two phones",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-arithmetic-01-sm.webp",
+        "md": "mock-arithmetic-01-md.webp"
+      }
+    },
+    "mock-arithmetic-02": {
+      "file": "mock-arithmetic-02.webp",
+      "alt": "Arithmetic Destination game-over and level-complete screens in phone frames",
+      "w": 1600,
+      "h": 1200,
+      "version": 1,
+      "variants": {
+        "sm": "mock-arithmetic-02-sm.webp",
+        "md": "mock-arithmetic-02-md.webp"
+      }
+    },
+    "gd-kingsummon-board": {
+      "file": "gd-kingsummon-board-v2.webp",
+      "alt": "KingSummon design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 2,
+      "previous": "gd-kingsummon-board.webp",
+      "variants": {
+        "sm": "gd-kingsummon-board-sm.webp",
+        "md": "gd-kingsummon-board-md.webp"
+      }
+    },
+    "gd-aeimate-board": {
+      "file": "gd-aeimate-board-v2.webp",
+      "alt": "AeiMate design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 2,
+      "previous": "gd-aeimate-board.webp",
+      "variants": {
+        "sm": "gd-aeimate-board-sm.webp",
+        "md": "gd-aeimate-board-md.webp"
+      }
+    },
+    "gd-sanaease-board": {
+      "file": "gd-sanaease-board-v2.webp",
+      "alt": "SanaEase design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 2,
+      "previous": "gd-sanaease-board.webp",
+      "variants": {
+        "sm": "gd-sanaease-board-sm.webp",
+        "md": "gd-sanaease-board-md.webp"
+      }
+    },
+    "tex-grain": {
+      "file": "tex-grain.png",
+      "alt": "Seamless transparent film grain",
+      "w": 512,
+      "h": 512,
+      "version": 1
+    },
+    "tex-paper": {
+      "file": "tex-paper.webp",
+      "alt": "Seamless warm paper tile with fine fibres",
+      "w": 1024,
+      "h": 1024,
+      "version": 1
+    },
+    "enh-aeimate-01": {
+      "file": "enh-aeimate-01.webp",
+      "alt": "Plan Table screenshot from AeiMate",
+      "w": 2400,
+      "h": 1160,
+      "version": 1,
+      "variants": {
+        "sm": "enh-aeimate-01-sm.webp",
+        "md": "enh-aeimate-01-md.webp"
+      }
+    },
+    "enh-aeimate-02": {
+      "file": "enh-aeimate-02.webp",
+      "alt": "AI Chat screenshot from AeiMate",
+      "w": 2400,
+      "h": 2055,
+      "version": 1,
+      "variants": {
+        "sm": "enh-aeimate-02-sm.webp",
+        "md": "enh-aeimate-02-md.webp"
+      }
+    },
+    "enh-aeimate-03": {
+      "file": "enh-aeimate-03.webp",
+      "alt": "Behind 49 Specialist with Each specific models screenshot from AeiMate",
+      "w": 2400,
+      "h": 1160,
+      "version": 1,
+      "variants": {
+        "sm": "enh-aeimate-03-sm.webp",
+        "md": "enh-aeimate-03-md.webp"
+      }
+    },
+    "enh-aeimate-04": {
+      "file": "enh-aeimate-04.webp",
+      "alt": "Behind How Chat Works screenshot from AeiMate",
+      "w": 2400,
+      "h": 1160,
+      "version": 1,
+      "variants": {
+        "sm": "enh-aeimate-04-sm.webp",
+        "md": "enh-aeimate-04-md.webp"
+      }
+    },
+    "enh-aeimate-05": {
+      "file": "enh-aeimate-05.webp",
+      "alt": "Behind Providers Model screenshot from AeiMate",
+      "w": 2400,
+      "h": 1313,
+      "version": 1,
+      "variants": {
+        "sm": "enh-aeimate-05-sm.webp",
+        "md": "enh-aeimate-05-md.webp"
+      }
+    },
+    "enh-aeimate-06": {
+      "file": "enh-aeimate-06.webp",
+      "alt": "Behind the work Admin screenshot from AeiMate",
+      "w": 2400,
+      "h": 1482,
+      "version": 1,
+      "variants": {
+        "sm": "enh-aeimate-06-sm.webp",
+        "md": "enh-aeimate-06-md.webp"
+      }
+    },
+    "enh-kingsummon-01": {
+      "file": "enh-kingsummon-01.webp",
+      "alt": "Explore screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-01-sm.webp",
+        "md": "enh-kingsummon-01-md.webp"
+      }
+    },
+    "enh-kingsummon-02": {
+      "file": "enh-kingsummon-02.webp",
+      "alt": "HUD Offline Multiplayer screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-02-sm.webp",
+        "md": "enh-kingsummon-02-md.webp"
+      }
+    },
+    "enh-kingsummon-03": {
+      "file": "enh-kingsummon-03.webp",
+      "alt": "In Zone screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-03-sm.webp",
+        "md": "enh-kingsummon-03-md.webp"
+      }
+    },
+    "enh-kingsummon-04": {
+      "file": "enh-kingsummon-04.webp",
+      "alt": "King Attack screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-04-sm.webp",
+        "md": "enh-kingsummon-04-md.webp"
+      }
+    },
+    "enh-kingsummon-05": {
+      "file": "enh-kingsummon-05.webp",
+      "alt": "King Defend screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-05-sm.webp",
+        "md": "enh-kingsummon-05-md.webp"
+      }
+    },
+    "enh-kingsummon-06": {
+      "file": "enh-kingsummon-06.webp",
+      "alt": "Menu screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-06-sm.webp",
+        "md": "enh-kingsummon-06-md.webp"
+      }
+    },
+    "enh-kingsummon-07": {
+      "file": "enh-kingsummon-07.webp",
+      "alt": "Reach Castle screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-07-sm.webp",
+        "md": "enh-kingsummon-07-md.webp"
+      }
+    },
+    "enh-kingsummon-08": {
+      "file": "enh-kingsummon-08.webp",
+      "alt": "Win screenshot from KingSummon",
+      "w": 1856,
+      "h": 1044,
+      "version": 1,
+      "variants": {
+        "sm": "enh-kingsummon-08-sm.webp",
+        "md": "enh-kingsummon-08-md.webp"
+      }
+    },
+    "enh-sanaease-01": {
+      "file": "enh-sanaease-01.webp",
+      "alt": "Find Shops with Location screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-02": {
+      "file": "enh-sanaease-02.webp",
+      "alt": "Find Shops screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-03": {
+      "file": "enh-sanaease-03.webp",
+      "alt": "Find shop with Scanner 1 screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-04": {
+      "file": "enh-sanaease-04.webp",
+      "alt": "Find shop with Scanner 2 screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-05": {
+      "file": "enh-sanaease-05.webp",
+      "alt": "Complete the order to gain trust screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-06": {
+      "file": "enh-sanaease-06.webp",
+      "alt": "Place orders for your Customers screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-07": {
+      "file": "enh-sanaease-07.webp",
+      "alt": "Push notification Updates screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-sanaease-08": {
+      "file": "enh-sanaease-08.webp",
+      "alt": "Share your shop to Customers screenshot from SanaEase",
+      "w": 946,
+      "h": 2103,
+      "version": 1
+    },
+    "enh-arithmetic-destination-01": {
+      "file": "enh-arithmetic-destination-01.webp",
+      "alt": "HUD screenshot from Arithmetic Destination",
+      "w": 1566,
+      "h": 2784,
+      "version": 1,
+      "variants": {
+        "sm": "enh-arithmetic-destination-01-sm.webp",
+        "md": "enh-arithmetic-destination-01-md.webp"
+      }
+    },
+    "enh-arithmetic-destination-02": {
+      "file": "enh-arithmetic-destination-02.webp",
+      "alt": "Menu screenshot from Arithmetic Destination",
+      "w": 1566,
+      "h": 2784,
+      "version": 1,
+      "variants": {
+        "sm": "enh-arithmetic-destination-02-sm.webp",
+        "md": "enh-arithmetic-destination-02-md.webp"
+      }
+    },
+    "enh-arithmetic-destination-03": {
+      "file": "enh-arithmetic-destination-03.webp",
+      "alt": "Death screenshot from Arithmetic Destination",
+      "w": 1566,
+      "h": 2784,
+      "version": 1,
+      "variants": {
+        "sm": "enh-arithmetic-destination-03-sm.webp",
+        "md": "enh-arithmetic-destination-03-md.webp"
+      }
+    },
+    "enh-arithmetic-destination-04": {
+      "file": "enh-arithmetic-destination-04.webp",
+      "alt": "Death 2 screenshot from Arithmetic Destination",
+      "w": 1566,
+      "h": 2784,
+      "version": 1,
+      "variants": {
+        "sm": "enh-arithmetic-destination-04-sm.webp",
+        "md": "enh-arithmetic-destination-04-md.webp"
+      }
+    },
+    "enh-arithmetic-destination-05": {
+      "file": "enh-arithmetic-destination-05.webp",
+      "alt": "Win screenshot from Arithmetic Destination",
+      "w": 1566,
+      "h": 2784,
+      "version": 1,
+      "variants": {
+        "sm": "enh-arithmetic-destination-05-sm.webp",
+        "md": "enh-arithmetic-destination-05-md.webp"
+      }
+    },
+    "comments-empty-art": {
+      "file": "comments-empty-art.png",
+      "alt": "Two overlapping empty orange speech bubble outlines",
+      "w": 800,
+      "h": 500,
+      "version": 1
+    },
+    "bento-3d-loop": {
+      "file": "bento-3d-loop.mp4",
+      "alt": "Slow push over the relit Human Heart 3D model",
+      "w": 1280,
+      "h": 960,
+      "version": 1,
+      "poster": "bento-3d-loop-poster.webp",
+      "lite": "bento-3d-loop-lite.mp4"
+    },
+    "loop-cat-games": {
+      "file": "loop-cat-games.mp4",
+      "alt": "Slow camera movement across the Games category art",
+      "w": 1280,
+      "h": 720,
+      "version": 1,
+      "poster": "loop-cat-games-poster.webp",
+      "lite": "loop-cat-games-lite.mp4"
+    },
+    "loop-cat-3d": {
+      "file": "loop-cat-3d-v2.mp4",
+      "alt": "Slow camera movement across the 3D category art",
+      "w": 1280,
+      "h": 720,
+      "version": 2,
+      "previous": "loop-cat-3d.mp4",
+      "poster": "loop-cat-3d-poster.webp",
+      "lite": "loop-cat-3d-lite.mp4"
+    },
+    "loop-cat-apps": {
+      "file": "loop-cat-apps-v2.mp4",
+      "alt": "Slow camera movement across the Apps category art",
+      "w": 1280,
+      "h": 720,
+      "version": 2,
+      "previous": "loop-cat-apps.mp4",
+      "poster": "loop-cat-apps-poster.webp",
+      "lite": "loop-cat-apps-lite.mp4"
+    },
+    "loop-cat-graphic": {
+      "file": "loop-cat-graphic-v2.mp4",
+      "alt": "Slow camera movement across the Graphic Design category art",
+      "w": 1280,
+      "h": 720,
+      "version": 2,
+      "previous": "loop-cat-graphic.mp4",
+      "poster": "loop-cat-graphic-poster.webp",
+      "lite": "loop-cat-graphic-lite.mp4"
+    },
+    "proj-3d-showreel-cover-clean": {
+      "file": "proj-3d-showreel-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "3D Showreel poster with the original courtyard and horse sculpture thumbnail",
+      "version": 1,
+      "variants": {
+        "sm": "proj-3d-showreel-cover-clean-sm.webp",
+        "md": "proj-3d-showreel-cover-clean-md.webp"
+      }
+    },
+    "proj-aeimate-cover-clean": {
+      "file": "proj-aeimate-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "AeiMate Plan Table and AI Chat in layered browser frames",
+      "version": 1,
+      "variants": {
+        "sm": "proj-aeimate-cover-clean-sm.webp",
+        "md": "proj-aeimate-cover-clean-md.webp"
+      }
+    },
+    "proj-arithmetic-destination-cover-clean": {
+      "file": "proj-arithmetic-destination-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Arithmetic Destination menu, gameplay and level-complete screens in phone frames",
+      "version": 1,
+      "variants": {
+        "sm": "proj-arithmetic-destination-cover-clean-sm.webp",
+        "md": "proj-arithmetic-destination-cover-clean-md.webp"
+      }
+    },
+    "proj-arkham-unreal-systems-cover-clean": {
+      "file": "proj-arkham-unreal-systems-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Arkham project motif, a gameplay system node graph",
+      "version": 1,
+      "variants": {
+        "sm": "proj-arkham-unreal-systems-cover-clean-sm.webp",
+        "md": "proj-arkham-unreal-systems-cover-clean-md.webp"
+      }
+    },
+    "proj-flyku-ai-automation-cover-clean": {
+      "file": "proj-flyku-ai-automation-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Flyku project motif, a stack of outlined frames",
+      "version": 1,
+      "variants": {
+        "sm": "proj-flyku-ai-automation-cover-clean-sm.webp",
+        "md": "proj-flyku-ai-automation-cover-clean-md.webp"
+      }
+    },
+    "proj-heatfleet-3d-qa-cover-clean": {
+      "file": "proj-heatfleet-3d-qa-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Heatfleet project motif, a wireframe vehicle silhouette",
+      "version": 1,
+      "variants": {
+        "sm": "proj-heatfleet-3d-qa-cover-clean-sm.webp",
+        "md": "proj-heatfleet-3d-qa-cover-clean-md.webp"
+      }
+    },
+    "proj-human-heart-cover-clean": {
+      "file": "proj-human-heart-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Human Heart 3D model with visible mesh and warm rim lighting",
+      "version": 1,
+      "variants": {
+        "sm": "proj-human-heart-cover-clean-sm.webp",
+        "md": "proj-human-heart-cover-clean-md.webp"
+      }
+    },
+    "proj-hunter-proptech-facades-cover-clean": {
+      "file": "proj-hunter-proptech-facades-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Hunter Proptech project motif, an architectural facade grid",
+      "version": 1,
+      "variants": {
+        "sm": "proj-hunter-proptech-facades-cover-clean-sm.webp",
+        "md": "proj-hunter-proptech-facades-cover-clean-md.webp"
+      }
+    },
+    "proj-kingsummon-cover-clean": {
+      "file": "proj-kingsummon-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "KingSummon gameplay screenshots layered over the game’s castle key art",
+      "version": 1,
+      "variants": {
+        "sm": "proj-kingsummon-cover-clean-sm.webp",
+        "md": "proj-kingsummon-cover-clean-md.webp"
+      }
+    },
+    "proj-lamzing-3d-xr-cover-clean": {
+      "file": "proj-lamzing-3d-xr-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Lamzing project motif, a low-poly mesh and XR headset outline",
+      "version": 1,
+      "variants": {
+        "sm": "proj-lamzing-3d-xr-cover-clean-sm.webp",
+        "md": "proj-lamzing-3d-xr-cover-clean-md.webp"
+      }
+    },
+    "proj-nngtest-cover-clean": {
+      "file": "proj-nngtest-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "NngTest project motif, a grid of checkmarks",
+      "version": 1,
+      "variants": {
+        "sm": "proj-nngtest-cover-clean-sm.webp",
+        "md": "proj-nngtest-cover-clean-md.webp"
+      }
+    },
+    "proj-richingness-cover-clean": {
+      "file": "proj-richingness-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "Richingness project motif, a rising chart line",
+      "version": 1,
+      "variants": {
+        "sm": "proj-richingness-cover-clean-sm.webp",
+        "md": "proj-richingness-cover-clean-md.webp"
+      }
+    },
+    "proj-sanaease-cover-clean": {
+      "file": "proj-sanaease-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "SanaEase location map, shop directory and order screen on phones",
+      "version": 1,
+      "variants": {
+        "sm": "proj-sanaease-cover-clean-sm.webp",
+        "md": "proj-sanaease-cover-clean-md.webp"
+      }
+    },
+    "proj-witheye-vision-break-cover-clean": {
+      "file": "proj-witheye-vision-break-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "alt": "WithEye Vision Break project motif, a concentric eye and iris",
+      "version": 1,
+      "variants": {
+        "sm": "proj-witheye-vision-break-cover-clean-sm.webp",
+        "md": "proj-witheye-vision-break-cover-clean-md.webp"
+      }
+    },
+    "stats-map-fallback": {
+      "file": "stats-map-fallback.webp",
+      "w": 1600,
+      "h": 1200,
+      "alt": "Subdued copper paths trace the two halves of a brain against a warm dark surface",
+      "version": 1,
+      "variants": {
+        "sm": "stats-map-fallback-sm.webp",
+        "md": "stats-map-fallback-md.webp"
+      }
+    },
+    "comms-door-detail": {
+      "file": "comms-door-detail.webp",
+      "w": 1200,
+      "h": 1200,
+      "alt": "A warm doorway casts a shaft of light across a dark floor, fading to transparent edges",
+      "version": 1
+    },
+    "hero-hawaiian-2x": {
+      "file": "character/hero-hawaiian-2x-v3.webp",
+      "w": 1070,
+      "h": 3618,
+      "alt": "Hero portrait in a pink floral shirt",
+      "version": 3,
+      "previous": "character/hero-hawaiian-2x.webp"
+    },
+    "hero-hawaiian-1x": {
+      "file": "character/hero-hawaiian-1x-v3.webp",
+      "w": 535,
+      "h": 1809,
+      "alt": "Hero portrait in a pink floral shirt",
+      "version": 3,
+      "previous": "character/hero-hawaiian-1x.webp"
+    },
+    "hero-hawaiian-lqip": {
+      "file": "character/hero-hawaiian-lqip-v3.webp",
+      "w": 27,
+      "h": 90,
+      "alt": "Hero portrait in a pink floral shirt",
+      "version": 3,
+      "previous": "character/hero-hawaiian-lqip.webp"
+    },
+    "hero-hawaiian-1x-avif": {
+      "file": "character/hero-hawaiian-1x-v3.avif",
+      "w": 535,
+      "h": 1809,
+      "alt": "Hero portrait in a pink floral shirt",
+      "version": 3,
+      "previous": "character/hero-hawaiian-1x.avif"
+    },
+    "hero-hawaiian-blink-patch": {
+      "file": "character/hero-hawaiian-blink-patch.webp",
+      "w": 318,
+      "h": 110,
+      "alt": "Closed eyelids overlay for the hero portrait in a pink floral shirt",
+      "version": 1
+    },
+    "hero-jacket-2x": {
+      "file": "character/hero-jacket-2x-v3.webp",
+      "w": 1070,
+      "h": 3618,
+      "alt": "Hero portrait in a black jacket",
+      "version": 3,
+      "previous": "character/hero-jacket-2x.webp"
+    },
+    "hero-jacket-1x": {
+      "file": "character/hero-jacket-1x-v3.webp",
+      "w": 535,
+      "h": 1809,
+      "alt": "Hero portrait in a black jacket",
+      "version": 3,
+      "previous": "character/hero-jacket-1x.webp"
+    },
+    "hero-jacket-lqip": {
+      "file": "character/hero-jacket-lqip-v3.webp",
+      "w": 27,
+      "h": 90,
+      "alt": "Hero portrait in a black jacket",
+      "version": 3,
+      "previous": "character/hero-jacket-lqip.webp"
+    },
+    "hero-jacket-1x-avif": {
+      "file": "character/hero-jacket-1x-v3.avif",
+      "w": 535,
+      "h": 1809,
+      "alt": "Hero portrait in a black jacket",
+      "version": 3,
+      "previous": "character/hero-jacket-1x.avif"
+    },
+    "hero-jacket-blink-patch": {
+      "file": "character/hero-jacket-blink-patch.webp",
+      "w": 318,
+      "h": 110,
+      "alt": "Closed eyelids overlay for the hero portrait in a black jacket",
+      "version": 1
+    }
+  }
+}

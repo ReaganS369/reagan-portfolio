@@ -1,5 +1,7 @@
 /** @format */
 
+@import '../styles/tokens.css';
+
 
 * {
   margin: 0;
@@ -123,6 +125,12 @@ body {
   pointer-events: none;
 }
 
+/* Keyboard focus inside a hidden bar brings it straight back */
+.site-nav-container:focus-within {
+  transform: none;
+  opacity: 1;
+}
+
 /* ===================================
    Nav ribbons — shared track layout
 =================================== */
@@ -196,5 +204,35 @@ body {
 @media (min-width: 768px) and (max-width: 1023px) {
   :root {
     --nav-h: 60px;
+  }
+}
+
+/* Visually hidden, still read by screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Route change fade (app/template.tsx) */
+.route-fade {
+  animation: route-fade 300ms var(--ease-out-expo) both;
+}
+
+@keyframes route-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-fade {
+    animation: none;
   }
 }

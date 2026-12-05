@@ -88,8 +88,8 @@
 
 .about-focus__item:hover .about-focus__icon {
   color: var(--primary);
-  border-color: rgba(245, 138, 31, 0.4);
-  background: rgba(245, 138, 31, 0.08);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 /* Stacked, the header's own rule already caps the list */

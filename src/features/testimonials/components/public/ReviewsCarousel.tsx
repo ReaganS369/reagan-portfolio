@@ -11,6 +11,8 @@ import {
   useState,
 } from 'react';
 import type { Review } from '../../api/reviews';
+import { OwnMenu, relativeTime } from '@/src/features/comments';
+import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { ReviewAvatar } from '../ReviewAvatar';
 import {
   formatReviewDate,
@@ -36,9 +38,18 @@ function StarRow({ rating }: { rating: number }) {
 function ReviewCarouselCard({
   review,
   onReadMore,
+  own,
+  onEdit,
+  onDelete,
+  duplicate,
 }: {
   review: Review;
   onReadMore: (review: Review) => void;
+  own?: boolean;
+  onEdit?: (review: Review) => void;
+  onDelete?: (review: Review) => void;
+  /** The looping copy: hidden from assistive tech and the tab order. */
+  duplicate?: boolean;
 }) {
   const quoteRef = useRef<HTMLParagraphElement>(null);
   const [isClamped, setIsClamped] = useState(false);
@@ -53,7 +64,7 @@ function ReviewCarouselCard({
   const role = relationshipLabel(review.relationship) ?? 'Reviewer';
 
   return (
-    <div className="rvw-carousel-card" aria-hidden={undefined}>
+    <div className="rvw-carousel-card" aria-hidden={duplicate || undefined} inert={duplicate || undefined}>
       <div className="rvw-carousel-card__header">
         <ReviewAvatar avatarId={review.avatar} size={48} className="review-avatar" />
         <div className="rvw-carousel-card__identity">
@@ -62,6 +73,9 @@ function ReviewCarouselCard({
             {recommend ? `${role} · ${recommend}` : role}
           </span>
         </div>
+        {own && onEdit && onDelete && (
+          <OwnMenu label="Your review: edit or delete" onEdit={() => onEdit(review)} onDelete={() => onDelete(review)} />
+        )}
       </div>
 
       <StarRow rating={review.rating} />
@@ -73,6 +87,8 @@ function ReviewCarouselCard({
       <div className="rvw-carousel-card__footer">
         <span className="rvw-carousel-card__date">
           {formatReviewDate(review.created_at)}
+          {review.edited_at ? ` · edited ${relativeTime(review.edited_at)}` : ''}
+          {review.local ? ' · on this device' : ''}
         </span>
         {isClamped && (
           <button
@@ -116,6 +132,10 @@ type Props = {
   error: string | null;
   onRetry: () => void;
   onReadMore: (review: Review) => void;
+  /** The visitor's guest id: their own reviews get the ⋯ menu. */
+  ownerId?: string | null;
+  onEdit?: (review: Review) => void;
+  onDelete?: (review: Review) => void;
 };
 
 export function ReviewsCarousel({
@@ -124,7 +144,11 @@ export function ReviewsCarousel({
   error,
   onRetry,
   onReadMore,
+  ownerId,
+  onEdit,
+  onDelete,
 }: Props) {
+  const reduced = usePrefersReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
   const setWidthRef = useRef(0);
   const hoveringRef = useRef(false);
@@ -154,8 +178,9 @@ export function ReviewsCarousel({
     };
   }, [measure, reviews.length]);
 
+  // Auto-scroll only when motion is welcome; reduced motion leaves it still.
   useEffect(() => {
-    if (!hasEnoughToLoop) return;
+    if (!hasEnoughToLoop || reduced) return;
 
     const step = () => {
       rafRef.current = requestAnimationFrame(step);
@@ -174,7 +199,7 @@ export function ReviewsCarousel({
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
-  }, [hasEnoughToLoop]);
+  }, [hasEnoughToLoop, reduced]);
 
   function clearResumeTimer() {
     if (resumeTimerRef.current) {
@@ -200,6 +225,7 @@ export function ReviewsCarousel({
 
   function handlePointerDown(event: React.PointerEvent) {
     if (event.pointerType !== 'mouse') return; // touch keeps native scrolling
+    if ((event.target as HTMLElement).closest('button, a, [role="menu"]')) return; // let controls click
     const track = trackRef.current;
     if (!track) return;
     clearResumeTimer();
@@ -261,8 +287,8 @@ export function ReviewsCarousel({
   if (reviews.length === 0) {
     return (
       <div className="rvw-carousel-state">
-        <MessageSquareOff size={28} strokeWidth={1.5} />
-        <p>No reviews yet — be the first to share your experience.</p>
+        <MessageSquareOff size={28} strokeWidth={1.5} aria-hidden="true" />
+        <p>No notes yet — be the first to leave one.</p>
       </div>
     );
   }
@@ -280,12 +306,33 @@ export function ReviewsCarousel({
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       onScroll={handleScroll}
+      // Keyboard: focus pauses it; ← / → step a card at a time.
+      tabIndex={0}
+      role="region"
+      aria-label="Reviews — use the arrow keys to scroll"
+      onFocus={() => (hoveringRef.current = true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) hoveringRef.current = false;
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const track = trackRef.current;
+        const card = track?.querySelector<HTMLElement>('.rvw-carousel-card');
+        if (!track || !card) return;
+        e.preventDefault();
+        const step = card.offsetWidth + (parseFloat(getComputedStyle(track).columnGap) || 16);
+        track.scrollBy({ left: e.key === 'ArrowRight' ? step : -step, behavior: reduced ? 'auto' : 'smooth' });
+      }}
     >
       {loopReviews.map((review, i) => (
         <ReviewCarouselCard
           key={`${review.id}-${i}`}
           review={review}
           onReadMore={onReadMore}
+          own={Boolean(ownerId && review.guest_id === ownerId) || Boolean(review.local)}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          duplicate={i >= reviews.length}
         />
       ))}
     </div>

@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "canvas": {
+    "w": 1070,
+    "h": 3618,
+    "x": 0,
+    "y": 0
+  },
+  "sizes": {
+    "1x": {
+      "w": 535,
+      "h": 1809
+    },
+    "2x": {
+      "w": 1070,
+      "h": 3618
+    },
+    "lqip": {
+      "w": 27,
+      "h": 90
+    }
+  },
+  "layers": [
+    {
+      "id": "base-body",
+      "file": "base-body-1x.webp",
+      "files": {
+        "1x": "base-body-1x.webp",
+        "2x": "base-body-2x.webp"
+      },
+      "group": "body",
+      "default": true,
+      "zIndex": 10,
+      "label": "Common body"
+    },
+    {
+      "id": "outfit-hawaiian",
+      "file": "outfit-hawaiian-1x.webp",
+      "files": {
+        "1x": "outfit-hawaiian-1x.webp",
+        "2x": "outfit-hawaiian-2x.webp"
+      },
+      "group": "outfit",
+      "default": true,
+      "zIndex": 15,
+      "label": "Hawaiian shirt"
+    },
+    {
+      "id": "outfit-jacket",
+      "file": "outfit-jacket-1x.webp",
+      "files": {
+        "1x": "outfit-jacket-1x.webp",
+        "2x": "outfit-jacket-2x.webp"
+      },
+      "group": "outfit",
+      "default": false,
+      "zIndex": 15,
+      "label": "Black leather jacket"
+    },
+    {
+      "id": "outfit-hoodie",
+      "file": "outfit-hoodie-1x.webp",
+      "files": {
+        "1x": "outfit-hoodie-1x.webp",
+        "2x": "outfit-hoodie-2x.webp"
+      },
+      "group": "outfit",
+      "default": false,
+      "zIndex": 15,
+      "label": "Charcoal hoodie"
+    },
+    {
+      "id": "outfit-studio-tee",
+      "file": "outfit-studio-tee-1x.webp",
+      "files": {
+        "1x": "outfit-studio-tee-1x.webp",
+        "2x": "outfit-studio-tee-2x.webp"
+      },
+      "group": "outfit",
+      "default": false,
+      "zIndex": 15,
+      "label": "Studio tee"
+    },
+    {
+      "id": "outfit-blazer",
+      "file": "outfit-blazer-1x.webp",
+      "files": {
+        "1x": "outfit-blazer-1x.webp",
+        "2x": "outfit-blazer-2x.webp"
+      },
+      "group": "outfit",
+      "default": false,
+      "zIndex": 15,
+      "label": "Cocoa blazer"
+    },
+    {
+      "id": "base-head",
+      "file": "base-head-1x.webp",
+      "files": {
+        "1x": "base-head-1x.webp",
+        "2x": "base-head-2x.webp"
+      },
+      "group": "head",
+      "default": true,
+      "zIndex": 20,
+      "label": "Head and ears"
+    },
+    {
+      "id": "hair",
+      "file": "hair-1x.webp",
+      "files": {
+        "1x": "hair-1x.webp",
+        "2x": "hair-2x.webp"
+      },
+      "group": "hair",
+      "default": true,
+      "zIndex": 30,
+      "label": "Hair"
+    },
+    {
+      "id": "eyes-closed",
+      "file": "eyes-closed-1x.webp",
+      "files": {
+        "1x": "eyes-closed-1x.webp",
+        "2x": "eyes-closed-2x.webp"
+      },
+      "group": "blink",
+      "default": false,
+      "zIndex": 35,
+      "label": "Eyes closed"
+    },
+    {
+      "id": "facial-hair-mustache-goatee",
+      "file": "facial-hair-mustache-goatee-1x.webp",
+      "files": {
+        "1x": "facial-hair-mustache-goatee-1x.webp",
+        "2x": "facial-hair-mustache-goatee-2x.webp"
+      },
+      "group": "facialHair",
+      "default": true,
+      "zIndex": 38,
+      "label": "Mustache and goatee"
+    },
+    {
+      "id": "facial-hair-mustache",
+      "file": "facial-hair-mustache-1x.webp",
+      "files": {
+        "1x": "facial-hair-mustache-1x.webp",
+        "2x": "facial-hair-mustache-2x.webp"
+      },
+      "group": "facialHair",
+      "default": false,
+      "zIndex": 38,
+      "label": "Mustache"
+    },
+    {
+      "id": "facial-hair-stubble",
+      "file": "facial-hair-stubble-1x.webp",
+      "files": {
+        "1x": "facial-hair-stubble-1x.webp",
+        "2x": "facial-hair-stubble-2x.webp"
+      },
+      "group": "facialHair",
+      "default": false,
+      "zIndex": 38,
+      "label": "Light stubble"
+    },
+    {
+      "id": "facial-hair-none",
+      "file": "facial-hair-none-1x.webp",
+      "files": {
+        "1x": "facial-hair-none-1x.webp",
+        "2x": "facial-hair-none-2x.webp"
+      },
+      "group": "facialHair",
+      "default": false,
+      "zIndex": 38,
+      "label": "Clean-shaven"
+    },
+    {
+      "id": "glasses",
+      "file": "glasses-1x.webp",
+      "files": {
+        "1x": "glasses-1x.webp",
+        "2x": "glasses-2x.webp"
+      },
+      "group": "glasses",
+      "default": true,
+      "zIndex": 40,
+      "label": "Round glasses"
+    }
+  ],
+  "composites": [
+    {
+      "id": "hawaiian",
+      "label": "Hawaiian shirt",
+      "default": true,
+      "files": {
+        "1x": "composite-hawaiian-1x.webp",
+        "2x": "composite-hawaiian-2x.webp",
+        "lqip": "composite-hawaiian-lqip.webp"
+      }
+    },
+    {
+      "id": "jacket",
+      "label": "Black leather jacket",
+      "default": false,
+      "files": {
+        "1x": "composite-jacket-1x.webp",
+        "2x": "composite-jacket-2x.webp",
+        "lqip": "composite-jacket-lqip.webp"
+      }
+    },
+    {
+      "id": "hoodie",
+      "label": "Charcoal hoodie",
+      "default": false,
+      "files": {
+        "1x": "composite-hoodie-1x.webp",
+        "2x": "composite-hoodie-2x.webp",
+        "lqip": "composite-hoodie-lqip.webp"
+      }
+    },
+    {
+      "id": "studio-tee",
+      "label": "Studio tee",
+      "default": false,
+      "files": {
+        "1x": "composite-studio-tee-1x.webp",
+        "2x": "composite-studio-tee-2x.webp",
+        "lqip": "composite-studio-tee-lqip.webp"
+      }
+    },
+    {
+      "id": "blazer",
+      "label": "Cocoa blazer",
+      "default": false,
+      "files": {
+        "1x": "composite-blazer-1x.webp",
+        "2x": "composite-blazer-2x.webp",
+        "lqip": "composite-blazer-lqip.webp"
+      }
+    }
+  ]
+}

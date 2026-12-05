@@ -12,12 +12,9 @@ import { getStorageUrl } from '@/src/lib/storage';
  * corresponding sequence up on the next load — no code change required.
  */
 export const HERO_VIDEO_PATHS = {
-  /** Video 1 — character walks in from the right, greets, freezes to idle */
-  intro: 'videos/hero-intro.mp4',
-  /** Video 2 — near-still half-casual/half-formal breathing loop */
-  idle: 'videos/hero-idle.mp4',
-  /** Video 3 — creative-pipeline flash transformation (casual → formal) */
-  transformation: 'videos/hero-transformation.mp4',
+  // The hero-intro / hero-idle / hero-transformation clips were never
+  // uploaded and their stage (HeroVideoStage) was dormant; both were removed
+  // in v2. Add a key here (and a consumer) when a new render lands.
   /**
    * Video 5 — uninterrupted journey sequence for the career timeline.
    *

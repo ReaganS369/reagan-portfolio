@@ -2,10 +2,12 @@
 
 'use client';
 
+import { levelHasRatings } from '@/src/features/brain-skills/lib/allocateRegions';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
-import { SectionNumber } from '@/src/components/home/SectionNumber';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import { Button } from '@/src/components/ui/Button';
+import { ArrowRight } from 'lucide-react';
 import { setCharacterCue } from '@/src/features/paper-character/stage';
 import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
 import { useKeyboardCarry } from '../../hooks/useKeyboardCarry';
@@ -15,8 +17,8 @@ import { BrainMap } from '../explorer/BrainMap';
 import { MindTrail, RatingDots, ToolChip, describeNode, percent, plural } from '../explorer/MindParts';
 import '../../styles/brain-explorer.css';
 import '../../styles/brain-skills.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 /**
  * Homepage section 03, "How I Think": the paper-cut brain as a way into the
@@ -86,9 +88,6 @@ export function BrainSkills() {
 
   return (
     <section className="brain-section mind-theme" ref={attach} aria-labelledby="skills-heading">
-      <h2 id="skills-heading" className="sr-only">
-        Technical Skills and Software Expertise
-      </h2>
       <div className="section-heading-wrapper">
         <div className="heading-container">
           <motion.div
@@ -96,7 +95,12 @@ export function BrainSkills() {
             animate={seen ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.7, ease: EASE }}
           >
-            <SectionNumber number="03" title="How I Think" />
+            <SectionHead
+              index="03"
+              eyebrow="What I'm Made Of"
+              title="How I Think"
+              id="skills-heading"
+            />
           </motion.div>
         </div>
       </div>
@@ -153,6 +157,7 @@ export function BrainSkills() {
               transition={{ duration: reduced ? 0 : 0.35, delay: reduced ? 0 : mind.move.duration * 0.4 }}
             >
               {level.map((node) => {
+                const rated = levelHasRatings(level);
                 const onMap = (alloc.regionsByNode.get(node.id)?.length ?? 0) > 0;
                 const deeper = node.children.length > 0;
                 const picked = node.id === selected?.id;
@@ -170,7 +175,7 @@ export function BrainSkills() {
                     >
                       <span className="brain-row__dot" aria-hidden="true" />
                       <span className="brain-row__name">{node.name}</span>
-                      <span className="brain-row__share">{percent(alloc.shareByNode.get(node.id) ?? 0)}</span>
+                      {rated && <span className="brain-row__share">{percent(alloc.shareByNode.get(node.id) ?? 0)}</span>}
                       <span className="brain-row__go" aria-hidden="true">
                         {deeper ? '→' : ''}
                       </span>
@@ -206,9 +211,11 @@ export function BrainSkills() {
                       showValue
                     />
                   </header>
-                  <p className="brain-card__place">
-                    {percent(alloc.shareByNode.get(selected.id) ?? 0)} of {levelParent?.name ?? 'the mind'}
-                  </p>
+                  {levelHasRatings(level) && (
+                    <p className="brain-card__place">
+                      {percent(alloc.shareByNode.get(selected.id) ?? 0)} of {levelParent?.name ?? 'the mind'}
+                    </p>
+                  )}
                   {selected.description && <p className="brain-card__body">{selected.description}</p>}
                   {selectedTools.length > 0 ? (
                     <ul className="mind-chips" aria-label="Tools">
@@ -223,9 +230,14 @@ export function BrainSkills() {
               )}
             </AnimatePresence>
 
-            <Link className="brain-more" href={active ? `/stats?node=${active.id}` : '/stats'}>
-              See the full breakdown <span aria-hidden="true">→</span>
-            </Link>
+            <Button
+              variant="link"
+              className="brain-more"
+              href={active ? `/stats?node=${active.id}` : '/stats'}
+              iconEnd={<ArrowRight />}
+            >
+              See the full breakdown
+            </Button>
           </div>
         </motion.div>
       </div>

@@ -4,8 +4,8 @@
 
 import { motion } from 'motion/react';
 import './page-intro.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 interface PageIntroProps {
   eyebrow: string;
@@ -16,11 +16,10 @@ interface PageIntroProps {
 }
 
 const reveal = {
-  hidden: { opacity: 0, y: 28, filter: 'blur(10px)' },
+  hidden: { opacity: 0, y: 28 },
   show: (i: number) => ({
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: { duration: 0.85, delay: 0.1 + i * 0.12, ease: EASE },
   }),
 };
