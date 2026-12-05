@@ -1,12 +1,9 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { SEO_CONFIG } from '@/src/config/seo';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: '*',
-      allow: '/',
-      disallow: ['/admin/', '/test', '/test-split'],
-    },
-    sitemap: 'https://reagan.nngtw.com/sitemap.xml',
+    rules: { userAgent: '*', allow: '/', disallow: ['/api/'] },
+    sitemap: `${SEO_CONFIG.baseUrl}/sitemap.xml`,
   };
 }

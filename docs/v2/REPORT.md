@@ -71,3 +71,13 @@ Work log for `docs/v2/PROMPT_CLAUDE.md`, written as each step lands.
 - /origin: hero "I build worlds where code and art meet." + new body; Story title "My Story"; story paragraphs, experience lead, journey "Today" and two discipline cards rewritten without "architecting / pioneering / next-generation"; the closing line is now the only "feel alive". Hero facts "200+" / "19K+" are parsed from `COMPANY_WORKS` scale metrics. Its buttons (still on the removed `btn-3d` markup) moved to the shared `Button`.
 - /stats: eyebrow "What I'm Made Of", h1 "Explore the mind".
 - /comms: the heading is the page h1, "CONTACT CARD" an h2; visible labels (Name, Email, Project or company (optional), Message); per-field errors ("Add your email so I can reply."); network failure "Something went wrong sending that. Email me directly at …"; success "Thanks — I'll reply within two days."; the address comes from one constant (`CONTACT_EMAIL`). The unused duplicate `Contact.tsx` was deleted.
+
+## Step 4 — SEO, metadata, routes
+
+- Route pages that were `'use client'` only to render client components are now server components exporting metadata (`/`, `/builds`, `/origin`, `/stats`, `/comms`); `/builds/[slug]` and category pages use `generateMetadata`. All go through `src/config/pageMeta.ts`.
+- **Canonical bug fixed:** the root layout no longer sets `alternates.canonical`; every route sets its own (verified in the built HTML: `/origin` → `https://reagan.nngtw.com/origin`, etc.).
+- **Share cards:** `og-default / og-builds / og-origin / og-stats / og-comms` slots; project pages use `proj-<slug>-cover` (identity pages their board); category pages their `cat-*-hero`. The generated card moved from `app/opengraph-image.tsx` (file-based metadata would have overridden the slots) to `app/og/route.tsx` and is the fallback for any missing slot. It now uses the brand colours and the new role line.
+- **Icons:** `icon-512` and `apple-touch-icon` slots via metadata `icons`, falling back to `favicon.svg`; `app/manifest.ts` with `icon-512` + `icon-maskable-512`. `PERSON_SCHEMA.image` points at the real portrait photo.
+- `app/not-found.tsx` (uses `notfound-art`; "This level doesn't exist — yet." + Home / Builds; returns 404) and `app/error.tsx` (friendly copy, `unstable_retry`, Home).
+- `sitemap.ts`: every route with a stable `lastModified` (Step 2). `robots.ts`: `/admin/` disallow removed; `/api/` disallowed. `src/app/test` and `src/app/test-split` deleted.
+- The `console.log('SUPABASE URL…')` lines in `lib/supabase/client.ts` are gone. Root layout lost the Geist fonts (unused by the type scale) and the no-op Tailwind classes; `MotionConfig reducedMotion="user"` now wraps the app (Step 5).

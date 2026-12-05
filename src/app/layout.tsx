@@ -1,7 +1,6 @@
 /** @format */
 
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
 import {
   posterama2001,
   chillax,
@@ -18,17 +17,14 @@ import { RibbonsCursor } from '@/src/components/effects/RibbonsCursor';
 import { FilmGrain } from '@/src/components/effects/FilmGrain';
 import './globals.css';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
-});
-
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
-  subsets: ['latin'],
-});
-
+import { MotionProvider } from '@/src/components/site/MotionProvider';
 import { SEO_CONFIG, PERSON_SCHEMA, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '@/src/config/seo';
+import { ogImage } from '@/src/config/pageMeta';
+import { getV2AssetOriginal } from '@/src/config/v2Assets';
+
+const icon512 = getV2AssetOriginal('icon-512');
+const appleIcon = getV2AssetOriginal('apple-touch-icon');
+const shareCard = ogImage('og-default');
 
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_CONFIG.baseUrl),
@@ -46,26 +42,30 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
+  // Each route sets its own canonical (src/config/pageMeta.ts); none here,
+  // or every page would canonicalise to the homepage.
   openGraph: {
     title: SEO_CONFIG.title,
     description: SEO_CONFIG.description,
-    url: SEO_CONFIG.baseUrl,
+    url: '/',
     siteName: `${SEO_CONFIG.author.name} Portfolio`,
     locale: 'en_US',
     type: 'website',
+    images: [shareCard],
   },
   twitter: {
     card: 'summary_large_image',
     title: SEO_CONFIG.title,
     description: SEO_CONFIG.description,
     creator: SEO_CONFIG.social.twitter,
+    images: [shareCard.url],
   },
   icons: {
-    icon: '/favicon.svg',
-    apple: '/favicon.svg',
-  },
-  alternates: {
-    canonical: SEO_CONFIG.baseUrl,
+    icon: [
+      ...(icon512 ? [{ url: icon512.src, type: 'image/png', sizes: '512x512' }] : []),
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+    ],
+    apple: appleIcon ? [{ url: appleIcon.src, sizes: '180x180' }] : [{ url: '/favicon.svg' }],
   },
 };
 
@@ -88,8 +88,6 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       className={[
-        geistSans.variable,
-        geistMono.variable,
         posterama2001.variable,
         chillax.variable,
         cabinetGrotesk.variable,
@@ -97,7 +95,6 @@ export default function RootLayout({
         posteramaTextRegular.variable,
         posterama2001Regular.variable,
         posterama2001UltraBlack.variable,
-        'h-full antialiased',
       ].join(' ')}
     >
       <head>
@@ -106,7 +103,8 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+      <body suppressHydrationWarning>
+        <MotionProvider>
         <GlobalLoadingProvider>
           <SiteNav />
           <CustomScrollTrack />
@@ -114,6 +112,7 @@ export default function RootLayout({
           <RibbonsCursor />
           <FilmGrain />
         </GlobalLoadingProvider>
+        </MotionProvider>
       </body>
     </html>
   );

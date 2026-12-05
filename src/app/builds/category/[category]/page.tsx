@@ -8,6 +8,7 @@ import {
 } from '@/src/features/featured-work/data/workCategories';
 import { WorkCategoryPage } from '@/src/features/featured-work/components/public/WorkCategoryPage';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
+import { pageMetadata } from '@/src/config/pageMeta';
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -20,16 +21,14 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { category: slug } = await params;
   const category = getWorkCategory(slug);
-  if (!category) return { title: 'Category Not Found | Reagan Sagolsem' };
+  if (!category) return { title: 'Category not found', robots: { index: false } };
 
-  return {
-    title: `${category.label} — Projects`,
+  return pageMetadata({
+    title: `${category.label} — ${category.title}`,
     description: category.description,
-    openGraph: {
-      title: `${category.label} | Reagan Sagolsem Portfolio`,
-      description: category.description,
-    },
-  };
+    path: `/builds/category/${category.slug}`,
+    ogSlot: category.heroSlot,
+  });
 }
 
 export default async function CategoryPage({ params }: PageProps) {

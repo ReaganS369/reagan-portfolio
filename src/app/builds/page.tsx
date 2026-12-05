@@ -1,13 +1,20 @@
 /** @format */
 
-'use client';
-
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/src/config/pageMeta';
 import { PageIntro } from '@/src/components/site/PageIntro';
 import {
   BuildsJumpNav,
   BuildsShowcase,
 } from '@/src/features/featured-work/components/public/BuildsShowcase';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Builds — games, apps, 3D and identity work',
+  description: 'Games, products and 3D pipelines Reagan Sagolsem designed and built — three in focus, then the full catalog.',
+  path: '/builds',
+  ogSlot: 'og-builds',
+});
 
 export default function BuildsPage() {
   return (

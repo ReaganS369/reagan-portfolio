@@ -31,7 +31,8 @@ export const PERSON_SCHEMA = {
   name: 'Reagan Sagolsem',
   jobTitle: ['Technical Artist', 'Game Developer', 'XR Creator'],
   url: SEO_CONFIG.baseUrl,
-  image: `${SEO_CONFIG.baseUrl}/favicon.svg`,
+  // A real photo (the /origin portrait in Storage), not the favicon.
+  image: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/nngtw-assets/profile/reagan_profile.png`,
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Manipur',

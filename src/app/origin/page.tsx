@@ -1,7 +1,7 @@
 /** @format */
 
-'use client';
-
+import type { Metadata } from 'next';
+import { pageMetadata } from '@/src/config/pageMeta';
 import { AboutHero } from '@/src/features/about/components/public/AboutHero';
 import { AboutStory } from '@/src/features/about/components/public/AboutStory';
 import { AboutBento } from '@/src/features/about/components/public/AboutBento';
@@ -12,6 +12,13 @@ import { AboutBeyond } from '@/src/features/about/components/public/AboutBeyond'
 import { AboutFocus } from '@/src/features/about/components/public/AboutFocus';
 import { AboutClosing } from '@/src/features/about/components/public/AboutClosing';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
+
+export const metadata: Metadata = pageMetadata({
+  title: 'Origin — where it all began',
+  description: "Reagan Sagolsem's story: a technical artist and game developer from Manipur, India — the journey, the studios and what he's building now.",
+  path: '/origin',
+  ogSlot: 'og-origin',
+});
 
 export default function OriginPage() {
   return (

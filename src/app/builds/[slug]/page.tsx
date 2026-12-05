@@ -7,7 +7,9 @@ import {
   getProjectBySlug,
   getNextPrevProjects,
   getRelatedProjects,
+  DISCIPLINE_LABEL,
 } from '@/src/features/featured-work/data/projectsData';
+import { pageMetadata } from '@/src/config/pageMeta';
 import { ProjectView } from '@/src/features/featured-work/components/project/ProjectView';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
 
@@ -21,27 +23,18 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({
-  params,
-}: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
+  if (!project) return { title: 'Project not found', robots: { index: false } };
 
-  if (!project) {
-    return {
-      title: 'Project Not Found | Reagan Sagolsem',
-    };
-  }
-
-  return {
-    title: `${project.title} — ${project.category}`,
+  return pageMetadata({
+    title: `${project.title} — ${DISCIPLINE_LABEL[project.discipline]}`,
     description: project.description,
-    openGraph: {
-      title: `${project.title} | Reagan Sagolsem Portfolio`,
-      description: project.description,
-      images: project.thumbnail ? [{ url: project.thumbnail }] : undefined,
-    },
-  };
+    path: `/builds/${project.slug}`,
+    ogSlot: project.brand ? project.brand.boardSlot : `proj-${project.slug}-cover`,
+    ogFallback: project.thumbnail && project.thumbnail !== project.logo ? project.thumbnail : undefined,
+  });
 }
 
 export default async function ProjectPage({ params }: PageProps) {
