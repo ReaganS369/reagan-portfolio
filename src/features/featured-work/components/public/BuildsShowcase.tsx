@@ -180,6 +180,17 @@ function FeatureSlide({
   const showingShot = previewing && shots.length > 0;
   const mediaSrc = showingShot ? shots[shot % shots.length] : thumbnail;
   const ratio = (work.aspectRatio || '16/10').replace('/', '-');
+  // The cover's delivered sm/md copies; the full file only on wide, dense screens.
+  const coverSrcSet =
+    cover?.variants && !showingShot
+      ? [
+          cover.variants.sm && `${cover.variants.sm} 640w`,
+          cover.variants.md && `${cover.variants.md} 1280w`,
+          `${cover.src} ${cover.w}w`,
+        ]
+          .filter(Boolean)
+          .join(', ')
+      : undefined;
 
   function onPointerEnter(e: PointerEvent) {
     if (e.pointerType === 'mouse') onPreviewChange(true);
@@ -270,6 +281,9 @@ function FeatureSlide({
               <motion.img
                 key={mediaSrc}
                 src={mediaSrc}
+                srcSet={coverSrcSet}
+                sizes={coverSrcSet ? '(max-width: 900px) 92vw, 58vw' : undefined}
+                decoding="async"
                 alt={showingShot ? `${work.title} screenshot ${(shot % shots.length) + 1}` : work.title}
                 className={`bp-media__img${!showingShot && thumbnailIsLogo ? ' bp-media__img--logo' : ''}`}
                 initial={{ opacity: 0 }}

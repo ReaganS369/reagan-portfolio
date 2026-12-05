@@ -200,7 +200,7 @@ function ModelGate({ project }: { project: ProjectItem }) {
   const [requested, setRequested] = useState(false);
   const model = project.model;
   const size = model?.specs.find((s) => s.label === 'Size')?.value;
-  const poster = getV2Asset(`proj-${project.slug}-cover`)?.src ?? project.thumbnail;
+  const poster = (getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`))?.src ?? project.thumbnail;
   const load = requested || (near && autoLoadModel());
   return (
     <div ref={viewerRef}>
@@ -232,7 +232,7 @@ export function ThreeDTemplate({ project }: { project: ProjectItem }) {
 
       {project.youtubeId && (
         <Block title="The reel" kicker="Watch" id="pj-reel">
-          <LiteYouTube id={project.youtubeId} title={project.title} poster={getV2Asset(`proj-${project.slug}-cover`)?.src} anchor="video" />
+          <LiteYouTube id={project.youtubeId} title={project.title} poster={(getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`))?.src} anchor="video" />
         </Block>
       )}
 

@@ -4,7 +4,8 @@
 
 import { useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { SlotImage as Image } from '@/src/components/media/SlotImage';
+import { loopSourceFor, useMediaQuality } from '@/src/lib/media/quality';
 import { motion } from 'motion/react';
 import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
@@ -41,6 +42,8 @@ function CategoryBanner({
   const hero = getV2Asset(heroSlot);
   const loop = getV2Asset(loopSlot);
   const reduced = usePrefersReducedMotion();
+  const { tier } = useMediaQuality();
+  const loopSrc = loop ? loopSourceFor(tier, loop) : null;
   const ref = useRef<HTMLElement>(null);
 
   return (
@@ -59,8 +62,8 @@ function CategoryBanner({
       {hero && (
         <div className="wc-banner__art" aria-hidden="true">
           <FadeImage src={hero.src} alt="" sizes="100vw" priority />
-          {loop && !reduced && (
-            <video className="wc-banner__loop" src={loop.src} poster={hero.src} autoPlay muted loop playsInline preload="none" />
+          {loop && loopSrc && !reduced && (
+            <video className="wc-banner__loop" src={loopSrc} poster={loop.poster ?? hero.src} autoPlay muted loop playsInline preload="none" />
           )}
         </div>
       )}

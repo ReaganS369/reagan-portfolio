@@ -5,7 +5,8 @@
 import { useRef, useState, useEffect, type PointerEvent } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import NextLink from 'next/link';
-import Image from 'next/image';
+import { SlotImage as Image } from '@/src/components/media/SlotImage';
+import { loopSourceFor, useMediaQuality } from '@/src/lib/media/quality';
 import { SectionHead } from '@/src/components/site/SectionHead';
 import { Button } from '@/src/components/ui/Button';
 import { usePointerLight } from '@/src/components/effects/usePointerLight';
@@ -187,6 +188,8 @@ function CardMedia({
   const [thumbIndex, setThumbIndex] = useState(0);
   const reduced = useReducedMotion();
   const reducedLoop = usePrefersReducedMotion();
+  const { tier } = useMediaQuality();
+  const loopSrc = loop ? loopSourceFor(tier, loop) : null;
 
   useEffect(() => {
     if (reduced || thumbnails.length <= 1 || showScreenshots) return;
@@ -218,11 +221,11 @@ function CardMedia({
             transition={{ duration: 1.1, ease: EASE }}
           >
             <Image src={activeThumb.src} alt="" fill sizes={sizes} className="bento-media__img" />
-            {loop && !reducedLoop && !activeShot && (
+            {loop && loopSrc && !reducedLoop && !activeShot && (
               <video
                 className="bento-media__loop"
-                src={loop.src}
-                poster={activeThumb.src}
+                src={loopSrc}
+                poster={loop.poster ?? activeThumb.src}
                 autoPlay
                 muted
                 loop

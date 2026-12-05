@@ -2,7 +2,7 @@
 
 'use client';
 
-import Image from 'next/image';
+import { SlotImage } from '@/src/components/media/SlotImage';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
@@ -33,7 +33,7 @@ export function FadeImage({
   // Above-the-fold (priority) images paint at once — an opacity-0 image can't
   // count as painted, so fading it would hold LCP until hydration.
   return (
-    <Image
+    <SlotImage
       src={src}
       alt={alt}
       fill

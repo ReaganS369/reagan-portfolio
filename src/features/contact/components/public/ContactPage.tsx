@@ -12,6 +12,10 @@ import { AVAILABILITY, CONTACT_EMAIL } from '@/src/config/site';
 import { createContactSubmission } from '../../api/contactSubmissions';
 import './contact.css';
 import { EASE } from '@/src/lib/motion';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { SlotImage } from '@/src/components/media/SlotImage';
+
+const DOOR = getV2Asset('comms-door-detail');
 
 const LIMITS = { name: 120, email: 254, project: 160, message: 4000 } as const;
 const COOLDOWN_MS = 30_000;
@@ -151,6 +155,12 @@ export function ContactPage() {
             {...rise}
             transition={{ duration: 0.9, delay: 0.3, ease: EASE }}
           >
+            {/* Quiet visual accent: warm doorway light in the card's corner */}
+            {DOOR && (
+              <span className="contact-card__door" aria-hidden="true">
+                <SlotImage src={DOOR.src} alt="" fill sizes="240px" />
+              </span>
+            )}
             <h2 id={`${id}-card`}>CONTACT CARD</h2>
 
             <div className="info">

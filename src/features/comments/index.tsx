@@ -20,7 +20,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
-import Image from 'next/image';
+import { SlotImage as Image } from '@/src/components/media/SlotImage';
 import { Globe, Info, Lock, MessageCircle, MoreHorizontal, RefreshCw, Reply, X } from 'lucide-react';
 import { ensureGuestPass, type GuestPass } from '@/src/lib/guestPass';
 import { useGuestPass } from '@/src/lib/useGuestPass';

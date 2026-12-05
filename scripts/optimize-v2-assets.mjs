@@ -4,7 +4,7 @@
  *   npm i --no-save sharp
  *   node scripts/optimize-v2-assets.mjs
  *
- * For every image slot in public/v2-assets/manifest.json (not videos, not the
+ * For every image slot in public/v2-assets/manifest.json (+ manifest-v2.json) (not videos, not the
  * OG cards or icons, which must keep their exact format and size) it writes a
  * webp no wider than 2000px at quality 80, and records it in
  * _opt/index.json — src/config/v2Assets.ts serves the copy when it exists. A
@@ -30,13 +30,16 @@ const OUT = path.join(DIR, '_opt');
 const SKIP = /^(og-|icon-|apple-touch-icon)/;
 const MAX_W = 2000;
 
-const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf8'));
+const read = (f) => (fs.existsSync(path.join(DIR, f)) ? JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) : { slots: {} });
+// manifest-v2.json (round 2) is merged over manifest.json, as in src/config/v2Assets.ts.
+const manifest = { slots: { ...read('manifest.json').slots, ...read('manifest-v2.json').slots } };
+const SKIP_SLOT = /^hero-/; // the hero character ships its own 1x/2x/lqip set
 fs.mkdirSync(OUT, { recursive: true });
 const index = { files: {} };
 let saved = 0;
 
 for (const [slot, entry] of Object.entries(manifest.slots ?? {})) {
-  if (SKIP.test(slot) || !/\.(png|jpe?g|webp)$/i.test(entry.file)) continue;
+  if (SKIP.test(slot) || SKIP_SLOT.test(slot) || !/\.(png|jpe?g|webp)$/i.test(entry.file)) continue;
   const src = path.join(DIR, entry.file);
   if (!fs.existsSync(src)) continue;
   const outName = `${slot}.webp`;
@@ -47,7 +50,7 @@ for (const [slot, entry] of Object.entries(manifest.slots ?? {})) {
   const info = await img.resize({ width, withoutEnlargement: true }).webp({ quality: 80, effort: 5 }).toFile(dest);
   const before = fs.statSync(src).size;
   if (info.size < before * 0.9) {
-    index.files[slot] = { file: outName, w: info.width, h: info.height };
+    index.files[slot] = { file: outName, w: info.width, h: info.height, source: entry.file };
     saved += before - info.size;
   } else {
     fs.rmSync(dest); // the original is already as small; serve it

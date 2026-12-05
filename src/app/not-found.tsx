@@ -1,7 +1,7 @@
 /** @format */
 
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { SlotImage as Image } from '@/src/components/media/SlotImage';
 import { ArrowRight, Home } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { HomeFooter } from '@/src/components/home/HomeFooter';

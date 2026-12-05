@@ -3,382 +3,554 @@
     "notfound-art": {
       "file": "notfound-art.webp",
       "w": 1600,
-      "h": 1000
+      "h": 1000,
+      "source": "notfound-art.webp"
     },
     "bento-3d-cover": {
       "file": "bento-3d-cover.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "bento-3d-cover.webp"
     },
     "bento-graphic-cover": {
       "file": "bento-graphic-cover.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "bento-graphic-cover-v2.webp"
     },
     "bento-game-cover": {
       "file": "bento-game-cover.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "bento-game-cover.webp"
     },
     "bento-xr-cover": {
       "file": "bento-xr-cover.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "bento-xr-cover-v2.webp"
     },
     "cat-games-hero": {
       "file": "cat-games-hero.webp",
       "w": 2000,
-      "h": 833
+      "h": 833,
+      "source": "cat-games-hero.webp"
     },
     "cat-3d-hero": {
       "file": "cat-3d-hero.webp",
       "w": 2000,
-      "h": 833
+      "h": 833,
+      "source": "cat-3d-hero-v2.webp"
     },
     "cat-apps-hero": {
       "file": "cat-apps-hero.webp",
       "w": 2000,
-      "h": 833
+      "h": 833,
+      "source": "cat-apps-hero-v2.webp"
     },
     "cat-graphic-hero": {
       "file": "cat-graphic-hero.webp",
       "w": 2000,
-      "h": 833
+      "h": 833,
+      "source": "cat-graphic-hero-v2.webp"
     },
     "proj-kingsummon-cover": {
       "file": "proj-kingsummon-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-kingsummon-cover.webp"
     },
     "proj-kingsummon-card": {
       "file": "proj-kingsummon-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-kingsummon-card.webp"
     },
     "proj-arithmetic-destination-cover": {
       "file": "proj-arithmetic-destination-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-arithmetic-destination-cover.webp"
     },
     "proj-arithmetic-destination-card": {
       "file": "proj-arithmetic-destination-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-arithmetic-destination-card.webp"
     },
     "proj-sanaease-cover": {
       "file": "proj-sanaease-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-sanaease-cover.webp"
     },
     "proj-sanaease-card": {
       "file": "proj-sanaease-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-sanaease-card.webp"
     },
     "proj-aeimate-cover": {
       "file": "proj-aeimate-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-aeimate-cover.webp"
     },
     "proj-aeimate-card": {
       "file": "proj-aeimate-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-aeimate-card-v2.webp"
     },
     "proj-3d-showreel-cover": {
       "file": "proj-3d-showreel-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-3d-showreel-cover.webp"
     },
     "proj-3d-showreel-card": {
       "file": "proj-3d-showreel-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-3d-showreel-card.webp"
     },
     "proj-human-heart-cover": {
       "file": "proj-human-heart-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-human-heart-cover.webp"
     },
     "proj-human-heart-card": {
       "file": "proj-human-heart-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-human-heart-card.webp"
     },
     "proj-richingness-cover": {
       "file": "proj-richingness-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-richingness-cover-v2.webp"
     },
     "proj-richingness-card": {
       "file": "proj-richingness-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-richingness-card-v2.webp"
     },
     "proj-nngtest-cover": {
       "file": "proj-nngtest-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-nngtest-cover-v2.webp"
     },
     "proj-nngtest-card": {
       "file": "proj-nngtest-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-nngtest-card-v2.webp"
     },
     "proj-witheye-vision-break-cover": {
       "file": "proj-witheye-vision-break-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-witheye-vision-break-cover-v2.webp"
     },
     "proj-witheye-vision-break-card": {
       "file": "proj-witheye-vision-break-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-witheye-vision-break-card-v2.webp"
     },
     "proj-flyku-ai-automation-cover": {
       "file": "proj-flyku-ai-automation-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-flyku-ai-automation-cover-v2.webp"
     },
     "proj-flyku-ai-automation-card": {
       "file": "proj-flyku-ai-automation-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-flyku-ai-automation-card-v2.webp"
     },
     "proj-hunter-proptech-facades-cover": {
       "file": "proj-hunter-proptech-facades-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-hunter-proptech-facades-cover-v2.webp"
     },
     "proj-hunter-proptech-facades-card": {
       "file": "proj-hunter-proptech-facades-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-hunter-proptech-facades-card-v2.webp"
     },
     "proj-heatfleet-3d-qa-cover": {
       "file": "proj-heatfleet-3d-qa-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-heatfleet-3d-qa-cover-v2.webp"
     },
     "proj-heatfleet-3d-qa-card": {
       "file": "proj-heatfleet-3d-qa-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-heatfleet-3d-qa-card-v2.webp"
     },
     "proj-arkham-unreal-systems-cover": {
       "file": "proj-arkham-unreal-systems-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-arkham-unreal-systems-cover-v2.webp"
     },
     "proj-arkham-unreal-systems-card": {
       "file": "proj-arkham-unreal-systems-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-arkham-unreal-systems-card-v2.webp"
     },
     "proj-lamzing-3d-xr-cover": {
       "file": "proj-lamzing-3d-xr-cover.webp",
       "w": 1920,
-      "h": 1080
+      "h": 1080,
+      "source": "proj-lamzing-3d-xr-cover-v2.webp"
     },
     "proj-lamzing-3d-xr-card": {
       "file": "proj-lamzing-3d-xr-card.webp",
       "w": 1200,
-      "h": 900
+      "h": 900,
+      "source": "proj-lamzing-3d-xr-card-v2.webp"
     },
     "mock-sanaease-01": {
       "file": "mock-sanaease-01.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-sanaease-01.webp"
     },
     "mock-sanaease-02": {
       "file": "mock-sanaease-02.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-sanaease-02.webp"
     },
     "mock-sanaease-03": {
       "file": "mock-sanaease-03.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-sanaease-03.webp"
     },
     "mock-aeimate-01": {
       "file": "mock-aeimate-01.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-aeimate-01.webp"
     },
     "mock-aeimate-02": {
       "file": "mock-aeimate-02.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-aeimate-02.webp"
     },
     "mock-aeimate-03": {
       "file": "mock-aeimate-03.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-aeimate-03.webp"
     },
     "mock-arithmetic-01": {
       "file": "mock-arithmetic-01.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-arithmetic-01.webp"
     },
     "mock-arithmetic-02": {
       "file": "mock-arithmetic-02.webp",
       "w": 1600,
-      "h": 1200
+      "h": 1200,
+      "source": "mock-arithmetic-02.webp"
     },
     "gd-kingsummon-board": {
       "file": "gd-kingsummon-board.webp",
       "w": 2000,
-      "h": 1500
+      "h": 1500,
+      "source": "gd-kingsummon-board-v2.webp"
     },
     "gd-aeimate-board": {
       "file": "gd-aeimate-board.webp",
       "w": 2000,
-      "h": 1500
+      "h": 1500,
+      "source": "gd-aeimate-board-v2.webp"
     },
     "gd-sanaease-board": {
       "file": "gd-sanaease-board.webp",
       "w": 2000,
-      "h": 1500
+      "h": 1500,
+      "source": "gd-sanaease-board-v2.webp"
     },
     "tex-paper": {
       "file": "tex-paper.webp",
       "w": 1024,
-      "h": 1024
+      "h": 1024,
+      "source": "tex-paper.webp"
     },
     "enh-aeimate-01": {
       "file": "enh-aeimate-01.webp",
       "w": 2000,
-      "h": 967
+      "h": 967,
+      "source": "enh-aeimate-01.webp"
     },
     "enh-aeimate-02": {
       "file": "enh-aeimate-02.webp",
       "w": 2000,
-      "h": 1712
+      "h": 1712,
+      "source": "enh-aeimate-02.webp"
     },
     "enh-aeimate-03": {
       "file": "enh-aeimate-03.webp",
       "w": 2000,
-      "h": 967
+      "h": 967,
+      "source": "enh-aeimate-03.webp"
     },
     "enh-aeimate-04": {
       "file": "enh-aeimate-04.webp",
       "w": 2000,
-      "h": 967
+      "h": 967,
+      "source": "enh-aeimate-04.webp"
     },
     "enh-aeimate-05": {
       "file": "enh-aeimate-05.webp",
       "w": 2000,
-      "h": 1094
+      "h": 1094,
+      "source": "enh-aeimate-05.webp"
     },
     "enh-aeimate-06": {
       "file": "enh-aeimate-06.webp",
       "w": 2000,
-      "h": 1235
+      "h": 1235,
+      "source": "enh-aeimate-06.webp"
     },
     "enh-kingsummon-01": {
       "file": "enh-kingsummon-01.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-01.webp"
     },
     "enh-kingsummon-02": {
       "file": "enh-kingsummon-02.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-02.webp"
     },
     "enh-kingsummon-03": {
       "file": "enh-kingsummon-03.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-03.webp"
     },
     "enh-kingsummon-04": {
       "file": "enh-kingsummon-04.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-04.webp"
     },
     "enh-kingsummon-05": {
       "file": "enh-kingsummon-05.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-05.webp"
     },
     "enh-kingsummon-06": {
       "file": "enh-kingsummon-06.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-06.webp"
     },
     "enh-kingsummon-07": {
       "file": "enh-kingsummon-07.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-07.webp"
     },
     "enh-kingsummon-08": {
       "file": "enh-kingsummon-08.webp",
       "w": 1856,
-      "h": 1044
+      "h": 1044,
+      "source": "enh-kingsummon-08.webp"
     },
     "enh-sanaease-01": {
       "file": "enh-sanaease-01.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-01.webp"
     },
     "enh-sanaease-02": {
       "file": "enh-sanaease-02.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-02.webp"
     },
     "enh-sanaease-03": {
       "file": "enh-sanaease-03.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-03.webp"
     },
     "enh-sanaease-04": {
       "file": "enh-sanaease-04.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-04.webp"
     },
     "enh-sanaease-05": {
       "file": "enh-sanaease-05.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-05.webp"
     },
     "enh-sanaease-06": {
       "file": "enh-sanaease-06.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-06.webp"
     },
     "enh-sanaease-07": {
       "file": "enh-sanaease-07.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-07.webp"
     },
     "enh-sanaease-08": {
       "file": "enh-sanaease-08.webp",
       "w": 946,
-      "h": 2103
+      "h": 2103,
+      "source": "enh-sanaease-08.webp"
     },
     "enh-arithmetic-destination-01": {
       "file": "enh-arithmetic-destination-01.webp",
       "w": 1566,
-      "h": 2784
+      "h": 2784,
+      "source": "enh-arithmetic-destination-01.webp"
     },
     "enh-arithmetic-destination-03": {
       "file": "enh-arithmetic-destination-03.webp",
       "w": 1566,
-      "h": 2784
+      "h": 2784,
+      "source": "enh-arithmetic-destination-03.webp"
     },
     "enh-arithmetic-destination-04": {
       "file": "enh-arithmetic-destination-04.webp",
       "w": 1566,
-      "h": 2784
+      "h": 2784,
+      "source": "enh-arithmetic-destination-04.webp"
     },
     "enh-arithmetic-destination-05": {
       "file": "enh-arithmetic-destination-05.webp",
       "w": 1566,
-      "h": 2784
+      "h": 2784,
+      "source": "enh-arithmetic-destination-05.webp"
     },
     "comments-empty-art": {
       "file": "comments-empty-art.webp",
       "w": 800,
-      "h": 500
+      "h": 500,
+      "source": "comments-empty-art.png"
+    },
+    "proj-3d-showreel-cover-clean": {
+      "file": "proj-3d-showreel-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-3d-showreel-cover-clean.webp"
+    },
+    "proj-aeimate-cover-clean": {
+      "file": "proj-aeimate-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-aeimate-cover-clean.webp"
+    },
+    "proj-arithmetic-destination-cover-clean": {
+      "file": "proj-arithmetic-destination-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-arithmetic-destination-cover-clean.webp"
+    },
+    "proj-arkham-unreal-systems-cover-clean": {
+      "file": "proj-arkham-unreal-systems-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-arkham-unreal-systems-cover-clean.webp"
+    },
+    "proj-flyku-ai-automation-cover-clean": {
+      "file": "proj-flyku-ai-automation-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-flyku-ai-automation-cover-clean.webp"
+    },
+    "proj-heatfleet-3d-qa-cover-clean": {
+      "file": "proj-heatfleet-3d-qa-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-heatfleet-3d-qa-cover-clean.webp"
+    },
+    "proj-human-heart-cover-clean": {
+      "file": "proj-human-heart-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-human-heart-cover-clean.webp"
+    },
+    "proj-hunter-proptech-facades-cover-clean": {
+      "file": "proj-hunter-proptech-facades-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-hunter-proptech-facades-cover-clean.webp"
+    },
+    "proj-kingsummon-cover-clean": {
+      "file": "proj-kingsummon-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-kingsummon-cover-clean.webp"
+    },
+    "proj-lamzing-3d-xr-cover-clean": {
+      "file": "proj-lamzing-3d-xr-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-lamzing-3d-xr-cover-clean.webp"
+    },
+    "proj-nngtest-cover-clean": {
+      "file": "proj-nngtest-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-nngtest-cover-clean.webp"
+    },
+    "proj-richingness-cover-clean": {
+      "file": "proj-richingness-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-richingness-cover-clean.webp"
+    },
+    "proj-sanaease-cover-clean": {
+      "file": "proj-sanaease-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-sanaease-cover-clean.webp"
+    },
+    "proj-witheye-vision-break-cover-clean": {
+      "file": "proj-witheye-vision-break-cover-clean.webp",
+      "w": 1920,
+      "h": 1080,
+      "source": "proj-witheye-vision-break-cover-clean.webp"
+    },
+    "stats-map-fallback": {
+      "file": "stats-map-fallback.webp",
+      "w": 1600,
+      "h": 1200,
+      "source": "stats-map-fallback.webp"
+    },
+    "comms-door-detail": {
+      "file": "comms-door-detail.webp",
+      "w": 1200,
+      "h": 1200,
+      "source": "comms-door-detail.webp"
     }
   }
 }

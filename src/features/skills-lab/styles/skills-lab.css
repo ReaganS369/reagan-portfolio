@@ -246,6 +246,26 @@
   aspect-ratio: 460 / 540;
 }
 
+/* Static drawing while the skill map loads (stats-map-fallback) */
+.sl__fallback {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 600ms var(--ease-out-expo);
+}
+
+.sl__fallback img {
+  object-fit: cover;
+}
+
+.sl__fallback.is-done {
+  opacity: 0;
+}
+
 /* ------------------------ character ------------------------ */
 
 .sl__side {

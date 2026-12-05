@@ -19,6 +19,10 @@ import { MindSearch } from './MindSearch';
 import '@/src/features/brain-skills/styles/brain-explorer.css';
 import '../styles/skills-lab.css';
 import { EASE } from '@/src/lib/motion';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { SlotImage } from '@/src/components/media/SlotImage';
+
+const MAP_FALLBACK = getV2Asset('stats-map-fallback');
 
 const PARAM = 'node';
 
@@ -95,6 +99,13 @@ export function SkillsLab() {
 
           <div className="sl__explorer">
             <div className="sl__stage">
+              {/* A subdued drawing holds the map's footprint until the live
+                  map is ready, then crossfades away. Decorative. */}
+              {MAP_FALLBACK && (
+                <div className={`sl__fallback${status === 'ready' ? ' is-done' : ''}`} aria-hidden="true">
+                  <SlotImage src={MAP_FALLBACK.src} alt="" fill sizes="(max-width: 900px) 92vw, 760px" />
+                </div>
+              )}
               <BrainMap
                 mind={mind}
                 artRef={bindArt}
