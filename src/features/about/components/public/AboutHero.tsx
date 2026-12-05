@@ -3,9 +3,10 @@
 'use client';
 
 import { useRef } from 'react';
-import Link from 'next/link';
 import { motion, useScroll, useTransform } from 'motion/react';
 import { ArrowRight, Download } from 'lucide-react';
+import { Button } from '@/src/components/ui/Button';
+import { AVAILABILITY, ROLE_LINE } from '@/src/config/site';
 import { getStorageUrl } from '@/src/lib/storage';
 import { COMPANY_WORKS } from '@/src/features/featured-work/data/projectsData';
 import { ORIGIN_JOURNEY, PORTRAIT_STORAGE_PATH, RESUME_STORAGE_PATH } from '../../constants';
@@ -14,17 +15,30 @@ import '../../styles/origin-page.css';
 import '../../styles/about-hero.css';
 import '../../../hero/styles/buttons.css';
 
-/**
- * At-a-glance strip under the hero. The first two are derived; the last two
- * restate the headline metrics of the Lamzing and SystemStar entries in
- * COMPANY_WORKS — update them there and here together.
- */
+/** The first number in any company's scale metric that matches `unit`, e.g. "200+". */
+function companyMetric(unit: RegExp): string | null {
+  for (const c of COMPANY_WORKS) {
+    const m = c.scaleMetric.value.match(new RegExp(`([\\d,]+\\+?)\\s*${unit.source}`, 'i'));
+    if (m) return m[1];
+  }
+  return null;
+}
+
+/** "19,000+" → "19K+" */
+function compact(v: string | null): string | null {
+  if (!v) return null;
+  const n = Number(v.replace(/[^\d]/g, ''));
+  const plus = v.endsWith('+') ? '+' : '';
+  return n >= 1000 ? `${new Intl.NumberFormat('en', { notation: 'compact' }).format(n)}${plus}` : v;
+}
+
+/** At-a-glance strip under the hero — every value derived from the data. */
 const FACTS = [
   { value: ORIGIN_JOURNEY[0].year, label: 'Building since' },
   { value: String(COMPANY_WORKS.length).padStart(2, '0'), label: 'Studios shipped with' },
-  { value: '200+', label: '3D models delivered' },
-  { value: '19K+', label: 'AI facades generated' },
-];
+  { value: companyMetric(/3D MODELS/), label: '3D models delivered' },
+  { value: compact(companyMetric(/FACADES/)), label: 'AI facades generated' },
+].filter((f): f is { value: string; label: string } => Boolean(f.value));
 
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 24, filter: 'blur(8px)' },
@@ -59,36 +73,30 @@ export function AboutHero() {
             </motion.div>
 
             <motion.h1 className="about-hero__heading" {...rise(0.22)}>
-              Architecting Immersive Experiences Through{' '}
-              <em className="about-hero__accent">Technology and Art</em>
+              I build worlds where <em className="about-hero__accent">code and art</em> meet.
             </motion.h1>
           </div>
 
           <motion.p className="about-hero__description" {...rise(0.36)}>
-            I am Reagan Sagolsem — a Game Developer, Technical Artist, and Creative
-            Technologist. I bridge the gap between engineering and aesthetics, leveraging
-            real-time technologies, 3D art, and design to build interactive worlds that feel
-            alive.
+            I&apos;m Reagan Sagolsem — a technical artist and game developer from Manipur, India. I
+            work across real-time 3D, gameplay systems and product design, and I care most about
+            the moment something on screen starts to feel real.
           </motion.p>
 
           <motion.div className="hero-buttons about-hero__buttons" {...rise(0.5)}>
-            <div className="btn-3d btn-3d--primary">
-              <span className="btn-3d__base btn-3d__base--primary" aria-hidden="true" />
-              <Link href="/builds" className="primary-btn">
-                View My Builds <ArrowRight size={18} aria-hidden />
-              </Link>
-            </div>
-            <div className="btn-3d btn-3d--secondary">
-              <span className="btn-3d__base btn-3d__base--secondary" aria-hidden="true" />
-              <a
-                href={getStorageUrl(RESUME_STORAGE_PATH)}
-                target="_blank"
-                rel="noreferrer"
-                className="secondary-btn"
-              >
-                Download CV <Download size={17} aria-hidden />
-              </a>
-            </div>
+            <Button href="/builds" variant="primary" size="lg" lift className="hero-btn" iconEnd={<ArrowRight />}>
+              View My Builds
+            </Button>
+            <Button
+              href={getStorageUrl(RESUME_STORAGE_PATH)}
+              variant="secondary"
+              size="lg"
+              lift
+              className="hero-btn"
+              iconEnd={<Download />}
+            >
+              Download CV
+            </Button>
           </motion.div>
         </div>
 
@@ -113,11 +121,11 @@ export function AboutHero() {
             />
             <span className="op-badge op-badge--live about-hero__status">
               <span className="op-badge__dot" aria-hidden />
-              Available for work
+              {AVAILABILITY}
             </span>
             <div className="about-hero__id">
               <span className="about-hero__id-name">Reagan Sagolsem</span>
-              <span className="about-hero__id-role">Game Developer · Technical Artist</span>
+              <span className="about-hero__id-role">{ROLE_LINE}</span>
             </div>
           </motion.div>
         </motion.div>

@@ -32,7 +32,7 @@ export default async function Image() {
           {SEO_CONFIG.author.name}
         </div>
         <div style={{ fontSize: 42, color: '#a3a3a3' }}>
-          Technical 3D Artist • Game Developer • XR Explorer
+          Technical Artist · Game Developer · XR Creator
         </div>
         <div style={{ fontSize: 32, color: '#525252', marginTop: 40 }}>
           {SEO_CONFIG.baseUrl.replace('https://', '')}

@@ -96,7 +96,7 @@ export function CompanyExperienceTimeline() {
         index="04"
         eyebrow="Professional Track"
         title="Experience & Company Systems"
-        lead="Detailed technical breakdowns, scale metrics, and production architectures developed across industry roles and engineering milestones."
+        lead="What I built inside studios and product teams — the pipelines, the numbers and the tools behind them."
         variant="rule"
         reveal
       />

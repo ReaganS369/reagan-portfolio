@@ -9,18 +9,18 @@ import { reveal } from './originMotion';
 import '../../styles/about-story.css';
 
 const LEAD =
-  'My background is rooted in curiosity rather than specialization. Instead of confining myself to one discipline, I sought to understand the entire architecture of digital experiences — from the first line of code to the final visual polish.';
+  'My background is rooted in curiosity rather than specialization. Instead of sticking to one discipline, I wanted to understand how a digital experience is made end to end — from the first line of code to the final visual polish.';
 
 const PARAGRAPHS = [
-  'Today, I operate at the intersection of game development, technical art, web engineering, and design. I believe the most compelling experiences emerge when raw technical capability meets intentional creative direction.',
-  'Currently, I am architecting next-generation interactive web experiences, pioneering AI-driven workflows, and laying the groundwork for NNGTW Studio.',
+  "Today I work across game development, technical art, web engineering and design. The work I'm proudest of happens where solid engineering meets a clear creative direction.",
+  "Right now I'm building interactive web experiences, putting AI to work in real production pipelines, and laying the groundwork for NNGTW Studio.",
 ];
 
 export function AboutStory() {
   return (
     <section className="op-section about-story">
       <div className="op-split">
-        <SectionHead index="01" eyebrow="My Story" title="My Journey" variant="bare" reveal />
+        <SectionHead index="01" eyebrow="Background" title="My Story" variant="bare" reveal />
 
         <div className="about-story__body">
           <motion.p className="about-story__lead" {...reveal(1)}>

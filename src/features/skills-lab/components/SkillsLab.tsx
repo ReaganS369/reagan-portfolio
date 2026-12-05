@@ -78,7 +78,7 @@ export function SkillsLab() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: EASE }}
           >
-            <span className="sl__eyebrow">Exhibit 01 — The Operator</span>
+            <span className="sl__eyebrow">What I&apos;m Made Of</span>
             <h1 id="sl-title" className="sl__title">
               Explore the mind
             </h1>

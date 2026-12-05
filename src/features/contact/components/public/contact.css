@@ -65,7 +65,7 @@
   background: linear-gradient(90deg, var(--primary), transparent);
 }
 
-.contact-left h2 {
+.contact-left h1 {
   margin: 20px 0;
   font-family: var(--font-heading);
   font-size: clamp(3.5rem, 6vw, 6.5rem);
@@ -111,7 +111,9 @@
     0 0 44px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
-.contact-card h4 {
+.contact-card h2 {
+  font-size: var(--fs-small);
+  font-weight: 700;
   font-family: var(--font-subtitle);
   letter-spacing: 4px;
   color: var(--primary);
@@ -243,32 +245,73 @@
   min-height: 220px;
 }
 
-.send-btn {
-  width: max-content;
+/* ---------- labelled fields ---------- */
+
+.contact-field {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 18px 36px;
-  border: none;
-  border-radius: 999px;
-  background: linear-gradient(100deg, var(--primary), var(--primarydark));
-  color: var(--dark);
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.contact-field label {
+  color: var(--ink-2);
   font-family: var(--font-ui);
+  font-size: var(--fs-micro);
   font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.contact-field__opt {
+  color: var(--ink-3);
+  font-weight: 600;
   letter-spacing: 0.5px;
-  cursor: pointer;
-  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 25%, transparent);
-  transition: box-shadow 300ms ease, transform 300ms ease;
+  text-transform: none;
 }
 
-.send-btn:hover:not(:disabled) {
-  box-shadow: 0 10px 36px color-mix(in srgb, var(--primary) 45%, transparent);
-  transform: translateY(-2px);
+.contact-form input[aria-invalid='true'],
+.contact-form textarea[aria-invalid='true'] {
+  border-color: #f87171;
 }
 
-.send-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.contact-field__error {
+  margin: 0;
+  color: #fca5a5;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+}
+
+.contact-field__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-field__count {
+  flex: none;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.contact-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-send {
+  align-self: flex-start;
+  min-width: 220px;
+}
+
+.contact-form__live:empty {
+  display: none;
 }
 
 .contact-form__status {
@@ -295,7 +338,7 @@
     gap: 56px;
   }
 
-  .contact-left h2 {
+  .contact-left h1 {
     font-size: 3.5rem;
   }
 
@@ -314,7 +357,7 @@
     margin-bottom: 48px;
   }
 
-  .contact-left h2 {
+  .contact-left h1 {
     font-size: clamp(2.2rem, 8vw, 3.2rem);
     letter-spacing: -1px;
   }
@@ -324,7 +367,9 @@
     border-radius: 20px;
   }
 
-  .contact-card h4 {
+  .contact-card h2 {
+  font-size: var(--fs-small);
+  font-weight: 700;
     font-size: var(--fs-micro);
   }
 
@@ -343,7 +388,7 @@
     min-height: 160px;
   }
 
-  .send-btn {
+  .contact-send {
     width: 100%;
     justify-content: center;
     padding: 16px 24px;

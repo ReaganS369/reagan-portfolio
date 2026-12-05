@@ -18,7 +18,7 @@ export default function BuildsPage() {
           <PageIntro
             eyebrow="What I Build"
             title="Selected Work"
-            description="Products, games and production pipelines I've designed and built — three in focus, then the full catalog."
+            description="Games, products and 3D pipelines I designed and built — three in focus, then the full catalog."
           />
           <BuildsJumpNav />
         </div>

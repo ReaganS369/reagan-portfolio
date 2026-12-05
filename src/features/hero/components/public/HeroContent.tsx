@@ -56,7 +56,7 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
       <HeroMorphRoles roles={roles} />
 
       <p className="hero-description">
-        Designing and building immersive worlds through games, XR and animation.
+        I design and build games, real-time 3D and XR — from the first sketch to the shipped build.
       </p>
 
       <HeroButtons />

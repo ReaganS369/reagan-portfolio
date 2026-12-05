@@ -1,8 +1,8 @@
 export const SEO_CONFIG = {
   baseUrl: 'https://reagan.nngtw.com',
-  title: 'Reagan Sagolsem | Technical Artist, Game Developer & XR Creator',
+  title: 'Reagan Sagolsem — Technical Artist · Game Developer · XR Creator',
   description:
-    'Portfolio of Reagan Sagolsem, Technical 3D Artist and Game Developer from Manipur. Founder of NNGTW Studio, specializing in XR, real-time rendering, and procedural pipelines.',
+    'Reagan Sagolsem designs and builds games, real-time 3D and XR — from the first sketch to the shipped build. Technical artist and game developer from Manipur, India; founder of NNGTW Studio.',
   keywords: [
     'Reagan Sagolsem',
     'Reagan designer',
@@ -29,7 +29,7 @@ export const PERSON_SCHEMA = {
   '@type': 'Person',
   '@id': `${SEO_CONFIG.baseUrl}/#person`,
   name: 'Reagan Sagolsem',
-  jobTitle: ['Technical 3D Artist', 'Game Developer', 'XR Explorer'],
+  jobTitle: ['Technical Artist', 'Game Developer', 'XR Creator'],
   url: SEO_CONFIG.baseUrl,
   image: `${SEO_CONFIG.baseUrl}/favicon.svg`,
   address: {
