@@ -176,17 +176,17 @@
   flex-shrink: 0;
 }
 
-/* Role → Subtitle */
+/* Role → Subtitle. Wraps at ~40ch: on one line it ran under the character's
+   arm at 1280–1440 (Round 3 audit). */
 .hero-description {
-  width: max-content;
-  max-width: 100%;
+  max-width: min(100%, 40ch);
+  text-wrap: balance;
   margin-top: 20px;
   color: var(--text-muted);
   font-family: var(--font-description);
   font-weight: 500;
   font-size: clamp(1.125rem, 1vw + 0.75rem, 1.5rem); /* 24px desktop */
   line-height: 1.5;
-  white-space: nowrap;
 }
 
 /* Shared marquee track layout and the `cv-ribbon-marquee` keyframes moved to

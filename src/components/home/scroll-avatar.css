@@ -43,16 +43,13 @@
 }
 
 /* will-change only while something moves (ScrollAvatar toggles .is-moving) */
-.scroll-avatar-root.is-moving .scroll-avatar-inner,
-.scroll-avatar-root.is-moving .sa-half,
-.scroll-avatar-root.is-moving .sa-half__art {
+.scroll-avatar-root.is-moving .scroll-avatar-inner {
   will-change: transform;
 }
 
 /* ---------- the casual | formal seam (see ScrollAvatar.tsx) ----------
-   Each half is a huge box whose inner edge (x = 0 of the avatar box, at the
-   wave's centre line) carries a wavy mask. JS writes only `transform` on the
-   boxes and the inverse on the art. --L (box reach) is set from JS. */
+   Casual is clipped left of the seam, formal right of it (JS writes both
+   polygons while the hero is on screen). These are the first-paint values. */
 .sa-clip,
 .sa-clip__art {
   position: absolute;
@@ -63,62 +60,18 @@
   overflow: hidden;
 }
 
-.sa-half {
-  --L: 4000px;
-  position: absolute;
-  top: calc(-1 * var(--L));
-  width: calc(var(--L) + 32px);
-  height: calc(2 * var(--L));
-}
-
-.sa-half--casual {
-  left: calc(-1 * var(--L));
-  transform-origin: var(--L) var(--L);
-}
-
-.sa-half--formal {
-  /* The formal half (drawn first, under the casual one) reaches 2px past the
-     seam so the two anti-aliased mask edges never leave a hairline gap. */
-  left: -34px;
-  transform-origin: 34px var(--L);
-}
-
-.sa-half__mask {
+.sa-layer {
   position: absolute;
   inset: 0;
-  -webkit-mask-image: linear-gradient(#000, #000), var(--wave);
-  mask-image: linear-gradient(#000, #000), var(--wave);
-  -webkit-mask-repeat: no-repeat, repeat-y;
-  mask-repeat: no-repeat, repeat-y;
-  -webkit-mask-size: calc(100% - 64px) 100%, 64px 640px;
-  mask-size: calc(100% - 64px) 100%, 64px 640px;
-}
-
-.sa-half--casual .sa-half__mask {
-  -webkit-mask-position: 0 0, 100% 0;
-  mask-position: 0 0, 100% 0;
-}
-
-.sa-half--formal .sa-half__mask {
-  -webkit-mask-position: 100% 0, 0 0;
-  mask-position: 100% 0, 0 0;
-}
-
-.sa-half__art {
-  position: absolute;
-  top: var(--L);
-  width: var(--sa-w);
-  height: calc(var(--sa-w) * 1809 / 535);
-  transform-origin: 0 0;
   --ch-fit: contain;
 }
 
-.sa-half--casual .sa-half__art {
-  left: var(--L);
+.sa-layer--casual {
+  clip-path: polygon(0 0, 42% 0, 42% 100%, 0 100%);
 }
 
-.sa-half--formal .sa-half__art {
-  left: 34px;
+.sa-clip__art:has(.sa-layer--casual) .sa-layer--formal {
+  clip-path: polygon(41.8% 0, 100% 0, 100% 100%, 41.8% 100%);
 }
 
 /* Hero-only vignette over the split casual/formal avatar — a soft bottom-

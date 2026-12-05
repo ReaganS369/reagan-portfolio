@@ -40,37 +40,16 @@ const CARD_TOP_CROP = 0.05;
 /* ----------------------------------------------------------------------------
    The casual | formal seam
    ----------------------------------------------------------------------------
-   Round 1 rebuilt two 36-point clip-path polygons every frame, which repainted
-   two 855 × 2890 images per frame. The seam is now two huge clipping boxes
-   (one per half) whose straight inner edge carries a wavy alpha mask. Moving
-   or tilting the seam only changes their `transform`; each half's art gets the
-   inverse transform so it stays still on screen. The wave flows by sliding
-   both boxes along their own edge (the mask tile repeats). All of it is
-   compositor work: no layout, no paint after the first frame.
+   Two layers share one seam polygon: casual is clipped to its left, formal to
+   its right (so the suit's wider shoulders never peek past the shirt). The seam leans and wipes with scroll,
+   flows gently on its own, and bends away from the pointer (Round 1's
+   interaction, restored). The loop runs only while the hero is on screen.
+   Rest position: 42% — left of the formal half's collar and tie, so the seam
+   never slices the tie (a 50% seam did).
 ---------------------------------------------------------------------------- */
 
-const WAVE_TILE = 64; // px; the wave's centre line sits at 32
-const WAVE_PERIOD = 640; // px along the seam
-const WAVE_SPEED = 14; // px / s
-
-function waveX(y: number) {
-  const t = (y / WAVE_PERIOD) * Math.PI * 2;
-  return WAVE_TILE / 2 + 14 * Math.sin(t) + 6 * Math.sin(2 * t + 1);
-}
-
-function waveMask(side: 'left' | 'right') {
-  const pts: string[] = [];
-  for (let y = 0; y <= WAVE_PERIOD; y += 8) pts.push(`${waveX(y).toFixed(2)},${y}`);
-  const edge =
-    side === 'left'
-      ? `M0,0 L${pts.join(' L')} L0,${WAVE_PERIOD} Z`
-      : `M${WAVE_TILE},0 L${pts.join(' L')} L${WAVE_TILE},${WAVE_PERIOD} Z`;
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${WAVE_TILE}' height='${WAVE_PERIOD}' viewBox='0 0 ${WAVE_TILE} ${WAVE_PERIOD}'><path d='${edge}' fill='black'/></svg>`;
-  return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-}
-
-const MASK_LEFT = waveMask('left');
-const MASK_RIGHT = waveMask('right');
+const SEAM_POINTS = 56;
+const SEAM_REST = 42;
 
 /** document-space top/left ignoring motion transforms (offset chain) */
 function docTop(el: HTMLElement): number {
@@ -135,10 +114,8 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const innerRef = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const clipArtRef = useRef<HTMLDivElement>(null);
-  const casualBoxRef = useRef<HTMLDivElement>(null);
-  const casualArtRef = useRef<HTMLDivElement>(null);
-  const formalBoxRef = useRef<HTMLDivElement>(null);
-  const formalArtRef = useRef<HTMLDivElement>(null);
+  const casualRef = useRef<HTMLDivElement>(null);
+  const formalRef = useRef<HTMLDivElement>(null);
   /** inner box size in CSS px (before the scroll scale) */
   const boxRef = useRef({ w: 855, h: 855 * IMG_RATIO });
 
@@ -198,7 +175,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const SPLIT_TILT = 240; // total horizontal drift (%) → a ~35° diagonal
   const SPLIT_PIVOT_FROM = 14; // pivot height (% from top) — neck / lower chin
   const SPLIT_PIVOT_TO = 8; // pivot eases upward as the scroll progresses
-  const split = useTransform(scrollY, [0, heroEnd * 0.55], [50, -45], {
+  const split = useTransform(scrollY, [0, heroEnd * 0.55], [SEAM_REST, -45], {
     clamp: true,
     ease: cubicBezier(0.55, 0, 1, 0.45),
   });
@@ -286,43 +263,32 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     clamp: true,
   });
 
-  /* ---------------- the seam: transforms only ---------------- */
+  /* ---------------- the seam: one clip, pointer-reactive ---------------- */
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let raf = 0;
-    let flow = 0; // px travelled along the seam
     let last = 0;
-    // Skip writes that wouldn't change anything (each write restyles).
-    let lastL = '';
-    let lastBox = '';
+    let time = 0;
     let lastClip = '';
+    let lastPoly = '';
+    // pointer as a fraction of the art box, a smoothed copy, and its speed
+    const m = { fx: 0, fy: 0, sx: 0, sy: 0, lx: 0, ly: 0, vs: 0, a: 0, set: false, cx: 0, cy: 0, stale: false };
+    const offs = Array.from({ length: SEAM_POINTS + 1 }, () => ({ x: 0, v: 0 }));
 
-    const apply = () => {
+    const readPointer = () => {
+      const el = casualRef.current;
+      if (!el || !m.set) return;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      m.fx = (m.cx - r.left) / r.width;
+      m.fy = (m.cy - r.top) / r.height;
+      m.stale = false;
+    };
+
+    /** Returns true while the seam still needs frames. */
+    const draw = (dt: number) => {
       const { w: W, h: H } = boxRef.current;
-      const L = Math.ceil(Math.max(W, H) * 1.25);
-      const ax = (splitTop.get() / 100) * W;
-      const bx = (splitBottom.get() / 100) * W;
-      const phi = Math.atan2(ax - bx, H); // lean of the seam from vertical
-      const deg = (phi * 180) / Math.PI;
-      const tau = flow % WAVE_PERIOD;
-      const box = `translate(${ax.toFixed(2)}px, 0px) rotate(${deg.toFixed(4)}deg) translate(0px, ${tau.toFixed(2)}px)`;
-      const art = `translate(0px, ${(-tau).toFixed(2)}px) rotate(${(-deg).toFixed(4)}deg) translate(${(-ax).toFixed(2)}px, 0px)`;
-      const cb = casualBoxRef.current;
-      const ca = casualArtRef.current;
-      const fb = formalBoxRef.current;
-      const fa = formalArtRef.current;
-      if (cb && ca && fb && fa && box !== lastBox) {
-        if (`${L}` !== lastL) {
-          lastL = `${L}`;
-          cb.style.setProperty('--L', `${L}px`);
-          fb.style.setProperty('--L', `${L}px`);
-        }
-        lastBox = box;
-        cb.style.transform = box;
-        fb.style.transform = box;
-        ca.style.transform = art;
-        fa.style.transform = art;
-      }
       // Card phase: hide the bottom of the character (the window shows the bust).
       const clip = clipRef.current;
       const clipArt = clipArtRef.current;
@@ -335,36 +301,153 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
           clipArt.style.transform = b ? `translateY(${b.toFixed(2)}px)` : '';
         }
       }
+      const casual = casualRef.current;
+      const formal = formalRef.current;
+      if (!casual) {
+        // One picked look: the formal layer shows the whole character.
+        if (formal && lastPoly !== 'whole') {
+          lastPoly = 'whole';
+          formal.style.clipPath = '';
+        }
+        return false;
+      }
+      const top = splitTop.get();
+      const bottom = splitBottom.get();
+      if (top <= -2 && bottom <= -2) {
+        if (lastPoly !== 'none') {
+          lastPoly = 'none';
+          casual.style.clipPath = 'inset(0 100% 0 0)';
+          if (formal) formal.style.clipPath = 'none';
+        }
+        return false;
+      }
+
+      if (m.stale) readPointer();
+      let moving = false;
+      if (m.set) {
+        const k = Math.min(1, dt * 6);
+        m.sx += (m.fx - m.sx) * k;
+        m.sy += (m.fy - m.sy) * k;
+        const dx = (m.fx - m.lx) * W;
+        const dy = (m.fy - m.ly) * H;
+        const d = Math.hypot(dx, dy);
+        m.vs = Math.min(100, m.vs + (d - m.vs) * 0.1);
+        if (d > 0.01) m.a = Math.atan2(dy, dx);
+        m.lx = m.fx;
+        m.ly = m.fy;
+        if (m.vs > 0.05) moving = true;
+      }
+
+      const mxPx = m.sx * W;
+      const myPx = m.sy * H;
+      const radius = Math.max(220, m.vs * 2.2);
+      // The formal half is clipped to the other side of the same seam (1px
+      // under it, so the anti-aliased edges never leave a hairline), so its
+      // wider suit shoulders never show past the casual shirt.
+      const ys: number[] = [];
+      const bases: number[] = [];
+      for (let i = 0; i <= SEAM_POINTS; i++) {
+        // denser samples near the top, where the hero shows the character
+        const n = i / SEAM_POINTS;
+        const ny = n * n * 0.85 + n * 0.15;
+        const y = ny * H;
+        const base = ((top + (bottom - top) * ny) / 100) * W;
+        const wave = reduced ? 0 : 16 * Math.sin(y / 230 + time * 0.7) + 7 * Math.sin(y / 95 - time * 1.1 + 1.3);
+        ys.push(ny);
+        bases.push(base + wave);
+        const o = offs[i];
+        // No bend through the collar band: the two collars differ there, and
+        // a bulge exposed a thin wedge of the Hawaiian collar over the tie.
+        const bendable = Math.min(1, Math.max(0, (ny - 0.17) / 0.06));
+        if (m.set && finePointer && !reduced && bendable > 0) {
+          // distance from the undisplaced seam, so the bend is a smooth
+          // function of height (not one point dragged along with the pointer)
+          const dx = base + wave - mxPx;
+          const dy = y - myPx;
+          const dist = Math.hypot(dx, dy);
+          if (dist < radius && dist > 0) {
+            const s = 1 - dist / radius;
+            o.v += ((dx >= 0 ? 1 : -1) * 14 + Math.cos(m.a) * m.vs * 0.22) * s * s * 0.05 * bendable;
+          }
+        }
+        o.v += -o.x * 0.01;
+        o.v *= 0.9;
+        o.x = Math.max(-60, Math.min(60, o.x + o.v * 1.5)) * bendable;
+        if (Math.abs(o.v) > 0.02 || Math.abs(o.x) > 0.2) moving = true;
+      }
+      // Relax the offsets along the seam so a bend is a soft bulge, never a
+      // spike where the pointer lingered.
+      for (let pass = 0; pass < 3; pass++) {
+        let prev = offs[0].x;
+        for (let i = 1; i < SEAM_POINTS; i++) {
+          const cur = offs[i].x;
+          offs[i].x = (prev + cur * 2 + offs[i + 1].x) / 4;
+          prev = cur;
+        }
+      }
+      let poly = 'polygon(0% 0%';
+      const seam: string[] = [];
+      const under = (1 / W) * 100;
+      for (let i = 0; i <= SEAM_POINTS; i++) {
+        const xPct = Math.max(0, Math.min(100, ((bases[i] + offs[i].x) / W) * 100));
+        const yPct = (ys[i] * 100).toFixed(2);
+        poly += `, ${xPct.toFixed(2)}% ${yPct}%`;
+        seam.push(`${Math.max(0, xPct - under).toFixed(2)}% ${yPct}%`);
+      }
+      poly += ', 0% 100%)';
+      if (poly !== lastPoly) {
+        lastPoly = poly;
+        casual.style.clipPath = poly;
+        if (formal) formal.style.clipPath = `polygon(${seam[0]}, 100% 0%, 100% 100%, ${seam.reverse().join(', ')})`;
+      }
+      // The wave flows on its own unless motion is reduced.
+      return moving || !reduced;
     };
 
-    // The wave flows only while the seam can be seen.
-    const seamVisible = () => splitTop.get() > -2 || splitBottom.get() > -2;
-    const loop = (t: number) => {
+    const heroOnScreen = () => rawScrollY.get() < heroEnd;
+    const loop = (now: number) => {
       raf = 0;
-      if (last) flow += ((t - last) / 1000) * WAVE_SPEED;
-      last = t;
-      apply();
-      if (!document.hidden && seamVisible() && rawScrollY.get() < heroEnd) raf = requestAnimationFrame(loop);
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      time += dt;
+      const again = draw(dt);
+      if (again && !document.hidden && heroOnScreen()) raf = requestAnimationFrame(loop);
       else last = 0;
     };
     const kick = () => {
-      if (reduced) {
-        apply();
-        return;
-      }
       if (!raf) raf = requestAnimationFrame(loop);
     };
+    const onPointer = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      m.cx = e.clientX;
+      m.cy = e.clientY;
+      const first = !m.set;
+      m.set = true;
+      readPointer();
+      if (first) {
+        m.sx = m.lx = m.fx;
+        m.sy = m.ly = m.fy;
+      }
+      if (heroOnScreen()) kick();
+    };
+    const onScroll = () => {
+      m.stale = true;
+    };
 
-    apply();
+    draw(0);
     kick();
-    const unsubs = [splitTop.on('change', kick), splitBottom.on('change', kick), bottomClip.on('change', apply)];
+    const unsubs = [splitTop.on('change', kick), splitBottom.on('change', kick), bottomClip.on('change', kick)];
     document.addEventListener('visibilitychange', kick);
-    window.addEventListener('resize', apply);
+    window.addEventListener('resize', kick);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    if (finePointer && !reduced) window.addEventListener('pointermove', onPointer, { passive: true });
     return () => {
       if (raf) cancelAnimationFrame(raf);
       unsubs.forEach((u) => u());
       document.removeEventListener('visibilitychange', kick);
-      window.removeEventListener('resize', apply);
+      window.removeEventListener('resize', kick);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointermove', onPointer);
     };
   }, [splitTop, splitBottom, bottomClip, heroEnd, marks, rawScrollY]);
 
@@ -504,34 +587,29 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
           <div className="sa-reveal">
             <div className="sa-clip" ref={clipRef}>
               <div className="sa-clip__art" ref={clipArtRef}>
-                {/* Formal (right of the seam) */}
-                <div className="sa-half sa-half--formal" ref={formalBoxRef}>
-                  <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_RIGHT }}>
-                    <div className="sa-half__art" ref={formalArtRef}>
-                      <CharacterArt
-                        look={formalLook}
-                        hiRes={hiRes}
-                        blink={blink}
-                        priority
-                        fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)}
-                      />
-                    </div>
-                  </div>
+                {/* Formal: right of the seam (whole when one look is picked) */}
+                <div className="sa-layer sa-layer--formal" ref={formalRef}>
+                  <CharacterArt
+                    look={formalLook}
+                    hiRes={hiRes}
+                    blink={blink}
+                    priority
+                    fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)}
+                  />
                 </div>
-                {/* Casual (left of the seam) */}
-                <div className="sa-half sa-half--casual" ref={casualBoxRef}>
-                  <div className="sa-half__mask" style={{ ['--wave' as string]: MASK_LEFT }}>
-                    <div className="sa-half__art" ref={casualArtRef}>
-                      <CharacterArt
-                        look={casualLook}
-                        hiRes={hiRes}
-                        blink={blink}
-                        priority
-                        fallbackSrc={look ? null : optimizedSrc(fallback.casual ?? '', 1080)}
-                      />
-                    </div>
+                {/* Casual: clipped by the seam polygon (left of the seam). One
+                    picked look shows whole, so no casual layer then. */}
+                {!look && (
+                  <div className="sa-layer sa-layer--casual" ref={casualRef}>
+                    <CharacterArt
+                      look={casualLook}
+                      hiRes={hiRes}
+                      blink={blink}
+                      priority
+                      fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)}
+                    />
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
