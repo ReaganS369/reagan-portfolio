@@ -19,6 +19,6 @@ function raw(): string | null {
  */
 export function useGuestPass(): GuestPass | null {
   const snapshot = useSyncExternalStore(subscribeGuestPass, raw, () => null);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- re-parse only when the stored string changes
+  // re-parse only when the stored string changes
   return useMemo(() => (snapshot ? getGuestPass() : null), [snapshot]);
 }

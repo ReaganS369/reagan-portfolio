@@ -28,14 +28,15 @@ function CategoryBanner({
   eyebrow,
   title,
   description,
-  count,
+  index,
 }: {
   heroSlot: string;
   loopSlot: string;
   eyebrow: string;
   title: string;
   description: string;
-  count: number;
+  /** The discipline's number among the four (01–04). */
+  index: number;
 }) {
   const hero = getV2Asset(heroSlot);
   const loop = getV2Asset(loopSlot);
@@ -75,7 +76,7 @@ function CategoryBanner({
           transition={{ duration: 0.6, ease: EASE }}
         >
           <span className="sh__rule" aria-hidden="true" />
-          <span className="sh__num">{String(count).padStart(2, '0')}</span>
+          <span className="sh__num">{String(index).padStart(2, '0')}</span>
           <span className="sh__slash" aria-hidden="true">/</span>
           <span className="sh__label">{eyebrow}</span>
         </motion.p>
@@ -120,7 +121,7 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
         eyebrow={category.title}
         title={category.label}
         description={category.description}
-        count={projects.length}
+        index={WORK_CATEGORIES.indexOf(category) + 1}
       />
 
       <div className="wc__body">

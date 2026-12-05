@@ -4,20 +4,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Lock, Shuffle, Star } from 'lucide-react';
-import {
-  AVATAR_HAIR_STYLES,
-  AVATAR_MOODS,
-  AVATAR_SKIN_TONES,
-  DEFAULT_CUSTOM_AVATAR,
-  parseCustomAvatar,
-  randomCustomAvatar,
-  serializeCustomAvatar,
-  type AvatarHair,
-  type AvatarMood,
-  type AvatarSkin,
-  type CustomAvatarConfig,
-} from '../data/reviewAvatars';
+import { ChevronDown, Lock, Star } from 'lucide-react';
+import { randomCustomAvatar, serializeCustomAvatar } from '../data/reviewAvatars';
 import { setCharacterCue } from '@/src/features/paper-character/stage';
 import { ReviewAvatar } from './ReviewAvatar';
 import { AvatarBuilder } from './AvatarBuilder';

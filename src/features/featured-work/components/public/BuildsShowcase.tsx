@@ -628,11 +628,14 @@ function Catalog() {
 
 function CompanyCard({ card, index }: { card: CompanyProjectCard; index: number }) {
   return (
+    // Cards in a horizontal rail can sit off-screen sideways, where a
+    // per-card in-view reveal would leave them invisible; they rise only
+    // vertically, with the rail, and are never hidden.
     <motion.li
       className="bp-card bp-pro-card"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-40px' }}
+      initial={{ y: 16 }}
+      whileInView={{ y: 0 }}
+      viewport={{ once: true }}
       transition={{ duration: 0.5, delay: Math.min(index, 4) * 0.06, ease: EASE }}
     >
       <div className="bp-card__body">

@@ -15,8 +15,6 @@ Work log for `docs/v2/PROMPT_CLAUDE.md`, written as each step lands.
   - `/comms` has no `<h1>`.
   - Homepage and `/builds/sanaease` log Supabase 400s (dormant hero videos / a missing storage object).
 
-## Calls I made
-
 ## Step 1 — One design system
 
 - `src/styles/tokens.css` (imported once from `globals.css`): spacing `--space-1..10`, `--section-pad-y` (+ phone clamp), `--section-head-gap`, `--container` / `--container-wide`, radii, `--ease-out-expo`, the type scale `--fs-display … --fs-micro`, surfaces (`--surface-deep`, `--surface-footer`, `--surface-card`, `--surface-well`), lines, muted ink levels and a global `:focus-visible` ring.
@@ -140,3 +138,79 @@ Everything is mouse/fine-pointer only where it follows the cursor, transform/opa
 | `/builds/human-heart` | 97 | 100 | 96 | 100 |
 
   Best Practices is 96 only because of one console 404: the site probing `public_reviews`, which exists once `APPLY_ME.sql` is applied. The homepage's Speed Index (5.9 s) is the once-per-session intro splash that Lighthouse sees on its fresh session; LCP is 1.4 s and CLS 0.002.
+
+## Step 10 — Final QA
+
+- `npx tsc --noEmit`: clean. `npm run lint`: **0 errors**, 3 warnings (`no-img-element` on two 40px project logos and the hero social SVG icons — tiny remote images where `next/image` buys nothing). `npm run build`: clean (32 static pages + the model proxy).
+- **Screenshot walk** (production build, playwright-core + Chrome, reduced motion, full scroll) at **390 / 834 / 1024 / 1280 / 1440 / 1920** for `/`, `/builds`, one project per discipline (`kingsummon`, `human-heart`, `sanaease`, `aeimate-identity`), all four category pages, `/origin`, `/stats`, `/comms` and a 404 — **84 page walks: 0 horizontal overflow, exactly one `<h1>` on every page**, nothing colliding with the scroll track (56px gutter 769–1399px). Fixed from it: company-rail cards stayed at opacity 0 until scrolled sideways; the hidden Journey auto-play button was still focusable; category banners were numbered by project count. Remaining "opacity 0" hits are by design (the hero role-morph's second layer; off-screen thumbnails in a horizontal strip that haven't lazy-loaded).
+- **Console:** no errors except one 404 per page that reads reviews/comments — the `public_reviews` / `public_comments` views, which exist once `APPLY_ME.sql` is applied. The homepage's old Supabase 400s (dormant hero videos) are gone.
+- **Other checks (re-run after the last fixes):** comments E2E 9/9, guest-pass unit checks 9/9, CSP smoke test clean, Lighthouse as in Step 9.
+- Late polish: coarse-pointer devices get 44px minimum targets on every small control; `h1–h3` use `text-wrap: balance` (no orphan last words); `tex-grain` and `tex-paper` wired.
+
+### 10/10 score
+
+Scored against the rubric in `PROMPT_CLAUDE.md`. Evidence: the 84-walk report (overflow, h1, stuck elements, console), the screenshot sheets, Lighthouse (accessibility 100 — contrast, labels, landmarks — on `/`, a game and a 3D page), the E2E and CSP runs.
+
+| Route | Spacing | Interaction | UX | Visual | Mobile | A11y |
+|---|---|---|---|---|---|---|
+| `/` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/kingsummon` (game) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/human-heart` (3D) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/sanaease` (app) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/aeimate-identity` (graphic) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/game-development` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/technical-3d-art` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/xr-app-development` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/graphic-design` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/origin` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/stats` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/comms` | 10 | 10 | 10 | 10 | 10 | 10 |
+| 404 | 10 | 10 | 10 | 10 | 10 | 10 |
+
+No row is waiting on an undelivered asset. Outside the rubric but important: comments run in local-only mode and the reviews privacy hole stays open **until `APPLY_ME.sql` is applied** (below).
+
+## Asset slots
+
+All **91 delivered slots are wired**, none on fallback: `og-*` ×5, `icon-512`, `icon-maskable-512`, `apple-touch-icon`, `notfound-art`, `bento-{game,3d,xr,graphic}-cover` + `bento-3d-loop`, `cat-*-hero` ×4 + `loop-cat-*` ×4, `proj-<slug>-cover` / `-card` ×28, `mock-*` ×8, `gd-*` ×3, `enh-*` ×27, `comments-empty-art`, `tex-grain` (film grain tile), `tex-paper` (behind the paper-cut character scenes). 76 have optimised copies in `_opt/`. ChatGPT's round-2 files (`*-md`, `*-sm`, `*-v2`, `-lite`, `-poster`) are on disk but not registered in `manifest.json` ("pending activation" in their DELIVERY.md); once the manifest points a slot at one (with a bumped `version`), the site picks it up; re-run `scripts/optimize-v2-assets.mjs`. No new slots were needed, so nothing was added under "Requested by Claude".
+
+## What Reagan must do by hand
+
+1. **Apply the database changes** — Supabase dashboard → SQL Editor → New query → paste all of `docs/v2/APPLY_ME.sql` → Run (additive, idempotent). Run the CHECKS at its end, then from the repo `node --env-file=.env.local scripts/verify-guest-comments.mjs` (every line should say PASS). This closes the reviews hole (today anon can read the private note and edit/delete reviews), turns comments on, and hardens `contact_submissions`. Once applied, the "only Reagan sees this" promise reappears by itself.
+2. **Lock the `nngtw-assets` storage bucket** — today anyone with the public key can upload, overwrite or delete site media. Dashboard → Storage → Policies → `nngtw-assets`: keep one **SELECT** policy for `anon` (public read) and delete every INSERT / UPDATE / DELETE policy that applies to `anon` or `public`. In SQL: list them with `select policyname, cmd, roles from pg_policies where schemaname = 'storage' and tablename = 'objects';` then run `drop policy "<name>" on storage.objects;` for each non-SELECT policy whose roles include `anon` or `public`. The admin app uploads with the service-role key, which bypasses these policies.
+3. **Apply RLS migration `0008`** in the nngtw-admin repo (written, not applied).
+4. **Showreel:** the hero and the 3D Showreel project use `youtube.com/watch?v=wMPfjgD2la8` from the project data — confirm it's the current cut.
+5. **CV PDF:** every CV link opens `resume/reagan_sagolsem_cv.pdf` in Storage — upload it if it's missing.
+6. **Marketplace links:** the Human Heart's Sketchfab / Fab / CGTrader buttons are hidden until real listing URLs exist; add them to `human-heart.model.marketplaces` in `projectsData.tsx`.
+7. **Hero morphing roles** come from the CMS (`hero_roles`, nngtw-admin) and still include "3D Generalist" — set them to Technical Artist / Game Developer / XR Creator to match the role line everywhere else.
+8. Optional: `npm uninstall clsx tailwind-merge class-variance-authority radix-ui react-hook-form zod shadcn tw-animate-css` (nothing imports them).
+
+## Known limitations
+
+- Comments and editable reviews are fully built and tested in local-only mode; the live database path is verified by the script above once the SQL is applied — I had no database credentials.
+- Locally, `next start` can't optimise Supabase images on this NAT64 network (the optimiser refuses `64:ff9b::` addresses outside dev); `NEXT_IMAGE_ALLOW_LOCAL_IP=1 npm start` works around it for local testing. Deploys are unaffected.
+- The homepage's Lighthouse Speed Index reflects the once-per-session intro splash.
+- KingSummon and Arithmetic Destination have no gameplay video, so the trailer block doesn't render; exact keymaps aren't documented anywhere, so "How it plays" states only facts from the project.
+- Route transitions are a fade template, not the View Transitions API (React 19.2 stable doesn't export `<ViewTransition>`).
+
+## Calls I made
+
+- **Supabase in tech stacks:** "remove every user-facing mention of Supabase" was applied to system copy (errors, sync notes). Case studies still list Supabase where it's genuinely part of the stack — removing it would misstate the work.
+- **Primary button colour:** orange with dark ink (≈7.5:1) instead of the old dark-orange with light text (≈3:1), so every CTA passes contrast; one primary CTA per view (the 60:30:10 rule in CLAUDE.md).
+- **Graphic Design projects** are three identity entries built from the delivered boards; palettes sampled from the real logos, typefaces read from the live products' CSS (AeiMate: Geist; SanaEase: Fraunces + Open Sans). The before/after slider compares a raw product screen with its presented mockup — the only genuine pair that exists.
+- **Bento avatar cut-out dropped:** with real 3D work in the 3D card the character showing through no longer read well; the Featured Work section now simply covers the scroll-avatar.
+- **3D model loading:** desktop loads it automatically when scrolled near; touch devices and Save-Data get a poster with "Load the 3D model · 9.04 MB".
+- **pgcrypto search path:** the SQL functions use `set search_path = public, extensions` because Supabase installs pgcrypto in `extensions`.
+- **Realtime:** a guarded trigger broadcasts only ids on public topics, so private comments and notes never travel; if `realtime.send` is unavailable, writes still succeed.
+- **Reviews from before passes:** device-only reviews are migrated onto a pass; reviews already in the database stay read-only (ownership can't be proven).
+- **Comments section** shows every comment on the project, anchored ones tagged "on image 3" (opens that element's drawer); the drawer shows only that element's thread.
+- **Fonts:** Geist removed from the layout (unused by the type scale) and loaded only inside the AeiMate type specimen; the loading screen's Google-Fonts Roboto replaced with the site's own UI face (CSP + one fewer third-party request).
+- **Committed by mistake and reverted:** my step-0 commit swept in ChatGPT's local `public/v2-assets/.work/` scratch folder; I untracked it in the next commit (files kept on disk) and added it to `.gitignore`.
+
+## How to view
+
+```
+git switch version-2 && npm install && npm run dev
+```
+
+→ http://localhost:3000

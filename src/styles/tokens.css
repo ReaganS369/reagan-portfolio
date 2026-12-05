@@ -103,3 +103,57 @@
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
+
+/* Warm paper fibre behind the paper-cut character scenes (tex-paper slot,
+   set on <body> as --tex-paper; nothing renders when it's missing). */
+:where(.brain-section, .sl)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--tex-paper, none);
+  background-size: 512px 512px;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+/* Touch targets: on coarse pointers every small control grows to 44px
+   (the mouse layout keeps its tighter sizes). */
+@media (pointer: coarse) {
+  :where(
+      .bp-arrow,
+      .bp-icon-btn,
+      .bp-hint,
+      .bp-jump__item,
+      .rvw-carousel-card__more,
+      .review-modal__close,
+      .rm-close,
+      .avatar-chip,
+      .avatar-swatch,
+      .star-btn,
+      .private-toggle,
+      .review-primary,
+      .review-secondary,
+      .relationship-trigger,
+      .mind-retry,
+      .mind-trail__back,
+      .sl-search__clear,
+      .brain-row,
+      .sl-row,
+      .cm-react,
+      .cm-seg__btn,
+      .pj-seg__btn,
+      .cm-badge--anchor,
+      .contact-mail-link,
+      .socials a
+    ) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Headings never leave a single orphan word on the last line. */
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}

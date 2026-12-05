@@ -20,11 +20,12 @@ import './globals.css';
 import { MotionProvider } from '@/src/components/site/MotionProvider';
 import { SEO_CONFIG, PERSON_SCHEMA, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '@/src/config/seo';
 import { ogImage } from '@/src/config/pageMeta';
-import { getV2AssetOriginal } from '@/src/config/v2Assets';
+import { getV2Asset, getV2AssetOriginal } from '@/src/config/v2Assets';
 
 const icon512 = getV2AssetOriginal('icon-512');
 const appleIcon = getV2AssetOriginal('apple-touch-icon');
 const shareCard = ogImage('og-default');
+const paper = getV2Asset('tex-paper');
 
 export const metadata: Metadata = {
   metadataBase: new URL(SEO_CONFIG.baseUrl),
@@ -103,7 +104,11 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        // The paper tile behind the paper-cut character scenes (tokens.css)
+        style={paper ? ({ '--tex-paper': `url(${paper.src})` } as React.CSSProperties) : undefined}
+      >
         <MotionProvider>
         <GlobalLoadingProvider>
           <SiteNav />
