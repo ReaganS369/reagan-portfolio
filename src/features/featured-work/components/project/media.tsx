@@ -30,14 +30,17 @@ export function FadeImage({
   className?: string;
 }) {
   const [state, setState] = useState<'loading' | 'loaded' | 'error'>('loading');
+  // Above-the-fold (priority) images paint at once — an opacity-0 image can't
+  // count as painted, so fading it would hold LCP until hydration.
   return (
     <Image
       src={src}
       alt={alt}
       fill
       sizes={sizes}
-      priority={priority}
-      className={['pj-img', state === 'loaded' && 'is-loaded', state === 'error' && 'is-error', className]
+      preload={priority}
+      fetchPriority={priority ? 'high' : undefined}
+      className={['pj-img', (priority || state === 'loaded') && 'is-loaded', state === 'error' && 'is-error', className]
         .filter(Boolean)
         .join(' ')}
       style={{ objectFit: fit }}

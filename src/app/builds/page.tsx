@@ -21,7 +21,7 @@ export default function BuildsPage() {
   return (
     <>
       {/* `bp-page` scopes this page's tokens and its PageIntro alignment */}
-      <div className="bp-page">
+      <main id="main" className="bp-page">
         <Spotlight className="bp-top">
           <PageIntro
             eyebrow="What I Build"
@@ -31,7 +31,7 @@ export default function BuildsPage() {
           <BuildsJumpNav />
         </Spotlight>
         <BuildsShowcase />
-      </div>
+      </main>
       <HomeFooter />
     </>
   );

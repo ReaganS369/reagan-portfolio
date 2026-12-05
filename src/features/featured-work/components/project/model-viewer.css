@@ -277,3 +277,24 @@
     animation: none;
   }
 }
+
+/* Poster + "Load the 3D model" (touch / data-saver) */
+.mv__poster {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-well);
+  overflow: hidden;
+}
+
+.mv__engage--load {
+  bottom: 50%;
+  translate: -50% 50%;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--dark);
+}
+
+.mv__engage--load:hover {
+  background: color-mix(in srgb, var(--primary) 86%, white);
+}

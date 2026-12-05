@@ -15,7 +15,9 @@ export const metadata: Metadata = pageMetadata({
 export default function CommsPage() {
   return (
     <>
-      <ContactPage />
+      <main id="main">
+        <ContactPage />
+      </main>
       <HomeFooter />
     </>
   );

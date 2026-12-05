@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
+  Box,
   Cpu,
   Database,
   Download,
@@ -25,7 +26,7 @@ import type { ProjectItem } from '../../data/projectsData';
 import { getDeviceMockups, getGallery } from '../../lib/projectMedia';
 import { SPECIMEN_FONT } from '../../lib/specimenFonts';
 import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
-import { Block, LiteYouTube } from './media';
+import { Block, FadeImage, LiteYouTube } from './media';
 
 /* R3F + the viewer load only on 3D pages, only once scrolled near. */
 const ModelViewer = dynamic(() => import('./ModelViewer'), {
@@ -186,8 +187,38 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
    ThreeDTemplate
 ========================================================= */
 
-export function ThreeDTemplate({ project }: { project: ProjectItem }) {
+/** Desktop on a normal connection loads the model when it scrolls near;
+    touch devices and data-saver get a poster and load it on request. */
+function autoLoadModel() {
+  if (typeof window === 'undefined') return false;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return window.matchMedia('(hover: hover) and (pointer: fine)').matches && !conn?.saveData;
+}
+
+function ModelGate({ project }: { project: ProjectItem }) {
   const [viewerRef, near] = useNearViewport<HTMLDivElement>();
+  const [requested, setRequested] = useState(false);
+  const model = project.model;
+  const size = model?.specs.find((s) => s.label === 'Size')?.value;
+  const poster = getV2Asset(`proj-${project.slug}-cover`)?.src ?? project.thumbnail;
+  const load = requested || (near && autoLoadModel());
+  return (
+    <div ref={viewerRef}>
+      {load ? (
+        <ModelViewer modelUrl={project.modelUrl!} title={project.title} specs={model?.specs} />
+      ) : (
+        <div className="mv__stage mv__stage--placeholder mv__poster">
+          {poster && <FadeImage src={poster} alt="" sizes="(max-width: 1320px) 92vw, 1200px" />}
+          <button type="button" className="mv__engage mv__engage--load" onClick={() => setRequested(true)}>
+            <Box size={16} aria-hidden="true" /> Load the 3D model{size ? ` · ${size}` : ''}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function ThreeDTemplate({ project }: { project: ProjectItem }) {
   const gallery = getGallery(project);
   const model = project.model;
   const listings = model?.marketplaces?.filter((m) => m.href) ?? [];
@@ -195,13 +226,7 @@ export function ThreeDTemplate({ project }: { project: ProjectItem }) {
     <>
       {project.modelUrl && (
         <Block title="Inspect the model" kicker="Interactive 3D" id="pj-model">
-          <div ref={viewerRef}>
-            {near ? (
-              <ModelViewer modelUrl={project.modelUrl} title={project.title} specs={model?.specs} />
-            ) : (
-              <div className="mv__stage mv__stage--placeholder" aria-hidden="true" />
-            )}
-          </div>
+          <ModelGate project={project} />
         </Block>
       )}
 

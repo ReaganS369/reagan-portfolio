@@ -57,7 +57,14 @@ async function loadModel(
     onProgress(null);
     buf = new Uint8Array(await res.arrayBuffer());
   }
-  for (let i = 0; i < buf.length; i++) buf[i] ^= XOR_KEY[i % XOR_KEY.length];
+  // Unmask in 512 KB slices, yielding between them, so a 9 MB model never
+  // blocks the main thread in one long task.
+  const SLICE = 512 * 1024;
+  for (let start = 0; start < buf.length; start += SLICE) {
+    const end = Math.min(buf.length, start + SLICE);
+    for (let i = start; i < end; i++) buf[i] ^= XOR_KEY[i % XOR_KEY.length];
+    if (end < buf.length) await new Promise((r) => setTimeout(r, 0));
+  }
   const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
   const gltf = await new Promise<GLTF>((resolve, reject) =>
     new GLTFLoader().parse(ab, '', resolve, (e) => reject(e instanceof Error ? e : new Error('The model file could not be read.'))),

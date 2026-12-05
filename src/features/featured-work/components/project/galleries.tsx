@@ -70,7 +70,7 @@ export function Filmstrip({
             onClick={() => setOpen(true)}
             aria-label={`Open ${item.alt || `image ${active + 1}`} full screen`}
           >
-            <FadeImage key={item.src} src={item.src} alt={item.alt} sizes="(max-width: 1320px) 92vw, 1200px" fit="contain" priority={active === 0} />
+            <FadeImage key={item.src} src={item.src} alt={item.alt} sizes="(max-width: 1320px) 92vw, 1200px" fit="contain" />
             <span className="pj-film__zoom" aria-hidden="true">
               <Maximize2 size={16} />
             </span>

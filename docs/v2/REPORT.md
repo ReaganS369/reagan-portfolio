@@ -125,3 +125,18 @@ Everything is mouse/fine-pointer only where it follows the cursor, transform/opa
 - **Model proxy:** same-site check kept; slug must match `^[a-z0-9-]{1,64}$` and be an own key of the frozen allow-list; `Cache-Control: private, max-age=604800` (+ `Vary`) instead of `no-store`.
 - **Headers** (`next.config.ts`, every route): `Content-Security-Policy` (self + Supabase https/wss + YouTube no-cookie and `*.nngtw.com` frames + `blob:` for the GLB loader and hls.js; `frame-ancestors 'self'`; `object-src 'none'`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geo/payment/usb/topics off, fullscreen self + YouTube). A smoke test (home with and without the intro, the 3D viewer in Clay/Night, the YouTube facade, a category loop, the live-site preview, /comms, /stats) reported **no CSP violations or page errors**. It caught one: the loading screen pulled Roboto from Google Fonts — it now uses the site's own self-hosted UI face (one fewer third-party, render-blocking request).
 - **Needs Reagan (dashboard):** see "What Reagan must do by hand" — the `nngtw-assets` bucket policies, and RLS migration `0008` in nngtw-admin is written but not applied.
+
+## Step 9 — Performance
+
+- R3F + the ModelViewer load through `next/dynamic` (`ssr:false`) only when scrolled near (IntersectionObserver). On touch devices and with Save-Data on, the 9 MB model waits behind a poster and a "Load the 3D model · 9.04 MB" button; desktop still loads it automatically. Unmasking now runs in 512 KB slices that yield to the main thread (TBT on the heart page: 3,620 ms → 70 ms). YouTube is a facade until clicked.
+- Images: slot images go through `next/image` (lazy, async decode, `sizes`, reserved box, fade-in — except above-the-fold covers, which paint at once with `preload` + `fetchPriority="high"`; Next 16 deprecated `priority`). `scripts/optimize-v2-assets.mjs` (sharp, `--no-save`) wrote **76 webp copies to `public/v2-assets/_opt/`** (≤ 2000px, q80, 4.0 MB saved) plus `_opt/index.json`, which `getV2Asset` serves when present. The compact hero avatars and the desktop scroll-avatar (0.5–1.2 MB PNGs straight from Storage) now go through the optimiser.
+- Fonts: all `font-display: swap`; only the hero's two faces (Posterama 2001 Bold, Cabinet Grotesk) are preloaded. The loading screen's Google-Fonts Roboto import is gone (Step 8).
+- **Lighthouse (mobile, production build, local):**
+
+| Page | Performance | Accessibility | Best Practices | SEO |
+|---|---|---|---|---|
+| `/` | 90 | 100 | 96 | 100 |
+| `/builds/kingsummon` | 96 | 100 | 96 | 100 |
+| `/builds/human-heart` | 97 | 100 | 96 | 100 |
+
+  Best Practices is 96 only because of one console 404: the site probing `public_reviews`, which exists once `APPLY_ME.sql` is applied. The homepage's Speed Index (5.9 s) is the once-per-session intro splash that Lighthouse sees on its fresh session; LCP is 1.4 s and CLS 0.002.

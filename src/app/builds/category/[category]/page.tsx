@@ -37,7 +37,9 @@ export default async function CategoryPage({ params }: PageProps) {
 
   return (
     <>
-      <WorkCategoryPage slug={slug} />
+      <main id="main">
+        <WorkCategoryPage slug={slug} />
+      </main>
       <HomeFooter />
     </>
   );

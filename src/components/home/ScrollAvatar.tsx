@@ -2,6 +2,7 @@
 
 'use client';
 
+import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { RefObject, useState, useLayoutEffect, useEffect, useRef } from 'react';
 import {
   motion,
@@ -643,7 +644,7 @@ export function ScrollAvatar({
           {/* Formal (Right half) — clipped to the right of the wave seam */}
           <motion.img
             ref={formalImgRef}
-            src={profile.formal_avatar}
+            src={optimizedSrc(profile.formal_avatar)}
             className="scroll-avatar-img"
             alt=""
             style={{ clipPath: 'polygon(50% 0%, 100% 0%, 100% 100%, 50% 100%)' }}
@@ -652,7 +653,7 @@ export function ScrollAvatar({
           {/* Casual (Left half) — clipped to the left of the wave seam */}
           <motion.img
             ref={casualImgRef}
-            src={profile.casual_avatar}
+            src={optimizedSrc(profile.casual_avatar)}
             className="scroll-avatar-img"
             alt=""
             style={{ clipPath: 'polygon(0% 0%, 50% 0%, 50% 100%, 0% 100%)' }}

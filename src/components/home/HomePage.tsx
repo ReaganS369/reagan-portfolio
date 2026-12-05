@@ -66,12 +66,14 @@ export function HomePage() {
       {/* From How I Think to the footer the paper-cut character takes over */}
       <HomeCharacter />
 
+      <main id="main">
       <HomeHero sectionRef={heroRef} />
       <FeaturedWork />
       <AboutJourney />
       <BrainSkills />
       <Testimonials />
       <ContactCTA />
+      </main>
       <HomeFooter />
     </>
   );

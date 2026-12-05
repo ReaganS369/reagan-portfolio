@@ -18,9 +18,11 @@ export default function StatsPage() {
     <>
       {/* SkillsLab reads ?node= with useSearchParams, which needs a Suspense
           boundary for the page to prerender. */}
-      <Suspense fallback={<section className="sl" aria-busy="true" />}>
-        <SkillsLab />
-      </Suspense>
+      <main id="main">
+        <Suspense fallback={<section className="sl" aria-busy="true" />}>
+          <SkillsLab />
+        </Suspense>
+      </main>
       <HomeFooter />
     </>
   );

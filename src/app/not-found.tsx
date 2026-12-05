@@ -20,7 +20,7 @@ export default function NotFound() {
       <main id="main" className="status-page">
         {art && (
           <div className="status-page__art" aria-hidden="true">
-            <Image src={art.src} alt="" width={art.w} height={art.h} priority sizes="(max-width: 768px) 92vw, 720px" />
+            <Image src={art.src} alt="" width={art.w} height={art.h} preload sizes="(max-width: 768px) 92vw, 720px" />
           </div>
         )}
         <div className="status-page__text">

@@ -24,7 +24,7 @@ export default function OriginPage() {
   return (
     <>
       {/* `op-page` scopes this page's tokens, content width and section rhythm */}
-      <main className="op-page">
+      <main id="main" className="op-page">
         <AboutHero />
         <AboutStory />
         <AboutBento />
