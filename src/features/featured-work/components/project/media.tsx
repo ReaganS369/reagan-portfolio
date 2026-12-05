@@ -164,6 +164,8 @@ export function Lightbox({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // typing in the comment drawer (opened from this lightbox) mustn't page images
+      if ((e.target as HTMLElement | null)?.closest('input, textarea, .cm-drawer')) return;
       if (e.key === 'ArrowRight') go(1);
       else if (e.key === 'ArrowLeft') go(-1);
     };

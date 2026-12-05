@@ -10,10 +10,15 @@ import ReviewModal from '../ReviewModal';
 import { ReviewAvatar } from '../ReviewAvatar';
 import {
   createReview,
+  deleteReview,
+  editReview,
   getApprovedReviews,
+  migrateLocalReviews,
+  restoreReview,
   subscribeToReviews,
   type Review,
 } from '../../api/reviews';
+import { useGuestPass } from '@/src/lib/useGuestPass';
 import { ReviewsCarousel } from './ReviewsCarousel';
 import ReviewReadMoreModal from './ReviewReadMoreModal';
 import '../../styles/testimonials.css';
@@ -65,17 +70,18 @@ function PendingPreviewCard({ state }: { state: SubmittedReviewState }) {
 
   const badgeText =
     synced === false
-      ? 'Saved locally only — database sync failed'
+      ? "Couldn't publish right now — your note is saved on this device."
       : synced === true
-        ? 'Review published'
-        : 'Submitting review…';
+        ? 'Note published'
+        : 'Publishing your note…';
 
   const noteText =
     synced === false
-      ? `Your review is visible on this device, but could not be saved to Supabase (${syncError || 'reviews table unavailable'}).`
+      ? "It'll stay here on this device. Try again later from the same browser."
       : synced === true
-        ? 'Thanks for your feedback! Your review has been added.'
-        : 'Saving your review…';
+        ? 'Thank you — it means a lot.'
+        : 'One moment…';
+  void syncError;
 
   return (
     <div className="review-preview-card">
@@ -101,49 +107,54 @@ function PendingPreviewCard({ state }: { state: SubmittedReviewState }) {
 export function Testimonials() {
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
+  const pass = useGuestPass();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<Review | null>(null);
   const [submittedReview, setSubmittedReview] =
     useState<SubmittedReviewState | null>(null);
 
   const [approvedReviews, setApprovedReviews] = useState<Review[]>([]);
+  const [secure, setSecure] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [readMoreReview, setReadMoreReview] = useState<Review | null>(null);
+  const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
 
   const loadReviews = useCallback(async () => {
     try {
-      const reviews = await getApprovedReviews();
-      setApprovedReviews(reviews);
+      const result = await getApprovedReviews();
+      setApprovedReviews(result.reviews);
+      setSecure(result.secure);
       setError(null);
+      // Once the secure functions are live, move device-only reviews onto the pass (once).
+      if (result.secure) {
+        const moved = await migrateLocalReviews().catch(() => 0);
+        if (moved > 0) setApprovedReviews((await getApprovedReviews()).reviews);
+      }
     } catch {
-      setError('Unable to load reviews right now.');
+      setError("Couldn't load the notes right now.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    let active = true;
-    getApprovedReviews()
-      .then((reviews) => {
-        if (!active) return;
-        setApprovedReviews(reviews);
-        setError(null);
-      })
-      .catch(() => {
-        if (active) setError('Unable to load reviews right now.');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    // first load is the same call the retry and live updates use
+    const t = window.setTimeout(() => void loadReviews(), 0);
     // Live sync: admin approvals/edits/deletes appear here without a refresh.
     const unsubscribe = subscribeToReviews(() => void loadReviews());
     return () => {
-      active = false;
+      window.clearTimeout(t);
       unsubscribe();
     };
   }, [loadReviews]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [toast]);
 
   const averageRating = useMemo(() => {
     if (approvedReviews.length === 0) return 0;
@@ -151,47 +162,76 @@ export function Testimonials() {
     return sum / approvedReviews.length;
   }, [approvedReviews]);
 
+  const privateNote = (values: ReviewFormValues) => {
+    const reason = values.recommend === 'no' ? values.recommendReason.trim() : '';
+    const suggestion = values.privateSuggestion.trim();
+    return [reason ? `Why not recommend: ${reason}` : '', suggestion].filter(Boolean).join('\n\n') || null;
+  };
+
   const handleSubmit = async (values: ReviewFormValues) => {
-    setSubmittedReview({ values, synced: null });
-
-    try {
-      const reason =
-        values.recommend === 'no' ? values.recommendReason.trim() : '';
-      const suggestion = values.privateSuggestion.trim();
-      const combinedPrivateNote = [
-        reason ? `Why not recommend: ${reason}` : '',
-        suggestion,
-      ]
-        .filter(Boolean)
-        .join('\n\n');
-
-      const result = await createReview({
-        avatar: values.avatar || 'neutral-1',
-        rating: values.rating,
-        display_name: values.displayName,
-        public_review: values.publicReview,
-        private_suggestion: combinedPrivateNote || null,
-        recommendation: values.recommend || 'maybe',
-        relationship: values.relationship || null,
-      });
-      setSubmittedReview({
-        values,
-        synced: result.synced,
-        syncError: result.syncError,
-      });
-      setApprovedReviews((prev) => [
-        result.review,
-        ...prev.filter((r) => r.id !== result.review.id),
-      ]);
-      await loadReviews();
-    } catch (err) {
-      console.warn('Review submission error:', err);
-      setSubmittedReview({
-        values,
-        synced: false,
-        syncError: err instanceof Error ? err.message : 'Submission failed',
-      });
+    if (editing) {
+      const target = editing;
+      const before = approvedReviews;
+      const at = new Date().toISOString();
+      setApprovedReviews((list) =>
+        list.map((r) =>
+          r.id === target.id
+            ? {
+                ...r,
+                rating: values.rating,
+                public_review: values.publicReview.trim(),
+                recommendation: values.recommend || r.recommendation,
+                edited_at: at,
+              }
+            : r,
+        ),
+      );
+      setEditing(null);
+      try {
+        await editReview(target, {
+          rating: values.rating,
+          public_review: values.publicReview,
+          private_suggestion: privateNote(values),
+          recommendation: values.recommend || undefined,
+        });
+      } catch {
+        setApprovedReviews(before);
+        setToast({ text: "Couldn't save that edit — try again." });
+      }
+      return;
     }
+
+    setSubmittedReview({ values, synced: null });
+    const result = await createReview({
+      avatar: values.avatar || 'neutral-1',
+      rating: values.rating,
+      display_name: values.displayName,
+      public_review: values.publicReview,
+      private_suggestion: privateNote(values),
+      recommendation: values.recommend || 'maybe',
+      relationship: values.relationship || null,
+    });
+    setSubmittedReview({ values, synced: result.synced, syncError: result.syncError });
+    setApprovedReviews((prev) => [result.review, ...prev.filter((r) => r.id !== result.review.id)]);
+    if (result.synced) await loadReviews();
+  };
+
+  const handleDelete = (review: Review) => {
+    setApprovedReviews((list) => list.filter((r) => r.id !== review.id));
+    deleteReview(review).then(
+      () =>
+        setToast({
+          text: 'Note deleted.',
+          undo: () =>
+            restoreReview(review)
+              .then(() => setApprovedReviews((list) => [review, ...list.filter((r) => r.id !== review.id)]))
+              .catch(() => setToast({ text: "Couldn't bring it back." })),
+        }),
+      () => {
+        setApprovedReviews((list) => [review, ...list.filter((r) => r.id !== review.id)]);
+        setToast({ text: "Couldn't delete that — try again." });
+      },
+    );
   };
 
   return (
@@ -230,7 +270,13 @@ export function Testimonials() {
                 </span>
               </div>
             )}
-            <Button variant="primary" onClick={() => setModalOpen(true)}>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setEditing(null);
+                setModalOpen(true);
+              }}
+            >
               Leave a Note
             </Button>
           </motion.div>
@@ -254,14 +300,46 @@ export function Testimonials() {
             void loadReviews();
           }}
           onReadMore={setReadMoreReview}
+          ownerId={pass?.guestId ?? null}
+          onEdit={(review) => {
+            setEditing(review);
+            setModalOpen(true);
+          }}
+          onDelete={handleDelete}
         />
       </motion.div>
 
       <ReviewModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={() => {
+          setModalOpen(false);
+          setEditing(null);
+        }}
         onSubmit={handleSubmit}
+        editing={editing}
+        pass={pass}
+        privacyPromise={secure}
       />
+
+      {toast && (
+        <div className="cm-toasts" aria-live="polite">
+          <div className="cm-toast" role="status">
+            <span>{toast.text}</span>
+            {toast.undo && (
+              <button
+                type="button"
+                className="cm-toast__action"
+                onClick={() => {
+                  toast.undo?.();
+                  setToast(null);
+                }}
+              >
+                Undo
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <ReviewReadMoreModal
         review={readMoreReview}

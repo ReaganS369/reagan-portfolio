@@ -20,6 +20,10 @@ import {
 } from '../data/reviewAvatars';
 import { setCharacterCue } from '@/src/features/paper-character/stage';
 import { ReviewAvatar } from './ReviewAvatar';
+import { AvatarBuilder } from './AvatarBuilder';
+import { IdentityChip } from '@/src/features/comments/Identity';
+import type { GuestPass } from '@/src/lib/guestPass';
+import type { Review } from '../api/reviews';
 import './review-modal.css';
 
 const MAX_PUBLIC_REVIEW_LENGTH = 300;
@@ -62,6 +66,12 @@ interface ReviewModalProps {
   open: boolean;
   onClose: () => void;
   onSubmit: (values: ReviewFormValues) => Promise<void> | void;
+  /** The visitor's own review being edited (opens prefilled). */
+  editing?: Review | null;
+  /** Returning visitor: the form is prefilled and shows an identity chip. */
+  pass?: GuestPass | null;
+  /** Only true once private notes are verifiably private (secure view live). */
+  privacyPromise?: boolean;
 }
 
 const initialValues: ReviewFormValues = {
@@ -78,12 +88,26 @@ const initialValues: ReviewFormValues = {
 function ReviewModalContent({
   onClose,
   onSubmit,
+  editing = null,
+  pass = null,
+  privacyPromise = false,
 }: Omit<ReviewModalProps, 'open'>) {
-  // Everyone starts with a fresh random character; the builder is the picker.
+  // Returning visitors never retype their name or redraw their character;
+  // first-timers start with a fresh random one (the builder is the picker).
   const [values, setValues] = useState<ReviewFormValues>(() => ({
     ...initialValues,
-    avatar: serializeCustomAvatar(randomCustomAvatar()),
+    avatar: pass?.avatar || editing?.avatar || serializeCustomAvatar(randomCustomAvatar()),
+    displayName: pass?.displayName ?? editing?.display_name ?? '',
+    relationship: pass?.relationship ?? editing?.relationship ?? '',
+    ...(editing
+      ? {
+          rating: editing.rating,
+          publicReview: editing.public_review,
+          recommend: editing.recommendation,
+        }
+      : null),
   }));
+  const privateHint = privacyPromise ? '· only Reagan sees this' : '· sent to Reagan, not shown in the carousel';
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderEdited, setBuilderEdited] = useState(false);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
@@ -191,22 +215,6 @@ function ReviewModalContent({
         values.recommendReason.trim().length === 0,
     };
   }, [submitted, values.displayName, values.publicReview, values.recommend, values.recommendReason]);
-
-  const customCfg = useMemo<CustomAvatarConfig>(
-    () => parseCustomAvatar(values.avatar) ?? DEFAULT_CUSTOM_AVATAR,
-    [values.avatar],
-  );
-
-  const updateCustomAvatar = (patch: Partial<CustomAvatarConfig>) => {
-    const next = { ...customCfg, ...patch };
-    handleChange('avatar', serializeCustomAvatar(next));
-    setBuilderEdited(true);
-  };
-
-  const shuffleAvatar = () => {
-    handleChange('avatar', serializeCustomAvatar(randomCustomAvatar()));
-    setBuilderEdited(true);
-  };
 
   const openBuilder = () => {
     setBuilderEdited(false);
@@ -316,9 +324,9 @@ function ReviewModalContent({
       >
         <div className="review-modal__header">
           <div>
-            <p className="review-modal__eyebrow">Leave a note</p>
+            <p className="review-modal__eyebrow">{editing ? 'Your note' : 'Leave a note'}</p>
             <h2 id="review-modal-title" className="review-modal__title">
-              Share your thoughts
+              {editing ? 'Edit your note' : 'Share your thoughts'}
             </h2>
           </div>
           <button
@@ -404,6 +412,12 @@ function ReviewModalContent({
               )}
             </div>
 
+            {pass ? (
+              <div className="review-modal__section">
+                <IdentityChip pass={pass} verb={editing ? 'Editing' : 'Posting'} />
+              </div>
+            ) : (
+              <>
             {/* 3. Compact Identity Row: Avatar + Name + Role */}
             <div className="review-modal__section">
               <label className="field-label" htmlFor="review-display-name">
@@ -515,92 +529,19 @@ function ReviewModalContent({
               {/* Character panel: opens from the face button, hides itself
                   after 15s if untouched, stays put once edited until Save. */}
               {builderOpen && (
-                <div
+                <AvatarBuilder
                   id="review-character-panel"
-                  className="avatar-builder"
-                  role="group"
-                  aria-label="Your character"
-                >
-                  <div className="avatar-customizer">
-                    <div className="avatar-customizer__row">
-                      <span className="avatar-customizer__label">Hair</span>
-                      <div className="avatar-customizer__chips">
-                        {(Object.keys(AVATAR_HAIR_STYLES) as AvatarHair[]).map((h) => (
-                          <button
-                            key={h}
-                            type="button"
-                            className={`avatar-chip ${customCfg.hair === h ? 'avatar-chip--active' : ''}`}
-                            onClick={() => updateCustomAvatar({ hair: h })}
-                          >
-                            {AVATAR_HAIR_STYLES[h]}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="avatar-customizer__row">
-                      <span className="avatar-customizer__label">Skin</span>
-                      <div className="avatar-customizer__swatches">
-                        {(Object.keys(AVATAR_SKIN_TONES) as AvatarSkin[]).map((k) => (
-                          <button
-                            key={k}
-                            type="button"
-                            className={`avatar-swatch ${customCfg.skin === k ? 'avatar-swatch--active' : ''}`}
-                            style={{ backgroundColor: AVATAR_SKIN_TONES[k].main }}
-                            onClick={() => updateCustomAvatar({ skin: k })}
-                            aria-label={AVATAR_SKIN_TONES[k].label}
-                            title={AVATAR_SKIN_TONES[k].label}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <div className="avatar-customizer__row">
-                      <span className="avatar-customizer__label">Mood</span>
-                      <div className="avatar-customizer__chips">
-                        {(Object.keys(AVATAR_MOODS) as AvatarMood[]).map((m) => (
-                          <button
-                            key={m}
-                            type="button"
-                            className={`avatar-chip ${customCfg.mood === m ? 'avatar-chip--active' : ''}`}
-                            onClick={() => updateCustomAvatar({ mood: m })}
-                          >
-                            {AVATAR_MOODS[m]}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div className="avatar-customizer__row">
-                      <span className="avatar-customizer__label">Extras</span>
-                      <div className="avatar-customizer__chips">
-                        <button
-                          type="button"
-                          className={`avatar-chip ${customCfg.glasses ? 'avatar-chip--active' : ''}`}
-                          onClick={() => updateCustomAvatar({ glasses: !customCfg.glasses })}
-                        >
-                          Glasses
-                        </button>
-                        <button
-                          type="button"
-                          className={`avatar-chip ${customCfg.beard ? 'avatar-chip--active' : ''}`}
-                          onClick={() => updateCustomAvatar({ beard: !customCfg.beard })}
-                        >
-                          Beard
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="avatar-builder__footer">
-                    <button type="button" className="avatar-action-btn" onClick={shuffleAvatar}>
-                      <Shuffle size={13} aria-hidden="true" />
-                      <span>Shuffle</span>
-                    </button>
-                    <button type="button" className="avatar-done-btn" onClick={saveBuilder}>
-                      Save
-                    </button>
-                  </div>
-                </div>
+                  value={values.avatar}
+                  onChange={(avatar) => {
+                    handleChange('avatar', avatar);
+                    setBuilderEdited(true);
+                  }}
+                  onDone={saveBuilder}
+                />
               )}
             </div>
+              </>
+            )}
 
             {/* 4. Recommend. "Not yet" opens its own question right underneath. */}
             <div className="review-modal__section">
@@ -636,7 +577,7 @@ function ReviewModalContent({
                       htmlFor="review-recommend-reason"
                     >
                       What would change your mind?{' '}
-                      <span className="field-label__hint">· only Reagan sees this</span>
+                      <span className="field-label__hint">{privateHint}</span>
                     </label>
                     <input
                       ref={recommendReasonRef}
@@ -686,7 +627,7 @@ function ReviewModalContent({
                       htmlFor="review-private-suggestion"
                     >
                       Private note{' '}
-                      <span className="field-label__hint">· only Reagan sees this</span>
+                      <span className="field-label__hint">{privateHint}</span>
                     </label>
                     <textarea
                       id="review-private-suggestion"
@@ -696,7 +637,11 @@ function ReviewModalContent({
                         handleChange('privateSuggestion', event.target.value)
                       }
                       rows={2}
-                      placeholder="Bugs, ideas, or anything you would rather not post publicly…"
+                      placeholder={
+                        editing
+                          ? 'Leave empty to keep your earlier note'
+                          : 'Bugs, ideas, or anything you would rather not post publicly…'
+                      }
                     />
                   </div>
                 </div>
@@ -720,7 +665,7 @@ function ReviewModalContent({
             className="review-primary"
             disabled={submitting}
           >
-            {submitting ? 'Posting…' : 'Post note'}
+            {submitting ? (editing ? 'Saving…' : 'Posting…') : editing ? 'Save changes' : 'Post note'}
           </button>
         </div>
       </div>
@@ -732,11 +677,21 @@ export default function ReviewModal({
   open,
   onClose,
   onSubmit,
+  editing,
+  pass,
+  privacyPromise,
 }: ReviewModalProps) {
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
-    <ReviewModalContent onClose={onClose} onSubmit={onSubmit} />,
+    <ReviewModalContent
+      key={editing?.id ?? 'new'}
+      onClose={onClose}
+      onSubmit={onSubmit}
+      editing={editing}
+      pass={pass}
+      privacyPromise={privacyPromise}
+    />,
     document.body,
   );
 }

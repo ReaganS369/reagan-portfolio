@@ -3,25 +3,928 @@
 'use client';
 
 /**
- * Project comments (guest pass). Placeholder exports so the project templates
- * can wire element-comment buttons before the comments feature lands.
+ * Project comments on the guest pass: a section on every project page plus
+ * element threads (gallery images, the 3D model, videos) in a side drawer.
  */
-import type { ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
+import Image from 'next/image';
+import { Globe, Info, Lock, MessageCircle, MoreHorizontal, RefreshCw, Reply, X } from 'lucide-react';
+import { ensureGuestPass, type GuestPass } from '@/src/lib/guestPass';
+import { useGuestPass } from '@/src/lib/useGuestPass';
+import { useFocusTrap } from '@/src/hooks/useFocusTrap';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { ReviewAvatar } from '@/src/features/testimonials/components/ReviewAvatar';
+import { AvatarBuilder } from '@/src/features/testimonials/components/AvatarBuilder';
+import { randomCustomAvatar, serializeCustomAvatar } from '@/src/features/testimonials/data/reviewAvatars';
+import {
+  REACTIONS,
+  commentErrorText,
+  createComment,
+  deleteComment,
+  editComment,
+  fetchMyPrivateComments,
+  fetchPublicComments,
+  getLocalComments,
+  getMyReactions,
+  restoreComment,
+  subscribeComments,
+  syncLocalComments,
+  toggleReaction,
+  type CommentRow,
+  type Reaction,
+} from './api';
+import { IdentityChip, ImportCode } from './Identity';
+import './comments.css';
 
-export function CommentsProvider({ children }: { children: ReactNode; targetId: string; targetTitle: string }) {
-  return <>{children}</>;
+const MAX = 2000;
+
+/* =========================================================
+   Helpers
+========================================================= */
+
+const RTF = typeof Intl !== 'undefined' ? new Intl.RelativeTimeFormat('en', { numeric: 'auto' }) : null;
+
+export function relativeTime(iso: string): string {
+  const diff = (new Date(iso).getTime() - Date.now()) / 1000;
+  const abs = Math.abs(diff);
+  if (!RTF) return new Date(iso).toLocaleDateString();
+  if (abs < 45) return 'just now';
+  if (abs < 3600) return RTF.format(Math.round(diff / 60), 'minute');
+  if (abs < 86400) return RTF.format(Math.round(diff / 3600), 'hour');
+  if (abs < 86400 * 30) return RTF.format(Math.round(diff / 86400), 'day');
+  return new Date(iso).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-export function AnchorCommentButton(_props: { anchor: string; label: string; className?: string }) {
-  void _props;
-  return null;
+export function anchorLabel(anchor: string): string {
+  const [kind, n] = anchor.split('-');
+  if (kind === 'model') return 'the 3D model';
+  if (kind === 'video') return 'the video';
+  if (kind === 'gallery') return `image ${n}`;
+  if (kind === 'mockup') return `mockup ${n}`;
+  if (kind === 'board') return `board ${n}`;
+  return anchor;
 }
 
-export function useAnchorCount(_anchor: string): number {
-  void _anchor;
-  return 0;
+const reactionTotal = (r: CommentRow) => Object.values(r.reactions ?? {}).reduce((a, b) => a + (b ?? 0), 0);
+
+/* =========================================================
+   Context
+========================================================= */
+
+type Status = 'loading' | 'ready' | 'error';
+
+interface Toast {
+  id: number;
+  text: string;
+  action?: { label: string; run: () => void };
 }
 
+interface Ctx {
+  targetId: string;
+  targetTitle: string;
+  pass: GuestPass | null;
+  rows: CommentRow[];
+  live: boolean;
+  status: Status;
+  reload: () => void;
+  countFor: (anchor: string) => number;
+  openDrawer: (anchor: string, label: string) => void;
+  highlight: string | null;
+  post: (input: { body: string; anchor: string | null; parentId: string | null; visibility: 'public' | 'private'; honeypot: string }, profile?: { displayName: string; avatar: string }) => Promise<void>;
+  edit: (row: CommentRow, body: string) => Promise<void>;
+  remove: (row: CommentRow) => void;
+  react: (row: CommentRow, emoji: Reaction) => void;
+  mine: Record<string, Reaction[]>;
+}
+
+const CommentsCtx = createContext<Ctx | null>(null);
+
+export function CommentsProvider({
+  children,
+  targetId,
+  targetTitle,
+  targetType = 'project',
+}: {
+  children: ReactNode;
+  targetId: string;
+  targetTitle: string;
+  targetType?: 'project' | 'site';
+}) {
+  const pass = useGuestPass();
+  const [server, setServer] = useState<CommentRow[]>([]);
+  const [privateRows, setPrivateRows] = useState<CommentRow[]>([]);
+  const [localRows, setLocalRows] = useState<CommentRow[]>([]);
+  const [optimistic, setOptimistic] = useState<CommentRow[]>([]);
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [edits, setEdits] = useState<Record<string, { body: string; edited_at: string }>>({});
+  const [live, setLive] = useState(false);
+  const [status, setStatus] = useState<Status>('loading');
+  const [nonce, setNonce] = useState(0);
+  const [drawer, setDrawer] = useState<{ anchor: string; label: string } | null>(null);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [mine, setMine] = useState<Record<string, Reaction[]>>({});
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const deepLinked = useRef(false);
+
+  const reload = useCallback(() => setNonce((n) => n + 1), []);
+
+  // Load (and reload on realtime pings / identity changes)
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const { rows, live: isLive } = await fetchPublicComments(targetId);
+        if (!alive) return;
+        setLive(isLive);
+        setServer(rows);
+        if (pass && isLive) {
+          const synced = await syncLocalComments(pass).catch(() => 0);
+          const mineRows = await fetchMyPrivateComments(pass, targetId);
+          if (!alive) return;
+          setPrivateRows(mineRows);
+          if (synced > 0) {
+            const again = await fetchPublicComments(targetId);
+            if (alive) setServer(again.rows);
+          }
+        } else {
+          setPrivateRows([]);
+        }
+        if (!alive) return;
+        setLocalRows(getLocalComments(targetId, pass));
+        setMine(getMyReactions());
+        setOptimistic([]);
+        setEdits({});
+        setStatus('ready');
+      } catch {
+        if (alive) setStatus('error');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [targetId, pass, nonce]);
+
+  useEffect(() => subscribeComments(targetId, reload), [targetId, reload]);
+
+  const rows = useMemo(() => {
+    const byId = new Map<string, CommentRow>();
+    for (const r of [...server, ...privateRows, ...localRows, ...optimistic]) {
+      // the author's own rows follow the current pass name/avatar immediately
+      const own = pass && r.guest_id === pass.guestId;
+      const e = edits[r.id];
+      byId.set(r.id, {
+        ...r,
+        ...(own ? { display_name: pass.displayName, avatar: pass.avatar } : null),
+        ...(e ? { body: e.body, edited_at: e.edited_at } : null),
+      });
+    }
+    return [...byId.values()].filter((r) => !hidden.has(r.id));
+  }, [server, privateRows, localRows, optimistic, hidden, edits, pass]);
+
+  const countFor = useCallback((anchor: string) => rows.filter((r) => r.anchor === anchor).length, [rows]);
+
+  const toast = useCallback((t: Omit<Toast, 'id'>, ms = 6000) => {
+    const id = Date.now() + Math.random();
+    setToasts((list) => [...list, { ...t, id }]);
+    window.setTimeout(() => setToasts((list) => list.filter((x) => x.id !== id)), ms);
+  }, []);
+
+  // Deep link: ?comment=<id> scrolls to it and highlights it; an anchored one opens its drawer.
+  useEffect(() => {
+    if (status !== 'ready' || deepLinked.current) return;
+    const id = new URLSearchParams(window.location.search).get('comment');
+    if (!id) return;
+    const row = rows.find((r) => r.id === id);
+    if (!row) return;
+    deepLinked.current = true;
+    window.setTimeout(() => {
+      if (row.anchor) setDrawer({ anchor: row.anchor!, label: anchorLabel(row.anchor!) });
+    }, 0);
+    window.setTimeout(() => {
+      setHighlight(id);
+      document.getElementById(`comment-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 350);
+    window.setTimeout(() => setHighlight(null), 4000);
+  }, [status, rows]);
+
+  const post: Ctx['post'] = async (input, profile) => {
+    const me = pass ?? ensureGuestPass({ displayName: profile?.displayName ?? 'Guest', avatar: profile?.avatar ?? '', relationship: '' });
+    const tempId = `pending-${Date.now()}`;
+    const temp: CommentRow = {
+      id: tempId,
+      target_type: targetType,
+      target_id: targetId,
+      anchor: input.anchor,
+      parent_id: input.parentId,
+      body: input.body.trim(),
+      is_owner: false,
+      created_at: new Date().toISOString(),
+      edited_at: null,
+      guest_id: me.guestId,
+      display_name: me.displayName,
+      avatar: me.avatar,
+      relationship: me.relationship,
+      reactions: {},
+      visibility: input.visibility,
+    };
+    setOptimistic((o) => [temp, ...o]);
+    try {
+      const created = await createComment(me, {
+        targetType,
+        targetId,
+        body: input.body,
+        anchor: input.anchor,
+        parentId: input.parentId,
+        visibility: input.visibility,
+        honeypot: input.honeypot,
+      });
+      setOptimistic((o) => [created, ...o.filter((x) => x.id !== tempId)]);
+      if (created.local) setLocalRows(getLocalComments(targetId, me));
+    } catch (err) {
+      setOptimistic((o) => o.filter((x) => x.id !== tempId)); // roll back
+      throw new Error(commentErrorText(err));
+    }
+  };
+
+  const edit: Ctx['edit'] = async (row, body) => {
+    if (!pass) return;
+    const prev = edits[row.id];
+    const at = new Date().toISOString();
+    setEdits((e) => ({ ...e, [row.id]: { body: body.trim(), edited_at: at } }));
+    try {
+      const serverAt = await editComment(pass, row, body);
+      setEdits((e) => ({ ...e, [row.id]: { body: body.trim(), edited_at: serverAt } }));
+    } catch (err) {
+      setEdits((e) => {
+        const next = { ...e };
+        if (prev) next[row.id] = prev;
+        else delete next[row.id];
+        return next;
+      });
+      throw new Error(commentErrorText(err));
+    }
+  };
+
+  const remove: Ctx['remove'] = (row) => {
+    if (!pass) return;
+    setHidden((h) => new Set(h).add(row.id));
+    deleteComment(pass, row).then(
+      () =>
+        toast({
+          text: 'Comment deleted.',
+          action: {
+            label: 'Undo',
+            run: () => {
+              restoreComment(pass, row)
+                .then(() => {
+                  setHidden((h) => {
+                    const n = new Set(h);
+                    n.delete(row.id);
+                    return n;
+                  });
+                  if (row.local) setLocalRows(getLocalComments(targetId, pass));
+                })
+                .catch(() => toast({ text: "Couldn't bring it back." }, 4000));
+            },
+          },
+        }),
+      () => {
+        setHidden((h) => {
+          const n = new Set(h);
+          n.delete(row.id);
+          return n;
+        });
+        toast({ text: "Couldn't delete that — try again." }, 4000);
+      },
+    );
+  };
+
+  const react: Ctx['react'] = (row, emoji) => {
+    const me = pass ?? ensureGuestPass({ displayName: 'Guest', avatar: serializeCustomAvatar(randomCustomAvatar()), relationship: '' });
+    const had = (mine[row.id] ?? []).includes(emoji);
+    const bump = (d: number) =>
+      setServer((list) =>
+        list.map((r) => (r.id === row.id ? { ...r, reactions: { ...r.reactions, [emoji]: Math.max(0, (r.reactions[emoji] ?? 0) + d) } } : r)),
+      );
+    bump(had ? -1 : 1);
+    setMine((m) => ({ ...m, [row.id]: had ? (m[row.id] ?? []).filter((x) => x !== emoji) : [...(m[row.id] ?? []), emoji] }));
+    toggleReaction(me, row, emoji).catch(() => {
+      bump(had ? 1 : -1);
+      setMine(getMyReactions());
+    });
+  };
+
+  const value: Ctx = {
+    targetId,
+    targetTitle,
+    pass,
+    rows,
+    live,
+    status,
+    reload,
+    countFor,
+    openDrawer: (anchor, label) => setDrawer({ anchor, label }),
+    highlight,
+    post,
+    edit,
+    remove,
+    react,
+    mine,
+  };
+
+  return (
+    <CommentsCtx.Provider value={value}>
+      {children}
+      {drawer && <CommentsDrawer anchor={drawer.anchor} label={drawer.label} onClose={() => setDrawer(null)} />}
+      <div className="cm-toasts" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className="cm-toast" role="status">
+            <span>{t.text}</span>
+            {t.action && (
+              <button
+                type="button"
+                className="cm-toast__action"
+                onClick={() => {
+                  t.action?.run();
+                  setToasts((list) => list.filter((x) => x.id !== t.id));
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+    </CommentsCtx.Provider>
+  );
+}
+
+function useComments() {
+  return useContext(CommentsCtx);
+}
+
+export function useAnchorCount(anchor: string): number {
+  const ctx = useComments();
+  return ctx && anchor ? ctx.countFor(anchor) : 0;
+}
+
+/* =========================================================
+   Element trigger — speech bubble with a count badge
+========================================================= */
+
+export function AnchorCommentButton({ anchor, label, className }: { anchor: string; label: string; className?: string }) {
+  const ctx = useComments();
+  if (!ctx) return null;
+  const n = ctx.countFor(anchor);
+  return (
+    <button
+      type="button"
+      className={['cm-anchor', className].filter(Boolean).join(' ')}
+      onClick={(e) => {
+        e.stopPropagation();
+        ctx.openDrawer(anchor, label);
+      }}
+      aria-label={n ? `${n} comment${n === 1 ? '' : 's'} on ${label} — open` : `Comment on ${label}`}
+    >
+      <MessageCircle size={18} aria-hidden="true" />
+      {n > 0 && <span className="cm-anchor__count">{n}</span>}
+    </button>
+  );
+}
+
+/* =========================================================
+   Drawer (side panel; bottom sheet on phones)
+========================================================= */
+
+function CommentsDrawer({ anchor, label, onClose }: { anchor: string; label: string; onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  useFocusTrap(ref, true, onClose);
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div className="cm-drawer-wrap" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={ref} className="cm-drawer" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+        <header className="cm-drawer__head">
+          <h2 className="cm-drawer__title" id={titleId}>
+            Comments on {label}
+          </h2>
+          <button type="button" className="pj-icon-btn" onClick={onClose} aria-label="Close comments">
+            <X size={20} />
+          </button>
+        </header>
+        <CommentThread anchor={anchor} compact />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+/* =========================================================
+   Composer
+========================================================= */
+
+function Composer({
+  anchor,
+  parentId = null,
+  autoFocus,
+  onDone,
+  placeholder,
+}: {
+  anchor: string | null;
+  parentId?: string | null;
+  autoFocus?: boolean;
+  onDone?: () => void;
+  placeholder?: string;
+}) {
+  const ctx = useComments()!;
+  const [body, setBody] = useState('');
+  const [visibility, setVisibility] = useState<'public' | 'private'>('public');
+  const [name, setName] = useState('');
+  const [avatar, setAvatar] = useState('');
+  const [builder, setBuilder] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const id = useId();
+  const needsName = !ctx.pass;
+
+  const submit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (busy) return;
+    const text = body.trim();
+    if (!text) {
+      setError('Write something first.');
+      return;
+    }
+    if (needsName && !name.trim()) {
+      setError('Add a name so people know who wrote this.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await ctx.post(
+        { body: text, anchor, parentId, visibility, honeypot },
+        needsName ? { displayName: name.trim(), avatar: avatar || serializeCustomAvatar(randomCustomAvatar()) } : undefined,
+      );
+      setBody('');
+      onDone?.();
+    } catch (err) {
+      setError((err as Error).message); // keeps the text so nothing is lost
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') void submit();
+    if (e.key === 'Escape' && parentId) onDone?.();
+  };
+
+  return (
+    <form className={`cm-composer${parentId ? ' cm-composer--reply' : ''}`} onSubmit={submit} noValidate>
+      {!parentId &&
+        (ctx.pass ? (
+          <IdentityChip pass={ctx.pass} />
+        ) : (
+          <div className="cm-newid">
+            <button
+              type="button"
+              className="cm-avatar-btn"
+              onClick={() => {
+                // a fresh random character the first time; the builder edits it
+                if (!avatar) setAvatar(serializeCustomAvatar(randomCustomAvatar()));
+                setBuilder((b) => !b);
+              }}
+              aria-expanded={builder}
+              aria-label="Edit your character"
+            >
+              <ReviewAvatar avatarId={avatar} size={40} />
+            </button>
+            <label className="cm-field" htmlFor={`${id}-name`}>
+              <span className="cm-field__label">Your name</span>
+              <input
+                id={`${id}-name`}
+                className="cm-input"
+                value={name}
+                maxLength={60}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="nickname"
+              />
+            </label>
+            <ImportCode />
+          </div>
+        ))}
+      {builder && needsName && <AvatarBuilder value={avatar} onChange={setAvatar} onDone={() => setBuilder(false)} />}
+
+      <label className="sr-only" htmlFor={`${id}-body`}>
+        {parentId ? 'Your reply' : 'Your comment'}
+      </label>
+      <textarea
+        id={`${id}-body`}
+        className="cm-input cm-textarea"
+        value={body}
+        maxLength={MAX}
+        rows={parentId ? 2 : 3}
+        placeholder={placeholder ?? 'Say what you think…'}
+        onChange={(e) => setBody(e.target.value)}
+        onKeyDown={onKey}
+        autoFocus={autoFocus}
+        aria-invalid={Boolean(error)}
+        aria-describedby={`${id}-count${error ? ` ${id}-err` : ''}`}
+      />
+      {/* Honeypot: invisible to people, irresistible to bots */}
+      <input
+        className="cm-hp"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        name="website"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+      />
+
+      <div className="cm-composer__bar">
+        {!parentId && (
+          <div className="cm-seg" role="radiogroup" aria-label="Who can see it">
+            <button type="button" role="radio" aria-checked={visibility === 'public'} className="cm-seg__btn" onClick={() => setVisibility('public')}>
+              <Globe size={14} aria-hidden="true" /> Public
+            </button>
+            <button type="button" role="radio" aria-checked={visibility === 'private'} className="cm-seg__btn" onClick={() => setVisibility('private')}>
+              <Lock size={14} aria-hidden="true" /> Private
+            </button>
+          </div>
+        )}
+        <span className="cm-count" id={`${id}-count`}>
+          {body.length}/{MAX}
+        </span>
+        {parentId && (
+          <button type="button" className="btn btn--ghost btn--md" onClick={onDone}>
+            <span className="btn__label">Cancel</span>
+          </button>
+        )}
+        <button type="submit" className="btn btn--primary btn--md" disabled={busy}>
+          <span className="btn__label">{busy ? 'Posting…' : parentId ? 'Reply' : 'Post'}</span>
+        </button>
+      </div>
+      {visibility === 'private' && !parentId && (
+        <p className="cm-hint">
+          <Lock size={12} aria-hidden="true" /> Only you and Reagan can see a private comment.
+        </p>
+      )}
+      {error && (
+        <p className="cm-error" id={`${id}-err`} role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/* =========================================================
+   One comment
+========================================================= */
+
+export function OwnMenu({
+  onEdit,
+  onDelete,
+  label = 'Your comment: edit or delete',
+}: {
+  onEdit: () => void;
+  onDelete: () => void;
+  label?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const tip = useId();
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    const esc = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className="cm-own" ref={ref}>
+      <button
+        type="button"
+        className="cm-icon"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={label}
+        aria-describedby={tip}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <MoreHorizontal size={18} />
+      </button>
+      <span className="cm-own__tip" id={tip} role="tooltip">
+        <Info size={12} aria-hidden="true" /> You can edit or delete this from this browser. Clearing your browser data removes that.
+      </span>
+      {open && (
+        <div className="cm-pop cm-pop--menu" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="cm-pop__item"
+            onClick={() => {
+              setOpen(false);
+              onEdit();
+            }}
+            autoFocus
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="cm-pop__item cm-pop__item--danger"
+            onClick={() => {
+              setOpen(false);
+              onDelete();
+            }}
+          >
+            Delete
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CommentItem({
+  row,
+  replies,
+  canReply,
+  inDrawer,
+}: {
+  row: CommentRow;
+  replies?: CommentRow[];
+  canReply?: boolean;
+  inDrawer?: boolean;
+}) {
+  const ctx = useComments()!;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(row.body);
+  const [err, setErr] = useState('');
+  const [replying, setReplying] = useState(false);
+  const own = Boolean(ctx.pass && row.guest_id === ctx.pass.guestId && !row.id.startsWith('pending-'));
+  const mine = ctx.mine[row.id] ?? [];
+
+  const save = async () => {
+    if (!draft.trim()) return setErr('A comment needs some words.');
+    try {
+      await ctx.edit(row, draft);
+      setEditing(false);
+      setErr('');
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  };
+
+  return (
+    <li id={`comment-${row.id}`} className={`cm-item${ctx.highlight === row.id ? ' is-highlight' : ''}${row.id.startsWith('pending-') ? ' is-pending' : ''}`}>
+      <ReviewAvatar avatarId={row.avatar ?? ''} size={36} />
+      <div className="cm-item__main">
+        <div className="cm-item__head">
+          <strong className="cm-item__name">{row.display_name}</strong>
+          {row.is_owner && <span className="cm-badge cm-badge--author">Author</span>}
+          <span className="cm-item__time">
+            <time dateTime={row.created_at}>{relativeTime(row.created_at)}</time>
+            {row.edited_at && (
+              <>
+                {' · '}
+                <span title={new Date(row.edited_at).toLocaleString()}>edited {relativeTime(row.edited_at)}</span>
+              </>
+            )}
+          </span>
+          {row.anchor && !inDrawer && (
+            <button type="button" className="cm-badge cm-badge--anchor" onClick={() => ctx.openDrawer(row.anchor!, anchorLabel(row.anchor!))}>
+              on {anchorLabel(row.anchor)}
+            </button>
+          )}
+          {own && !editing && <OwnMenu onEdit={() => { setDraft(row.body); setEditing(true); }} onDelete={() => ctx.remove(row)} />}
+        </div>
+
+        {row.visibility === 'private' && (
+          <p className="cm-badge cm-badge--private">
+            <Lock size={12} aria-hidden="true" /> Only you and Reagan can see this
+          </p>
+        )}
+        {row.local && (
+          <p className="cm-badge cm-badge--local">Saved on this device — it&apos;ll be published once comments go live</p>
+        )}
+
+        {editing ? (
+          <div className="cm-edit">
+            <label className="sr-only" htmlFor={`edit-${row.id}`}>
+              Edit your comment
+            </label>
+            <textarea
+              id={`edit-${row.id}`}
+              className="cm-input cm-textarea"
+              value={draft}
+              maxLength={MAX}
+              autoFocus
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  setEditing(false);
+                }
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') void save();
+              }}
+            />
+            <div className="cm-row">
+              <span className="cm-hint">Esc cancels · Ctrl/⌘ + Enter saves</span>
+              <button type="button" className="btn btn--ghost btn--md" onClick={() => setEditing(false)}>
+                <span className="btn__label">Cancel</span>
+              </button>
+              <button type="button" className="btn btn--primary btn--md" onClick={save}>
+                <span className="btn__label">Save</span>
+              </button>
+            </div>
+            {err && (
+              <p className="cm-error" role="alert">
+                {err}
+              </p>
+            )}
+          </div>
+        ) : (
+          <p className="cm-item__body">{row.body}</p>
+        )}
+
+        {!row.local && row.visibility === 'public' && !row.id.startsWith('pending-') && (
+          <div className="cm-item__actions">
+            <div className="cm-reacts" role="group" aria-label="Reactions">
+              {REACTIONS.map((e) => {
+                const n = row.reactions?.[e] ?? 0;
+                const on = mine.includes(e);
+                return (
+                  <button
+                    key={e}
+                    type="button"
+                    className={`cm-react${on ? ' is-on' : ''}`}
+                    aria-pressed={on}
+                    aria-label={`React ${e}${n ? `, ${n}` : ''}`}
+                    onClick={() => ctx.react(row, e)}
+                  >
+                    <span aria-hidden="true">{e}</span>
+                    {n > 0 && <span className="cm-react__n">{n}</span>}
+                  </button>
+                );
+              })}
+            </div>
+            {canReply && (
+              <button type="button" className="cm-link" onClick={() => setReplying((r) => !r)} aria-expanded={replying}>
+                <Reply size={14} aria-hidden="true" /> Reply
+              </button>
+            )}
+          </div>
+        )}
+
+        {replies && replies.length > 0 && (
+          <ul className="cm-list cm-list--replies">
+            {replies.map((r) => (
+              <CommentItem key={r.id} row={r} inDrawer={inDrawer} />
+            ))}
+          </ul>
+        )}
+        {replying && (
+          <Composer
+            anchor={row.anchor}
+            parentId={row.id}
+            autoFocus
+            placeholder={`Reply to ${row.display_name}…`}
+            onDone={() => setReplying(false)}
+          />
+        )}
+      </div>
+    </li>
+  );
+}
+
+/* =========================================================
+   Thread (main section and drawer share it)
+========================================================= */
+
+function Skeleton() {
+  return (
+    <ul className="cm-list" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <li key={i} className="cm-item cm-item--skeleton">
+          <span className="cm-skel cm-skel--avatar" />
+          <span className="cm-item__main">
+            <span className="cm-skel cm-skel--line" style={{ width: '30%' }} />
+            <span className="cm-skel cm-skel--line" style={{ width: '90%' }} />
+            <span className="cm-skel cm-skel--line" style={{ width: '70%' }} />
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CommentThread({ anchor, compact }: { anchor: string | null | undefined; compact?: boolean }) {
+  const ctx = useComments()!;
+  const [sort, setSort] = useState<'new' | 'top'>('new');
+  // main section: everything; drawer: only that element's thread
+  const scoped = anchor === undefined || anchor === null ? ctx.rows : ctx.rows.filter((r) => r.anchor === anchor);
+  const ids = new Set(scoped.map((r) => r.id));
+  const roots = scoped.filter((r) => !r.parent_id || !ids.has(r.parent_id));
+  const repliesOf = (id: string) =>
+    scoped.filter((r) => r.parent_id === id).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const sorted = [...roots].sort((a, b) =>
+    sort === 'top'
+      ? reactionTotal(b) + repliesOf(b.id).length * 2 - (reactionTotal(a) + repliesOf(a.id).length * 2) ||
+        b.created_at.localeCompare(a.created_at)
+      : b.created_at.localeCompare(a.created_at),
+  );
+  const empty = getV2Asset('comments-empty-art');
+
+  return (
+    <div className={`cm-thread${compact ? ' cm-thread--compact' : ''}`}>
+      <Composer anchor={anchor ?? null} placeholder={anchor ? `Say something about ${anchorLabel(anchor)}…` : undefined} />
+
+      {!ctx.live && ctx.status === 'ready' && (
+        <p className="cm-note">Comments are being switched on. Anything you post now is saved on this device and published automatically once they go live.</p>
+      )}
+
+      {ctx.status === 'loading' && <Skeleton />}
+
+      {ctx.status === 'error' && (
+        <div className="cm-state" role="alert">
+          <p>Comments didn&apos;t load.</p>
+          <button type="button" className="btn btn--secondary btn--md" onClick={ctx.reload}>
+            <span className="btn__icon" aria-hidden="true">
+              <RefreshCw />
+            </span>
+            <span className="btn__label">Try again</span>
+          </button>
+        </div>
+      )}
+
+      {ctx.status === 'ready' && sorted.length === 0 && (
+        <div className="cm-state cm-state--empty">
+          {empty && !compact && (
+            <Image src={empty.src} alt="" width={240} height={150} className="cm-state__art" />
+          )}
+          <p>No comments yet — tell me what you think of {anchor ? anchorLabel(anchor) : ctx.targetTitle}.</p>
+        </div>
+      )}
+
+      {ctx.status === 'ready' && sorted.length > 0 && (
+        <>
+          <div className="cm-sort" role="radiogroup" aria-label="Sort comments">
+            <span className="cm-sort__n">
+              {scoped.length} comment{scoped.length === 1 ? '' : 's'}
+            </span>
+            {(['new', 'top'] as const).map((s) => (
+              <button key={s} type="button" role="radio" aria-checked={sort === s} className="cm-seg__btn" onClick={() => setSort(s)}>
+                {s === 'new' ? 'Newest' : 'Top'}
+              </button>
+            ))}
+          </div>
+          <ul className="cm-list">
+            {sorted.map((r) => (
+              <CommentItem key={r.id} row={r} replies={repliesOf(r.id)} canReply inDrawer={compact} />
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The comments section on a project page. */
 export function ProjectComments() {
-  return null;
+  const ctx = useComments();
+  if (!ctx) return null;
+  return (
+    <section className="pj-block cm-section" id="comments" aria-labelledby="cm-title">
+      <header className="pj-block__head">
+        <p className="pj-block__kicker">Comments</p>
+        <h2 className="pj-block__title" id="cm-title">
+          What do you think?
+        </h2>
+      </header>
+      <CommentThread anchor={null} />
+    </section>
+  );
 }
