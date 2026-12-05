@@ -126,7 +126,7 @@ export function CharacterArt({
         // eslint-disable-next-line @next/next/no-img-element
         <img className="ch-art__lqip" src={lqip} alt="" aria-hidden="true" draggable={false} />
       )}
-      {frames.map((f) => (
+      {frames.map((f, i) => (
         <div key={f.key} className={`ch-frame${f.entering ? ' is-entering' : ''}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -136,11 +136,14 @@ export function CharacterArt({
             draggable={false}
             decoding={priority ? 'sync' : 'async'}
             fetchPriority={priority ? 'high' : undefined}
-            onLoad={() => setPaintedKey(f.key)}
+            // Only the bottom frame reports: with two frames mid-crossfade,
+            // both reporting would flip the state back and forth forever.
+            onLoad={i === 0 ? () => setPaintedKey(f.key) : undefined}
             onError={() => setFailed(true)}
             ref={(img) => {
               // Already decoded from cache before hydration: no load event.
-              if (img?.complete && img.naturalWidth && paintedKey !== f.key) queueMicrotask(() => setPaintedKey(f.key));
+              if (i === 0 && img?.complete && img.naturalWidth && paintedKey !== f.key)
+                queueMicrotask(() => setPaintedKey((k) => (k === f.key ? k : f.key)));
             }}
           />
           {blink && <BlinkLayer res={f.res} eyewear={f.eyewear} />}
