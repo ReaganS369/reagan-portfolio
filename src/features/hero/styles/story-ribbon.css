@@ -304,7 +304,7 @@
   }
 
   .story-item__short {
-    font-size: 10px;
+    font-size: var(--fs-micro);
     letter-spacing: 2px;
   }
 }
@@ -459,7 +459,7 @@
    22vw slot — tighten both so each label sits inside its own. */
 @media (max-width: 1023px) {
   .story-item__short {
-    font-size: 10px;
+    font-size: var(--fs-micro);
     letter-spacing: 1.5px;
   }
 }

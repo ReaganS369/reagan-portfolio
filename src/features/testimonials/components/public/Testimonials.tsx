@@ -4,7 +4,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useInView } from 'motion/react';
-import { SectionNumber } from '@/src/components/home/SectionNumber';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import { Button } from '@/src/components/ui/Button';
 import ReviewModal from '../ReviewModal';
 import { ReviewAvatar } from '../ReviewAvatar';
 import {
@@ -16,6 +17,7 @@ import {
 import { ReviewsCarousel } from './ReviewsCarousel';
 import ReviewReadMoreModal from './ReviewReadMoreModal';
 import '../../styles/testimonials.css';
+import { EASE } from '@/src/lib/motion';
 
 export type ReviewFormValues = {
   avatar: string;
@@ -28,7 +30,6 @@ export type ReviewFormValues = {
   relationship: string;
 };
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const heading = {
   hidden: { opacity: 0, y: 32 },
@@ -194,7 +195,7 @@ export function Testimonials() {
   };
 
   return (
-    <section className="testimonials-section" ref={ref}>
+    <section className="testimonials-section" ref={ref} aria-labelledby="testimonials-heading">
       <div className="section-heading-wrapper">
         <div className="heading-container testimonials-heading-row">
           <motion.div
@@ -202,7 +203,12 @@ export function Testimonials() {
             animate={isInView ? 'show' : 'hidden'}
             variants={heading}
           >
-            <SectionNumber number="04" title="What Others Say" />
+            <SectionHead
+              index="04"
+              eyebrow="Kind Words"
+              title="What Others Say"
+              id="testimonials-heading"
+            />
           </motion.div>
 
           <motion.div
@@ -224,13 +230,9 @@ export function Testimonials() {
                 </span>
               </div>
             )}
-            <button
-              type="button"
-              className="review-cta-button"
-              onClick={() => setModalOpen(true)}
-            >
+            <Button variant="primary" onClick={() => setModalOpen(true)}>
               Leave a Note
-            </button>
+            </Button>
           </motion.div>
         </div>
       </div>

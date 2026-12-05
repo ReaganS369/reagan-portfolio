@@ -76,7 +76,7 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   background: rgba(255, 255, 255, 0.04);
   font-family: var(--font-ui), sans-serif;
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.88);
@@ -138,8 +138,8 @@
 
 .project-back-btn:hover {
   color: #f58a1f;
-  background: rgba(245, 138, 31, 0.1);
-  border-color: rgba(245, 138, 31, 0.3);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
   transform: translateX(-3px);
 }
 
@@ -147,11 +147,11 @@
   font-family: var(--font-geist-mono), monospace;
   font-size: 0.82rem;
   letter-spacing: 0.1em;
-  color: rgba(245, 138, 31, 0.8);
-  background: rgba(245, 138, 31, 0.08);
+  color: color-mix(in srgb, var(--primary) 80%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
   padding: 4px 12px;
   border-radius: 6px;
-  border: 1px solid rgba(245, 138, 31, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 /* --- Project Hero Header --- */
@@ -174,15 +174,15 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #f58a1f;
-  background: rgba(245, 138, 31, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   padding: 6px 14px;
   border-radius: 100px;
-  border: 1px solid rgba(245, 138, 31, 0.25);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
 .project-status-pill {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -206,9 +206,9 @@
 }
 
 .project-status-pill.scale {
-  background: rgba(245, 138, 31, 0.15);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
   color: #fb923c;
-  border-color: rgba(245, 138, 31, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .project-title-row {
@@ -223,7 +223,7 @@
   height: 64px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(245, 138, 31, 0.3);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
   padding: 8px;
   display: flex;
   align-items: center;
@@ -267,7 +267,7 @@
   gap: 20px;
   padding: 20px 24px;
   background: linear-gradient(135deg, rgba(30, 18, 18, 0.7) 0%, rgba(18, 10, 10, 0.85) 100%);
-  border: 1px solid rgba(245, 138, 31, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 16px;
   backdrop-filter: blur(12px);
 }
@@ -295,12 +295,12 @@
 .project-cta-btn.primary {
   background: linear-gradient(135deg, #f58a1f 0%, #e06c15 100%);
   color: #120a0a;
-  box-shadow: 0 4px 18px rgba(245, 138, 31, 0.35);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .project-cta-btn.primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(245, 138, 31, 0.5);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .project-cta-btn.secondary {
@@ -311,7 +311,7 @@
 
 .project-cta-btn.secondary:hover {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(245, 138, 31, 0.4);
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
   transform: translateY(-2px);
 }
 
@@ -345,7 +345,7 @@
 
 .project-scale-label {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.5);
@@ -374,7 +374,7 @@
   background: #110909;
   border-radius: 20px;
   overflow: hidden;
-  border: 1px solid rgba(245, 138, 31, 0.25);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
   cursor: pointer;
 }
@@ -399,7 +399,7 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.74rem;
+  font-size: var(--fs-micro);
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.8);
   background: rgba(0, 0, 0, 0.65);
@@ -438,7 +438,7 @@
 
 .project-thumb-item.active {
   border-color: #f58a1f;
-  box-shadow: 0 0 16px rgba(245, 138, 31, 0.45);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 45%, transparent);
   transform: translateY(-2px);
 }
 
@@ -498,7 +498,7 @@
   flex-direction: column;
   gap: 32px;
   background: linear-gradient(175deg, rgba(25, 14, 14, 0.8) 0%, rgba(14, 8, 8, 0.95) 100%);
-  border: 1px solid rgba(245, 138, 31, 0.18);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
   border-radius: 24px;
   padding: 40px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
@@ -540,8 +540,8 @@
 
 .project-tab-btn.active {
   color: #f58a1f;
-  background: rgba(245, 138, 31, 0.12);
-  border: 1px solid rgba(245, 138, 31, 0.3);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .project-tab-content {
@@ -574,7 +574,7 @@
 
 .project-code-block {
   background: #0e0707;
-  border: 1px solid rgba(245, 138, 31, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 12px;
   padding: 20px;
   overflow-x: auto;
@@ -629,7 +629,7 @@
 
 .project-nav-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(245, 138, 31, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 
@@ -639,10 +639,10 @@
 
 .project-nav-direction {
   font-family: var(--font-geist-mono), monospace;
-  font-size: 0.74rem;
+  font-size: var(--fs-micro);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(245, 138, 31, 0.8);
+  color: color-mix(in srgb, var(--primary) 80%, transparent);
 }
 
 .project-nav-title {

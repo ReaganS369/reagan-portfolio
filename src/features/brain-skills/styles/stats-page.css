@@ -56,8 +56,8 @@
 }
 
 .stats-chip--design {
-  border-color: rgba(245, 138, 31, 0.35);
-  background: rgba(245, 138, 31, 0.08);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .stats-chip--dev {

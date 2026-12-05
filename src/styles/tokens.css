@@ -1,0 +1,105 @@
+/** @format */
+
+/* =========================================================
+   Design tokens — the one system every page draws from.
+
+   Page-scoped systems (/origin `op-`, /builds `bp-`, /stats `mind-`) alias
+   these instead of carrying their own values, so a change here moves the
+   whole site at once. Imported once, from app/globals.css.
+========================================================= */
+
+:root {
+  /* ---------- Colour ---------- */
+  --surface-deep: #000; /* Featured Work stage behind the bento */
+  --surface-footer: #160e0e;
+  --surface-card: linear-gradient(165deg, #261717 0%, #150a0a 100%);
+  --surface-well: #140a0a;
+  --surface-raised: #241414;
+
+  --line: rgba(242, 239, 231, 0.09);
+  --line-strong: rgba(242, 239, 231, 0.16);
+  --line-hot: color-mix(in srgb, var(--primary) 50%, transparent);
+
+  /* Ink. Muted ink measures ≥ 4.5:1 on --dark (#1d1010):
+     ink-2 (72%) ≈ 9.6:1, ink-3 (62%) ≈ 7.2:1. Nothing quieter than ink-3
+     carries text. */
+  --ink: var(--text);
+  --ink-2: rgba(243, 240, 232, 0.72);
+  --ink-3: rgba(243, 240, 232, 0.62);
+
+  --tint-1: color-mix(in srgb, var(--primary) 8%, transparent);
+  --tint-2: color-mix(in srgb, var(--primary) 14%, transparent);
+  --tint-line: color-mix(in srgb, var(--primary) 30%, transparent);
+
+  /* ---------- Spacing (4 → 128) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  /* Vertical rhythm of one section, and the gap between its header and body */
+  --section-pad-y: clamp(72px, 9vw, 140px);
+  --section-head-gap: clamp(32px, 4vw, 56px);
+
+  /* ---------- Containers ---------- */
+  --container-max: 1320px;
+  --container-wide-max: 1600px;
+  --container: min(var(--container-max), 92%);
+  --container-wide: min(var(--container-wide-max), 92%);
+
+  /* ---------- Radii ---------- */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* ---------- Motion ---------- */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-base: 300ms;
+  --dur-slow: 600ms;
+
+  /* ---------- Type scale (nothing renders below 12px) ---------- */
+  --fs-display: clamp(2.75rem, 6.4vw, 6rem);
+  --fs-h1: clamp(2.25rem, 4.6vw, 4rem);
+  --fs-h2: clamp(1.75rem, 3.4vw, 3rem);
+  --fs-h3: clamp(1.25rem, 1.8vw, 1.6rem);
+  --fs-lead: clamp(1.05rem, 1.3vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-micro: 0.75rem; /* 12px floor: chips, tags, kickers */
+
+  /* ---------- Focus ---------- */
+  --focus-ring: 2px solid var(--primary);
+  --focus-offset: 3px;
+}
+
+/* Phones: tighter section rhythm */
+@media (max-width: 768px) {
+  :root {
+    --section-pad-y: clamp(56px, 12vw, 80px);
+  }
+}
+
+/* The site's custom scroll track sits 20–48px in from the right edge on
+   anything wider than a phone. Between 769 and 1399px a 4% gutter is narrower
+   than that, so hold a fixed 56px gutter until the percentage one clears it.
+   (Promoted from /origin to the whole site.) */
+@media (min-width: 769px) and (max-width: 1399px) {
+  :root {
+    --container: min(var(--container-max), 100% - 112px);
+    --container-wide: min(var(--container-wide-max), 100% - 112px);
+  }
+}
+
+/* One focus ring for every interactive element that doesn't draw its own. */
+:where(a, button, [role='button'], [tabindex]:not([tabindex='-1']), input, select, textarea, summary):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

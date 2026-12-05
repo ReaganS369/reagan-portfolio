@@ -34,7 +34,8 @@
   z-index: 6;
   height: 100vh;
   background: var(--dark);
-  padding: 120px 0;
+  /* Pinned at 100vh: the height is fixed, only the inner padding follows the rhythm */
+  padding: var(--section-pad-y) 0;
   overflow: hidden;
 }
 
@@ -55,33 +56,16 @@
 
 /* Heading alignment wrapper to match featured-section */
 .section-heading-wrapper .heading-container {
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto 0;
 }
 
 /* --- Section header, Journey only ---------------------------------------
-   Scoped overrides: SectionNumber is shared by eight sections, so the
-   component itself is left alone and only this instance is refined — stacked,
-   smaller and rule-terminated so it supports the frame instead of competing
-   with the chapter title. */
-.journey-heading .section-eyebrow {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.journey-heading .section-eyebrow__num {
-  font-size: 0.66rem;
-  letter-spacing: 0.42em;
-  opacity: 0.75;
-}
-
-.journey-heading .section-eyebrow__title {
-  font-size: clamp(1rem, 1.5vw, 1.42rem);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  opacity: 0.9;
+   The shared SectionHead in its `stacked` variant: small and rule-terminated
+   so it supports the frame instead of competing with the chapter title.
+   Anything Journey-specific stays scoped under .journey-heading. */
+.journey-heading .sh__eyebrow {
+  letter-spacing: 0.32em;
 }
 
 .journey-heading__rule {
@@ -245,7 +229,7 @@
   position: absolute;
   border-radius: 50%;
   background: rgba(255, 226, 196, 0.5);
-  box-shadow: 0 0 8px rgba(245, 138, 31, 0.35);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--primary) 35%, transparent);
   opacity: 0;
   animation-name: journey-float;
   animation-timing-function: ease-in-out;
@@ -303,8 +287,8 @@
     radial-gradient(
       ellipse at 50% 62%,
       rgba(245, 178, 108, 0.16) 0%,
-      rgba(245, 138, 31, 0.07) 34%,
-      rgba(245, 138, 31, 0) 68%
+      color-mix(in srgb, var(--primary) 7%, transparent) 34%,
+      transparent 68%
     ),
     linear-gradient(180deg, rgba(255, 216, 176, 0.07) 0%, rgba(255, 216, 176, 0) 45%);
 }
@@ -673,7 +657,7 @@
   align-items: center;
   gap: 14px;
   font-family: var(--font-ui);
-  font-size: clamp(0.64rem, 0.78vw, 0.76rem);
+  font-size: clamp(var(--fs-micro), 0.78vw, 0.76rem);
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -721,7 +705,7 @@
   display: block;
   margin-bottom: 12px;
   font-family: var(--font-ui);
-  font-size: 0.62rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -746,7 +730,7 @@
 
 .jp__skill-name {
   font-family: var(--font-ui);
-  font-size: 0.74rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.04em;
   color: rgba(242, 239, 231, 0.82);
@@ -786,7 +770,7 @@
 
 .jp__tag {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -883,7 +867,7 @@ html.auto-journey-lock .year-profile {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 1px solid rgba(245, 138, 31, 0.35);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
   background: rgba(29, 16, 16, 0.45);
   backdrop-filter: blur(16px) saturate(1.3);
   -webkit-backdrop-filter: blur(16px) saturate(1.3);
@@ -898,23 +882,23 @@ html.auto-journey-lock .year-profile {
 }
 
 .auto-journey__btn:hover {
-  border-color: rgba(245, 138, 31, 0.7);
+  border-color: color-mix(in srgb, var(--primary) 70%, transparent);
   background: rgba(42, 22, 22, 0.6);
   box-shadow:
     0 8px 30px rgba(0, 0, 0, 0.4),
-    0 0 32px rgba(245, 138, 31, 0.35);
+    0 0 32px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .auto-journey--active .auto-journey__btn {
-  border-color: rgba(245, 138, 31, 0.9);
+  border-color: color-mix(in srgb, var(--primary) 90%, transparent);
   color: var(--text);
-  background: rgba(245, 138, 31, 0.18);
-  box-shadow: 0 0 40px rgba(245, 138, 31, 0.5);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .auto-journey__label {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -1020,7 +1004,7 @@ html.auto-journey-lock .year-profile {
   }
 
   .jp__skill-name {
-    font-size: 0.7rem;
+    font-size: var(--fs-micro);
   }
 
   .jp__track {

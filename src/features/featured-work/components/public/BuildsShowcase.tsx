@@ -27,8 +27,9 @@ import {
   type ProjectItem,
 } from '../../data/projectsData';
 import '../../styles/builds-showcase.css';
+import { EASE } from '@/src/lib/motion';
+import { SectionHead } from '@/src/components/site/SectionHead';
 
-const EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 const ROTATE_INTERVAL_MS = 6000;
 const SCREENSHOT_INTERVAL_MS = 2200;
 
@@ -53,15 +54,17 @@ function StatusBadge({ project, solid }: { project: ProjectItem; solid?: boolean
   );
 }
 
-/** The one section header used down the page: rule + eyebrow, title, optional
-    sub line, and an optional slot on the right for that section's controls. */
-function SectionHead({
+/** /builds flavour of the site-wide SectionHead: ruled, with the section's
+    controls (filters, rail arrows) in the aside slot. */
+function BuildsHead({
+  index,
   id,
   eyebrow,
   title,
   sub,
   children,
 }: {
+  index: string;
   id: string;
   eyebrow: string;
   title: string;
@@ -69,25 +72,16 @@ function SectionHead({
   children?: ReactNode;
 }) {
   return (
-    <motion.header
-      className="bp-head"
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.7, ease: EASE }}
-    >
-      <div className="bp-head__text">
-        <div className="bp-eyebrow">
-          <span className="bp-eyebrow__rule" aria-hidden />
-          <span>{eyebrow}</span>
-        </div>
-        <h2 id={id} className="bp-head__title">
-          {title}
-        </h2>
-        {sub && <p className="bp-head__sub">{sub}</p>}
-      </div>
-      {children && <div className="bp-head__aside">{children}</div>}
-    </motion.header>
+    <SectionHead
+      index={index}
+      id={id}
+      eyebrow={eyebrow}
+      title={title}
+      lead={sub}
+      aside={children}
+      variant="rule"
+      reveal
+    />
   );
 }
 
@@ -553,7 +547,8 @@ function Catalog() {
 
   return (
     <section id="catalog" className="bp-section" aria-labelledby="bp-catalog-title">
-      <SectionHead
+      <BuildsHead
+        index="02"
         id="bp-catalog-title"
         eyebrow="Catalog Library"
         title="All Projects"
@@ -578,7 +573,7 @@ function Catalog() {
             );
           })}
         </div>
-      </SectionHead>
+      </BuildsHead>
 
       <div className="bp-grid">
         <AnimatePresence mode="popLayout">
@@ -683,7 +678,8 @@ function CompanyWork() {
 
   return (
     <section id="professional" className="bp-section" aria-labelledby="bp-professional-title">
-      <SectionHead
+      <BuildsHead
+        index="03"
         id="bp-professional-title"
         eyebrow="Professional Work"
         title="Company Projects"
@@ -707,7 +703,7 @@ function CompanyWork() {
         >
           <ArrowRight size={16} />
         </button>
-      </SectionHead>
+      </BuildsHead>
 
       <div
         ref={railRef}

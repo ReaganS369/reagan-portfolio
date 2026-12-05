@@ -3,7 +3,8 @@
 'use client';
 
 import { motion } from 'motion/react';
-import { OriginHead } from './OriginHead';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import '../../styles/origin-page.css';
 import { reveal } from './originMotion';
 import '../../styles/about-story.css';
 
@@ -19,7 +20,7 @@ export function AboutStory() {
   return (
     <section className="op-section about-story">
       <div className="op-split">
-        <OriginHead index="01" eyebrow="My Story" title="My Journey" bare />
+        <SectionHead index="01" eyebrow="My Story" title="My Journey" variant="bare" reveal />
 
         <div className="about-story__body">
           <motion.p className="about-story__lead" {...reveal(1)}>

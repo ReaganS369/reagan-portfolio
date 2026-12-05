@@ -15,8 +15,8 @@ import {
 import { ProjectArchiveCard } from './ProjectArchiveCard';
 import '../../styles/builds-page.css';
 import '../../styles/work-category.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 /**
  * /builds/category/[category] — everything under one discipline from the

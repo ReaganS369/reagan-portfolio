@@ -7,18 +7,19 @@
 
 .contact-section {
   position: relative;
-  padding: 150px 7% 120px;
+  /* Content-page top: clears the pinned nav, then the shared section rhythm */
+  padding: clamp(104px, 11vw, 150px) 0 var(--section-pad-y);
   background:
     radial-gradient(ellipse 60% 40% at 80% 8%, rgba(223, 19, 138, 0.06), transparent),
-    radial-gradient(ellipse 50% 35% at 10% 70%, rgba(245, 138, 31, 0.05), transparent),
+    radial-gradient(ellipse 50% 35% at 10% 70%, color-mix(in srgb, var(--primary) 5%, transparent), transparent),
     var(--dark);
   color: var(--text);
   overflow: hidden;
 }
 
 .contact-container {
-  max-width: 1500px;
-  margin: auto;
+  width: var(--container);
+  margin: 0 auto;
 }
 
 .contact-back {
@@ -61,7 +62,7 @@
   content: '';
   width: 40px;
   height: 1px;
-  background: linear-gradient(90deg, var(--primary), rgba(245, 138, 31, 0));
+  background: linear-gradient(90deg, var(--primary), transparent);
 }
 
 .contact-left h2 {
@@ -95,7 +96,7 @@
 .contact-card {
   position: relative;
   border: 1px solid var(--border);
-  background: linear-gradient(165deg, rgba(245, 138, 31, 0.05), rgba(29, 16, 16, 0.4) 55%);
+  background: linear-gradient(165deg, color-mix(in srgb, var(--primary) 5%, transparent), rgba(29, 16, 16, 0.4) 55%);
   backdrop-filter: blur(20px);
   border-radius: 28px;
   padding: 40px;
@@ -104,10 +105,10 @@
 }
 
 .contact-card:hover {
-  border-color: rgba(245, 138, 31, 0.35);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
   box-shadow:
     0 24px 60px rgba(0, 0, 0, 0.35),
-    0 0 44px rgba(245, 138, 31, 0.08);
+    0 0 44px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .contact-card h4 {
@@ -136,7 +137,7 @@
 
 .info span {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   letter-spacing: 1.5px;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -193,7 +194,7 @@
 .socials a:hover {
   border-color: var(--primary);
   color: var(--primary);
-  background: rgba(245, 138, 31, 0.08);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
   transform: translateY(-2px);
 }
 
@@ -232,9 +233,9 @@
 .contact-form input:focus,
 .contact-form textarea:focus {
   outline: none;
-  border-color: rgba(245, 138, 31, 0.6);
-  background: rgba(245, 138, 31, 0.03);
-  box-shadow: 0 0 0 4px rgba(245, 138, 31, 0.08);
+  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
+  background: color-mix(in srgb, var(--primary) 3%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .contact-form textarea {
@@ -256,12 +257,12 @@
   font-weight: 700;
   letter-spacing: 0.5px;
   cursor: pointer;
-  box-shadow: 0 8px 28px rgba(245, 138, 31, 0.25);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--primary) 25%, transparent);
   transition: box-shadow 300ms ease, transform 300ms ease;
 }
 
 .send-btn:hover:not(:disabled) {
-  box-shadow: 0 10px 36px rgba(245, 138, 31, 0.45);
+  box-shadow: 0 10px 36px color-mix(in srgb, var(--primary) 45%, transparent);
   transform: translateY(-2px);
 }
 
@@ -324,7 +325,7 @@
   }
 
   .contact-card h4 {
-    font-size: 0.72rem;
+    font-size: var(--fs-micro);
   }
 
   .contact-form {

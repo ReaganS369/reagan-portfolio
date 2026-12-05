@@ -2,11 +2,12 @@
 
 'use client';
 
-import { Fragment, useLayoutEffect, useRef, useState, useEffect, type PointerEvent, type Ref } from 'react';
+import { useLayoutEffect, useRef, useState, useEffect, type PointerEvent, type Ref } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import NextLink from 'next/link';
 import Image from 'next/image';
-import { SectionNumber } from '@/src/components/home/SectionNumber';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import { Button } from '@/src/components/ui/Button';
 import { usePointerLight } from '@/src/components/effects/usePointerLight';
 import { 
   Gamepad2, 
@@ -24,7 +25,9 @@ import {
   Code2,
   PenTool,
   Box,
-  Layers
+  Layers,
+  Network,
+  ArrowRight,
 } from 'lucide-react';
 import '../../styles/featured-work.css';
 import {
@@ -34,6 +37,7 @@ import {
 } from '../../data/workCategories';
 
 import { SEO_CONFIG, PERSON_SCHEMA } from '@/src/config/seo';
+import { EASE } from '@/src/lib/motion';
 
 const CARDS = [
   {
@@ -43,16 +47,16 @@ const CARDS = [
     visualClass: 'bento-visual bento-visual--game',
     sizes: '(max-width: 900px) 100vw, 1400px',
     category: 'GAME DEVELOPMENT',
-    title: 'Every World Begins Here',
+    title: 'Worlds you can play',
     description:
-      'Building immersive games from concept to launch—combining gameplay systems, AI, multiplayer, environments, technical art, and cinematic storytelling.',
-    hoverHeading: 'Core Skills',
+      'Gameplay systems, multiplayer and AI in Unreal Engine 5 and Unity — from first prototype to playable build.',
+    hoverHeading: 'Toolkit',
     hoverItems: [
       { label: 'Unreal Engine 5', icon: Gamepad2 },
       { label: 'Unity', icon: Gamepad2 },
       { label: 'C++', icon: Code2 },
       { label: 'C#', icon: Code2 },
-      { label: 'Narrative Design', icon: PenTool },
+      { label: 'Multiplayer', icon: Network },
     ],
     className: 'bento-card bento-card--game',
     schemaType: 'VideoGame',
@@ -67,18 +71,16 @@ const CARDS = [
     visualClass: 'bento-visual bento-visual--3d',
     sizes: '',
     category: '3D DESIGN',
-    title: 'Crafted in Three Dimensions',
+    title: 'Assets that hold up in real time',
     description:
-      'Producing production-ready 3D assets, procedural systems, environments, shaders, rigging, animation, and Blender Python pipelines in Blender 3D and SolidWorks.',
-    mainSoftware: [
+      'Production 3D, procedural systems, shaders and rigs in Blender and SolidWorks — 200+ models delivered for studios.',
+    hoverHeading: 'Toolkit',
+    hoverItems: [
       { label: 'Blender 3D', icon: Box },
       { label: 'SolidWorks', icon: Layers },
-    ],
-    hoverHeading: 'Specializations',
-    hoverItems: [
       { label: 'Procedural Systems', icon: Workflow },
       { label: 'Environment Art', icon: Trees },
-      { label: 'Materials & Shaders', icon: WandSparkles, breakBefore: true },
+      { label: 'Materials & Shaders', icon: WandSparkles },
       { label: 'Rigging', icon: Link },
       { label: 'Animation', icon: Play },
       { label: 'Blender Python', icon: Code2 },
@@ -95,13 +97,13 @@ const CARDS = [
     visualClass: 'bento-visual bento-visual--ui',
     sizes: '(max-width: 900px) 66vw, 960px',
     category: 'XR & APP DEVELOPMENT',
-    title: 'Beyond Traditional Interfaces',
+    title: 'Products people actually open',
     description:
-      'Designing intelligent web, mobile, AI, and immersive applications with a focus on performance, usability, and beautiful user experiences.',
-    hoverHeading: 'Core Skills',
+      'Web, mobile and AI products — SanaEase, AeiMate, Richingness — built with React Native, Next.js and TypeScript.',
+    hoverHeading: 'Toolkit',
     hoverItems: [
       { label: 'React Native', icon: Smartphone },
-      { label: 'Next.js 15', icon: LayoutGrid },
+      { label: 'Next.js', icon: LayoutGrid },
       { label: 'WebGL', icon: Sparkles },
       { label: 'TypeScript', icon: Code2 },
       { label: 'GLSL', icon: WandSparkles },
@@ -109,7 +111,7 @@ const CARDS = [
     className: 'bento-card bento-card--ui',
     schemaType: 'SoftwareApplication',
     dateCreated: '2025',
-    softwareRequirements: 'React Native, Next.js 15, WebGL',
+    softwareRequirements: 'React Native, Next.js, WebGL',
     programmingLanguage: 'TypeScript, GLSL',
   },
   {
@@ -119,10 +121,10 @@ const CARDS = [
     visualClass: 'bento-visual bento-visual--design',
     sizes: '(max-width: 900px) 66vw, 960px',
     category: 'GRAPHIC DESIGN',
-    title: 'Design With Purpose',
+    title: 'Identity, interface, motion',
     description:
-      'Creating memorable visual identities, user interfaces, marketing graphics, icons, illustrations, and digital experiences with clarity and precision.',
-    hoverHeading: 'Core Skills',
+      'Logos, UI systems and motion graphics, designed with the same rigour as the code behind them.',
+    hoverHeading: 'Toolkit',
     hoverItems: [
       { label: 'Branding', icon: Palette },
       { label: 'UI / UX', icon: LayoutGrid },
@@ -136,7 +138,6 @@ const CARDS = [
   },
 ];
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const container = {
   hidden: {},
@@ -335,37 +336,16 @@ function BentoCategoryCard({
         <h3 className="bento-title">{card.title}</h3>
         <p className="bento-desc">{card.description}</p>
 
-        {'mainSoftware' in card && card.mainSoftware && card.mainSoftware.length > 0 && (
-          <div className="bento-software">
-            <span className="bento-software-heading">Main Software</span>
-            <div className="bento-chip-list">
-              {card.mainSoftware.map((item, i) => {
-                const Icon = item.icon;
-                return (
-                  <div key={i} className="bento-chip bento-chip--software">
-                    <Icon size={14} className="bento-chip-icon" />
-                    <span>{item.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
         <div className="bento-hover-content">
           <span className="bento-hover-heading">{card.hoverHeading}</span>
           <motion.div className="bento-chip-list" variants={chipContainer}>
-            {card.hoverItems?.map((item, i) => {
+            {card.hoverItems?.map((item) => {
               const Icon = item.icon;
-              const breakBefore = 'breakBefore' in item && item.breakBefore;
               return (
-                <Fragment key={i}>
-                  {breakBefore && <span className="bento-chip-break" aria-hidden="true" />}
-                  <motion.div className="bento-chip" variants={chipAnim}>
-                    <Icon size={14} className="bento-chip-icon" />
-                    <span>{item.label}</span>
-                  </motion.div>
-                </Fragment>
+                <motion.div key={item.label} className="bento-chip" variants={chipAnim}>
+                  <Icon size={14} className="bento-chip-icon" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </motion.div>
               );
             })}
           </motion.div>
@@ -443,8 +423,7 @@ export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
 
   return (
     <section className="featured-section" ref={ref} aria-labelledby="featured-work-heading">
-      <h2 id="featured-work-heading" className="sr-only">Featured Technical Art and Game Development Projects</h2>
-      
+
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -488,7 +467,12 @@ export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, ease: EASE }}
         >
-          <SectionNumber number="01" title="Where Ideas Become Reality" />
+          <SectionHead
+            index="01"
+            eyebrow="Selected Disciplines"
+            title="Four crafts, one pipeline."
+            id="featured-work-heading"
+          />
         </motion.div>
 
         <motion.div
@@ -505,6 +489,17 @@ export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
               formalAvatar={card.key === '3d' ? formalAvatar : undefined}
             />
           ))}
+        </motion.div>
+
+        <motion.div
+          className="featured-more"
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
+          transition={{ duration: 0.6, ease: EASE, delay: 0.6 }}
+        >
+          <Button href="/builds" variant="link" iconEnd={<ArrowRight />}>
+            See all builds
+          </Button>
         </motion.div>
       </div>
     </section>

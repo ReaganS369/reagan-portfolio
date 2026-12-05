@@ -31,11 +31,11 @@
      costs on the hero (it made the cursor trail and avatar stutter). */
   background: radial-gradient(
     circle,
-    rgba(245, 138, 31, 0.17) 0%,
-    rgba(245, 138, 31, 0.13) 18%,
-    rgba(245, 138, 31, 0.08) 36%,
-    rgba(245, 138, 31, 0.035) 54%,
-    rgba(245, 138, 31, 0.01) 66%,
+    color-mix(in srgb, var(--primary) 17%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 13%, transparent) 18%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 36%,
+    color-mix(in srgb, var(--primary) 3.5%, transparent) 54%,
+    color-mix(in srgb, var(--primary) 1%, transparent) 66%,
     transparent 74%
   );
   pointer-events: none;
@@ -99,7 +99,7 @@
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  background: var(--color-background);
+  background: var(--dark);
   opacity: 0;
   transition: opacity 350ms ease;
   pointer-events: none;
@@ -113,7 +113,7 @@
 .hero-grid {
   position: relative;
   flex: 1;
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto;
   display: grid;
   grid-template-columns: 58% 42%;
@@ -130,7 +130,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding-bottom: 90px;
+  padding-bottom: var(--space-9);
 }
 
 .hero-right {

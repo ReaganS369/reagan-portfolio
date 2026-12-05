@@ -10,17 +10,22 @@
 .contact-cta-section {
   position: relative;
   background: var(--dark);
-  padding: 120px 0 160px;
+  padding: var(--section-pad-y) 0 calc(var(--section-pad-y) * 1.15);
   overflow: hidden;
 }
 
+/* Shares the homepage's wide container, so its left edge lines up with every
+   other section heading; the right 38% stays free for the character. */
 .contact-cta-container {
   position: relative;
   z-index: 7;
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto;
-  /* Stay in left ~60% to give avatar room */
-  max-width: calc(min(1600px, 92%) * 0.62);
+  padding-right: calc(var(--container-wide) * 0.38);
+}
+
+.contact-cta-eyebrow {
+  margin-bottom: var(--space-6);
 }
 
 /* ===================================================
@@ -29,13 +34,18 @@
 
 .contact-cta-type {
   position: relative;
+  margin-bottom: var(--space-8);
+}
+
+.contact-cta-heading {
   display: flex;
   flex-direction: column;
-  gap: 0;
-  margin-bottom: 64px;
+  margin: 0;
+  font: inherit;
 }
 
 .contact-cta-line {
+  display: block;
   font-family: var(--font-heading);
   font-size: clamp(3.5rem, 9vw, 9.5rem);
   font-weight: 700;
@@ -86,44 +96,9 @@
   gap: 14px;
 }
 
+/* Faces come from the shared Button (lg); this only sets the row's sizing. */
 .cta-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 54px;
-  padding: 0 28px;
-  border-radius: 8px;
-  font-family: var(--font-ui);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-decoration: none;
-  transition:
-    background 240ms ease,
-    border-color 240ms ease,
-    color 240ms ease;
-}
-
-.cta-action--primary {
-  background: var(--primarydark);
-  color: var(--text);
-  border: 1px solid var(--primarydark);
-}
-
-.cta-action--primary:hover {
-  background: var(--secondary);
-  border-color: var(--secondary);
-}
-
-.cta-action--outline {
-  background: transparent;
-  color: var(--text-muted);
-  border: 1px solid rgba(242, 239, 231, 0.15);
-}
-
-.cta-action--outline:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+  min-width: 150px;
 }
 
 /* ===================================================
@@ -139,7 +114,7 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(245, 138, 31, 0.08) 0%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 0%,
     transparent 65%
   );
   pointer-events: none;
@@ -151,15 +126,11 @@
 
 @media (max-width: 900px) {
   .contact-cta-container {
-    max-width: 100%;
+    padding-right: 0;
   }
 }
 
 @media (max-width: 640px) {
-  .contact-cta-section {
-    padding: 60px 0 80px;
-  }
-
   .contact-cta-type {
     margin-bottom: 36px;
   }
@@ -175,20 +146,12 @@
   }
 
   .cta-action {
-    height: 48px;
-    padding: 0 20px;
-    font-size: 13px;
     flex: 1 1 auto;
-    justify-content: center;
   }
 }
 
 /* Mobile small (≤480px) */
 @media (max-width: 480px) {
-  .contact-cta-section {
-    padding: 48px 0 64px;
-  }
-
   .contact-cta-type {
     margin-bottom: 28px;
   }
@@ -205,19 +168,12 @@
 
   .cta-action {
     width: 100%;
-    height: 46px;
-    padding: 0 16px;
-    font-size: 13px;
   }
 }
 
 /* Tablet portrait: a 2 × 2 grid of full-size buttons instead of four small
    desktop pills in a row. */
 @media (min-width: 641px) and (max-width: 900px) {
-  .contact-cta-section {
-    padding: 88px 0 104px;
-  }
-
   .contact-cta-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -226,8 +182,6 @@
   }
 
   .cta-action {
-    height: 56px;
-    justify-content: center;
-    font-size: 15px;
+    min-width: 0;
   }
 }

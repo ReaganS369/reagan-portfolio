@@ -4,8 +4,8 @@
 
 import { motion } from 'motion/react';
 import './page-intro.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 interface PageIntroProps {
   eyebrow: string;

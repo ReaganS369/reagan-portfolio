@@ -9,16 +9,23 @@
    (z-index 5) — hole bg below it (4), black cover + cards above (6/7). */
 .featured-section {
   position: relative;
-  background: #000;
-  padding: 120px 0 100px;
+  background: var(--surface-deep);
+  padding: var(--section-pad-y) 0;
   overflow: hidden;
 }
 
 .featured-container {
   position: relative;
   z-index: 7;
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto;
+}
+
+/* "See all builds →" under the grid */
+.featured-more {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-5);
 }
 
 /* ===================================================
@@ -56,7 +63,7 @@
 .featured-cover {
   position: absolute;
   z-index: 6;
-  background: #000;
+  background: var(--surface-deep);
   pointer-events: none;
 }
 
@@ -157,8 +164,8 @@
   border-radius: inherit;
   background: radial-gradient(
     340px circle at var(--spot-x) var(--spot-y),
-    rgba(245, 138, 31, 0.11),
-    rgba(245, 138, 31, 0.04) 45%,
+    color-mix(in srgb, var(--primary) 11%, transparent),
+    color-mix(in srgb, var(--primary) 4%, transparent) 45%,
     transparent 72%
   );
   opacity: var(--spot);
@@ -172,7 +179,7 @@
   inset: 0;
   z-index: 3;
   border-radius: inherit;
-  border: 1px solid rgba(245, 138, 31, calc(0.4 * var(--spot)));
+  border: 1px solid color-mix(in srgb, var(--primary) calc(40% * var(--spot)), transparent);
   pointer-events: none;
 }
 
@@ -219,7 +226,7 @@
 .bento-visual--game {
   background: radial-gradient(
     ellipse at 60% 40%,
-    rgba(245, 138, 31, 0.18) 0%,
+    color-mix(in srgb, var(--primary) 18%, transparent) 0%,
     transparent 65%
   );
 }
@@ -237,7 +244,7 @@
 .bento-visual--ui {
   background: radial-gradient(
     ellipse at 30% 60%,
-    rgba(245, 138, 31, 0.12) 0%,
+    color-mix(in srgb, var(--primary) 12%, transparent) 0%,
     transparent 70%
   );
 }
@@ -287,7 +294,7 @@
 /* Title becomes the small orange sub */
 .bento-title {
   font-family: var(--font-ui);
-  font-size: clamp(0.7rem, 0.9vw, 0.8rem);
+  font-size: clamp(var(--fs-micro), 0.9vw, 0.8rem);
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -335,37 +342,6 @@
 }
 
 /* ===================================================
-   Always-Visible Main Software (3D Card)
-   =================================================== */
-
-.bento-software {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.bento-software-heading {
-  font-family: var(--font-ui);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
-}
-
-.bento-chip--software {
-  background: rgba(245, 138, 31, 0.08);
-  border-color: rgba(245, 138, 31, 0.24);
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.bento-chip-break {
-  flex-basis: 100%;
-  height: 0;
-}
-
-/* ===================================================
    Hover Content (Chips)
 =================================================== */
 
@@ -392,7 +368,7 @@
 
 .bento-hover-heading {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -475,10 +451,6 @@
 }
 
 @media (max-width: 768px) {
-  .featured-section {
-    padding: 80px 0 60px;
-  }
-
   .bento-grid {
     grid-template-columns: 65fr 35fr;
     grid-template-rows: minmax(180px, auto) minmax(225px, 3fr) minmax(150px, 2fr);
@@ -524,12 +496,12 @@
   }
 
   .bento-title {
-    font-size: 0.62rem;
+    font-size: var(--fs-micro);
     letter-spacing: 1.5px;
   }
 
   .bento-card--3d .bento-title {
-    font-size: 0.56rem;
+    font-size: var(--fs-micro);
     letter-spacing: 1.1px;
   }
 
@@ -546,15 +518,9 @@
     display: none;
   }
 
-  .bento-hover-heading,
-  .bento-software-heading {
-    font-size: 8.5px;
+  .bento-hover-heading {
+    font-size: var(--fs-micro);
     letter-spacing: 1.5px;
-  }
-
-  .bento-software {
-    margin-top: 8px;
-    gap: 5px;
   }
 
   .bento-chip-list {
@@ -563,7 +529,7 @@
 
   .bento-chip {
     padding: 3px 8px;
-    font-size: 10px;
+    font-size: var(--fs-micro);
     gap: 4px;
   }
 
@@ -580,14 +546,6 @@
 
 /* Mobile small (≤480px) */
 @media (max-width: 480px) {
-  .featured-section {
-    padding: 60px 0 48px;
-  }
-
-  .featured-container {
-    width: 94%;
-  }
-
   .bento-grid {
     grid-template-columns: 65fr 35fr;
     grid-template-rows: minmax(165px, auto) minmax(216px, 3fr) minmax(144px, 2fr);
@@ -617,12 +575,12 @@
   }
 
   .bento-title {
-    font-size: 0.56rem;
+    font-size: var(--fs-micro);
     letter-spacing: 1.3px;
   }
 
   .bento-card--3d .bento-title {
-    font-size: 0.5rem;
+    font-size: var(--fs-micro);
     letter-spacing: 1px;
   }
 
@@ -637,7 +595,7 @@
 
   .bento-chip {
     padding: 3px 7px;
-    font-size: 9.5px;
+    font-size: var(--fs-micro);
   }
 }
 
@@ -836,7 +794,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(6px);
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;

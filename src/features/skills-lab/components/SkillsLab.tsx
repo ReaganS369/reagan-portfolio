@@ -18,8 +18,8 @@ import { MindDetailPanel } from './MindDetailPanel';
 import { MindSearch } from './MindSearch';
 import '@/src/features/brain-skills/styles/brain-explorer.css';
 import '../styles/skills-lab.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const PARAM = 'node';
 
 /** The address for a node (or for the top), keeping any other query parameters. */

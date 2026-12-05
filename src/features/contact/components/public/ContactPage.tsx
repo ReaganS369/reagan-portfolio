@@ -9,8 +9,8 @@ import { Mail, MapPin, Clock3, Send, CheckCircle2, AlertCircle } from 'lucide-re
 import { getSocialLinks, type SocialLink } from '@/src/features/social-links/api/social-links';
 import { createContactSubmission } from '../../api/contactSubmissions';
 import './contact.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 const EMPTY_FORM = { name: '', email: '', project: '', message: '' };
 

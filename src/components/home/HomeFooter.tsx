@@ -6,16 +6,20 @@ import { useRef } from 'react';
 import Link from 'next/link';
 import { motion, useInView } from 'motion/react';
 import { RESUME_URL } from '@/src/lib/storage';
+import { buttonClass } from '@/src/components/ui/Button';
+import { SOCIAL } from '@/src/config/site';
 import './home-footer.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
+/** Same order and labels as the site nav. */
 const NAV_LINKS = [
-  { label: 'Projects', href: '/builds', external: false },
-  { label: 'About', href: '/origin', external: false },
-  { label: 'Resume', href: RESUME_URL, external: true },
-  { label: 'Contact', href: '/comms', external: false },
-  { label: 'GitHub', href: 'https://github.com/ReaganS369', external: true },
+  { label: 'Builds', href: '/builds', external: false },
+  { label: 'Origin', href: '/origin', external: false },
+  { label: 'Stats', href: '/stats', external: false },
+  { label: 'Comms', href: '/comms', external: false },
+  { label: 'CV', href: RESUME_URL, external: true },
+  { label: 'GitHub', href: SOCIAL.github, external: true },
 ];
 
 export function HomeFooter() {
@@ -54,14 +58,18 @@ export function HomeFooter() {
               <a
                 key={label}
                 href={href}
-                className="footer-nav__link"
+                className={buttonClass({ variant: 'link', className: 'footer-nav__link' })}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
                 {label}
               </a>
             ) : (
-              <Link key={label} href={href} className="footer-nav__link">
+              <Link
+                key={label}
+                href={href}
+                className={buttonClass({ variant: 'link', className: 'footer-nav__link' })}
+              >
                 {label}
               </Link>
             ),
@@ -69,11 +77,9 @@ export function HomeFooter() {
         </nav>
 
         <div className="footer-credits">
-          <span>© 2026 Reagan Sagolsem</span>
-          <span className="footer-sep">·</span>
-          <span>Built with Next.js</span>
-          <span className="footer-sep">·</span>
-          <span>Designed by Reagan Sagolsem</span>
+          <span>© {new Date().getFullYear()} Reagan Sagolsem</span>
+          <span className="footer-sep" aria-hidden="true">·</span>
+          <span>Designed and built with Next.js</span>
         </div>
       </motion.div>
     </footer>

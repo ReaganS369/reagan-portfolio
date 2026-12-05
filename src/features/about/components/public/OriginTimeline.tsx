@@ -5,7 +5,8 @@
 import { useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { ORIGIN_JOURNEY } from '../../constants';
-import { OriginHead } from './OriginHead';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import '../../styles/origin-page.css';
 import { reveal } from './originMotion';
 import '../../styles/origin-timeline.css';
 
@@ -31,7 +32,7 @@ export function OriginTimeline() {
 
   return (
     <section className="op-section origin-timeline">
-      <OriginHead index="03" eyebrow="Timeline" title="Personal Evolution & Milestones" />
+      <SectionHead index="03" eyebrow="Timeline" title="Personal Evolution & Milestones" variant="rule" reveal />
 
       <div className="origin-track" ref={trackRef}>
         <div className="origin-track__spine" aria-hidden>

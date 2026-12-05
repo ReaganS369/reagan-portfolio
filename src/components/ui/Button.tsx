@@ -1,0 +1,120 @@
+/** @format */
+
+import NextLink from 'next/link';
+import {
+  forwardRef,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type Ref,
+} from 'react';
+import './button.css';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link';
+export type ButtonSize = 'md' | 'lg';
+
+interface CommonProps {
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** Leading icon (decorative; the label carries the meaning). */
+  icon?: ReactNode;
+  /** Trailing icon, e.g. an arrow. */
+  iconEnd?: ReactNode;
+  /** The hero's layered 3D face: a base layer the face presses down into. */
+  lift?: boolean;
+  /** Stretch to the container's width. */
+  block?: boolean;
+  className?: string;
+  children?: ReactNode;
+}
+
+type AsButton = CommonProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, keyof CommonProps> & { href?: undefined };
+type AsLink = CommonProps &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, keyof CommonProps> & {
+    href: string;
+    /** Open in a new tab (adds rel="noopener noreferrer"). */
+    external?: boolean;
+  };
+
+export type ButtonProps = AsButton | AsLink;
+
+export function buttonClass({
+  variant = 'primary',
+  size = 'md',
+  lift,
+  block,
+  className,
+}: Pick<CommonProps, 'variant' | 'size' | 'lift' | 'block' | 'className'> = {}) {
+  return ['btn', `btn--${variant}`, `btn--${size}`, lift && 'btn--lift', block && 'btn--block', className]
+    .filter(Boolean)
+    .join(' ');
+}
+
+function Inner({ icon, iconEnd, children }: Pick<CommonProps, 'icon' | 'iconEnd' | 'children'>) {
+  return (
+    <>
+      {icon && (
+        <span className="btn__icon" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      {children != null && <span className="btn__label">{children}</span>}
+      {iconEnd && (
+        <span className="btn__icon btn__icon--end" aria-hidden="true">
+          {iconEnd}
+        </span>
+      )}
+    </>
+  );
+}
+
+/**
+ * The site's one button. Renders a `<button>`, an internal `<Link>`, or an
+ * external `<a>` depending on `href`. Every variant carries hover, active,
+ * focus-visible and disabled states (button.css).
+ */
+export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
+  function Button(props, ref) {
+    const { variant, size, icon, iconEnd, lift, block, className, children, ...rest } = props;
+    const cls = buttonClass({ variant, size, lift, block, className });
+
+    if (typeof rest.href === 'string') {
+      const { href, external, ...anchor } = rest as AsLink;
+      const isExternal =
+        external ?? (/^(https?:|mailto:|tel:)/.test(href) && !href.startsWith('/'));
+      if (isExternal) {
+        const newTab = external ?? /^https?:/.test(href);
+        return (
+          <a
+            ref={ref as Ref<HTMLAnchorElement>}
+            href={href}
+            className={cls}
+            {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            {...anchor}
+          >
+            <Inner icon={icon} iconEnd={iconEnd}>
+              {children}
+            </Inner>
+          </a>
+        );
+      }
+      return (
+        <NextLink ref={ref as Ref<HTMLAnchorElement>} href={href} className={cls} {...anchor}>
+          <Inner icon={icon} iconEnd={iconEnd}>
+            {children}
+          </Inner>
+        </NextLink>
+      );
+    }
+
+    const { type = 'button', ...button } = rest as AsButton;
+    return (
+      <button ref={ref as Ref<HTMLButtonElement>} type={type} className={cls} {...button}>
+        <Inner icon={icon} iconEnd={iconEnd}>
+          {children}
+        </Inner>
+      </button>
+    );
+  },
+);

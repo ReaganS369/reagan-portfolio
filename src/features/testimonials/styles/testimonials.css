@@ -9,7 +9,7 @@
 .testimonials-section {
   position: relative;
   background: var(--dark);
-  padding: 120px 0 140px;
+  padding: var(--section-pad-y) 0;
   overflow: hidden;
   /* Owns the full screen once snapped in, so Contact never peeks in. */
   min-height: 100vh;
@@ -36,16 +36,30 @@
   pointer-events: none;
 }
 
+/* Shares the wide container so its left edge meets the heading's; the right
+   38% stays free for the traveling character. */
 .testimonials-container {
   position: relative;
   z-index: 7;
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto;
-  max-width: calc(min(1600px, 92%) * 0.62);
+  padding-right: calc(var(--container-wide) * 0.38);
   display: flex;
   flex-direction: column;
   gap: 20px;
-  margin-top: 56px;
+  margin-top: var(--section-head-gap);
+}
+
+.testimonials-heading-row .sh {
+  margin-bottom: 0;
+}
+
+/* The header row keeps to the same left 62% as the cards, so the rating and
+   "Leave a Note" never sit under the character. */
+@media (min-width: 901px) {
+  .heading-container.testimonials-heading-row {
+    padding-right: calc(var(--container-wide) * 0.38);
+  }
 }
 
 .testimonials-section .section-heading-wrapper {
@@ -55,7 +69,7 @@
 
 /* Heading alignment wrapper to match featured-section */
 .section-heading-wrapper .heading-container {
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto 0;
 }
 
@@ -99,29 +113,6 @@
   white-space: nowrap;
 }
 
-.review-cta-button {
-  border: none;
-  background: var(--primary);
-  color: #111;
-  border-radius: 999px;
-  padding: 14px 24px;
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    transform 180ms ease,
-    filter 180ms ease,
-    box-shadow 180ms ease;
-}
-
-.review-cta-button:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
-  box-shadow: 0 12px 28px rgba(245, 138, 31, 0.25);
-}
-
 /* ===================================================
    Star Rating (shared)
 =================================================== */
@@ -138,7 +129,7 @@
 
 .star--filled {
   color: var(--primary);
-  text-shadow: 0 0 8px rgba(245, 138, 31, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 /* ===================================================
@@ -148,7 +139,7 @@
 .review-preview-card {
   position: relative;
   background: #1c1111;
-  border: 1px dashed rgba(245, 138, 31, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--primary) 35%, transparent);
   border-radius: 20px;
   padding: 28px 32px;
   display: flex;
@@ -159,12 +150,12 @@
 .review-preview-badge {
   align-self: flex-start;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--primary);
-  background: rgba(245, 138, 31, 0.12);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 999px;
   padding: 5px 12px;
 }
@@ -202,7 +193,7 @@
 .testimonial-role {
   display: block;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.5px;
   color: var(--text-muted);
@@ -292,7 +283,7 @@
 }
 
 .rvw-carousel-card:hover {
-  border-color: rgba(245, 138, 31, 0.25);
+  border-color: color-mix(in srgb, var(--primary) 25%, transparent);
   transform: translateY(-4px);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.32);
 }
@@ -346,7 +337,7 @@
 
 .rvw-carousel-card__date {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--text-muted);
@@ -359,7 +350,7 @@
   background: none;
   padding: 0;
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.5px;
   color: var(--primary);
@@ -449,8 +440,8 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid rgba(245, 138, 31, 0.35);
-  background: rgba(245, 138, 31, 0.1);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
   border-radius: 999px;
   padding: 8px 18px;
@@ -462,7 +453,7 @@
 }
 
 .rvw-carousel-retry:hover {
-  background: rgba(245, 138, 31, 0.18);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 /* ===================================================
@@ -475,7 +466,7 @@
   }
 
   .testimonials-container {
-    max-width: 100%;
+    padding-right: 0;
   }
 }
 
@@ -494,10 +485,6 @@
 }
 
 @media (max-width: 640px) {
-  .testimonials-section {
-    padding: 60px 0 80px;
-  }
-
   .testimonials-heading-row {
     flex-direction: column;
     align-items: stretch;
@@ -509,11 +496,8 @@
     justify-content: space-between;
   }
 
-  .review-cta-button {
-    width: 100%;
-    text-align: center;
-    padding: 12px 20px;
-    font-size: 0.9rem;
+  .testimonials-heading-meta .btn {
+    flex: 1 1 auto;
   }
 
   .review-preview-card {
@@ -604,7 +588,7 @@
 
 .rm-meta {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--text-muted);
@@ -624,7 +608,7 @@
 
 .rm-star--on {
   color: var(--primary);
-  text-shadow: 0 0 8px rgba(245, 138, 31, 0.5);
+  text-shadow: 0 0 8px color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 .rm-quote {
@@ -638,7 +622,7 @@
 
 .rm-date {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--text-muted);
@@ -661,9 +645,4 @@
   line-height: 1.5;
 }
 
-/* Tablet portrait: desktop's 120/140px padding leaves a dead band. */
-@media (min-width: 641px) and (max-width: 900px) {
-  .testimonials-section {
-    padding: 88px 0 96px;
-  }
-}
+

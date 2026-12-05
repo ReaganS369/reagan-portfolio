@@ -37,7 +37,7 @@
 .review-modal__eyebrow {
   margin: 0 0 2px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -100,7 +100,7 @@
 
 .field-label {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -213,8 +213,8 @@
 .review-input:focus,
 .review-textarea:focus,
 .review-select:focus {
-  border-color: rgba(245, 138, 31, 0.55);
-  box-shadow: 0 0 0 3px rgba(245, 138, 31, 0.12);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .review-textarea {
@@ -238,7 +238,7 @@
   right: 12px;
   bottom: 8px;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   color: rgba(243, 240, 232, 0.42);
   pointer-events: none;
 }
@@ -330,7 +330,7 @@
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.72rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
@@ -338,8 +338,8 @@
 
 .avatar-action-btn:hover,
 .avatar-action-btn--active {
-  border-color: rgba(245, 138, 31, 0.5);
-  background: rgba(245, 138, 31, 0.14);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--text);
 }
 
@@ -364,7 +364,7 @@
 .avatar-customizer__label {
   min-width: 44px;
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.6px;
   text-transform: uppercase;
@@ -385,15 +385,15 @@
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
 }
 
 .avatar-chip--active {
-  border-color: rgba(245, 138, 31, 0.55);
-  background: rgba(245, 138, 31, 0.18);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
   color: var(--text);
 }
 
@@ -427,7 +427,7 @@
   background: var(--primary);
   color: #140c08;
   font-family: var(--font-ui);
-  font-size: 0.7rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
   cursor: pointer;
 }
@@ -455,8 +455,8 @@
 }
 
 .avatar-strip__item--selected {
-  background: rgba(245, 138, 31, 0.14);
-  border-color: rgba(245, 138, 31, 0.5);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
   color: var(--text);
 }
 
@@ -466,7 +466,7 @@
 
 .avatar-strip__label {
   font-family: var(--font-ui);
-  font-size: 0.68rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -520,13 +520,13 @@
 }
 
 .toggle-chip:hover {
-  border-color: rgba(245, 138, 31, 0.45);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
   color: var(--text);
 }
 
 .toggle-chip--active {
-  background: rgba(245, 138, 31, 0.18);
-  border-color: rgba(245, 138, 31, 0.55);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
   color: var(--text);
 }
 
@@ -552,8 +552,8 @@
 
 .private-toggle:hover,
 .private-toggle--active {
-  border-color: rgba(245, 138, 31, 0.5);
-  background: rgba(245, 138, 31, 0.08);
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
   color: var(--text);
 }
 
@@ -572,8 +572,8 @@
 }
 
 .relationship-trigger--open {
-  border-color: rgba(245, 138, 31, 0.55);
-  box-shadow: 0 0 0 3px rgba(245, 138, 31, 0.12);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .relationship-trigger__placeholder {
@@ -653,7 +653,7 @@
 }
 
 .relationship-option--active {
-  background: rgba(245, 138, 31, 0.08);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .relationship-radio {
@@ -793,7 +793,7 @@
   border-radius: 50%;
   background: var(--primary, #f58a1f);
   color: #1a1310;
-  font-size: 9px;
+  font-size: var(--fs-micro);
   line-height: 1;
   pointer-events: none;
 }
@@ -892,7 +892,7 @@
 =================================================== */
 .review-modal {
   background:
-    radial-gradient(120% 60% at 50% 0%, rgba(245, 138, 31, 0.08), transparent 60%),
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--primary) 8%, transparent), transparent 60%),
     linear-gradient(180deg, #1e1714 0%, #15100d 100%);
   border-color: rgba(255, 255, 255, 0.07);
   box-shadow:
@@ -948,21 +948,21 @@
 }
 
 .star-btn--active {
-  filter: drop-shadow(0 0 6px rgba(245, 138, 31, 0.35));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary) 35%, transparent));
 }
 
 .star-rating-bar__label {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(245, 138, 31, 0.1);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
-  font-size: 0.74rem;
+  font-size: var(--fs-micro);
   font-weight: 700;
 }
 
 /* Labels: smaller, lighter, less shouty */
 .field-label {
-  font-size: 0.66rem;
+  font-size: var(--fs-micro);
   letter-spacing: 1.2px;
   color: rgba(243, 240, 232, 0.55);
 }
@@ -1004,7 +1004,7 @@
 }
 
 .review-count-badge {
-  font-size: 0.66rem;
+  font-size: var(--fs-micro);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1106,11 +1106,11 @@
 
 .review-primary {
   min-width: 120px;
-  box-shadow: 0 8px 22px rgba(245, 138, 31, 0.25);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
 .review-primary:hover:not(:disabled) {
-  box-shadow: 0 10px 28px rgba(245, 138, 31, 0.35);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 @media (max-width: 560px) {

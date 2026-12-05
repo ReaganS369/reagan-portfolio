@@ -24,7 +24,7 @@
 
   /* Height of the explorer: whatever one screen leaves after the nav, the
      heading and the paddings, so the whole section fits without scrolling. */
-  --mind-h: clamp(360px, calc(100dvh - var(--nav-h) - 206px), 660px);
+  --mind-h: clamp(360px, calc(100dvh - var(--nav-h) - 234px), 660px);
 }
 
 .brain-section::before {
@@ -38,7 +38,7 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(245, 138, 31, 0.05) 0%,
+    color-mix(in srgb, var(--primary) 5%, transparent) 0%,
     rgba(223, 19, 138, 0.03) 40%,
     transparent 70%
   );
@@ -48,7 +48,7 @@
 .brain-container {
   position: relative;
   z-index: 7;
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto;
 }
 
@@ -59,11 +59,12 @@
 
 /* Heading alignment wrapper to match featured-section */
 .section-heading-wrapper .heading-container {
-  width: min(1600px, 92%);
+  width: var(--container-wide);
   margin: 0 auto 0;
 }
 
-.brain-section .section-eyebrow {
+/* Full-screen section: the header gives back some of its usual gap */
+.brain-section .sh {
   margin-bottom: 26px;
 }
 
@@ -187,7 +188,7 @@
 .brain-row__share,
 .brain-row__go {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1px;
   opacity: 0.55;
@@ -214,7 +215,7 @@
   margin: 10px 0 0;
   padding-left: 14px;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   letter-spacing: 1.2px;
   line-height: 1.5;
   color: var(--text-muted);
@@ -267,7 +268,7 @@
 .brain-card__place {
   margin: 3px 0 0;
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.4px;
   text-transform: uppercase;
@@ -310,35 +311,11 @@
    Way out to the full breakdown
 =================================================== */
 
+/* The shared Button (link variant), pinned to the bottom of the list */
 .brain-more {
   flex: none;
   align-self: flex-start;
   margin-top: auto;
-  padding: 14px 2px 0;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-  text-decoration: none;
-  color: var(--primary);
-  transition: color 200ms ease;
-}
-
-.brain-more span {
-  display: inline-block;
-  transition: transform 200ms ease;
-}
-
-.brain-more:hover,
-.brain-more:focus-visible {
-  color: var(--light, #f2efe7);
-  outline: none;
-}
-
-.brain-more:hover span,
-.brain-more:focus-visible span {
-  transform: translateX(4px);
 }
 
 /* ===================================================
@@ -347,7 +324,7 @@
 
 @media (max-width: 1199px) {
   .brain-section {
-    --mind-h: clamp(340px, calc(100dvh - var(--nav-h) - 226px), 470px);
+    --mind-h: clamp(340px, calc(100dvh - var(--nav-h) - 254px), 470px);
   }
 
   .brain-explorer {

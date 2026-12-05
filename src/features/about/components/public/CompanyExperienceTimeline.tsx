@@ -6,7 +6,8 @@ import { useRef } from 'react';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { Briefcase, GraduationCap, MapPin, type LucideIcon } from 'lucide-react';
 import { COMPANY_WORKS } from '@/src/features/featured-work/data/projectsData';
-import { OriginHead } from './OriginHead';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import '../../styles/origin-page.css';
 import { reveal } from './originMotion';
 import '../../styles/experience-timeline.css';
 
@@ -91,11 +92,13 @@ export function CompanyExperienceTimeline() {
 
   return (
     <section id="experience" className="op-section experience">
-      <OriginHead
+      <SectionHead
         index="04"
         eyebrow="Professional Track"
         title="Experience & Company Systems"
-        sub="Detailed technical breakdowns, scale metrics, and production architectures developed across industry roles and engineering milestones."
+        lead="Detailed technical breakdowns, scale metrics, and production architectures developed across industry roles and engineering milestones."
+        variant="rule"
+        reveal
       />
 
       <div className="experience-track" ref={trackRef}>

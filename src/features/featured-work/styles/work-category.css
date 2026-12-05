@@ -6,7 +6,7 @@
 ========================================================= */
 
 .work-cat-page .page-intro {
-  width: min(1320px, 92%);
+  width: var(--container);
 }
 
 .work-cat {
@@ -82,7 +82,7 @@
   border-radius: 16px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(245, 138, 31, 0.14), transparent 70%),
+    radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%),
     #140909;
   border: 1px solid rgba(255, 255, 255, 0.08);
   transition:
@@ -103,7 +103,7 @@
 }
 
 .work-cat__tile-link:hover .work-cat__tile-media {
-  border-color: rgba(245, 138, 31, 0.45);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
   transform: translateY(-4px);
 }
 
@@ -156,7 +156,7 @@
 }
 
 .work-cat__other:hover {
-  border-color: rgba(245, 138, 31, 0.45);
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
   color: var(--primary);
 }
 

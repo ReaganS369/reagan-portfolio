@@ -20,8 +20,8 @@ import {
 } from '../../data/brainRegions';
 import { nodeAnchor } from '../../lib/allocateRegions';
 import type { MindExplorer, MindMove } from '../../hooks/useMindExplorer';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 /** The camera move: eases out of the old level and into the new one. */
 const EASE_ZOOM = [0.6, 0, 0.18, 1] as [number, number, number, number];
 

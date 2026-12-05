@@ -4,15 +4,15 @@
 
 import { useRef, useState } from 'react';
 import { motion, AnimatePresence, useInView, useScroll, useMotionValueEvent } from 'motion/react';
-import { SectionNumber } from '@/src/components/home/SectionNumber';
+import { SectionHead } from '@/src/components/site/SectionHead';
 import { JOURNEY } from '../../constants';
 import { JourneyScrub } from './JourneyScrub';
 import { AutoJourneyButton } from './AutoJourneyButton';
 import { JourneyProfile } from './JourneyProfile';
 import { useJourneySnap } from '../../hooks/useJourneySnap';
 import '../../styles/about-journey.css';
+import { EASE } from '@/src/lib/motion';
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 
 /**
  * One cinematic berth per milestone. Each chapter is staged against a different
@@ -143,7 +143,6 @@ export function AboutJourney() {
   return (
     <div className="journey-scroll-track" ref={trackRef}>
       <section className="about-section" aria-labelledby="journey-heading">
-        <h2 id="journey-heading" className="sr-only">Career Journey & Professional Experience</h2>
         {/* Journey footage scrubbed by scroll — renders once the clip exists */}
         <JourneyScrub sectionRef={trackRef} videoRef={videoRef} />
         <AutoJourneyButton sectionRef={trackRef} videoRef={videoRef} />
@@ -203,7 +202,13 @@ export function AboutJourney() {
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, ease: EASE }}
             >
-              <SectionNumber number="02" title="The Journey" />
+              <SectionHead
+                index="02"
+                eyebrow="Origin"
+                title="The Journey"
+                id="journey-heading"
+                variant="stacked"
+              />
               <span className="journey-heading__rule" aria-hidden="true" />
             </motion.div>
           </div>
