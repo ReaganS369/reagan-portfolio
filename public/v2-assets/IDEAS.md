@@ -1,6 +1,6 @@
 # v2 visual QA
 
-Reviewed the local version-2 site at 1280 × 720. Client-side navigation from the home page let the inner pages render. The loading overlay persisted on direct loads of Builds and AeiMate during the review. The notes below distinguish visible issues from ideas for the asset integration.
+Reviewed the local version-2 site at 1280 × 720. The IPv4 and IPv6 loopback listeners on port 3000 were serving different snapshots. Desktop observations below come from the IPv4 snapshot, where client-side navigation from Home let the inner pages render. The active IPv6 dev server served the new media URLs and still showed the loading overlay on direct entry to Builds during the recheck.
 
 | Page | Section | What I saw | Suggested change | Asset slot |
 | --- | --- | --- | --- | --- |
