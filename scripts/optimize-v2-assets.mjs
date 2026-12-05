@@ -4,7 +4,7 @@
  *   npm i --no-save sharp
  *   node scripts/optimize-v2-assets.mjs
  *
- * For every image slot in public/v2-assets/manifest.json (+ manifest-v2.json) (not videos, not the
+ * For every image slot in public/v2-assets/manifest.json (+ manifest-v2/v3.json) (not videos, not the
  * OG cards or icons, which must keep their exact format and size) it writes a
  * webp no wider than 2000px at quality 80, and records it in
  * _opt/index.json — src/config/v2Assets.ts serves the copy when it exists. A
@@ -31,8 +31,8 @@ const SKIP = /^(og-|icon-|apple-touch-icon)/;
 const MAX_W = 2000;
 
 const read = (f) => (fs.existsSync(path.join(DIR, f)) ? JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')) : { slots: {} });
-// manifest-v2.json (round 2) is merged over manifest.json, as in src/config/v2Assets.ts.
-const manifest = { slots: { ...read('manifest.json').slots, ...read('manifest-v2.json').slots } };
+// manifest-v2.json (round 2) and manifest-v3.json (round 3) are merged over manifest.json, as in src/config/v2Assets.ts.
+const manifest = { slots: { ...read('manifest.json').slots, ...read('manifest-v2.json').slots, ...(fs.existsSync(path.join(DIR, 'manifest-v3.json')) ? read('manifest-v3.json').slots : {}) } };
 const SKIP_SLOT = /^hero-/; // the hero character ships its own 1x/2x/lqip set
 fs.mkdirSync(OUT, { recursive: true });
 const index = { files: {} };

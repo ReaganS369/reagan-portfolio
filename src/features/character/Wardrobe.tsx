@@ -14,6 +14,7 @@ import {
   outfitOf,
   outfitThumb,
   presetFor,
+  pickerLook,
   presetLook,
   presetThumb,
   type ChoiceOption,
@@ -44,7 +45,9 @@ export function Wardrobe() {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  const base: Look = look ?? presetLook(config.split.casual)!;
+  // From the default split, start from its casual half (split-only top swapped
+  // for the regular one, so a saved look stays valid on reload).
+  const base: Look = look ?? pickerLook(presetLook(config.split.casual)!);
   const lite = tier === 'lite';
 
   const close = useCallback(() => setOpen(false), []);

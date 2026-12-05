@@ -274,19 +274,19 @@
       "file": "gd-kingsummon-board.webp",
       "w": 2000,
       "h": 1500,
-      "source": "gd-kingsummon-board-v2.webp"
+      "source": "gd-kingsummon-board-v3.webp"
     },
     "gd-aeimate-board": {
       "file": "gd-aeimate-board.webp",
       "w": 2000,
       "h": 1500,
-      "source": "gd-aeimate-board-v2.webp"
+      "source": "gd-aeimate-board-v3.webp"
     },
     "gd-sanaease-board": {
       "file": "gd-sanaease-board.webp",
       "w": 2000,
       "h": 1500,
-      "source": "gd-sanaease-board-v2.webp"
+      "source": "gd-sanaease-board-v3.webp"
     },
     "tex-paper": {
       "file": "tex-paper.webp",
@@ -550,7 +550,7 @@
       "file": "comms-door-detail.webp",
       "w": 1200,
       "h": 1200,
-      "source": "comms-door-detail.webp"
+      "source": "comms-door-detail-v3.webp"
     }
   }
 }

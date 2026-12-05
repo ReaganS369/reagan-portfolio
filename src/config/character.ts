@@ -8,17 +8,23 @@
  * 1070 × 3618 at 2×, origin 0,0 — the same canvas and registration as the old
  * Supabase avatar PNGs, so every position the site computes still lines up).
  *
- * - Default hero: a split — casual half = preset `casual-signature`, formal
- *   half = preset `formal-suit-tie`.
+ * - Default hero: a split — casual half = preset `casual-signature-v2`,
+ *   formal half = preset `formal-suit-tie-v2` (ChatGPT Round 7: `base-v2`
+ *   without the collar smudge, `mustache-medium-v3`, and split-fitted tops
+ *   whose collar and tie sit clear of the seam at 46.7%; the two heads are
+ *   pixel-identical so the seam is invisible above the shoulders).
  * - The wardrobe picker (src/features/character) offers outfits, facial hair
  *   and eyewear (round sunglasses = "Cool mode").
  * - Hidden on purpose: the Round 5 `smart-casual` preset and its tucked Oxford
  *   (`top-dress-shirt`) — that tuck shows a visible seam at the waistband.
  *   ChatGPT's refit (`top-dress-shirt-v2`, belted, and preset
  *   `smart-casual-v2`) replaces them in the picker.
- * - `mustache-medium-v2` (shorter) is offered in the picker as "Trimmed". The
- *   hero's default presets still bake the Round 5 `mustache-medium`, so the
- *   default stays that until those presets are re-exported.
+ * - Split-only tops (`top-hawaiian-hero-v2`, `top-suit-tie-hero-v2`) read
+ *   off-centre on a whole character, so the picker maps them back to the
+ *   regular tops (`pickerLook`) and never offers them.
+ * - Superseded and hidden: `mustache-medium` (R5) and `mustache-medium-v2`
+ *   (ragged tip) -> `mustache-medium-v3`; `top-turtleneck-blazer` ->
+ *   `top-turtleneck-blazer-collar-v2`. Layered looks stack on `base-v2`.
  *
  * Admin override: if the Supabase `profile` row has a `character_config`
  * JSON column, `resolveCharacterConfig` merges it over these defaults. Shape:
@@ -81,7 +87,23 @@ const PRESETS = (kit as { presets: KitPreset[] }).presets;
 const LAYER_BY_ID = new Map(LAYERS.map((l) => [l.id, l]));
 
 export const HIDDEN_PRESETS = ['smart-casual'] as const;
-export const HIDDEN_LAYERS = ['top-dress-shirt'] as const;
+export const HIDDEN_LAYERS = [
+  'top-dress-shirt',
+  'top-turtleneck-blazer',
+  'top-hawaiian-hero-v2',
+  'top-suit-tie-hero-v2',
+  'mustache-medium',
+  'mustache-medium-v2',
+] as const;
+
+/** Split-fitted tops -> the regular top the picker uses for a whole character. */
+const HERO_TOPS: Record<string, string> = {
+  'top-hawaiian-hero-v2': 'top-hawaiian',
+  'top-suit-tie-hero-v2': 'top-suit-tie',
+};
+
+/** The base every layered look stacks on (the newest one the kit has). */
+const BASE_LAYER = LAYERS.some((l) => l.id === 'base-v2') ? 'base-v2' : 'base';
 
 export type Resolution = '1x' | '2x';
 
@@ -123,7 +145,7 @@ function lookFromLayers(ids: string[]): Look {
     bottom: pick('bottom', 'bottom-shorts'),
     shoes: pick('shoes', 'shoes-sandals'),
     hair: pick('hair', 'hair-current'),
-    mustache: pick('mustache', 'mustache-medium'),
+    mustache: pick('mustache', 'mustache-medium-v3'),
     beard: pick('beard', 'beard-goatee'),
     eyewear: pick('eyewear', 'eyewear-round-clear'),
   };
@@ -160,9 +182,15 @@ export function presetFiles(id: string, res: Resolution): { src: string; lqip: s
 
 /** Bottom-to-top layer ids for a look (z order from index.json). */
 export function layersFor(look: Look): string[] {
-  return ['base', look.shoes, look.bottom, look.top, look.hair, look.mustache, look.beard, look.eyewear]
+  return [BASE_LAYER, look.shoes, look.bottom, look.top, look.hair, look.mustache, look.beard, look.eyewear]
     .filter((id) => LAYER_BY_ID.has(id))
     .sort((a, b) => layerZ(a) - layerZ(b));
+}
+
+/** A look the picker can hold: split-only tops swapped for the regular ones. */
+export function pickerLook(look: Look): Look {
+  const top = HERO_TOPS[look.top];
+  return top ? { ...look, top } : look;
 }
 
 export function isValidLook(x: unknown): x is Look {
@@ -192,11 +220,11 @@ export interface OutfitOption {
 
 /** Each top comes with the bottoms and shoes it was fitted for (KIT.md). */
 export const OUTFITS: OutfitOption[] = [
-  { id: 'hawaiian', label: 'Hawaiian', top: 'top-hawaiian', bottom: 'bottom-shorts', shoes: 'shoes-sandals', preset: 'casual-signature' },
-  { id: 'suit-tie', label: 'Suit & tie', top: 'top-suit-tie', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-tie' },
-  { id: 'suit-open', label: 'Open collar', top: 'top-suit-open', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-open' },
+  { id: 'hawaiian', label: 'Hawaiian', top: 'top-hawaiian', bottom: 'bottom-shorts', shoes: 'shoes-sandals' },
+  { id: 'suit-tie', label: 'Suit & tie', top: 'top-suit-tie', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
+  { id: 'suit-open', label: 'Open collar', top: 'top-suit-open', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-open-v2' },
   { id: 'leather', label: 'Leather', top: 'top-leather-jacket', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
-  { id: 'turtleneck', label: 'Turtleneck', top: 'top-turtleneck-blazer', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
+  { id: 'turtleneck', label: 'Turtleneck', top: 'top-turtleneck-blazer-collar-v2', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'creative-director-v2' },
   { id: 'smart-casual', label: 'Smart casual', top: 'top-dress-shirt-v2', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
   { id: 'blazer', label: 'Blazer', top: 'top-blazer', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
   { id: 'hoodie', label: 'Hoodie', top: 'top-hoodie', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
@@ -209,8 +237,7 @@ export interface ChoiceOption {
 }
 
 export const MUSTACHES: ChoiceOption[] = [
-  { id: 'mustache-medium', label: 'Medium' },
-  { id: 'mustache-medium-v2', label: 'Trimmed' },
+  { id: 'mustache-medium-v3', label: 'Medium' },
   { id: 'mustache-current', label: 'Original' },
   { id: 'mustache-short', label: 'Short' },
   { id: 'mustache-none', label: 'None' },
@@ -230,11 +257,13 @@ export const EYEWEAR: ChoiceOption[] = [
 
 /** On the lite tier only flattened presets are offered (no layer stack). */
 export const LITE_PRESETS: ChoiceOption[] = [
+  // The split-fitted v2 Hawaiian / suit-and-tie read off-centre alone, so
+  // the whole-character lite picks keep the Round 5 files for those two.
   { id: 'casual-signature', label: 'Hawaiian' },
   { id: 'formal-suit-tie', label: 'Suit & tie' },
-  { id: 'formal-suit-open', label: 'Open collar' },
-  { id: 'cool', label: 'Cool mode' },
-  { id: 'creative-director', label: 'Turtleneck' },
+  { id: 'formal-suit-open-v2', label: 'Open collar' },
+  { id: 'cool-v2', label: 'Cool mode' },
+  { id: 'creative-director-v2', label: 'Turtleneck' },
   { id: 'smart-casual-v2', label: 'Smart casual' },
   { id: 'casual-original', label: 'Original curl' },
 ];
@@ -263,7 +292,7 @@ export interface CharacterConfig {
 }
 
 export const DEFAULT_CHARACTER: CharacterConfig = {
-  split: { casual: 'casual-signature', formal: 'formal-suit-tie' },
+  split: { casual: 'casual-signature-v2', formal: 'formal-suit-tie-v2' },
   wardrobe: true,
   blink: true,
 };

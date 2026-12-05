@@ -44,12 +44,13 @@ const CARD_TOP_CROP = 0.05;
    its right (so the suit's wider shoulders never peek past the shirt). The seam leans and wipes with scroll,
    flows gently on its own, and bends away from the pointer (Round 1's
    interaction, restored). The loop runs only while the hero is on screen.
-   Rest position: 42% — left of the formal half's collar and tie, so the seam
-   never slices the tie (a 50% seam did).
+   Rest position: 46.7% (x = 500 of 1070 at 2x), ChatGPT's Round 7 pick for
+   the split-fitted presets: the undershirt meets the dark suit panel there,
+   clear of the collar and tie (a 50% seam sliced the tie).
 ---------------------------------------------------------------------------- */
 
 const SEAM_POINTS = 56;
-const SEAM_REST = 42;
+const SEAM_REST = 46.7;
 
 /** document-space top/left ignoring motion transforms (offset chain) */
 function docTop(el: HTMLElement): number {

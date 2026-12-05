@@ -27,19 +27,19 @@ const OUT = path.join(ROOT, 'public', 'v2-assets', '_opt', 'character');
 const index = JSON.parse(fs.readFileSync(path.join(KIT, 'index.json'), 'utf8'));
 const z = new Map(index.layers.map((l) => [l.id, l.zIndex]));
 
-const FACE = ['hair-current', 'mustache-medium', 'beard-goatee', 'eyewear-round-clear'];
+const FACE = ['hair-current', 'mustache-medium-v3', 'beard-goatee', 'eyewear-round-clear'];
 const OUTFITS = {
   hawaiian: ['top-hawaiian', 'bottom-shorts', 'shoes-sandals'],
   'suit-tie': ['top-suit-tie', 'bottom-suit-trousers', 'shoes-formal'],
   'suit-open': ['top-suit-open', 'bottom-suit-trousers', 'shoes-formal'],
   leather: ['top-leather-jacket', 'bottom-jeans', 'shoes-sneakers'],
-  turtleneck: ['top-turtleneck-blazer', 'bottom-suit-trousers', 'shoes-formal'],
+  turtleneck: ['top-turtleneck-blazer-collar-v2', 'bottom-suit-trousers', 'shoes-formal'],
   'smart-casual': ['top-dress-shirt-v2', 'bottom-chinos', 'shoes-sneakers'],
   blazer: ['top-blazer', 'bottom-chinos', 'shoes-sneakers'],
   hoodie: ['top-hoodie', 'bottom-jeans', 'shoes-sneakers'],
   'studio-tee': ['top-studio-tee', 'bottom-jeans', 'shoes-sneakers'],
 };
-const HIDDEN = new Set(['smart-casual']);
+const HIDDEN = new Set(['smart-casual', 'formal-suit-open', 'cool', 'creative-director']);
 // Face + chest (2× files): x 42..492, y 180..742 of the 535 × 1809 canvas.
 const CROP = { left: 85, top: 360, width: 900, height: 1125 };
 
@@ -47,7 +47,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const thumb = (buf) => sharp(buf).extract(CROP).resize(160, 200).webp({ quality: 78, effort: 6 });
 
 for (const [id, parts] of Object.entries(OUTFITS)) {
-  const ids = ['base', ...parts, ...FACE].sort((a, b) => z.get(a) - z.get(b));
+  const ids = ['base-v2', ...parts, ...FACE].sort((a, b) => z.get(a) - z.get(b));
   const file = (lid) => path.join(KIT, `${lid}-2x.webp`);
   const flat = await sharp(file(ids[0])).composite(ids.slice(1).map((lid) => ({ input: file(lid) }))).png().toBuffer();
   await thumb(flat).toFile(path.join(OUT, `outfit-${id}.webp`));

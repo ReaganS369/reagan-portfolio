@@ -18,9 +18,15 @@
  * `previous` for rollback) and adds responsive `variants` (sm 640 / md 1280)
  * plus `poster` / `lite` encodes for loops. Neither manifest is edited here:
  * to roll a slot back, list it in KEEP_PREVIOUS.
+ *
+ * Round 3: manifest-v3.json (ChatGPT's Round 7 image audit) is merged over
+ * both, the same way. Its six slots were spot-checked against their
+ * `previous` and all kept: text-free graphic-design boards, a calmer doorway
+ * accent, and icons with a proper safe zone.
  */
 import manifest from '@/public/v2-assets/manifest.json';
 import manifestV2 from '@/public/v2-assets/manifest-v2.json';
+import manifestV3 from '@/public/v2-assets/manifest-v3.json';
 import optimized from '@/public/v2-assets/_opt/index.json';
 
 export interface V2Asset {
@@ -52,13 +58,14 @@ interface ManifestSlot {
 type SlotMap = Record<string, ManifestSlot>;
 
 /** Slots where the refined file looked worse than `previous` in review.
-    (Empty after the round-2 spot check: every refinement was kept.) */
+    (Empty after the round-2 and round-3 spot checks: every refinement was kept.) */
 const KEEP_PREVIOUS: readonly string[] = [];
 
 function mergeSlots(): SlotMap {
   const base = (manifest as { slots: SlotMap }).slots ?? {};
   const next = (manifestV2 as { slots?: SlotMap }).slots ?? {};
-  const out: SlotMap = { ...base, ...next };
+  const v3 = (manifestV3 as { slots?: SlotMap }).slots ?? {};
+  const out: SlotMap = { ...base, ...next, ...v3 };
   for (const id of KEEP_PREVIOUS) {
     const s = out[id];
     // The variants were cut from the refined file, so they go with it.

@@ -67,11 +67,11 @@
 }
 
 .sa-layer--casual {
-  clip-path: polygon(0 0, 42% 0, 42% 100%, 0 100%);
+  clip-path: polygon(0 0, 46.7% 0, 46.7% 100%, 0 100%);
 }
 
 .sa-clip__art:has(.sa-layer--casual) .sa-layer--formal {
-  clip-path: polygon(41.8% 0, 100% 0, 100% 100%, 41.8% 100%);
+  clip-path: polygon(46.5% 0, 100% 0, 100% 100%, 46.5% 100%);
 }
 
 /* Hero-only vignette over the split casual/formal avatar — a soft bottom-
