@@ -107,8 +107,7 @@ revoke all on public.guests, public.comments, public.comment_reactions from anon
 -- THE REVIEWS HOLE: this policy let any visitor read, edit or delete every
 -- review, including the private note. Gone; reads go through public_reviews.
 drop policy if exists "reviews_public_all" on public.reviews;
-revoke insert, update, delete on public.reviews from anon, authenticated;
-revoke select on public.reviews from anon, authenticated;
+revoke all on public.reviews from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 3. Read-only views (anon reads only these)
@@ -655,3 +654,69 @@ create trigger reviews_broadcast after insert or update or delete on public.revi
 
 -- Let PostgREST see the new objects immediately.
 notify pgrst, 'reload schema';
+
+
+-- ############################################################################
+-- PART 2 — contact form hardening (supabase/migrations/20261205_contact_hardening.sql)
+-- ############################################################################
+
+-- ============================================================================
+-- Contact submissions: insert-only for visitors, with length checks.
+-- Additive and idempotent. Existing rows are kept; the checks are added
+-- NOT VALID so old rows are never rejected, only new writes are checked.
+-- ============================================================================
+
+-- Visitors may only INSERT. No reading, editing or deleting messages.
+revoke select, update, delete on public.contact_submissions from anon, authenticated;
+grant insert on public.contact_submissions to anon, authenticated;
+
+-- Same limits as the form (name 120, email 254, project 160, message 4000).
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'contact_submissions_name_len') then
+    alter table public.contact_submissions
+      add constraint contact_submissions_name_len check (char_length(btrim(name)) between 1 and 120) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'contact_submissions_email_len') then
+    alter table public.contact_submissions
+      add constraint contact_submissions_email_len check (char_length(btrim(email)) between 3 and 254 and email like '%_@_%') not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'contact_submissions_project_len') then
+    alter table public.contact_submissions
+      add constraint contact_submissions_project_len check (project is null or char_length(project) <= 160) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'contact_submissions_message_len') then
+    alter table public.contact_submissions
+      add constraint contact_submissions_message_len check (char_length(btrim(message)) between 1 and 4000) not valid;
+  end if;
+end
+$$;
+
+-- The insert policy stays permissive on purpose (anyone may write to Reagan);
+-- the column checks above bound what they can write.
+drop policy if exists "contact_submissions_public_insert" on public.contact_submissions;
+create policy "contact_submissions_public_insert" on public.contact_submissions
+  for insert to anon, authenticated with check (true);
+
+notify pgrst, 'reload schema';
+
+
+-- ############################################################################
+-- CHECKS — run after the above. Each should return what the comment says.
+-- (For the anon-key checks, run on your machine:
+--    node --env-file=.env.local scripts/verify-guest-comments.mjs )
+-- ############################################################################
+
+-- 1. No policy left that lets anon touch reviews directly → 0 rows
+select policyname from pg_policies where tablename = 'reviews' and policyname = 'reviews_public_all';
+
+-- 2. anon has no table privileges on reviews / comments / guests → 0 rows
+select table_name, privilege_type from information_schema.role_table_grants
+ where grantee = 'anon' and table_name in ('reviews', 'comments', 'guests', 'comment_reactions');
+
+-- 3. anon may only INSERT contact submissions → one row: INSERT
+select privilege_type from information_schema.role_table_grants
+ where grantee = 'anon' and table_name = 'contact_submissions';
+
+-- 4. the public views exist and hide the private note → no 'private_suggestion' row
+select column_name from information_schema.columns where table_name = 'public_reviews';

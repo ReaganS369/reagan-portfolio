@@ -95,8 +95,7 @@ revoke all on public.guests, public.comments, public.comment_reactions from anon
 -- THE REVIEWS HOLE: this policy let any visitor read, edit or delete every
 -- review, including the private note. Gone; reads go through public_reviews.
 drop policy if exists "reviews_public_all" on public.reviews;
-revoke insert, update, delete on public.reviews from anon, authenticated;
-revoke select on public.reviews from anon, authenticated;
+revoke all on public.reviews from anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 3. Read-only views (anon reads only these)

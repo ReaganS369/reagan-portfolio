@@ -1,5 +1,40 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === 'development';
+
+/**
+ * Content-Security-Policy. Next's bootstrap and the JSON-LD blocks are inline
+ * scripts, hence 'unsafe-inline' for scripts (no nonce pipeline here); eval is
+ * only allowed in development (React Refresh). blob: covers the GLB loader's
+ * embedded textures and hls.js (MSE + worker).
+ */
+const CSP = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co https://i.ytimg.com",
+  "media-src 'self' blob: https://*.supabase.co",
+  "font-src 'self' data:",
+  `connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co${isDev ? ' ws:' : ''}`,
+  "frame-src https://www.youtube-nocookie.com https://*.nngtw.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'",
+].join('; ');
+
+const SECURITY_HEADERS = [
+  { key: 'Content-Security-Policy', value: CSP },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Permissions-Policy',
+    value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), fullscreen=(self "https://www.youtube-nocookie.com")',
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
@@ -26,6 +61,8 @@ const nextConfig: NextConfig = {
         hostname: '*.supabase.co',
         pathname: '/storage/v1/object/public/nngtw-assets/**',
       },
+      // YouTube poster frames for the lite embed (when no cover slot exists)
+      { protocol: 'https', hostname: 'i.ytimg.com', pathname: '/vi/**' },
     ],
     // Development only: on NAT64 / IPv6-only networks Supabase resolves to
     // 64:ff9b::… addresses, which Next 16 treats as private and refuses to
@@ -38,6 +75,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: '/:path*', headers: SECURITY_HEADERS },
       {
         source: '/(.*).(woff|woff2|ttf|otf)',
         headers: [

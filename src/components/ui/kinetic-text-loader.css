@@ -1,6 +1,5 @@
 /** @format */
 
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300&display=swap');
 
 .ktl-loading {
   position: relative;
@@ -10,7 +9,8 @@
   margin: 0;
   white-space: nowrap;
   font-size: 3.75rem;
-  font-family: 'Roboto', sans-serif;
+  /* The site's own UI face (self-hosted) — no third-party font request */
+  font-family: var(--font-ui), system-ui, sans-serif;
   color: #ffffff;
 }
 
