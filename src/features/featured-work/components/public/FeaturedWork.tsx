@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useLayoutEffect, useRef, useState, useEffect, type PointerEvent, type Ref } from 'react';
+import { useRef, useState, useEffect, type PointerEvent } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import NextLink from 'next/link';
 import Image from 'next/image';
@@ -37,6 +37,8 @@ import {
 } from '../../data/workCategories';
 
 import { SEO_CONFIG, PERSON_SCHEMA } from '@/src/config/seo';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { EASE } from '@/src/lib/motion';
 
 const CARDS = [
@@ -174,10 +176,17 @@ function CardMedia({
   shotIndex: number;
 }) {
   const category = getWorkCategory(slug);
-  const thumbnails: WorkMedia[] = category?.cardMedia ?? [];
+  // The delivered bento cover is the first painted state; the old thumbnail
+  // rotation is only the fallback while it's missing.
+  const cover = category ? getV2Asset(category.bentoSlot) : null;
+  const loop = category?.bentoLoopSlot ? getV2Asset(category.bentoLoopSlot) : null;
+  const thumbnails: WorkMedia[] = cover
+    ? [{ src: cover.src, label: category?.label ?? '' }]
+    : (category?.cardMedia ?? []);
   const screenshots: WorkMedia[] = category?.hoverScreenshots ?? [];
   const [thumbIndex, setThumbIndex] = useState(0);
   const reduced = useReducedMotion();
+  const reducedLoop = usePrefersReducedMotion();
 
   useEffect(() => {
     if (reduced || thumbnails.length <= 1 || showScreenshots) return;
@@ -209,6 +218,18 @@ function CardMedia({
             transition={{ duration: 1.1, ease: EASE }}
           >
             <Image src={activeThumb.src} alt="" fill sizes={sizes} className="bento-media__img" />
+            {loop && !reducedLoop && !activeShot && (
+              <video
+                className="bento-media__loop"
+                src={loop.src}
+                poster={activeThumb.src}
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="none"
+              />
+            )}
           </motion.div>
         </AnimatePresence>
       )}
@@ -233,7 +254,7 @@ function CardMedia({
       {activeShot ? (
         <span className="bento-media__caption">{activeShot.label}</span>
       ) : (
-        activeThumb && <span className="bento-media__caption">{activeThumb.label}</span>
+        activeThumb && !cover && <span className="bento-media__caption">{activeThumb.label}</span>
       )}
     </div>
   );
@@ -254,12 +275,8 @@ type CardConfig = (typeof CARDS)[number];
 
 function BentoCategoryCard({
   card,
-  cardRef,
-  formalAvatar,
 }: {
   card: CardConfig;
-  cardRef?: Ref<HTMLDivElement>;
-  formalAvatar?: string | null;
 }) {
   const category = getWorkCategory(card.slug);
   const screenshotCount = category?.hoverScreenshots?.length ?? 0;
@@ -301,7 +318,6 @@ function BentoCategoryCard({
 
   return (
     <motion.div
-      ref={cardRef}
       className={card.className}
       variants={cardAnim}
       whileHover="hover"
@@ -310,25 +326,15 @@ function BentoCategoryCard({
     >
       <CardLink slug={card.slug} label={card.linkLabel} />
       <div className={card.visualClass}>
-        {card.slug === 'technical-3d-art' ? (
-          formalAvatar && (
-            <div className="bento-3d-avatar" aria-hidden="true">
-              <img
-                src={formalAvatar}
-                alt=""
-                className="bento-3d-avatar__img"
-                draggable={false}
-              />
-            </div>
-          )
-        ) : (
-          <CardMedia
-            slug={card.slug}
-            sizes={card.sizes}
-            showScreenshots={showScreenshots}
-            shotIndex={shotIndex}
-          />
-        )}
+        {/* The avatar cut-out used to live in the 3D card; with real 3D work
+            on it, the card shows the work instead (the character is covered
+            through this section, see featured-work.css). */}
+        <CardMedia
+          slug={card.slug}
+          sizes={card.sizes || '(max-width: 900px) 40vw, 520px'}
+          showScreenshots={showScreenshots}
+          shotIndex={shotIndex}
+        />
         <div className="bento-noise" />
       </div>
       <div className="bento-body">
@@ -366,14 +372,8 @@ const cardAnim = {
   },
 };
 
-interface FeaturedWorkProps {
-  /** Formal avatar URL shown inside the 3D card on compact viewports where ScrollAvatar is hidden. */
-  formalAvatar?: string | null;
-}
-
-export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
+export function FeaturedWork() {
   const ref = useRef<HTMLElement>(null);
-  const cardRef = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: '-80px' });
 
   // Cursor light across the bento: interior highlight and rim glow brighten,
@@ -384,42 +384,6 @@ export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
     parallaxX: 10,
     parallaxY: 8,
   });
-
-  // The section paints a black cover ABOVE the fixed scroll-avatar with a
-  // window cut out over the 3D card, so the character shows only inside the
-  // card. Measure the card's layout rect (transform-agnostic offset chain)
-  // relative to the section and expose it as CSS vars for the cover strips
-  // and the behind-character hole background.
-  useLayoutEffect(() => {
-    const section = ref.current;
-    const card = cardRef.current;
-    if (!section || !card) return;
-
-    const measure = () => {
-      let top = 0;
-      let left = 0;
-      let el: HTMLElement | null = card;
-      while (el && el !== section) {
-        top += el.offsetTop;
-        left += el.offsetLeft;
-        el = el.offsetParent as HTMLElement | null;
-      }
-      section.style.setProperty('--fw-hole-top', `${top}px`);
-      section.style.setProperty('--fw-hole-left', `${left}px`);
-      section.style.setProperty('--fw-hole-w', `${card.offsetWidth}px`);
-      section.style.setProperty('--fw-hole-h', `${card.offsetHeight}px`);
-    };
-
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(section);
-    ro.observe(card);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, []);
 
   return (
     <section className="featured-section" ref={ref} aria-labelledby="featured-work-heading">
@@ -448,18 +412,9 @@ export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
           })
         }}
       />
-      {/* Layer B — sits BEHIND the fixed character, only in the card window:
-          dark base + pink glow the character stands against */}
-      <div className="featured-hole-bg" aria-hidden="true">
-        <div className="featured-hole-glow" />
-      </div>
-
-      {/* Layer A — black cover ABOVE the character everywhere except the
-          card window (4 strips framing the hole) */}
-      <div className="featured-cover featured-cover--top" aria-hidden="true" />
-      <div className="featured-cover featured-cover--left" aria-hidden="true" />
-      <div className="featured-cover featured-cover--right" aria-hidden="true" />
-      <div className="featured-cover featured-cover--bottom" aria-hidden="true" />
+      {/* Covers the fixed scroll-avatar through this section: the bento now
+          shows real work in every card, so the character sits this one out. */}
+      <div className="featured-cover" aria-hidden="true" />
 
       <div className="featured-container">
         <motion.div
@@ -485,8 +440,6 @@ export function FeaturedWork({ formalAvatar }: FeaturedWorkProps = {}) {
             <BentoCategoryCard
               key={card.key}
               card={card}
-              cardRef={card.key === '3d' ? cardRef : undefined}
-              formalAvatar={card.key === '3d' ? formalAvatar : undefined}
             />
           ))}
         </motion.div>

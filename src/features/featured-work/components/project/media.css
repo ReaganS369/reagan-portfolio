@@ -1,0 +1,97 @@
+/** @format */
+
+/* Shared by project pages, /builds and category pages. */
+
+/* ---------- images fade in, never stretch ---------- */
+.pj-img {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.pj-img.is-loaded {
+  opacity: 1;
+}
+
+.pj-img.is-error {
+  visibility: hidden;
+}
+
+/* ---------- typographic cover (no media) ---------- */
+.pj-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: clamp(20px, 4vw, 40px);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 70% at 85% 10%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 10% 100%, color-mix(in srgb, var(--secondary) 14%, transparent), transparent 70%),
+    linear-gradient(160deg, #2a1616, #120909);
+}
+
+.pj-cover__motif {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.pj-cover--game .pj-cover__motif {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--primary) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--primary) 20%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 70% 70% at 75% 25%, #000, transparent 75%);
+}
+
+.pj-cover--3d .pj-cover__motif {
+  background: repeating-conic-gradient(from 30deg at 78% 28%, color-mix(in srgb, var(--primary) 18%, transparent) 0 10deg, transparent 10deg 30deg);
+  mask-image: radial-gradient(circle at 78% 28%, #000 0 30%, transparent 62%);
+}
+
+.pj-cover--app .pj-cover__motif {
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--primary) 40%, transparent) 1.2px, transparent 1.6px);
+  background-size: 18px 18px;
+  mask-image: linear-gradient(200deg, #000, transparent 65%);
+}
+
+.pj-cover--graphic .pj-cover__motif {
+  background:
+    radial-gradient(circle at 80% 22%, transparent 0 46px, color-mix(in srgb, var(--primary) 35%, transparent) 47px 48px, transparent 49px),
+    radial-gradient(circle at 80% 22%, transparent 0 86px, color-mix(in srgb, var(--secondary) 30%, transparent) 87px 88px, transparent 89px);
+}
+
+.pj-cover__kicker {
+  position: relative;
+  color: var(--primary);
+  font-family: var(--font-subtitle);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.pj-cover__title {
+  position: relative;
+  max-width: 14ch;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: clamp(1.75rem, 4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+  text-wrap: balance;
+}
+
+.pj-cover--compact .pj-cover__title {
+  font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-img {
+    transition: none;
+  }
+}

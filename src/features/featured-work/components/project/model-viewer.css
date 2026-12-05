@@ -1,0 +1,279 @@
+/** @format */
+
+/* =========================================================
+   ModelViewer — generic slug-driven GLB viewer
+========================================================= */
+
+.mv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.mv__stage {
+  position: relative;
+  height: clamp(380px, 62vh, 620px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 70% 80%, color-mix(in srgb, var(--secondary) 8%, transparent), transparent 70%),
+    var(--surface-well);
+  overflow: hidden;
+  /* Until the visitor taps Interact, the page keeps scrolling through it. */
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.mv__stage.is-engaged {
+  touch-action: none;
+  border-color: var(--line-hot);
+}
+
+.mv__stage.is-engaged:active {
+  cursor: grabbing;
+}
+
+.mv__stage.is-full {
+  height: 100%;
+  border-radius: 0;
+}
+
+.mv__canvas {
+  position: absolute !important;
+  inset: 0;
+}
+
+.mv__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+}
+
+.mv__msg {
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.mv__detail {
+  max-width: 36ch;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+.mv__bar {
+  width: min(240px, 60vw);
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--line-strong);
+  overflow: hidden;
+}
+
+.mv__bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: left center;
+  transition: transform 160ms linear;
+}
+
+.mv__bar-fill.is-indeterminate {
+  animation: mv-indeterminate 1.2s var(--ease-out-expo) infinite;
+}
+
+@keyframes mv-indeterminate {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 300% 0;
+  }
+}
+
+.mv__pct {
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv__engage {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-4);
+  translate: -50% 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(20, 10, 10, 0.78);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.mv__engage:hover {
+  border-color: var(--primary);
+}
+
+.mv__engage:active {
+  transform: scale(0.98);
+}
+
+.mv__engage--done {
+  left: auto;
+  right: var(--space-4);
+  translate: none;
+}
+
+/* Desktop: the mouse can always orbit; the hint only matters for touch */
+@media (hover: hover) and (pointer: fine) {
+  .mv__engage:not(.mv__engage--done) {
+    opacity: 0.85;
+  }
+}
+
+.mv__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.mv__group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--surface-well);
+}
+
+.mv__group--icons {
+  margin-left: auto;
+  gap: 2px;
+}
+
+.mv__seg,
+.mv__icon {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.mv__icon {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.mv__seg:hover,
+.mv__icon:hover {
+  color: var(--ink);
+  background: rgba(242, 239, 231, 0.06);
+}
+
+.mv__seg[aria-checked='true'],
+.mv__icon[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--dark);
+}
+
+.mv__seg:active,
+.mv__icon:active {
+  transform: scale(0.96);
+}
+
+.mv__specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.mv__spec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-well);
+}
+
+.mv__spec dt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.mv__spec dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+@media (max-width: 640px) {
+  .mv__stage {
+    height: min(72vh, 460px);
+  }
+
+  .mv__group--icons {
+    margin-left: 0;
+  }
+
+  .mv__toolbar {
+    gap: var(--space-2);
+  }
+
+  .mv__seg {
+    padding: 0 var(--space-3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv__bar-fill,
+  .mv__seg,
+  .mv__icon,
+  .mv__engage {
+    transition: none;
+  }
+
+  .mv__bar-fill.is-indeterminate {
+    animation: none;
+  }
+}

@@ -2,26 +2,108 @@
 
 'use client';
 
+import { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { PageIntro } from '@/src/components/site/PageIntro';
+import { SectionHead } from '@/src/components/site/SectionHead';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { EASE } from '@/src/lib/motion';
 import {
   WORK_CATEGORIES,
   getProjectsForCategory,
   getWorkCategory,
 } from '../../data/workCategories';
-import { ProjectArchiveCard } from './ProjectArchiveCard';
-import '../../styles/builds-page.css';
+import { ProjectMiniCard } from '../project/ProjectShell';
+import { FadeImage } from '../project/media';
 import '../../styles/work-category.css';
-import { EASE } from '@/src/lib/motion';
 
+/** Banner art: the category key art, with its silent loop on top when the
+    visitor allows motion. A pointer-follow spotlight warms it on desktop. */
+function CategoryBanner({
+  heroSlot,
+  loopSlot,
+  eyebrow,
+  title,
+  description,
+  count,
+}: {
+  heroSlot: string;
+  loopSlot: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  count: number;
+}) {
+  const hero = getV2Asset(heroSlot);
+  const loop = getV2Asset(loopSlot);
+  const reduced = usePrefersReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+
+  return (
+    <header
+      ref={ref}
+      className={`wc-banner${hero ? '' : ' wc-banner--plain'}`}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse' || reduced || !ref.current) return;
+        const r = ref.current.getBoundingClientRect();
+        ref.current.style.setProperty('--spot-x', `${e.clientX - r.left}px`);
+        ref.current.style.setProperty('--spot-y', `${e.clientY - r.top}px`);
+        ref.current.style.setProperty('--spot-o', '1');
+      }}
+      onPointerLeave={() => ref.current?.style.setProperty('--spot-o', '0')}
+    >
+      {hero && (
+        <div className="wc-banner__art" aria-hidden="true">
+          <FadeImage src={hero.src} alt="" sizes="100vw" priority />
+          {loop && !reduced && (
+            <video className="wc-banner__loop" src={loop.src} poster={hero.src} autoPlay muted loop playsInline preload="none" />
+          )}
+        </div>
+      )}
+      <span className="wc-banner__spot" aria-hidden="true" />
+      <div className="wc-banner__text">
+        <Link href="/builds" className="wc-banner__back">
+          <ArrowLeft size={16} aria-hidden="true" /> All builds
+        </Link>
+        <motion.p
+          className="sh__eyebrow"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
+          <span className="sh__rule" aria-hidden="true" />
+          <span className="sh__num">{String(count).padStart(2, '0')}</span>
+          <span className="sh__slash" aria-hidden="true">/</span>
+          <span className="sh__label">{eyebrow}</span>
+        </motion.p>
+        <motion.h1
+          className="wc-banner__title"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: EASE }}
+        >
+          {title}
+        </motion.h1>
+        <motion.p
+          className="wc-banner__desc"
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.16, ease: EASE }}
+        >
+          {description}
+        </motion.p>
+      </div>
+    </header>
+  );
+}
 
 /**
- * /builds/category/[category] — everything under one discipline from the
- * home page bento: its projects (independent + company work), an optional
- * gallery (icons, game assets), and links across to the other disciplines.
+ * /builds/category/[category] — one discipline: banner, its projects (in the
+ * discipline template's card style), an optional gallery, and the way across
+ * to the other three.
  */
 export function WorkCategoryPage({ slug }: { slug: string }) {
   const category = getWorkCategory(slug);
@@ -31,89 +113,91 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
   const others = WORK_CATEGORIES.filter((c) => c.slug !== category.slug);
 
   return (
-    <div className="work-cat-page">
-      <PageIntro
+    <div className="wc">
+      <CategoryBanner
+        heroSlot={category.heroSlot}
+        loopSlot={category.loopSlot}
         eyebrow={category.title}
         title={category.label}
         description={category.description}
+        count={projects.length}
       />
 
-      <div className="builds-container work-cat">
-        <Link href="/builds" className="work-cat__back">
-          <ArrowLeft size={14} />
-          <span>All builds</span>
-        </Link>
-
-        <section className="builds-archive-section" aria-labelledby="work-cat-projects">
-          <div className="builds-archive-header">
-            <span className="builds-archive-eyebrow">
-              {projects.length} {projects.length === 1 ? 'Project' : 'Projects'}
-            </span>
-            <h2 id="work-cat-projects" className="builds-archive-title">
-              What I&apos;ve Built
-            </h2>
-          </div>
-
+      <div className="wc__body">
+        <section className="wc__section" aria-labelledby="wc-projects">
+          <SectionHead
+            index="01"
+            eyebrow={`${projects.length} ${projects.length === 1 ? 'project' : 'projects'}`}
+            title="What I've built"
+            id="wc-projects"
+            variant="rule"
+            reveal
+          />
           {projects.length > 0 ? (
-            <div className="builds-archive-grid">
-              {projects.map((project, i) => (
-                <ProjectArchiveCard key={project.slug} project={project} index={i} />
+            <ul className="wc__grid">
+              {projects.map((project) => (
+                <li key={project.slug}>
+                  <ProjectMiniCard project={project} kicker={project.statusBadge} />
+                </li>
               ))}
-            </div>
+            </ul>
           ) : (
-            <p className="work-cat__empty">
-              Projects for this discipline are on their way — check back soon.
-            </p>
+            <p className="wc__empty">Projects for this discipline are on their way.</p>
           )}
         </section>
 
-        {category.gallery?.map((group) => (
-          <section key={group.heading} className="work-cat__gallery">
-            <h3 className="work-cat__gallery-title">{group.heading}</h3>
-            <div className="work-cat__gallery-grid">
-              {group.items.map((item, i) => {
-                const tile = (
-                  <motion.figure
-                    className={`work-cat__tile work-cat__tile--${item.fit ?? 'cover'}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-40px' }}
-                    transition={{ duration: 0.6, delay: (i % 4) * 0.06, ease: EASE }}
-                  >
-                    <div className="work-cat__tile-media">
-                      <Image
-                        src={item.src}
-                        alt={item.label}
-                        fill
-                        sizes="(max-width: 640px) 50vw, 300px"
-                        className="work-cat__tile-img"
-                      />
-                    </div>
-                    <figcaption>{item.label}</figcaption>
-                  </motion.figure>
-                );
-                return item.slug ? (
-                  <Link key={item.src} href={`/builds/${item.slug}`} className="work-cat__tile-link">
-                    {tile}
+        {category.gallery?.map((group, gi) => (
+          <section key={group.heading} className="wc__section" aria-labelledby={`wc-gallery-${gi}`}>
+            <SectionHead
+              index={String(gi + 2).padStart(2, '0')}
+              eyebrow="Gallery"
+              title={group.heading}
+              id={`wc-gallery-${gi}`}
+              variant="rule"
+              reveal
+            />
+            <ul className="wc__tiles">
+              {group.items.map((item) => (
+                <li key={item.src}>
+                  <Link href={item.slug ? `/builds/${item.slug}` : '/builds'} className={`wc__tile wc__tile--${item.fit ?? 'cover'}`}>
+                    <span className="wc__tile-media">
+                      <Image src={item.src} alt="" fill sizes="(max-width: 640px) 46vw, 300px" className="wc__tile-img" />
+                    </span>
+                    <span className="wc__tile-label">{item.label}</span>
                   </Link>
-                ) : (
-                  <div key={item.src}>{tile}</div>
-                );
-              })}
-            </div>
+                </li>
+              ))}
+            </ul>
           </section>
         ))}
 
-        <nav className="work-cat__others" aria-label="Other disciplines">
-          <span className="builds-archive-eyebrow">Explore more</span>
-          <div className="work-cat__others-list">
-            {others.map((c) => (
-              <Link key={c.slug} href={`/builds/category/${c.slug}`} className="work-cat__other">
-                <span>{c.label}</span>
-                <ArrowRight size={16} />
-              </Link>
-            ))}
-          </div>
+        <nav className="wc__section" aria-labelledby="wc-more">
+          <SectionHead
+            index={String((category.gallery?.length ?? 0) + 2).padStart(2, '0')}
+            eyebrow="Keep going"
+            title="The other crafts"
+            id="wc-more"
+            variant="rule"
+            reveal
+          />
+          <ul className="wc__others">
+            {others.map((c) => {
+              const art = getV2Asset(c.heroSlot);
+              return (
+                <li key={c.slug}>
+                  <Link href={`/builds/category/${c.slug}`} className="wc__other">
+                    {art && (
+                      <span className="wc__other-art" aria-hidden="true">
+                        <FadeImage src={art.src} alt="" sizes="(max-width: 768px) 92vw, 420px" />
+                      </span>
+                    )}
+                    <span className="wc__other-label">{c.label}</span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
       </div>
     </div>

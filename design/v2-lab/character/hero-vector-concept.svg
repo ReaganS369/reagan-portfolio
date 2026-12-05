@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 500 500" role="img" aria-labelledby="title desc">
+  <title id="title">Hawaiian hero as a cut-paper portrait</title>
+  <desc id="desc">A bust with swept black hair, round wire glasses and a pink floral shirt, built from layer-separated flat paths.</desc>
+  <defs>
+    <filter id="paper" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#1d1010" flood-opacity=".5"/>
+    </filter>
+    <path id="flower" d="M0 0C-21-2-29-16-21-23-15-29-3-18 0-3 3-23 19-29 25-19 29-8 14-2 2 0 17-1 31 7 28 16 25 28 7 19 1 3 6 21 1 29-8 29-20 27-19 13-3 2-17 11-31 7-31-2-31-12-13-13 0 0Z"/>
+    <path id="leaf" d="M0 0C9-19 23-21 39-21 35-6 24 6 0 0Z"/>
+    <path id="shirt-shape" d="M162 347Q127 358 69 394 52 406 34 484H467Q451 406 428 393 371 364 337 347L307 337H198Z"/>
+    <clipPath id="shirt-clip"><use href="#shirt-shape"/></clipPath>
+  </defs>
+  <g id="hair-back" filter="url(#paper)">
+    <path fill="#171415" d="M105 271Q81 275 72 250 95 263 103 235 71 237 60 209 75 222 100 205 50 201 53 160 66 183 105 171 69 152 79 113 85 134 116 141 92 104 126 80 116 105 143 113 124 74 156 49 146 66 163 94 165 57 203 47 178 66 199 89 205 46 238 38 225 52 233 79 259 36 294 42 274 48 275 85 311 54 343 70 314 69 325 103 352 83 383 100 362 96 360 125 398 126 415 105 415 139 384 156 432 160 450 143 441 177 404 190 443 191 444 218 429 203 407 218 433 229 423 251 413 240 390 247 406 261 390 282 383 268 370 266 367 300 342 299L303 325H183L147 300Q131 314 114 302 138 300 136 286 107 300 93 285 104 287 105 271Z"/>
+    <path fill="#343033" d="M113 220Q147 210 170 119 184 99 198 106 160 143 160 190 148 222 113 220ZM317 117Q357 140 386 176 352 174 325 151 319 137 317 117ZM108 250Q142 235 158 221 158 237 141 255 128 264 108 250ZM356 211Q389 197 410 211 390 217 371 232Z"/>
+  </g>
+  <g id="body" filter="url(#paper)">
+    <use href="#shirt-shape" fill="#d45973"/>
+    <g clip-path="url(#shirt-clip)">
+      <path fill="#9f394f" d="M37 485L88 402 101 488ZM368 365L447 452 478 485H409ZM210 360L259 432 290 486H218Z"/>
+      <g fill="#76815c">
+        <use href="#leaf" transform="translate(107 437) rotate(-38)"/>
+        <use href="#leaf" transform="translate(136 452) rotate(122)"/>
+        <use href="#leaf" transform="translate(173 464) rotate(10) scale(1.25)"/>
+        <use href="#leaf" transform="translate(327 419) rotate(112)"/>
+        <use href="#leaf" transform="translate(373 447) rotate(-42)"/>
+        <use href="#leaf" transform="translate(414 473) rotate(145)"/>
+        <use href="#leaf" transform="translate(291 476) rotate(-37)"/>
+      </g>
+      <g fill="#f4b997">
+        <use href="#flower" transform="translate(110 454) rotate(-15) scale(.75)"/>
+        <use href="#flower" transform="translate(159 406) rotate(18) scale(.82)"/>
+        <use href="#flower" transform="translate(322 461) rotate(25) scale(.91)"/>
+        <use href="#flower" transform="translate(396 425) rotate(-10) scale(.74)"/>
+      </g>
+      <g fill="#f8dbb3"><circle cx="110" cy="454" r="4"/><circle cx="159" cy="406" r="4"/><circle cx="322" cy="461" r="4"/><circle cx="396" cy="425" r="4"/></g>
+    </g>
+    <path fill="#ad623f" d="M200 311H300L307 362 253 447 191 362Z"/>
+    <path fill="#dc925e" d="M214 312H287L293 363 251 421 210 355Z"/>
+    <path fill="#ed8493" d="M194 342L163 358 155 417 201 389 244 437 210 359ZM307 342L340 357 348 417 298 390 258 438 287 363Z"/>
+    <path fill="none" stroke="#803243" stroke-width="3" d="M250 435L249 485"/><circle cx="255" cy="463" r="3.5" fill="#f0b288"/>
+  </g>
+  <g id="head" filter="url(#paper)">
+    <path fill="#b9704b" d="M145 212C120 191 113 218 127 249Q141 272 163 266L336 266Q362 270 374 240 383 209 356 210Z"/>
+    <path fill="#e0a06f" d="M147 161C147 121 187 104 249 106 310 105 351 122 353 170L347 244Q338 280 314 302 294 325 254 335 211 327 186 301 162 278 154 241Z"/>
+    <path fill="#bd7950" d="M151 169Q158 138 181 132 170 196 179 245 183 284 224 319 188 309 165 273 152 253 151 169ZM340 166L351 168 347 245Q340 280 309 308L284 321Q329 268 330 221Z"/>
+    <path fill="#f3b687" d="M238 182L257 182 266 236Q274 249 258 254 238 256 233 247Z"/>
+    <path fill="#955333" d="M231 249Q239 254 247 250L254 252 267 249Q260 260 250 260 239 260 231 249Z"/>
+    <path fill="#241d1b" d="M164 187Q180 165 210 169 226 171 228 183 206 176 171 190ZM274 183Q277 172 295 169 325 166 337 188L331 190Q302 178 274 183Z"/>
+    <g id="eyes-open">
+      <path fill="#f5d4b4" d="M174 207Q194 196 218 208 210 221 198 221 181 221 174 207ZM283 208Q309 195 329 206 321 222 306 222 292 221 283 208Z"/>
+      <path fill="#786b59" d="M189 204H206Q210 219 198 220 186 221 189 204ZM297 204H314Q317 220 306 221 295 220 297 204Z"/>
+      <path fill="#c68861" d="M172 206Q194 187 219 207L216 210Q196 202 174 210ZM282 207Q307 188 332 205L329 209Q305 203 285 210Z"/>
+    </g>
+    <g id="eyes-closed" display="none">
+      <path fill="none" stroke="#703c2c" stroke-width="2.5" stroke-linecap="round" d="M175 211Q196 222 218 211M285 211Q307 222 329 211"/>
+    </g>
+    <path id="mouth" fill="#9d483e" d="M217 277Q250 269 285 275 260 287 250 287 230 286 217 277Z"/>
+    <path id="facial-hair" fill="#231d1c" d="M154 267Q168 280 189 272 213 257 236 256 245 259 246 268 229 277 204 277 174 289 154 267ZM254 267Q256 256 268 256 291 259 310 273 327 282 345 265 333 288 306 280 284 277 254 267ZM244 292H256Q255 307 276 314 271 331 250 349 229 332 223 314 244 310 244 292Z"/>
+    <g id="glasses" fill="#d7c7b1" fill-opacity=".16" stroke="#4f3b31" stroke-width="2.8">
+      <circle cx="196" cy="211" r="34"/><circle cx="306" cy="211" r="34"/>
+      <path fill="none" d="M230 209Q250 185 272 209M162 205L145 202M340 205L356 202"/>
+      <path fill="none" stroke="#f9d9b3" stroke-width="1.1" opacity=".8" d="M168 203Q176 184 193 181M279 203Q286 184 305 181"/>
+    </g>
+  </g>
+  <g id="hair-front" filter="url(#paper)">
+    <path fill="#211d1e" d="M139 201Q149 175 139 153 127 169 98 160 127 151 131 130 114 131 104 109 135 131 161 109 148 100 145 76 162 98 189 102 182 73 208 59 197 88 215 104 222 66 248 57 237 80 250 102 265 67 272 58 268 81 283 101 299 81 318 87 303 100 314 114 337 93 360 103 344 110 344 129 375 137 388 125 378 154 358 160 362 188 353 209 349 171 328 151 302 132 275 142 254 129 240 141 210 129 179 145 157 159 149 193Z"/>
+    <path fill="#403536" d="M155 143Q191 126 195 94 202 113 193 129 176 142 155 143ZM216 131Q225 98 242 82 232 107 236 128ZM273 130Q282 110 306 101 295 113 292 132ZM317 137Q340 118 355 117 344 128 343 146Z"/>
+  </g>
+</svg>

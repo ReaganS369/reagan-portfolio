@@ -761,7 +761,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
+  height: 44px;
   padding: 0 14px 0 16px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.03);
@@ -782,6 +782,16 @@
 .bp-filter:hover {
   color: var(--bp-ink);
   border-color: var(--bp-hot);
+}
+
+.bp-filter:active {
+  transform: scale(0.97);
+}
+
+/* "3D Models" refines 3D: a quieter, dashed sub-filter right after it */
+.bp-filter--sub {
+  border-style: dashed;
+  margin-left: -4px;
 }
 
 .bp-filter.is-active {

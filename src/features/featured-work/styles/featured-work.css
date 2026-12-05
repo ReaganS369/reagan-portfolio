@@ -29,71 +29,23 @@
 }
 
 /* ===================================================
-   Character window layers
-   Layer B (.featured-hole-bg, z 4)  — behind the character, card area only
-   Layer A (.featured-cover,   z 6)  — black, on top of the character,
-                                       everywhere EXCEPT the card area
-   --fw-hole-* vars are measured in FeaturedWork.tsx
+   Cover above the fixed scroll-avatar (z 5); the cards sit above it (z 7)
 =================================================== */
-
-.featured-hole-bg {
-  position: absolute;
-  top: var(--fw-hole-top, 0px);
-  left: var(--fw-hole-left, 0px);
-  width: var(--fw-hole-w, 0px);
-  height: var(--fw-hole-h, 0px);
-  z-index: 4;
-  border-radius: 16px;
-  overflow: hidden;
-  background: #0c0509;
-  pointer-events: none;
-}
-
-.featured-hole-glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 30%,
-    rgba(223, 19, 138, 0.28) 0%,
-    transparent 60%
-  );
-  animation: glow-breathe 5s ease-in-out infinite;
-}
 
 .featured-cover {
   position: absolute;
+  inset: 0;
   z-index: 6;
   background: var(--surface-deep);
   pointer-events: none;
 }
 
-/* Until measured, the top strip covers the whole section (hole size 0) */
-.featured-cover--top {
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--fw-hole-top, 100%);
-}
-
-.featured-cover--left {
-  top: var(--fw-hole-top, 100%);
-  left: 0;
-  width: var(--fw-hole-left, 0px);
-  height: var(--fw-hole-h, 0px);
-}
-
-.featured-cover--right {
-  top: var(--fw-hole-top, 100%);
-  left: calc(var(--fw-hole-left, 0px) + var(--fw-hole-w, 0px));
-  right: 0;
-  height: var(--fw-hole-h, 0px);
-}
-
-.featured-cover--bottom {
-  top: calc(var(--fw-hole-top, 100%) + var(--fw-hole-h, 0px));
-  left: 0;
-  right: 0;
-  bottom: 0;
+.bento-media__loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* ===================================================
@@ -231,14 +183,12 @@
   );
 }
 
-/* Transparent — the glow lives in .featured-hole-glow BEHIND the character on desktop.
-   On compact viewports, .bento-3d-avatar renders the character directly inside. */
 .bento-visual--3d {
-  background: none;
-}
-
-.bento-3d-avatar {
-  display: none;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    rgba(223, 19, 138, 0.18) 0%,
+    transparent 65%
+  );
 }
 
 .bento-visual--ui {
@@ -599,74 +549,6 @@
   }
 }
 
-/* Compact layout fallback (≤900px, or portrait tablets up to 1199px) where the
-   fixed ScrollAvatar is hidden (see src/lib/breakpoints): hide the cutout cover
-   and render our character directly inside the 3D card with its pink glow. */
-@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
-  .featured-cover,
-  .featured-hole-bg {
-    display: none;
-  }
-
-  .bento-card--3d {
-    background: #0c0509;
-  }
-
-  .bento-visual--3d {
-    background: radial-gradient(
-      ellipse at 50% 30%,
-      rgba(223, 19, 138, 0.28) 0%,
-      transparent 65%
-    );
-  }
-
-  .bento-3d-avatar {
-    display: block;
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-  }
-
-  .bento-3d-avatar__img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 8%;
-    opacity: 1;
-    user-select: none;
-    pointer-events: none;
-    transform-origin: 50% 35%;
-    transform: perspective(950px)
-      translate3d(calc(var(--spot-px, 0px) * 0.5), calc(var(--spot-py, 0px) * 0.1), 0)
-      scale(1.02);
-    transition: transform 180ms ease-out;
-    will-change: transform;
-  }
-
-  .bento-3d-avatar::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(12, 5, 9, 0.96) 0%,
-      rgba(12, 5, 9, 0.72) 28%,
-      rgba(12, 5, 9, 0.12) 55%,
-      transparent 100%
-    );
-    opacity: 0;
-    transition: opacity 320ms ease;
-  }
-
-  .bento-card:hover .bento-3d-avatar::after,
-  .bento-card:focus-within .bento-3d-avatar::after {
-    opacity: 1;
-  }
-}
-
 /* ===================================================
    Card media — rotating project images (replaces the
    old outlined project-name text) + whole-card link
@@ -823,7 +705,6 @@
   }
 
   .bento-media::after,
-  .bento-3d-avatar::after,
   .bento-visual--3d::after {
     opacity: 1;
   }

@@ -6,8 +6,9 @@ import {
   ALL_PROJECTS,
   getProjectBySlug,
   getNextPrevProjects,
+  getRelatedProjects,
 } from '@/src/features/featured-work/data/projectsData';
-import { ProjectDetailPage } from '@/src/features/featured-work/components/public/ProjectDetailPage';
+import { ProjectView } from '@/src/features/featured-work/components/project/ProjectView';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
 
 interface PageProps {
@@ -52,17 +53,14 @@ export default async function ProjectPage({ params }: PageProps) {
   }
 
   const { next, prev } = getNextPrevProjects(slug);
+  const related = getRelatedProjects(slug);
 
   return (
-    <div className="project-detail-shell">
-      <main>
-        <ProjectDetailPage
-          project={project}
-          nextProject={next}
-          prevProject={prev}
-        />
+    <>
+      <main id="main">
+        <ProjectView project={project} prev={prev} next={next} related={related} />
       </main>
       <HomeFooter />
-    </div>
+    </>
   );
 }

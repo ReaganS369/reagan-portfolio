@@ -1,13 +1,13 @@
 /** @format */
 
-import { projectAssetUrl } from '@/src/lib/storage';
+import { HEART_MODEL_THUMB_URL, projectAssetUrl } from '@/src/lib/storage';
 
-import { ALL_PROJECTS, type ProjectItem } from './projectsData';
+import { ALL_PROJECTS, type Discipline, type ProjectItem } from './projectsData';
 
 /**
- * The four disciplines shown on the home page "Where Ideas Become Reality"
- * bento. Each card links to /builds/category/<slug>, which lists the projects
- * that belong to it (see `match`).
+ * The four disciplines shown on the home page bento ("Four crafts, one
+ * pipeline."). Each card links to /builds/category/<slug>, which lists the
+ * projects whose `discipline` matches.
  */
 
 export type WorkCategorySlug =
@@ -29,6 +29,12 @@ export type WorkMedia = {
 
 export type WorkCategory = {
   slug: WorkCategorySlug;
+  discipline: Discipline;
+  /** v2 asset slots: category banner, its optional loop, and the bento cover. */
+  heroSlot: string;
+  loopSlot: string;
+  bentoSlot: string;
+  bentoLoopSlot?: string;
   label: string;
   title: string;
   description: string;
@@ -38,19 +44,19 @@ export type WorkCategory = {
   hoverScreenshots?: WorkMedia[];
   /** Extra gallery shown on the category page (e.g. icons, game assets). */
   gallery?: { heading: string; items: WorkMedia[] }[];
-  match: (project: ProjectItem) => boolean;
 };
-
-const hasTag = (project: ProjectItem, ...tags: string[]) =>
-  project.tags.some((t) => tags.includes(t.toUpperCase()));
 
 export const WORK_CATEGORIES: WorkCategory[] = [
   {
     slug: 'game-development',
+    discipline: 'game',
+    heroSlot: 'cat-games-hero',
+    loopSlot: 'loop-cat-games',
+    bentoSlot: 'bento-game-cover',
     label: 'Game Development',
-    title: 'Every World Begins Here',
+    title: 'Worlds you can play',
     description:
-      'Building immersive games from concept to launch—combining gameplay systems, AI, multiplayer, environments, technical art, and cinematic storytelling.',
+      'Gameplay systems, multiplayer and AI in Unreal Engine 5 and Unity — from first prototype to playable build.',
     cardMedia: [
       { src: projectAssetUrl('KS/ks_thumbnail.png'), label: 'KingSummon', slug: 'kingsummon' },
       { src: projectAssetUrl('AD/ad_thumbnail.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
@@ -70,23 +76,33 @@ export const WORK_CATEGORIES: WorkCategory[] = [
       { src: projectAssetUrl('AD/Death.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
       { src: projectAssetUrl('AD/Death 2.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
     ],
-    match: (p) => p.filterCategory === 'games',
   },
   {
     slug: 'technical-3d-art',
+    discipline: '3d',
+    heroSlot: 'cat-3d-hero',
+    loopSlot: 'loop-cat-3d',
+    bentoSlot: 'bento-3d-cover',
+    bentoLoopSlot: 'bento-3d-loop',
     label: '3D Design',
-    title: 'Crafted in Three Dimensions',
+    title: 'Assets that hold up in real time',
     description:
-      'Producing production-ready 3D assets, procedural systems, environments, shaders, rigging, animation, and Blender Python pipelines in Blender 3D and SolidWorks.',
-    cardMedia: [],
-    match: (p) => p.filterCategory === '3d',
+      'Production 3D, procedural systems, shaders and rigs in Blender and SolidWorks — 200+ models delivered for studios.',
+    cardMedia: [
+      { src: HEART_MODEL_THUMB_URL, label: 'Human Heart', slug: 'human-heart' },
+      { src: projectAssetUrl('sr_thumbnail.jpg'), label: '3D Showreel', slug: '3d-showreel' },
+    ],
   },
   {
     slug: 'xr-app-development',
+    discipline: 'app',
+    heroSlot: 'cat-apps-hero',
+    loopSlot: 'loop-cat-apps',
+    bentoSlot: 'bento-xr-cover',
     label: 'XR & App Development',
-    title: 'Beyond Traditional Interfaces',
+    title: 'Products people actually open',
     description:
-      'Designing intelligent web, mobile, AI, and immersive applications with a focus on performance, usability, and beautiful user experiences.',
+      'Web, mobile and AI products — SanaEase, AeiMate, Richingness — built with React Native, Next.js and TypeScript.',
     cardMedia: [
       { src: projectAssetUrl('SE/se_thumbnail.png'), label: 'SanaEase', slug: 'sanaease' },
       { src: projectAssetUrl('AM/aeimate_logo.png'), label: 'AeiMate', slug: 'aeimate', fit: 'contain' },
@@ -101,14 +117,17 @@ export const WORK_CATEGORIES: WorkCategory[] = [
       { src: projectAssetUrl('SE/Complete the order to gain trust.jpeg'), label: 'SanaEase', slug: 'sanaease' },
       { src: projectAssetUrl('AM/Behind 49 Specialist with Each specific models.png'), label: 'AeiMate', slug: 'aeimate' },
     ],
-    match: (p) => p.filterCategory === 'products' || p.filterCategory === 'ai',
   },
   {
     slug: 'graphic-design',
+    discipline: 'graphic',
+    heroSlot: 'cat-graphic-hero',
+    loopSlot: 'loop-cat-graphic',
+    bentoSlot: 'bento-graphic-cover',
     label: 'Graphic Design',
-    title: 'Design With Purpose',
+    title: 'Identity, interface, motion',
     description:
-      'Creating memorable visual identities, user interfaces, marketing graphics, icons, illustrations, and digital experiences with clarity and precision.',
+      'Logos, UI systems and motion graphics, designed with the same rigour as the code behind them.',
     cardMedia: [
       { src: projectAssetUrl('KS/ks_logo.png'), label: 'KingSummon — Icon', slug: 'kingsummon', fit: 'contain' },
       { src: projectAssetUrl('AM/aeimate_logo.png'), label: 'AeiMate — Icon', slug: 'aeimate', fit: 'contain' },
@@ -139,7 +158,6 @@ export const WORK_CATEGORIES: WorkCategory[] = [
         ],
       },
     ],
-    match: (p) => hasTag(p, 'UX/UI', 'BRANDING'),
   },
 ];
 
@@ -148,5 +166,9 @@ export function getWorkCategory(slug: string): WorkCategory | undefined {
 }
 
 export function getProjectsForCategory(category: WorkCategory): ProjectItem[] {
-  return ALL_PROJECTS.filter(category.match);
+  return ALL_PROJECTS.filter((p) => p.discipline === category.discipline);
+}
+
+export function getCategoryForDiscipline(discipline: Discipline): WorkCategory {
+  return WORK_CATEGORIES.find((c) => c.discipline === discipline)!;
 }

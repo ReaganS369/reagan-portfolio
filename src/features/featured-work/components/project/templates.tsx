@@ -1,0 +1,450 @@
+/** @format */
+
+'use client';
+
+import { useEffect, useRef, useState, type ComponentType } from 'react';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
+import {
+  Cpu,
+  Database,
+  Download,
+  Gamepad2,
+  Globe,
+  Layers,
+  Monitor,
+  Server,
+  Sparkles,
+  Target,
+  Workflow,
+  type LucideProps,
+} from 'lucide-react';
+import { Button } from '@/src/components/ui/Button';
+import { getV2Asset } from '@/src/config/v2Assets';
+import type { ProjectItem } from '../../data/projectsData';
+import { getDeviceMockups, getGallery } from '../../lib/projectMedia';
+import { SPECIMEN_FONT } from '../../lib/specimenFonts';
+import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
+import { Block, LiteYouTube } from './media';
+
+/* R3F + the viewer load only on 3D pages, only once scrolled near. */
+const ModelViewer = dynamic(() => import('./ModelViewer'), {
+  ssr: false,
+  loading: () => <div className="mv__stage mv__stage--placeholder" aria-hidden="true" />,
+});
+
+function useNearViewport<T extends HTMLElement>(margin = '400px') {
+  const ref = useRef<T>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver(
+      (entries) => entries.some((e) => e.isIntersecting) && setNear(true),
+      { rootMargin: margin },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near, margin]);
+  return [ref, near] as const;
+}
+
+/* ---------- shared: feature beats ---------- */
+
+const BEAT_ICONS: ComponentType<LucideProps>[] = [Sparkles, Target, Workflow, Layers, Cpu];
+
+function FeatureBeats({ items, title = 'What makes it work', kicker = 'Highlights' }: { items?: string[]; title?: string; kicker?: string }) {
+  const beats = (items ?? []).slice(0, 5);
+  if (beats.length === 0) return null;
+  return (
+    <Block title={title} kicker={kicker} id="pj-beats">
+      <ul className={`pj-grid pj-grid--${beats.length >= 4 ? 4 : beats.length}`}>
+        {beats.map((b, i) => {
+          const Icon = BEAT_ICONS[i % BEAT_ICONS.length];
+          return (
+            <li key={b} className="pj-card pj-beat">
+              <span className="pj-beat__icon" aria-hidden="true">
+                <Icon size={20} />
+              </span>
+              <p className="pj-card__body">{b}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </Block>
+  );
+}
+
+function Stack({ items }: { items?: string[] }) {
+  if (!items?.length) return null;
+  return (
+    <ul className="pj-chips" aria-label="Tools and stack">
+      {items.map((t) => (
+        <li key={t} className="pj-chip">
+          {t}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* =========================================================
+   GameTemplate
+========================================================= */
+
+export function GameTemplate({ project }: { project: ProjectItem }) {
+  const gallery = getGallery(project);
+  const github = project.links.find((l) => l.href.includes('github.com'));
+  return (
+    <>
+      {project.youtubeId && (
+        <Block title="Gameplay" kicker="Watch" id="pj-trailer">
+          <LiteYouTube id={project.youtubeId} title={`${project.title} gameplay`} anchor="video" />
+        </Block>
+      )}
+
+      <div className="pj-split">
+        <section className="pj-card pj-play" aria-labelledby="pj-play-h">
+          <p className="pj-block__kicker">Play it</p>
+          <h2 className="pj-card__title pj-card__title--lg" id="pj-play-h">
+            {project.build ? `Get the ${project.build.platform.split(' ')[0]} build` : 'Build status'}
+          </h2>
+          <dl className="pj-kv">
+            <div>
+              <dt>Platform</dt>
+              <dd>{project.build?.platform ?? project.meta?.platform ?? '—'}</dd>
+            </div>
+            {project.build?.size && (
+              <div>
+                <dt>Download</dt>
+                <dd>{project.build.size}</dd>
+              </div>
+            )}
+            {project.build?.version && (
+              <div>
+                <dt>Version</dt>
+                <dd>{project.build.version}</dd>
+              </div>
+            )}
+            <div>
+              <dt>Status</dt>
+              <dd>{project.statusBadge}</dd>
+            </div>
+          </dl>
+          {project.build ? (
+            <Button href={project.build.href} external={false} download variant="primary" size="lg" icon={<Download />} block>
+              Download APK{project.build.size ? ` · ${project.build.size}` : ''}
+            </Button>
+          ) : github ? (
+            <>
+              <p className="pj-card__body">No public build yet — the source is open.</p>
+              <Button href={github.href} variant="secondary" block>
+                Read the source
+              </Button>
+            </>
+          ) : (
+            <p className="pj-card__body">Studio project — there&apos;s no public build.</p>
+          )}
+        </section>
+
+        {project.controls && (
+          <section className="pj-card pj-controls" aria-labelledby="pj-controls-h">
+            <p className="pj-block__kicker">How it plays</p>
+            <h2 className="pj-card__title pj-card__title--lg" id="pj-controls-h">
+              <Gamepad2 size={20} aria-hidden="true" /> {project.controls.input}
+            </h2>
+            <dl className="pj-kv">
+              {project.controls.notes.map((n) => (
+                <div key={n.label}>
+                  <dt>{n.label}</dt>
+                  <dd>{n.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+      </div>
+
+      <FeatureBeats items={project.highlights} title="Mechanics" kicker="Feature beats" />
+
+      {gallery.length > 0 && (
+        <Block title="Screens" kicker="Gallery" id="pj-gallery">
+          <Filmstrip items={gallery} title={project.title} frame={project.aspectRatio === '9/16' ? 'phone' : 'none'} />
+        </Block>
+      )}
+
+      {project.technologies?.length ? (
+        <Block title="Built with" kicker="Stack" id="pj-stack">
+          <Stack items={project.technologies} />
+        </Block>
+      ) : null}
+    </>
+  );
+}
+
+/* =========================================================
+   ThreeDTemplate
+========================================================= */
+
+export function ThreeDTemplate({ project }: { project: ProjectItem }) {
+  const [viewerRef, near] = useNearViewport<HTMLDivElement>();
+  const gallery = getGallery(project);
+  const model = project.model;
+  const listings = model?.marketplaces?.filter((m) => m.href) ?? [];
+  return (
+    <>
+      {project.modelUrl && (
+        <Block title="Inspect the model" kicker="Interactive 3D" id="pj-model">
+          <div ref={viewerRef}>
+            {near ? (
+              <ModelViewer modelUrl={project.modelUrl} title={project.title} specs={model?.specs} />
+            ) : (
+              <div className="mv__stage mv__stage--placeholder" aria-hidden="true" />
+            )}
+          </div>
+        </Block>
+      )}
+
+      {project.youtubeId && (
+        <Block title="The reel" kicker="Watch" id="pj-reel">
+          <LiteYouTube id={project.youtubeId} title={project.title} poster={getV2Asset(`proj-${project.slug}-cover`)?.src} anchor="video" />
+        </Block>
+      )}
+
+      {model && (
+        <div className="pj-split">
+          <section className="pj-card" aria-labelledby="pj-done-h">
+            <p className="pj-block__kicker">Breakdown</p>
+            <h2 className="pj-card__title pj-card__title--lg" id="pj-done-h">
+              What was done
+            </h2>
+            <ul className="pj-list">
+              {model.workDone.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </section>
+          <section className="pj-card" aria-labelledby="pj-sw-h">
+            <p className="pj-block__kicker">Pipeline</p>
+            <h2 className="pj-card__title pj-card__title--lg" id="pj-sw-h">
+              Software
+            </h2>
+            <Stack items={model.software} />
+            {listings.length > 0 && (
+              <div className="pj-links">
+                {listings.map((l) => (
+                  <Button key={l.href} href={l.href} variant="secondary">
+                    {l.label}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      <FeatureBeats items={project.highlights} />
+
+      {gallery.length > 0 && (
+        <Block title="Renders" kicker="Stills" id="pj-gallery">
+          <Masonry items={gallery} title={project.title} />
+        </Block>
+      )}
+
+      {!model && project.technologies?.length ? (
+        <Block title="Built with" kicker="Stack" id="pj-stack">
+          <Stack items={project.technologies} />
+        </Block>
+      ) : null}
+    </>
+  );
+}
+
+/* =========================================================
+   AppTemplate
+========================================================= */
+
+const LAYERS: { id: string; label: string; icon: ComponentType<LucideProps>; match: RegExp }[] = [
+  { id: 'client', label: 'Client', icon: Monitor, match: /react|next|tailwind|native|figma|chart|three|webgl|ui|android|kotlin|java|webview|unity|typescript/i },
+  { id: 'api', label: 'Logic & AI', icon: Server, match: /api|openai|python|agent|mediapipe|tensorflow|vision|automation|batch|antigravity|node/i },
+  { id: 'data', label: 'Data', icon: Database, match: /supabase|postgres|prisma|sql|storage|firebase/i },
+];
+
+function Architecture({ tech }: { tech: string[] }) {
+  // Each tool lands in the first layer it matches, so nothing shows twice.
+  const lane = (t: string) => LAYERS.find((l) => l.match.test(t))?.id;
+  const lanes = LAYERS.map((l) => ({ ...l, items: tech.filter((t) => lane(t) === l.id) })).filter((l) => l.items.length > 0);
+  if (lanes.length < 2) return null;
+  return (
+    <Block title="How it fits together" kicker="Architecture" id="pj-arch">
+      <ol className="pj-arch">
+        {lanes.map((l, i) => {
+          const Icon = l.icon;
+          return (
+            <li key={l.id} className="pj-arch__lane">
+              <span className="pj-arch__head">
+                <Icon size={18} aria-hidden="true" />
+                {l.label}
+              </span>
+              <ul className="pj-chips">
+                {l.items.map((t) => (
+                  <li key={t} className="pj-chip">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              {i < lanes.length - 1 && <span className="pj-arch__arrow" aria-hidden="true" />}
+            </li>
+          );
+        })}
+      </ol>
+    </Block>
+  );
+}
+
+function LivePreview({ href, title }: { href: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="pj-live">
+      {open ? (
+        <div className="pj-frame pj-frame--browser pj-live__frame">
+          <span className="pj-frame__chrome" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <iframe src={href} title={`${title} — live preview`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms" referrerPolicy="no-referrer" />
+        </div>
+      ) : (
+        <Button variant="ghost" icon={<Globe />} onClick={() => setOpen(true)}>
+          Preview the live site here
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function AppTemplate({ project }: { project: ProjectItem }) {
+  const gallery = getGallery(project);
+  const mocks = getDeviceMockups(project);
+  const live = project.links.find((l) => /live|website|visit/i.test(l.label) && /^https?:/.test(l.href));
+  const phone = project.aspectRatio === '9/16';
+  return (
+    <>
+      {gallery.length > 0 && (
+        <Block title={phone ? 'On the phone' : 'In the browser'} kicker="Screens" id="pj-gallery">
+          <Filmstrip items={gallery} title={project.title} frame={phone ? 'phone' : 'browser'} />
+        </Block>
+      )}
+
+      {live && <LivePreview href={live.href} title={project.title} />}
+
+      <FeatureBeats items={project.highlights} title="Features" kicker="What it does" />
+
+      {project.technologies && <Architecture tech={project.technologies} />}
+
+      {project.metrics && (
+        <dl className="pj-metrics pj-metrics--hero">
+          <div className="pj-metric">
+            <dt>{project.metrics.label}</dt>
+            <dd>{project.metrics.value}</dd>
+          </div>
+          {project.meta?.platform && (
+            <div className="pj-metric">
+              <dt>Platform</dt>
+              <dd>{project.meta.platform}</dd>
+            </div>
+          )}
+          {project.technologies && (
+            <div className="pj-metric">
+              <dt>Stack size</dt>
+              <dd>{project.technologies.length} tools</dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {mocks.length > 0 && (
+        <Block title="Presented" kicker="Device mockups" id="pj-mocks">
+          <Masonry items={mocks} title={`${project.title} mockups`} />
+        </Block>
+      )}
+    </>
+  );
+}
+
+/* =========================================================
+   GraphicTemplate
+========================================================= */
+
+export function GraphicTemplate({ project }: { project: ProjectItem }) {
+  const brand = project.brand;
+  const [surface, setSurface] = useState<'dark' | 'light'>('dark');
+  if (!brand) return null;
+  const board = getV2Asset(brand.boardSlot);
+  const after = brand.compare ? getV2Asset(brand.compare.after.slot) : null;
+  const boards = [
+    board && { src: board.src, alt: board.alt, w: board.w, h: board.h, label: 'Design board', anchor: 'board-1' },
+    ...getDeviceMockups({ ...project, slug: brand.productSlug }).map((m, i) => ({ ...m, anchor: `board-${i + 2}` })),
+  ].filter(Boolean) as { src: string; alt: string; w: number; h: number; label?: string; anchor: string }[];
+
+  return (
+    <>
+      {project.logo && (
+        <Block title="The mark" kicker="Logo" id="pj-logo">
+          <div className={`pj-logo-stage pj-logo-stage--${surface}`}>
+            <Image src={project.logo} alt={`${project.title} logo on a ${surface} background`} width={320} height={320} className="pj-logo-stage__img" />
+            <div className="pj-seg" role="radiogroup" aria-label="Background">
+              {(['dark', 'light'] as const).map((s) => (
+                <button key={s} type="button" role="radio" aria-checked={surface === s} className="pj-seg__btn" onClick={() => setSurface(s)}>
+                  On {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        </Block>
+      )}
+
+      <Block title="Palette" kicker="Colour · click to copy" id="pj-palette">
+        <Palette colors={brand.palette} />
+      </Block>
+
+      {brand.typefaces && brand.typefaces.length > 0 && (
+        <Block title="Type" kicker="Specimen" id="pj-type">
+          <div className="pj-grid pj-grid--2">
+            {brand.typefaces.map((t) => (
+              <figure key={t.name} className="pj-card pj-specimen" style={{ fontFamily: SPECIMEN_FONT[t.family] }}>
+                <span className="pj-specimen__glyphs" aria-hidden="true">
+                  Aa
+                </span>
+                <figcaption>
+                  <span className="pj-specimen__name">{t.name}</span>
+                  <span className="pj-specimen__role">{t.role}</span>
+                </figcaption>
+                <p className="pj-specimen__sample">The quick brown fox jumps over the lazy dog — 0123456789</p>
+              </figure>
+            ))}
+          </div>
+        </Block>
+      )}
+
+      {brand.compare && after && (
+        <Block title="From screen to showcase" kicker="Before / after" id="pj-compare">
+          <BeforeAfter
+            before={{ src: brand.compare.before.src, label: brand.compare.before.label, alt: `${project.title}: raw product screen` }}
+            after={{ src: after.src, label: brand.compare.after.label, alt: after.alt }}
+          />
+        </Block>
+      )}
+
+      {boards.length > 0 && (
+        <Block title="Boards" kicker="Gallery" id="pj-gallery">
+          <Masonry items={boards} title={project.title} />
+        </Block>
+      )}
+
+      <FeatureBeats items={project.highlights} title="Decisions" kicker="Why it looks like this" />
+    </>
+  );
+}
+

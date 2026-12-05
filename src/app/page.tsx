@@ -70,7 +70,7 @@ export default function Home() {
       <HomeCharacter />
 
       <HomeHero sectionRef={heroRef} onVideoActiveChange={setVideoStageActive} />
-      <FeaturedWork formalAvatar={avatarProfile?.formal_avatar} />
+      <FeaturedWork />
       <AboutJourney />
       <BrainSkills />
       <Testimonials />

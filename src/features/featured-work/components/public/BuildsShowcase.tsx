@@ -17,6 +17,7 @@ import {
   Gamepad2,
   Images,
   LayoutGrid,
+  Palette,
   Smartphone,
 } from 'lucide-react';
 import {
@@ -24,11 +25,15 @@ import {
   ALL_PROJECTS,
   COMPANY_PROJECT_CARDS,
   type CompanyProjectCard,
+  type Discipline,
   type ProjectItem,
 } from '../../data/projectsData';
 import '../../styles/builds-showcase.css';
 import { EASE } from '@/src/lib/motion';
 import { SectionHead } from '@/src/components/site/SectionHead';
+import { getV2Asset } from '@/src/config/v2Assets';
+import { getCardImage, getGallery } from '../../lib/projectMedia';
+import { FadeImage, TypographicCover } from '../project/media';
 
 const ROTATE_INTERVAL_MS = 6000;
 const SCREENSHOT_INTERVAL_MS = 2200;
@@ -167,9 +172,10 @@ function FeatureSlide({
   // Hover drives the preview for a mouse; touch and keyboard toggle it.
   const lastPointer = useRef('mouse');
 
-  const thumbnail = work.thumbnail || work.logo || null;
-  const thumbnailIsLogo = !!thumbnail && thumbnail === work.logo;
-  const shots = work.previewImages ?? [];
+  const cover = getV2Asset(`proj-${work.slug}-cover`);
+  const thumbnail = cover?.src || work.thumbnail || work.logo || null;
+  const thumbnailIsLogo = !cover && !!thumbnail && thumbnail === work.logo;
+  const shots = getGallery(work).map((g) => g.src);
   const showingShot = previewing && shots.length > 0;
   const mediaSrc = showingShot ? shots[shot % shots.length] : thumbnail;
   const ratio = (work.aspectRatio || '16/10').replace('/', '-');
@@ -427,23 +433,23 @@ function FeaturedShowcase() {
    2. Catalog — every independent build, filterable
 ========================================================= */
 
-type CatalogFilter = 'all' | 'apps' | 'games' | '3d' | 'models';
+type CatalogFilter = 'all' | Discipline | 'models';
 
 function matchesFilter(project: ProjectItem, filter: CatalogFilter) {
   if (filter === 'all') return true;
-  if (filter === 'games') return project.filterCategory === 'games';
-  if (filter === '3d') return project.filterCategory === '3d';
   if (filter === 'models') return Boolean(project.modelUrl);
-  return project.filterCategory === 'products' || project.filterCategory === 'ai';
+  return project.discipline === filter;
 }
 
+/** Driven by `discipline`; "3D Models" is a sub-filter of 3D (has a viewer). */
 const CATALOG_FILTERS = (
   [
     { id: 'all', label: 'All', icon: LayoutGrid },
-    { id: 'apps', label: 'Apps & Products', icon: Smartphone },
-    { id: 'games', label: 'Games', icon: Gamepad2 },
-    { id: '3d', label: '3D & Showreel', icon: Box },
+    { id: 'game', label: 'Games', icon: Gamepad2 },
+    { id: '3d', label: '3D', icon: Box },
     { id: 'models', label: '3D Models', icon: Cuboid },
+    { id: 'app', label: 'Apps', icon: Smartphone },
+    { id: 'graphic', label: 'Graphic Design', icon: Palette },
   ] as const
 ).map((f) => ({
   ...f,
@@ -460,6 +466,7 @@ function BuildCard({
   /** AnimatePresence `popLayout` measures exiting children through a ref. */
   ref?: Ref<HTMLElement>;
 }) {
+  const card = getCardImage(project);
   return (
     <motion.article
       ref={ref}
@@ -472,12 +479,16 @@ function BuildCard({
       transition={{ duration: 0.45, delay: (index % 3) * 0.06, ease: EASE }}
     >
       <div className="bp-card__media">
-        {project.thumbnail ? (
-          <img src={project.thumbnail} alt="" loading="lazy" className="bp-card__img" />
+        {card ? (
+          <FadeImage
+            src={card.src}
+            alt=""
+            sizes="(max-width: 700px) 92vw, (max-width: 1100px) 46vw, 420px"
+            fit={card.src === project.logo ? 'contain' : 'cover'}
+            className="bp-card__img"
+          />
         ) : (
-          <span className="bp-card__ghost" aria-hidden>
-            {project.shortTitle || project.title}
-          </span>
+          <TypographicCover title={project.shortTitle || project.title} discipline={project.discipline} compact />
         )}
         <div className="bp-card__media-top">
           <StatusBadge project={project} solid />
@@ -552,7 +563,7 @@ function Catalog() {
         id="bp-catalog-title"
         eyebrow="Catalog Library"
         title="All Projects"
-        sub="Filter through playable game prototypes, developer tools, fintech applications, and system pipelines."
+        sub="Filter by discipline — playable games, shipped apps, real-time 3D and identity work."
       >
         <div className="bp-filters" role="group" aria-label="Filter projects">
           {CATALOG_FILTERS.map((f) => {
@@ -562,7 +573,7 @@ function Catalog() {
               <button
                 key={f.id}
                 type="button"
-                className={`bp-filter${isActive ? ' is-active' : ''}`}
+                className={`bp-filter${isActive ? ' is-active' : ''}${f.id === 'models' ? ' bp-filter--sub' : ''}`}
                 aria-pressed={isActive}
                 onClick={() => setFilter(f.id)}
               >
@@ -705,12 +716,26 @@ function CompanyWork() {
         </button>
       </BuildsHead>
 
+      {/* Focusable scroll region: ← / → page through the cards, Home / End jump. */}
       <div
         ref={railRef}
         className="bp-rail"
         data-at-start={edges.atStart}
         data-at-end={edges.atEnd}
         onScroll={sync}
+        tabIndex={0}
+        role="region"
+        aria-label="Company projects — use the arrow keys to scroll"
+        onKeyDown={(e) => {
+          const rail = railRef.current;
+          if (!rail) return;
+          if (e.key === 'ArrowRight') step(1);
+          else if (e.key === 'ArrowLeft') step(-1);
+          else if (e.key === 'Home') rail.scrollTo({ left: 0, behavior: 'smooth' });
+          else if (e.key === 'End') rail.scrollTo({ left: rail.scrollWidth, behavior: 'smooth' });
+          else return;
+          e.preventDefault();
+        }}
       >
         <ul className="bp-rail__track">
           {COMPANY_PROJECT_CARDS.map((card, i) => (

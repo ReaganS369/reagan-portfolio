@@ -1,0 +1,436 @@
+/** @format */
+
+'use client';
+
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { Environment, Lightformer, OrbitControls, useAnimations } from '@react-three/drei';
+import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import * as THREE from 'three';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  Expand,
+  Hand,
+  Minimize,
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Rotate3d,
+} from 'lucide-react';
+import { AnchorCommentButton } from '@/src/features/comments';
+import './model-viewer.css';
+
+/* =========================================================
+   Loading: same-origin proxy → XOR unmask → GLTF parse, with progress
+========================================================= */
+
+const XOR_KEY = [0x52, 0x45, 0x41, 0x47, 0x41, 0x4e, 0x33, 0x44];
+
+type LoadState =
+  | { phase: 'loading'; progress: number | null }
+  | { phase: 'error'; message: string }
+  | { phase: 'ready'; gltf: GLTF; bytes: number };
+
+async function loadModel(
+  url: string,
+  signal: AbortSignal,
+  onProgress: (p: number | null) => void,
+): Promise<{ gltf: GLTF; bytes: number }> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`The model server answered ${res.status}.`);
+  const total = Number(res.headers.get('content-length')) || 0;
+  let buf: Uint8Array;
+  if (res.body && total) {
+    const reader = res.body.getReader();
+    buf = new Uint8Array(total);
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf.set(value, got);
+      got += value.length;
+      onProgress(got / total);
+    }
+    buf = buf.subarray(0, got);
+  } else {
+    onProgress(null);
+    buf = new Uint8Array(await res.arrayBuffer());
+  }
+  for (let i = 0; i < buf.length; i++) buf[i] ^= XOR_KEY[i % XOR_KEY.length];
+  const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+  const gltf = await new Promise<GLTF>((resolve, reject) =>
+    new GLTFLoader().parse(ab, '', resolve, (e) => reject(e instanceof Error ? e : new Error('The model file could not be read.'))),
+  );
+  return { gltf, bytes: buf.byteLength };
+}
+
+/* =========================================================
+   Render modes & lighting presets
+========================================================= */
+
+export type RenderMode = 'lit' | 'clay' | 'wire' | 'normals';
+export type LightPreset = 'studio' | 'warm' | 'night';
+
+const MODES: { id: RenderMode; label: string }[] = [
+  { id: 'lit', label: 'Lit' },
+  { id: 'clay', label: 'Clay' },
+  { id: 'wire', label: 'Wireframe' },
+  { id: 'normals', label: 'Normals' },
+];
+
+const PRESETS: { id: LightPreset; label: string }[] = [
+  { id: 'studio', label: 'Studio' },
+  { id: 'warm', label: 'Warm' },
+  { id: 'night', label: 'Night' },
+];
+
+const LIGHTS: Record<
+  LightPreset,
+  { ambient: number; key: string; keyI: number; rim: string; rimI: number; env: [string, number][] }
+> = {
+  studio: { ambient: 0.7, key: '#ffffff', keyI: 2.2, rim: '#ffd9b8', rimI: 0.8, env: [['#ffffff', 2.2], ['#ffe2c4', 1]] },
+  warm: { ambient: 0.55, key: '#ffcf9e', keyI: 2.4, rim: '#f58a1f', rimI: 1.4, env: [['#ffb37a', 2.4], ['#df138a', 0.8]] },
+  night: { ambient: 0.25, key: '#9fb7ff', keyI: 1.4, rim: '#df138a', rimI: 1.6, env: [['#7d8cff', 1.4], ['#df138a', 1.2]] },
+};
+
+/** A warm clay matcap drawn once on a canvas — no texture download. */
+function makeClayMatcap() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  const grad = g.createRadialGradient(96, 84, 10, 128, 128, 140);
+  grad.addColorStop(0, '#f4e1d0');
+  grad.addColorStop(0.45, '#b98a6c');
+  grad.addColorStop(0.85, '#4a2a1f');
+  grad.addColorStop(1, '#1d1010');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Swaps every mesh's material for the chosen mode, keeping the originals. */
+function applyMode(
+  root: THREE.Object3D,
+  mode: RenderMode,
+  originals: WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>,
+  shared: { clay?: THREE.Material; wire?: THREE.Material; normals?: THREE.Material },
+) {
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (!originals.has(mesh)) originals.set(mesh, mesh.material);
+    if (mode === 'lit') mesh.material = originals.get(mesh)!;
+    else if (mode === 'clay') mesh.material = shared.clay!;
+    else if (mode === 'wire') mesh.material = shared.wire!;
+    else mesh.material = shared.normals!;
+  });
+}
+
+function measure(root: THREE.Object3D) {
+  let tris = 0;
+  const mats = new Set<THREE.Material>();
+  const texs = new Set<THREE.Texture>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const geo = mesh.geometry;
+    tris += geo.index ? geo.index.count / 3 : (geo.attributes.position?.count ?? 0) / 3;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      mats.add(m);
+      for (const v of Object.values(m)) if (v instanceof THREE.Texture) texs.add(v);
+    }
+  });
+  return { tris: Math.round(tris), materials: mats.size, textures: texs.size };
+}
+
+/* =========================================================
+   Scene
+========================================================= */
+
+function Model({
+  gltf,
+  mode,
+  playing,
+  onClips,
+}: {
+  gltf: GLTF;
+  mode: RenderMode;
+  playing: boolean;
+  onClips: (n: number) => void;
+}) {
+  const group = useRef<THREE.Group>(null);
+  const { actions } = useAnimations(gltf.animations, group);
+  const originals = useMemo(() => new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>(), []);
+  const shared = useMemo(
+    () => ({
+      clay: new THREE.MeshMatcapMaterial({ matcap: makeClayMatcap() }),
+      wire: new THREE.MeshBasicMaterial({ color: '#f58a1f', wireframe: true }),
+      normals: new THREE.MeshNormalMaterial(),
+    }),
+    [],
+  );
+  const fit = useMemo(() => {
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    return { scale: 1.75 / (Math.max(size.x, size.y, size.z) || 1), offset: center.multiplyScalar(-1).toArray() };
+  }, [gltf]);
+
+  useEffect(() => applyMode(gltf.scene, mode, originals, shared), [gltf, mode, originals, shared]);
+  useEffect(() => {
+    const list = Object.values(actions).filter(Boolean) as THREE.AnimationAction[];
+    onClips(list.length);
+    list.forEach((a) => a.play());
+    return () => list.forEach((a) => a.stop());
+  }, [actions, onClips]);
+  useEffect(() => {
+    Object.values(actions).forEach((a) => a && (a.paused = !playing));
+  }, [actions, playing]);
+  useEffect(
+    () => () => {
+      shared.clay.matcap?.dispose();
+      Object.values(shared).forEach((m) => m.dispose());
+    },
+    [shared],
+  );
+
+  return (
+    <group ref={group} scale={fit.scale}>
+      <group position={fit.offset as [number, number, number]}>
+        <primitive object={gltf.scene} />
+      </group>
+    </group>
+  );
+}
+
+function Lights({ preset }: { preset: LightPreset }) {
+  const l = LIGHTS[preset];
+  return (
+    <>
+      <ambientLight intensity={l.ambient} />
+      <directionalLight position={[3, 4, 4]} intensity={l.keyI} color={l.key} />
+      <directionalLight position={[-3, -1, -3]} intensity={l.rimI} color={l.rim} />
+      <Environment key={preset} resolution={256} frames={1}>
+        <Lightformer form="rect" intensity={l.env[0][1]} color={l.env[0][0]} position={[3, 3, 4]} scale={[5, 5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={l.env[1][1]} color={l.env[1][0]} position={[-4, -1, -2]} scale={[4, 4, 1]} target={[0, 0, 0]} />
+      </Environment>
+    </>
+  );
+}
+
+/* =========================================================
+   Viewer
+========================================================= */
+
+const CAMERA_Z = 3.1;
+
+export interface ModelViewerProps {
+  modelUrl: string;
+  title: string;
+  /** Extra spec rows from the project data (shown under the measured ones). */
+  specs?: { label: string; value: string }[];
+}
+
+function formatBytes(n: number) {
+  return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
+}
+
+export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewerProps) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const controls = useRef<OrbitControlsImpl | null>(null);
+  const [state, setState] = useState<LoadState>({ phase: 'loading', progress: 0 });
+  const [attempt, setAttempt] = useState(0);
+  const [mode, setMode] = useState<RenderMode>('lit');
+  const [preset, setPreset] = useState<LightPreset>('studio');
+  const [autoRotate, setAutoRotate] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const [clips, setClips] = useState(0);
+  const [engaged, setEngaged] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    let alive = true;
+    loadModel(modelUrl, ctrl.signal, (p) => alive && setState({ phase: 'loading', progress: p }))
+      .then(({ gltf, bytes }) => alive && setState({ phase: 'ready', gltf, bytes }))
+      .catch((e: unknown) => {
+        if (!alive || (e as Error)?.name === 'AbortError') return;
+        setState({ phase: 'error', message: e instanceof Error ? e.message : 'Something went wrong.' });
+      });
+    return () => {
+      alive = false;
+      ctrl.abort();
+    };
+  }, [modelUrl, attempt]);
+
+  useEffect(() => {
+    const onFs = () => setFullscreen(document.fullscreenElement === wrap.current);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
+  }, []);
+
+  const retry = () => {
+    setState({ phase: 'loading', progress: 0 });
+    setAttempt((a) => a + 1);
+  };
+  const reset = () => controls.current?.reset();
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void wrap.current?.requestFullscreen?.();
+  };
+  const onClips = useCallback((n: number) => setClips(n), []);
+
+  const measured = useMemo(() => (state.phase === 'ready' ? measure(state.gltf.scene) : null), [state]);
+  const specRows = measured
+    ? [
+        { label: 'Triangles', value: measured.tris.toLocaleString('en-US') },
+        { label: 'Materials', value: String(measured.materials) },
+        { label: 'Texture maps', value: String(measured.textures) },
+        { label: 'Download', value: state.phase === 'ready' ? formatBytes(state.bytes) : '' },
+        ...specs.filter((s) => !['Size', 'File'].includes(s.label)),
+      ]
+    : specs;
+
+  return (
+    <div className="mv">
+      <div
+        ref={wrap}
+        className={`mv__stage${engaged ? ' is-engaged' : ''}${fullscreen ? ' is-full' : ''}`}
+        role="region"
+        aria-label={`Interactive 3D model: ${title}. ${engaged ? 'Drag to orbit, scroll or pinch to zoom.' : 'Activate Interact to orbit and zoom.'}`}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse' && !fullscreen) setEngaged(false);
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType === 'mouse') setEngaged(true);
+        }}
+      >
+        {state.phase === 'ready' && (
+          <Canvas className="mv__canvas" camera={{ position: [0, 0, CAMERA_Z], fov: 40 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
+            <Lights preset={preset} />
+            <Suspense fallback={null}>
+              <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+            </Suspense>
+            <OrbitControls
+              ref={controls}
+              makeDefault
+              enabled={engaged}
+              enablePan={false}
+              enableZoom={engaged}
+              enableDamping
+              dampingFactor={0.08}
+              minDistance={1.4}
+              maxDistance={6}
+              autoRotate={autoRotate && !reduced}
+              autoRotateSpeed={1.2}
+            />
+          </Canvas>
+        )}
+
+        {state.phase === 'loading' && (
+          <div className="mv__overlay" role="status" aria-live="polite">
+            <span className="mv__msg">Loading model…</span>
+            <span className="mv__bar" aria-hidden="true">
+              <span
+                className={`mv__bar-fill${state.progress === null ? ' is-indeterminate' : ''}`}
+                style={{ transform: `scaleX(${state.progress ?? 0.35})` }}
+              />
+            </span>
+            {state.progress !== null && <span className="mv__pct">{Math.round(state.progress * 100)}%</span>}
+          </div>
+        )}
+
+        {state.phase === 'error' && (
+          <div className="mv__overlay mv__overlay--error" role="alert">
+            <span className="mv__msg">The 3D model didn&apos;t load.</span>
+            <span className="mv__detail">{state.message}</span>
+            <button type="button" className="btn btn--secondary btn--md" onClick={retry}>
+              <span className="btn__icon" aria-hidden="true">
+                <RefreshCw />
+              </span>
+              <span className="btn__label">Try again</span>
+            </button>
+          </div>
+        )}
+
+        {state.phase === 'ready' && !engaged && (
+          <button type="button" className="mv__engage" onClick={() => setEngaged(true)}>
+            <Hand size={16} aria-hidden="true" /> Interact
+          </button>
+        )}
+        {state.phase === 'ready' && engaged && (
+          <button type="button" className="mv__engage mv__engage--done" onClick={() => setEngaged(false)}>
+            Done
+          </button>
+        )}
+
+        <AnchorCommentButton anchor="model" label={`${title} model`} className="pj-anchor-btn--model" />
+      </div>
+
+      {state.phase === 'ready' && (
+        <div className="mv__toolbar" role="toolbar" aria-label="3D viewer controls">
+          <div className="mv__group" role="radiogroup" aria-label="Render mode">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className="mv__seg" onClick={() => setMode(m.id)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <div className="mv__group" role="radiogroup" aria-label="Lighting">
+            {PRESETS.map((p) => (
+              <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="mv__seg" onClick={() => setPreset(p.id)}>
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="mv__group mv__group--icons">
+            <button
+              type="button"
+              className="mv__icon"
+              aria-pressed={autoRotate}
+              onClick={() => setAutoRotate((v) => !v)}
+              aria-label="Auto-rotate"
+              title={reduced ? 'Auto-rotate (off while reduced motion is on)' : 'Auto-rotate'}
+            >
+              <Rotate3d size={18} />
+            </button>
+            {clips > 0 && (
+              <button type="button" className="mv__icon" onClick={() => setPlaying((v) => !v)} aria-label={playing ? 'Pause animation' : 'Play animation'}>
+                {playing ? <Pause size={18} /> : <Play size={18} />}
+              </button>
+            )}
+            <button type="button" className="mv__icon" onClick={reset} aria-label="Reset view">
+              <RotateCcw size={18} />
+            </button>
+            <button type="button" className="mv__icon" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}>
+              {fullscreen ? <Minimize size={18} /> : <Expand size={18} />}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {specRows.length > 0 && (
+        <dl className="mv__specs" aria-label="Model specs">
+          {specRows.map((s) => (
+            <div key={s.label} className="mv__spec">
+              <dt>{s.label}</dt>
+              <dd>{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}

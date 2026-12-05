@@ -81,9 +81,10 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
 
     if (typeof rest.href === 'string') {
       const { href, external, ...anchor } = rest as AsLink;
-      const isExternal =
-        external ?? (/^(https?:|mailto:|tel:)/.test(href) && !href.startsWith('/'));
-      if (isExternal) {
+      // Off-site URLs (and mailto/tel) are plain anchors; `external` only
+      // decides whether they open in a new tab (default: yes for http(s)).
+      const offSite = /^(https?:|mailto:|tel:)/.test(href);
+      if (offSite) {
         const newTab = external ?? /^https?:/.test(href);
         return (
           <a
