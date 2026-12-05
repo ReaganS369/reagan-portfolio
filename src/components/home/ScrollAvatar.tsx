@@ -595,6 +595,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
                     hiRes={hiRes}
                     blink={blink}
                     priority
+                    lazy
                     fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)}
                   />
                 </div>
@@ -607,6 +608,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
                       hiRes={hiRes}
                       blink={blink}
                       priority
+                      lazy
                       fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)}
                     />
                   </div>

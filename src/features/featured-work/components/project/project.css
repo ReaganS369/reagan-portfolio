@@ -1551,7 +1551,11 @@
   min-width: 0;
   font-family: var(--font-body);
   font-size: var(--fs-small);
+  line-height: 1.3;
+  /* two lines, then an ellipsis: one line cut most captions short (Round 3) */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

@@ -297,6 +297,14 @@ export const DEFAULT_CHARACTER: CharacterConfig = {
   blink: true,
 };
 
+/**
+ * Phones (<=600px) show one whole character, not the split (it matches the
+ * intro clip's opening frame). The split-fitted `formal-suit-tie-v2` reads
+ * off-centre alone, so phones use the open-collar suit from the same Round 7
+ * set (same face, base and mustache).
+ */
+export const PHONE_PRESET = 'formal-suit-open-v2';
+
 /** Merge an admin `character_config` (any JSON) over the defaults. */
 export function resolveCharacterConfig(raw: unknown): CharacterConfig {
   const out: CharacterConfig = { ...DEFAULT_CHARACTER, split: { ...DEFAULT_CHARACTER.split } };

@@ -49,6 +49,7 @@ export function CharacterArt({
   hiRes = false,
   blink = false,
   priority = false,
+  lazy = false,
   className,
   fallbackSrc,
 }: {
@@ -58,6 +59,9 @@ export function CharacterArt({
   hiRes?: boolean;
   blink?: boolean;
   priority?: boolean;
+  /** Defer the download until the art is rendered (a copy hidden with
+      display:none at this breakpoint is then never fetched). */
+  lazy?: boolean;
   className?: string;
 }) {
   const [frames, setFrames] = useState<Frame[]>(() => initialFrame(look));
@@ -124,7 +128,7 @@ export function CharacterArt({
       {lqip && frames.length === 1 && paintedKey !== frames[0].key && (
         // Paints from the HTML at once; the 1× file covers it when decoded.
         // eslint-disable-next-line @next/next/no-img-element
-        <img className="ch-art__lqip" src={lqip} alt="" aria-hidden="true" draggable={false} />
+        <img className="ch-art__lqip" src={lqip} alt="" aria-hidden="true" draggable={false} loading={lazy ? 'lazy' : undefined} />
       )}
       {frames.map((f, i) => (
         <div key={f.key} className={`ch-frame${f.entering ? ' is-entering' : ''}`}>
@@ -136,6 +140,7 @@ export function CharacterArt({
             draggable={false}
             decoding={priority ? 'sync' : 'async'}
             fetchPriority={priority ? 'high' : undefined}
+            loading={lazy ? 'lazy' : undefined}
             // Only the bottom frame reports: with two frames mid-crossfade,
             // both reporting would flip the state back and forth forever.
             onLoad={i === 0 ? () => setPaintedKey(f.key) : undefined}

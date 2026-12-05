@@ -84,7 +84,9 @@
 /* Same orange → pink run the Comms headline uses */
 .about-hero__accent {
   font-style: normal;
-  background: linear-gradient(100deg, var(--primary), var(--secondary));
+  /* 60:30:10 — magenta is never a fill: the run ends on a coral tint of the
+     accent, keeping only a hint of the magenta (Round 3). */
+  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--secondary)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -329,6 +331,9 @@
   .about-hero__id-role {
     font-size: var(--fs-micro);
     letter-spacing: 1px;
+    /* the role line ran past the card and the screen edge at 390 (Round 3) */
+    white-space: normal;
+    max-width: 24ch;
   }
 
   .about-hero .about-hero__status {

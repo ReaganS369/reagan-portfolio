@@ -73,12 +73,17 @@
   }
 
   .character--formal {
-    clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+    clip-path: polygon(46.5% 0, 100% 0, 100% 100%, 46.5% 100%);
   }
 
   .character--casual {
-    clip-path: polygon(0 0, 50.4% 0, 50.4% 100%, 0 100%);
+    clip-path: polygon(0 0, 46.7% 0, 46.7% 100%, 0 100%); /* the desktop seam's rest (Round 7) */
   }
+}
+
+/* Phones only (see HomeHero); hidden — and so never fetched — elsewhere. */
+.character--phone {
+  display: none;
 }
 
 /* Phone: formal look only, placed exactly where the character stands in
@@ -94,14 +99,18 @@
     );
   }
 
-  .character--casual {
+  .character--casual,
+  .character--second,
+  .character--formal {
     display: none;
   }
 
-  .character--formal {
+  .character--phone {
+    display: block;
     clip-path: none;
   }
 }
+
 
 /* Compact hero: the same 300 ms portrait reveal as the desktop avatar */
 .character-wrapper .ch-art {

@@ -63,7 +63,9 @@
 .about-quote__line:last-child {
   width: fit-content;
   margin-inline: auto;
-  background: linear-gradient(100deg, var(--primary), var(--secondary));
+  /* 60:30:10 — magenta is never a fill: the run ends on a coral tint of the
+     accent, keeping only a hint of the magenta (Round 3). */
+  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--secondary)));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

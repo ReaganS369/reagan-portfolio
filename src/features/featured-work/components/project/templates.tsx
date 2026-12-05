@@ -27,6 +27,10 @@ import { getDeviceMockups, getGallery } from '../../lib/projectMedia';
 import { SPECIMEN_FONT } from '../../lib/specimenFonts';
 import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
 import { Block, FadeImage, LiteYouTube } from './media';
+// The poster + "Load the 3D model" placeholder renders before the lazy viewer
+// chunk (and its CSS) loads, so the stylesheet is imported here too (Round 3:
+// on touch the button showed unstyled, with no stage behind it).
+import './model-viewer.css';
 
 /* R3F + the viewer load only on 3D pages, only once scrolled near. */
 const ModelViewer = dynamic(() => import('./ModelViewer'), {
