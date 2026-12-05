@@ -12,9 +12,13 @@
  *   half = preset `formal-suit-tie`.
  * - The wardrobe picker (src/features/character) offers outfits, facial hair
  *   and eyewear (round sunglasses = "Cool mode").
- * - Hidden on purpose: the `smart-casual` preset and the tucked Oxford
- *   (`top-dress-shirt`) — its tuck shows a visible seam at the waistband with
- *   chinos and with suit trousers alike.
+ * - Hidden on purpose: the Round 5 `smart-casual` preset and its tucked Oxford
+ *   (`top-dress-shirt`) — that tuck shows a visible seam at the waistband.
+ *   ChatGPT's refit (`top-dress-shirt-v2`, belted, and preset
+ *   `smart-casual-v2`) replaces them in the picker.
+ * - `mustache-medium-v2` (shorter) is offered in the picker as "Trimmed". The
+ *   hero's default presets still bake the Round 5 `mustache-medium`, so the
+ *   default stays that until those presets are re-exported.
  *
  * Admin override: if the Supabase `profile` row has a `character_config`
  * JSON column, `resolveCharacterConfig` merges it over these defaults. Shape:
@@ -193,6 +197,7 @@ export const OUTFITS: OutfitOption[] = [
   { id: 'suit-open', label: 'Open collar', top: 'top-suit-open', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-open' },
   { id: 'leather', label: 'Leather', top: 'top-leather-jacket', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
   { id: 'turtleneck', label: 'Turtleneck', top: 'top-turtleneck-blazer', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
+  { id: 'smart-casual', label: 'Smart casual', top: 'top-dress-shirt-v2', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
   { id: 'blazer', label: 'Blazer', top: 'top-blazer', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
   { id: 'hoodie', label: 'Hoodie', top: 'top-hoodie', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
   { id: 'studio-tee', label: 'Studio tee', top: 'top-studio-tee', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
@@ -205,6 +210,7 @@ export interface ChoiceOption {
 
 export const MUSTACHES: ChoiceOption[] = [
   { id: 'mustache-medium', label: 'Medium' },
+  { id: 'mustache-medium-v2', label: 'Trimmed' },
   { id: 'mustache-current', label: 'Original' },
   { id: 'mustache-short', label: 'Short' },
   { id: 'mustache-none', label: 'None' },
@@ -229,6 +235,7 @@ export const LITE_PRESETS: ChoiceOption[] = [
   { id: 'formal-suit-open', label: 'Open collar' },
   { id: 'cool', label: 'Cool mode' },
   { id: 'creative-director', label: 'Turtleneck' },
+  { id: 'smart-casual-v2', label: 'Smart casual' },
   { id: 'casual-original', label: 'Original curl' },
 ];
 

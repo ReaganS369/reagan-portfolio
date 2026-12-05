@@ -34,6 +34,7 @@ const OUTFITS = {
   'suit-open': ['top-suit-open', 'bottom-suit-trousers', 'shoes-formal'],
   leather: ['top-leather-jacket', 'bottom-jeans', 'shoes-sneakers'],
   turtleneck: ['top-turtleneck-blazer', 'bottom-suit-trousers', 'shoes-formal'],
+  'smart-casual': ['top-dress-shirt-v2', 'bottom-chinos', 'shoes-sneakers'],
   blazer: ['top-blazer', 'bottom-chinos', 'shoes-sneakers'],
   hoodie: ['top-hoodie', 'bottom-jeans', 'shoes-sneakers'],
   'studio-tee': ['top-studio-tee', 'bottom-jeans', 'shoes-sneakers'],
