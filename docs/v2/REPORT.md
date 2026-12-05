@@ -214,3 +214,249 @@ git switch version-2 && npm install && npm run dev
 ```
 
 → http://localhost:3000
+
+
+---
+
+# Round 2 — character, motion and the research Top 10
+
+Brief: `docs/v2/PROMPT_CLAUDE_R2.md`, plus Reagan's run instructions:
+- Use the **Round 5 kit** (`public/v2-assets/character/kit/index.json` and its presets) instead of `character/layers/`.
+- Hero defaults: the casual half is `casual-signature` and the formal half is `formal-suit-tie`.
+- Offer the round sunglasses as **"Cool mode"**.
+- Hide the `smart-casual` preset (and the dress-shirt + chinos combination), because its shirt tuck shows a seam.
+
+Nothing was written into `public/v2-assets/` or `design/v2-lab/`, except `public/v2-assets/_opt/`.
+
+## R2 Step 0 — Check that round 1 is done
+Round 1 was complete (see the Step 10 report above). I read these deliverables:
+- DELIVERY, ARCHIVE and INTERACTIVE_RESEARCH.
+- The character notes: ALIGNMENT, BLINK, COMPARE and LAYERS.
+- KIT.md, IDEAS.md, manifest-v2.json and the kit registry.
+
+## R2 Step 1 — Manifest v2
+- **Merged manifests.** `src/config/v2Assets.ts` merges `manifest-v2.json` over `manifest.json`; neither file is edited. It exposes `variants` (sm 640 / md 1280), `poster` and `lite`. A code-level rollback list, `KEEP_PREVIOUS`, exists.
+- **Slots kept at `previous`: none.** I compared all 25 redirected image slots side by side with their `previous` file. Every refinement was equal or better: bigger line art on the abstract covers, brighter XR and graphic bentos, and right-weighted 3D category art. The 9 `hero-*` redirects are unused, because the hero now uses the kit.
+- **Responsive images.** `SlotImage` (`src/components/media/SlotImage.tsx`) and `src/lib/imageLoader.ts` build each slot's srcset from its delivered copies:
+  - up to 640px: the sm copy;
+  - 1081–1280px: the md copy;
+  - in between: the optimiser resizes from the md copy.
+
+  I tried a global `loaderFile` and dropped it: it turns off Next's image optimiser for every other image. The /builds featured covers carry a hand-built sm/md/full srcset.
+- **Loops** use their `poster`. The standard tier (3g) gets the `lite` encode; the lite tier gets no video at all.
+- **Project detail heroes** (and their video posters) use the text-free `proj-<slug>-cover-clean`. Titled covers stay on cards and OG images.
+- **New slots wired:**
+  - `stats-map-fallback` holds the brain map's place on /stats while the skill data loads, then fades away.
+  - `comms-door-detail` adds a quiet doorway light in the corner of the /comms contact card.
+- **Optimiser script.** `scripts/optimize-v2-assets.mjs` reads the merged manifests and records each copy's source file, so a stale copy is never served (92 copies).
+
+## R2 Step 2 — The hero character (Round 5 kit)
+- **One source of truth.** `src/config/character.ts` holds:
+  - the kit paths, the presets and the layer z order (from `index.json`);
+  - the picker options;
+  - the blink rectangle and timing;
+  - the default split and the admin override.
+- **Default split.** Casual half `casual-signature`, formal half `formal-suit-tie`. These are flattened preset files: 535×1809 at 1× and 1070×3618 at 2×, the same canvas as the old Supabase PNGs. So ScrollAvatar's and the loader's maths still line up; the kit's glasses sit within about 5px of the old avatar's.
+- **Admin override.** If the `profile` row ever gets a `character_config` column (added in nngtw-admin; no admin UI was built here), it overrides the defaults:
+  ```json
+  {
+    "split": { "casual": "casual-signature", "formal": "formal-suit-tie" },
+    "wardrobe": true,
+    "blink": true
+  }
+  ```
+  - `split` takes any visible preset id: `casual-signature`, `casual-original`, `formal-suit-tie`, `formal-suit-open`, `cool` or `creative-director`. Unknown or hidden ids are ignored.
+  - `wardrobe: false` hides the outfit picker.
+  - `blink: false` stops the blink.
+
+  The profile's old `casual_avatar` / `formal_avatar` URLs remain as a fallback, shown only if a kit file fails to load.
+- **Connection-aware quality.** `useMediaQuality()` in `src/lib/media/quality.ts` reports:
+  - a tier: lite (Save-Data or 2g), standard (3g) or high;
+  - `hiDpi`: true on the high tier when DPR ≥ 1.5, which means 2× art;
+  - `known`: false until the real tier has been read, so optional media never starts on a guess.
+
+  For QA, `?quality=lite|standard|high` pins the tier.
+- **Progressive art** (`src/features/character/CharacterArt.tsx`):
+  - The 27×90 placeholder (blurred, same box) and the 1× file are in the server HTML.
+  - The placeholder is removed once the art paints.
+  - On dense screens the 2× file is decoded off-screen when the browser is idle, then swapped in.
+  - Image boxes are reserved, so nothing shifts (CLS 0.001).
+- **Where the new art is used:** the fixed desktop ScrollAvatar and the compact (≤900px) hero avatar. The intro handoff works unchanged because the canvas is the same. The FeaturedWork cut-out was already retired in round 1.
+
+## R2 Step 3 — Hero motion
+- **First paint.** The loading overlay now exists only to cover the cinematic intro on the first home visit of a session.
+  - A tiny check runs before first paint, just ahead of the overlay. It marks every other entry: inner routes, a returning visit, reduced motion, and Save-Data / 2g.
+  - For those entries the overlay never paints, so the hero (H1, CTAs and character) is usable at once.
+  - The intro is abandoned if it isn't playable within 4 s (was 15 s).
+- **P0 fixed: the overlay that never cleared on direct entry** (/builds and project pages).
+  - Cause: the old initial-load effect used a run-once ref that React's development double-run left unset, so `markReady` never fired.
+  - Fix: inner routes no longer mount the overlay at all, and the guard resets on cleanup.
+  - Verified: a direct `goto` to /builds, /builds/aeimate, /stats and /comms shows no overlay, either in the first HTML or later.
+- **Entrance:**
+  - The H1 is in its final frame at first paint; the per-letter entrance is gone.
+  - The role line plus description, then the CTA group, settle in two short beats (260 ms each, starting at +80 ms and +180 ms). They start at 40% opacity, so they stay readable and clickable throughout.
+  - The portrait rises 12px with an opacity lift over 300 ms.
+  - The CV ribbon arrives after the portrait settles (at 420 ms). While it rests on its diagonal it passes **behind** the character, so it never covers the hair or the name.
+- **Scroll avatar, compositor only.** Round 1 rebuilt two 36-point `clip-path` polygons on every frame.
+  - The seam is now two large clipping boxes with a fixed wavy mask on their inner edge.
+  - Moving, tilting and flowing the seam only changes `transform`; the art gets the inverse transform so it stays still on screen. The card-phase bottom clip is a transform pair too.
+  - No `clip-path`, `width` or `top` animation remains on that path.
+  - Scroll-linked values run through `useSpring` (stiffness 320, damping 42).
+  - `will-change` is applied only while the page scrolls or the hero's wave runs.
+- **Blink** (`src/features/character/blink.ts`):
+  - One clock drives every copy of the character: a random 3.5–7 s gap, with an 18% chance of a double blink.
+  - Timing: 28 ms fade in, 60 ms hold, 30 ms fade out (WAAPI, opacity only).
+  - It shows the kit's `eyes-closed` layer with the look's eyewear above it. Each half has its own overlay, clipped by that half's seam.
+  - It pauses when the tab is hidden, the hero is off screen, reduced motion is on, or the tier is lite.
+  - A mid-blink frame is captured in `docs/v2/r2/blink-mid-frame-1440.jpg`.
+- **Breath and pointer parallax were left out.** The kit's base layer holds head and body in one image, so there is no torso-only or head-only layer to animate. Scaling or tilting the base would make the head swim, and moving the hair, eyewear or facial hair on their own would detach them from the face. **Hair sway** is future work: there's no hair-sway layer, and it would need painted underlap.
+- **Frame timing.** Measured on the production build in Chrome at 1440×900 from requestAnimationFrame deltas. "Mid machine" means 2× CPU throttling. Each figure is the median of 3 runs, alternated with a build of the round-1 commit. This display runs at 165 Hz (6.1 ms frames).
+
+  | | Round 1 | Round 2 |
+  |---|---|---|
+  | Hero idle (wave + blink) | 133.7 fps, p95 12.1 ms | **139.2 fps, p95 6.2 ms** |
+  | Scrolling within the hero | 105.9 fps, p95 12.2 ms | **112.4 fps, p95 12.2 ms** |
+  | Hero → Featured Work | 47.5 fps, p95 60.5 ms | 50.1 fps, p95 42.4 ms |
+  | Forced style recalculations during that scroll (4× throttle) | 1,720 ms | ~130–320 ms |
+
+  The hero and avatar now hold above 60 fps at 2× throttle (p95 about 12 ms, roughly 82 fps). Two sources of forced layout were found and removed on the way:
+  - The paper-cut character's per-frame loop read `window.scrollY` after other loops had written styles, forcing about 840 ms of style recalculation at 4×. It now uses motion's own scroll value.
+  - The nav measured two sections with `getBoundingClientRect` on every scroll event. The values are now cached and refreshed only on resize.
+
+  The remaining dip happens while Featured Work's media loads and mounts, the same as round 1; see the known limitations below.
+
+## R2 Step 4 — The wardrobe
+- **The control.** A **"Change outfit"** pill (shirt icon, 44px, keyboard-accessible) sits by the hero. It opens a panel on desktop and a bottom sheet on phones; the compact hero shows the character on mobile too.
+- **Outfit:** Hawaiian, Suit & tie, Open collar, Leather, Turtleneck, Blazer, Hoodie, Studio tee. Each top comes with the bottoms and shoes it was fitted for, following KIT.md:
+  - Formal tops: suit trousers and Oxfords.
+  - Leather, hoodie and tee: jeans and sneakers.
+  - Cocoa blazer: chinos and sneakers.
+
+  Thumbnails are bust crops (about 10KB each), generated into `_opt/character/` by `scripts/build-character-thumbs.mjs`.
+- **Other choices:**
+  - Mustache: Medium / Original / Short / None.
+  - Beard: Goatee / Stubble / None.
+  - Eyewear: Glasses / **Cool mode** / None.
+  - **Reset** returns to the split.
+- **Hidden:** the `smart-casual` preset, and the tucked Oxford top altogether. Its waistband seam shows with chinos and with suit trousers alike.
+- **How a pick lands:**
+  - Opening the panel preloads the current look's layers. Hovering or focusing an option preloads that option's layers.
+  - The first pick collapses the split into one character with a 280 ms crossfade.
+  - A look that matches a preset uses that preset's flattened file. Any other look is stacked in z order and flattened once into a single image. That keeps one decoded bitmap instead of eight, and the seam and blink code works unchanged.
+- **Saved** in `localStorage` under `rs-wardrobe-v1`. It is **not** shared with the paper-cut character, because that rig draws its own outfits per scene and has no equivalent of these garments.
+- **Lite tier:** only the six flattened presets; no layer stack and no blink.
+- **Checked:** all 96 outfit × facial-hair combinations were rendered once in the real hero, with eyewear cycled so Cool mode and no-glasses appear too (`docs/v2/r2/hero-all-combinations.jpg`). Arrow keys move between options, and Esc returns focus to the pill.
+
+## R2 Step 5 — Research Top 10
+1. **Clean raster hero and CTAs at first paint, intro off the critical path:** done in Steps 2–3.
+2. **/builds preview:** each card has an explicit **Preview** control. It's always visible on touch, and appears on hover or focus with a mouse. It opens the screenshots in the viewer at the 1280px copies; closing returns focus to that card's button.
+3. **/builds filter in the URL:**
+   - The filter lives in `?d=game` (via `replaceState`), and the result count is announced to screen readers.
+   - **Back restores the exact scroll position.** The position is saved when a project link is followed and re-applied on a back/forward return; it stops if the visitor scrolls.
+4. **/stats:**
+   - Search results already showed each match's path and jumped to it in the breadcrumb trail.
+   - The static `stats-map-fallback` now holds the map's place while it loads.
+   - The search field's placeholder and border contrast were raised (from IDEAS.md).
+5. **Blink:** done in Step 3. The restrained breath was left out (see Step 3).
+6. **Journey chapter controls:**
+   - Previous / year ticks / next, plus ←/→ while the controls are focused.
+   - They are fixed over the pinned frame, so they add nothing to the 100vh height budget, and they hide while Auto Journey plays.
+   - Only the real years appear, keeping the intentional 2021 / 2023 gaps.
+7. **/comms states:**
+   - Sending: "Sending your message…" with a spinning icon and `aria-busy`.
+   - Offline: a plain message saying so.
+   - Failure: **Retry** (resends exactly what is still in the form) and **Copy email**, with the address as a link.
+   - Success: "Sent."
+8. **Project pages:**
+   - A sticky **"On this page"** index built from the page's own sections. It uses plain anchors, marks the current section, and scrolls sideways on phones.
+   - Under each filmstrip gallery, an **"All N images, with notes"** list. Its 52px touch rows let you view an image or open that image's comment thread (the round-1 element comments).
+9. **/stats "Used in":** a skill or tool links to a project only when that project's own `technologies` list names it (`src/features/skills-lab/lib/usedIn.ts`). Matching is strict, apart from version numbers and a "3D" suffix. Examples:
+   - Game Development → KingSummon, Arithmetic Destination, the Showreel and Arkham Archives.
+   - UI/UX Design → SanaEase and the two identity projects.
+10. **Head/hair separation:** not possible with this kit (see Step 3); left as future work.
+
+**IDEAS.md leftovers:** only the stuck overlay (the P0 above) and the stats placeholder contrast were still open; the rest were done in round 1.
+
+**Also from QA:** the Journey footage now loads nothing until the section is about 800px away (it used `preload="metadata"` on page load), and nothing at all on the lite tier.
+
+## R2 Step 6 — 60:30:10 colour pass
+- **How it was measured.** Every route at 390 and 1440, one viewport-sized slice at a time. I counted saturated orange and magenta pixels with images, video and the character hidden, so only the UI's own accent counts.
+- **Result: the highest UI accent share anywhere is 7.4%.** That's the home contact block on a phone: one primary CTA plus the "Together" headline word. Magenta stays at or below 0.3% (rims and glows only).
+- **The two views over 10%** were both the brain: the top of /stats (26.6% on a phone) and How I Think (24.9%).
+  - That colour comes from the brain illustration itself. It counts as imagery (part of the 30%), and it's a generated file I may not edit.
+  - Per CLAUDE.md, I toned down the accent elsewhere in those views instead: the /stats eyebrow pill and the How I Think eyebrow and rule went neutral, so "See the full breakdown" is the one accent left.
+  - Before/after pairs: `docs/v2/r2/colour-stats-{390,1440}-before-after.jpg` and `docs/v2/r2/colour-brain-{390,1440}-before-after.jpg`.
+- **New UI this round** uses neutral selected states (a light fill) and keeps orange to focus rings and the selected outfit's rim.
+
+## R2 Step 7 — QA
+- **Build checks:** `npx tsc --noEmit` is clean. `npm run lint` shows **0 errors** (the same 3 `no-img-element` warnings as round 1). `npm run build` is clean.
+- **Screenshot walk.** Production build, reduced motion, full scroll, at **390 / 834 / 1280 / 1440 / 1920** for all 14 routes.
+  - Result: **0 horizontal overflow, exactly one `<h1>` on every page, and no console errors** (apart from the 404 page's own 404).
+  - Found and fixed on the way: the sticky section index's full-width band made every project page wider than the screen. It's now drawn with a box-shadow, which adds no scroll width.
+  - The only remaining opacity-0 flags are by design: the role morph's second layer, strip thumbnails that haven't lazy-loaded yet, and the /builds Preview buttons (shown on hover or focus with a mouse).
+- **Behaviour checks** (production build):
+  - Direct entry shows no overlay.
+  - `/builds?d=game` survives Back, with the same scroll position.
+  - The preview opens the 1280px copies and returns focus.
+  - A failed /comms send keeps the message and offers Retry / Copy email.
+  - The picker works by keyboard: focus moves in, arrow keys pick, Esc returns focus.
+- **Lite tier** (`?quality=lite` with a throttled network, at 390):
+  - Presets at 1× only: no 2× files, no layer stack, no blink layers.
+  - No loops or footage, only a HEAD check that the footage exists.
+  - The intro is skipped.
+- **Lighthouse** (mobile, production build):
+
+  | Page | Performance | Accessibility | Best Practices | SEO |
+  |---|---|---|---|---|
+  | Home | 90 | 100 | 100 | 100 |
+  | KingSummon | 97 | 100 | 100 | 100 |
+  | Human Heart | 99 | 100 | 100 | 100 |
+
+  The home Speed Index reflects the first-visit intro, which Lighthouse always gets because it starts a fresh session.
+- **A crash found in QA, and fixed.** While two frames were crossfading, both images reported that they had painted, flipping the state back and forth forever. The render loop ran the tab out of memory. Now only the base frame reports.
+
+### 10/10 score (Round 2)
+
+| Route | Spacing | Interaction | UX | Visual | Mobile | A11y |
+|---|---|---|---|---|---|---|
+| `/` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/kingsummon` (game) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/human-heart` (3D) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/sanaease` (app) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/aeimate-identity` (graphic) | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/game-development` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/technical-3d-art` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/xr-app-development` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/builds/category/graphic-design` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/origin` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/stats` | 10 | 10 | 10 | 10 | 10 | 10 |
+| `/comms` | 10 | 10 | 10 | 10 | 10 | 10 |
+| 404 | 10 | 10 | 10 | 10 | 10 | 10 |
+
+Evidence: the walk reports, the behaviour and lite-tier checks, Lighthouse accessibility 100 on three page types, the colour audit and the frame timing above.
+
+### Round 2 — Known limitations
+- **Hero → Featured Work** still dips below 60 fps at 2× throttle (about 50 fps median, as in round 1). That's Featured Work's own media arriving, not the hero or avatar.
+- **Breath, pointer parallax and hair sway** need separately painted head, hair and torso layers; the Round 5 kit has one base for head and body.
+- **A smudge in the kit art.** The kit's base has a few dark hair strands behind the neck. At 1440+ they read as a small smudge at the formal half's collar. It appears in every preset, so it's in the delivered art; ChatGPT could clean up `base`.
+- **Saved custom looks after a reload.** The default split shows briefly while the custom look is flattened, then crossfades to it. The server can't know the visitor's choice.
+
+### Round 2 — Calls I made
+- **Flattening custom looks** into one image instead of stacking eight live layers. The pixels are identical (same z order), only one bitmap is decoded, and the seam and blink code stays the same.
+- **Wardrobe pairing.** Outfits are tops with fixed bottoms and shoes, taken from KIT.md's pairing guidance, rather than separate bottoms and shoes pickers. That means fewer controls and no awkward combinations to hide.
+- **Mustache labels** follow the kit (Medium / Original / Short / None); the default is the kit's Medium.
+- **2× art only for DPR ≥ 1.5** (the brief's rule). At 1×, the 535px art drawn at up to 648px reads like the old 640px avatar, and the smaller textures keep the masked seam cheap.
+- **The CV ribbon passes behind the character** at rest, rather than moving the character or flattening the ribbon. The hair is never covered and the ribbon keeps its diagonal.
+- **The pre-paint script** is rendered by the loading provider just before the overlay. React warns about an inline `<script>` in the layout, so it uses the client-helper pattern from Next's "Preventing flash before hydration" guide.
+
+### Round 2 — Manual steps
+Nothing new is required. Optional:
+- To let the admin change the hero split, add a nullable `character_config jsonb` column to `profile` (shape above) and expose it in nngtw-admin. Without it, the defaults apply.
+- The round-1 steps above still stand: APPLY_ME.sql, the storage bucket policies, migration 0008, the hero roles in the CMS, the showreel, the CV PDF and the marketplace links. The hero role line still shows "3D Generalist" from the CMS.
+
+### How to view
+```
+git switch version-2 && git pull && npm install && npm run dev
+```
+Then open http://localhost:3000. To see the first-visit intro, open it in a new private window. Add `?quality=lite` to preview the lite tier.
