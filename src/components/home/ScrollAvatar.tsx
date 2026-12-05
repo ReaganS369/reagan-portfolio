@@ -402,16 +402,30 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
         if (formal) formal.style.clipPath = `polygon(${seam[0]}, 100% 0%, 100% 100%, ${seam.reverse().join(', ')})`;
       }
       // The wave flows on its own unless motion is reduced.
+      active = moving;
       return moving || !reduced;
     };
 
     const heroOnScreen = () => rawScrollY.get() < heroEnd;
+    // When only the slow idle wave moves (no pointer bend, no scroll), the
+    // seam is redrawn every other frame: it travels well under a pixel per
+    // frame, and each redraw re-rasterises both clipped halves.
+    let active = true;
+    let lastSplit = '';
+    let frame = 0;
     const loop = (now: number) => {
       raf = 0;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
       time += dt;
-      const again = draw(dt);
+      const split = `${splitTop.get()}|${splitBottom.get()}|${bottomClip.get()}`;
+      const idle = !active && split === lastSplit;
+      lastSplit = split;
+      if (idle && frame++ % 2 === 1 && !document.hidden && heroOnScreen()) {
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      const again = draw(idle ? dt * 2 : dt);
       if (again && !document.hidden && heroOnScreen()) raf = requestAnimationFrame(loop);
       else last = 0;
     };

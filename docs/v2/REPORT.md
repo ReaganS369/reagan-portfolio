@@ -460,3 +460,56 @@ Nothing new is required. Optional:
 git switch version-2 && git pull && npm install && npm run dev
 ```
 Then open http://localhost:3000. To see the first-visit intro, open it in a new private window. Add `?quality=lite` to preview the lite tier.
+
+# Round 3 — overnight audit, the hero seam, and ChatGPT Round 7
+
+Run autonomously on 2026-12-06 on `version-2` (nothing on `main`). The full defect table is in [`AUDIT_R3.md`](AUDIT_R3.md).
+
+## What changed
+- **Hero seam (Reagan's feedback).**
+  - The clothes no longer pile up at the split. Each half is clipped to its own side of one shared seam, so the suit's wider shoulders can't show past the Hawaiian shirt.
+  - The seam rests at 46.7%, ChatGPT's measured pick for the new split-fitted art, where it clears the collar and tie.
+  - The Round 1 mouse interaction is back as a soft bulge, with no bend through the collar band.
+  - The tablet split uses the same 46.7%.
+  - Phones show one whole character (`formal-suit-open-v2`), because the split-fitted suit reads off-centre on its own. Hidden copies are lazy, so a phone downloads 1 character image instead of 3.
+- **ChatGPT Round 7 adopted.**
+  - `manifest-v3.json` is merged over v2 (all 6 slots spot-checked and kept): text-free graphic-design boards, a calmer doorway, and icons with a proper safe zone.
+  - Hero defaults are `casual-signature-v2` | `formal-suit-tie-v2`.
+  - `mustache-medium-v3` is the default "Medium". `base-v2` removes the collar smudge.
+  - Picker thumbnails and optimised copies were regenerated.
+  - Split-only tops are mapped back to the regular ones in the picker, so a saved look always reloads.
+- **Audit fixes:** 22 defects across the hero, Featured Work on phones, the brain explorer, reviews, /builds, project pages, /origin and /comms (see `AUDIT_R3.md`). The ones a visitor will notice most:
+  - Featured Work is one card per row on phones;
+  - no fake "17%" in the brain explorer;
+  - reviews no longer print "Does not recommend";
+  - the "Load the 3D model" button is styled on touch;
+  - project logos are optimised instead of 1–2 MB PNGs;
+  - headline gradients no longer end in a magenta fill.
+
+## Frame timing (hero, 1440×900, 2× CPU throttle, Chrome, production builds)
+Five runs each, alternated with a build of the Round 2 commit (`dc2507b`), using the same script. Figures are medians. The machine was busy (other apps running), so every figure ran lower than in Round 2's report, and runs varied by up to ±30%.
+
+| | Round 2 | Round 3 |
+|---|---|---|
+| Hero idle (wave + blink) | 130.7 fps, p95 6.2 ms | **150.0 fps**, p95 12.1 ms |
+| Mouse moving over the seam | 117.7 fps, p95 12.2 ms | 114.5 fps, p95 18.2 ms |
+| Scrolling within the hero | 64.4 fps, p95 30.4 ms | 54.8 fps, p95 42.4 ms |
+
+Idle and mouse movement hold well above 60 fps. Scrolling within the hero is somewhat heavier than Round 2: the restored, pointer-reactive seam redraws two clipped halves while it moves, where Round 2's fixed wave only moved transforms.
+- **Mitigation:** the idle wave redraws every other frame.
+- **Tried and dropped:** promoting both halves to compositor layers made scrolling worse.
+- **Cheaper option, if wanted:** a lighter scroll-only path, e.g. clipping only the casual half while the split wipes. It's noted as future work rather than shipped untested.
+
+## QA
+- **Build checks:** typecheck clean; production build clean; lint 0 errors and 1 warning (an existing `<img>` in `HeroSocials`; Round 2 had 3).
+- **Audit walk on the final production build:**
+  - 72 runs: home, /builds, /origin, /stats, /comms and 404 at 390 / 834 / 1280 / 1440 / 1920, and the 4 category and 17 project pages at 390 / 1440;
+  - no horizontal overflow, exactly one h1 per page, no console or page errors (apart from the 404 route's own 404), no broken images, no clipped text.
+- **Links:** none broken. AeiMate redirects (307); LinkedIn refuses bots (999), as expected.
+- **Interactions:** keyboard focus visible on every tab stop; the outfit picker and comments drawer both return focus on Esc; reviews work.
+- **Supabase read-only check 6/6:** private review notes hidden, public views readable, guests and contact messages unreadable, anonymous uploads refused.
+
+## Manual steps for Reagan
+- Change the hero's rotating roles in nngtw-admin. They still say "3D Generalist".
+- Optional, for ChatGPT: re-export the leather-jacket neckline (a thin grey rim shows in the picker) and the turtleneck knit, as noted in its Round 7 report.
+- A local production build on this IPv6-only network needs `NEXT_IMAGE_ALLOW_LOCAL_IP=1` for Supabase images. Deploys don't.

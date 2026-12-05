@@ -233,6 +233,7 @@ export function ProjectShell({
   children: ReactNode;
 }) {
   useProjectShortcuts(prev.slug, next.slug);
+  const moreRelated = related.filter((p) => p.slug !== prev.slug && p.slug !== next.slug);
   const cover = getCover(project);
   const category = getCategoryForDiscipline(project.discipline);
   const label = DISCIPLINE_LABEL[project.discipline];
@@ -313,7 +314,9 @@ export function ProjectShell({
           <ProjectMiniCard project={next} kicker={`Next · ${label} →`} />
         </nav>
 
-        {related.length > 0 && (
+        {/* Only the projects prev/next don't already show: in a small
+            discipline the grid used to repeat the same two cards (Round 3). */}
+        {moreRelated.length > 0 && (
           <section className="pj-block pj-related" aria-labelledby="pj-related-h">
             <header className="pj-block__head pj-block__head--row">
               <div>
@@ -327,7 +330,7 @@ export function ProjectShell({
               </Button>
             </header>
             <div className="pj-grid pj-grid--3">
-              {related.map((p) => (
+              {moreRelated.map((p) => (
                 <ProjectMiniCard key={p.slug} project={p} />
               ))}
             </div>
