@@ -294,6 +294,19 @@
       "label": "Tucked Oxford shirt"
     },
     {
+      "id": "top-dress-shirt-v2",
+      "file": "top-dress-shirt-v2.png",
+      "files": {
+        "png": "top-dress-shirt-v2.png",
+        "1x": "top-dress-shirt-v2-1x.webp",
+        "2x": "top-dress-shirt-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Tucked Oxford shirt with belt"
+    },
+    {
       "id": "top-turtleneck-blazer",
       "file": "top-turtleneck-blazer.png",
       "files": {
@@ -357,6 +370,19 @@
       "zIndex": 24,
       "default": true,
       "label": "Medium mustache"
+    },
+    {
+      "id": "mustache-medium-v2",
+      "file": "mustache-medium-v2.png",
+      "files": {
+        "png": "mustache-medium-v2.png",
+        "1x": "mustache-medium-v2-1x.webp",
+        "2x": "mustache-medium-v2-2x.webp"
+      },
+      "group": "mustache",
+      "zIndex": 24,
+      "default": false,
+      "label": "Medium mustache at mouth corners"
     },
     {
       "id": "mustache-short",
@@ -563,6 +589,27 @@
         "shoes-sneakers",
         "bottom-chinos",
         "top-dress-shirt",
+        "hair-current",
+        "mustache-short",
+        "beard-stubble",
+        "eyewear-round-clear"
+      ]
+    },
+    {
+      "id": "smart-casual-v2",
+      "label": "Smart casual with belt",
+      "file": "smart-casual-v2.png",
+      "files": {
+        "png": "smart-casual-v2.png",
+        "1x": "smart-casual-v2-1x.webp",
+        "2x": "smart-casual-v2-2x.webp",
+        "lqip": "smart-casual-v2-lqip.webp"
+      },
+      "layers": [
+        "base",
+        "shoes-sneakers",
+        "bottom-chinos",
+        "top-dress-shirt-v2",
         "hair-current",
         "mustache-short",
         "beard-stubble",
