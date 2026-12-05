@@ -1,0 +1,64 @@
+{
+  "slots": {
+    "gd-aeimate-board": {
+      "file": "gd-aeimate-board-v3.webp",
+      "alt": "AeiMate design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 3,
+      "previous": "gd-aeimate-board-v2.webp",
+      "variants": {
+        "sm": "gd-aeimate-board-sm-v3.webp",
+        "md": "gd-aeimate-board-md-v3.webp"
+      }
+    },
+    "gd-kingsummon-board": {
+      "file": "gd-kingsummon-board-v3.webp",
+      "alt": "KingSummon design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 3,
+      "previous": "gd-kingsummon-board-v2.webp",
+      "variants": {
+        "sm": "gd-kingsummon-board-sm-v3.webp",
+        "md": "gd-kingsummon-board-md-v3.webp"
+      }
+    },
+    "gd-sanaease-board": {
+      "file": "gd-sanaease-board-v3.webp",
+      "alt": "SanaEase design board with the original logo on two backgrounds, sampled colors and interface details",
+      "w": 2000,
+      "h": 1500,
+      "version": 3,
+      "previous": "gd-sanaease-board-v2.webp",
+      "variants": {
+        "sm": "gd-sanaease-board-sm-v3.webp",
+        "md": "gd-sanaease-board-md-v3.webp"
+      }
+    },
+    "icon-512": {
+      "file": "icon-512-v3.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 512,
+      "h": 512,
+      "version": 3,
+      "previous": "icon-512.png"
+    },
+    "apple-touch-icon": {
+      "file": "apple-touch-icon-v3.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 180,
+      "h": 180,
+      "version": 3,
+      "previous": "apple-touch-icon.png"
+    },
+    "comms-door-detail": {
+      "file": "comms-door-detail-v3.webp",
+      "w": 1200,
+      "h": 1200,
+      "alt": "A warm doorway casts a shaft of light across a dark floor, fading to transparent edges",
+      "version": 3,
+      "previous": "comms-door-detail.webp"
+    }
+  }
+}

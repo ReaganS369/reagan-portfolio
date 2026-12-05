@@ -487,6 +487,71 @@
       "zIndex": 30,
       "default": false,
       "label": "No eyewear"
+    },
+    {
+      "id": "base-v2",
+      "file": "base-v2.png",
+      "files": {
+        "png": "base-v2.png",
+        "1x": "base-v2-1x.webp",
+        "2x": "base-v2-2x.webp"
+      },
+      "group": "base",
+      "zIndex": 10,
+      "default": false,
+      "label": "Neutral base, clean collar"
+    },
+    {
+      "id": "mustache-medium-v3",
+      "file": "mustache-medium-v3.png",
+      "files": {
+        "png": "mustache-medium-v3.png",
+        "1x": "mustache-medium-v3-1x.webp",
+        "2x": "mustache-medium-v3-2x.webp"
+      },
+      "group": "mustache",
+      "zIndex": 24,
+      "default": false,
+      "label": "Trimmed medium mustache"
+    },
+    {
+      "id": "top-hawaiian-hero-v2",
+      "file": "top-hawaiian-hero-v2.png",
+      "files": {
+        "png": "top-hawaiian-hero-v2.png",
+        "1x": "top-hawaiian-hero-v2-1x.webp",
+        "2x": "top-hawaiian-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Hawaiian shirt for split hero"
+    },
+    {
+      "id": "top-suit-tie-hero-v2",
+      "file": "top-suit-tie-hero-v2.png",
+      "files": {
+        "png": "top-suit-tie-hero-v2.png",
+        "1x": "top-suit-tie-hero-v2-1x.webp",
+        "2x": "top-suit-tie-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Suit with offset tie for split hero"
+    },
+    {
+      "id": "top-turtleneck-blazer-collar-v2",
+      "file": "top-turtleneck-blazer-collar-v2.png",
+      "files": {
+        "png": "top-turtleneck-blazer-collar-v2.png",
+        "1x": "top-turtleneck-blazer-collar-v2-1x.webp",
+        "2x": "top-turtleneck-blazer-collar-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Turtleneck and blazer with cleaned collar"
     }
   ],
   "presets": [
@@ -654,6 +719,111 @@
         "top-turtleneck-blazer",
         "hair-current",
         "mustache-medium",
+        "beard-none",
+        "eyewear-round-clear"
+      ]
+    },
+    {
+      "id": "casual-signature-v2",
+      "label": "Casual signature",
+      "file": "casual-signature-v2.png",
+      "files": {
+        "png": "casual-signature-v2.png",
+        "1x": "casual-signature-v2-1x.webp",
+        "2x": "casual-signature-v2-2x.webp",
+        "lqip": "casual-signature-v2-lqip.webp"
+      },
+      "layers": [
+        "base-v2",
+        "shoes-sandals",
+        "bottom-shorts",
+        "top-hawaiian-hero-v2",
+        "hair-current",
+        "mustache-medium-v3",
+        "beard-goatee",
+        "eyewear-round-clear"
+      ]
+    },
+    {
+      "id": "formal-suit-tie-v2",
+      "label": "Formal suit and tie",
+      "file": "formal-suit-tie-v2.png",
+      "files": {
+        "png": "formal-suit-tie-v2.png",
+        "1x": "formal-suit-tie-v2-1x.webp",
+        "2x": "formal-suit-tie-v2-2x.webp",
+        "lqip": "formal-suit-tie-v2-lqip.webp"
+      },
+      "layers": [
+        "base-v2",
+        "shoes-formal",
+        "bottom-suit-trousers",
+        "top-suit-tie-hero-v2",
+        "hair-current",
+        "mustache-medium-v3",
+        "beard-goatee",
+        "eyewear-round-clear"
+      ]
+    },
+    {
+      "id": "formal-suit-open-v2",
+      "label": "Formal open collar",
+      "file": "formal-suit-open-v2.png",
+      "files": {
+        "png": "formal-suit-open-v2.png",
+        "1x": "formal-suit-open-v2-1x.webp",
+        "2x": "formal-suit-open-v2-2x.webp",
+        "lqip": "formal-suit-open-v2-lqip.webp"
+      },
+      "layers": [
+        "base-v2",
+        "shoes-formal",
+        "bottom-suit-trousers",
+        "top-suit-open",
+        "hair-current",
+        "mustache-medium-v3",
+        "beard-goatee",
+        "eyewear-round-clear"
+      ]
+    },
+    {
+      "id": "cool-v2",
+      "label": "Cool mode",
+      "file": "cool-v2.png",
+      "files": {
+        "png": "cool-v2.png",
+        "1x": "cool-v2-1x.webp",
+        "2x": "cool-v2-2x.webp",
+        "lqip": "cool-v2-lqip.webp"
+      },
+      "layers": [
+        "base-v2",
+        "shoes-sneakers",
+        "bottom-jeans",
+        "top-leather-jacket",
+        "hair-current",
+        "mustache-medium-v3",
+        "beard-goatee",
+        "eyewear-round-sun"
+      ]
+    },
+    {
+      "id": "creative-director-v2",
+      "label": "Creative director",
+      "file": "creative-director-v2.png",
+      "files": {
+        "png": "creative-director-v2.png",
+        "1x": "creative-director-v2-1x.webp",
+        "2x": "creative-director-v2-2x.webp",
+        "lqip": "creative-director-v2-lqip.webp"
+      },
+      "layers": [
+        "base-v2",
+        "shoes-formal",
+        "bottom-suit-trousers",
+        "top-turtleneck-blazer-collar-v2",
+        "hair-current",
+        "mustache-medium-v3",
         "beard-none",
         "eyewear-round-clear"
       ]

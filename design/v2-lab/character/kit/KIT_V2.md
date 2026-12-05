@@ -109,3 +109,16 @@ Sizes are decimal KB. The [complete file table](KIT_FILES_V2.md) includes the fu
 
 - [Waist comparison on #1d1010 at native scale, 400% and site size](smart-casual-refinement/smart-casual-v2-tuck-proof.png)
 - [Current and revised medium mustache at full-body size with face crops](smart-casual-refinement/mustache-medium-v2-proof.png)
+
+
+## Round 7 refinements
+
+The registry adds `base-v2` and `mustache-medium-v3` as alternate layers, plus split-specific Hawaiian and suit tops and a cleaned turtleneck collar. The `base-v2-r7.png` lab master has a distinct name from the earlier `base-v2.png` study. All five refreshed presets use the new base and mustache. The hero pair uses the split tops so layered and flattened delivery can share the exact garment artwork. Creative Director uses the cleaned turtleneck collar.
+
+The resting seam is cleanest at **x = 500 at 2×** (about **46.7%** of the kit canvas). The 2× comparison finds 0 differing RGBA pixels through the head or in the shared upper neck core. The 1× PNG and lossless WebP match in the corresponding rectangles.
+
+- [Split comparison at x = 535, 500 and 470](hero-seam-proof.png)
+- [Centered full-body, face and collar comparison](hero-split-v2-proof.png)
+- [Original, v2 and v3 mustache comparison](mustache-medium-v3-proof.png)
+- [Base and outfit collar comparison](base-v2-collar-proof.png)
+- [400% edge crops on warm dark](r7-edges-400-warm.png) and [black](r7-edges-400-black.png)
