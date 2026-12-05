@@ -837,6 +837,109 @@ html.auto-journey-lock .year-profile {
 }
 
 /* ===================================================
+   Journey chapters — prev / year ticks / next (JourneyChapters.tsx)
+   Fixed over the pinned frame (no height of its own), bottom centre.
+=================================================== */
+
+.journey-chapters {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(12px, 2.4vh, 24px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(20, 10, 10, 0.82);
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s linear 400ms;
+}
+
+.journey-chapters--visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 400ms ease, visibility 0s;
+}
+
+/* Auto Journey is playing: the frame belongs to the film */
+html.auto-journey-lock .journey-chapters {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.journey-chapters__list {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.journey-chapters__step,
+.journey-chapters__tick {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.journey-chapters__step:hover:not(:disabled),
+.journey-chapters__tick:hover {
+  color: var(--ink);
+  background: rgba(242, 239, 231, 0.07);
+}
+
+.journey-chapters__step:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Current chapter: light fill (the accent stays with the chapter art) */
+.journey-chapters__tick[aria-current='step'] {
+  background: var(--light);
+  color: var(--dark);
+}
+
+.journey-chapters__step:focus-visible,
+.journey-chapters__tick:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+  .journey-chapters__tick {
+    padding: 0 6px;
+    min-width: 40px;
+  }
+
+  .journey-chapters__step {
+    min-width: 36px;
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-chapters {
+    transition: none;
+  }
+}
+
+/* ===================================================
    Auto Journey — floating cinematic playback control
 =================================================== */
 

@@ -3,6 +3,9 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+import { projectsUsing } from '../lib/usedIn';
 import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
 import {
   RatingDots,
@@ -83,6 +86,8 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
   const activeTools = active ? (index.toolsByNode.get(active.id) ?? []) : [];
   const activeStats = active ? index.statsById.get(active.id) : undefined;
   const innerTools = (activeStats?.tools ?? index.totals.tools) - activeTools.length;
+  // Verified only: projects whose own stack names this skill or one of its tools.
+  const usedIn = active ? projectsUsing([active.name, ...activeTools.map((t) => t.name)]) : [];
 
   return (
     <aside
@@ -229,6 +234,27 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
           </p>
         )}
       </section>
+
+      {/* ---------------- where it shows up in the work ---------------- */}
+      {usedIn.length > 0 && (
+        <section className="sl-used" aria-labelledby="sl-used-title">
+          <h3 id="sl-used-title" className="sl-detail__heading">
+            Used in
+            <span>{usedIn.length}</span>
+          </h3>
+          <ul className="sl-used__list">
+            {usedIn.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/builds/${p.slug}`} className="sl-used__link">
+                  <span className="sl-used__name">{p.title}</span>
+                  <span className="sl-used__kind">{p.category}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </aside>
   );
 }

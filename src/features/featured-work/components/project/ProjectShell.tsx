@@ -4,6 +4,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
+import { SectionIndex } from './SectionIndex';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
@@ -298,6 +299,8 @@ export function ProjectShell({
             )}
           </div>
         </header>
+
+        <SectionIndex />
 
         {children}
 

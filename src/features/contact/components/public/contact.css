@@ -354,6 +354,76 @@
   color: #f87171;
 }
 
+/* Error / offline: message + Retry, Copy email and the address */
+.contact-form__status--block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.contact-form__status--block p {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
+.contact-form__status--block svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.contact-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.contact-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+
+.contact-retry:hover {
+  border-color: color-mix(in srgb, var(--light) 45%, transparent);
+}
+
+.contact-retry:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+/* Sending: the icon turns (static under reduced motion) */
+.contact-spin {
+  animation: contact-spin 900ms linear infinite;
+}
+
+@keyframes contact-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-spin {
+    animation: none;
+  }
+}
+
 /* ---------------------- responsive ---------------------- */
 
 @media (max-width: 1000px) {

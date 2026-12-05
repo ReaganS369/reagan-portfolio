@@ -8,6 +8,7 @@ import { SectionHead } from '@/src/components/site/SectionHead';
 import { JOURNEY } from '../../constants';
 import { JourneyScrub } from './JourneyScrub';
 import { AutoJourneyButton } from './AutoJourneyButton';
+import { JourneyChapters } from './JourneyChapters';
 import { JourneyProfile } from './JourneyProfile';
 import { useJourneySnap } from '../../hooks/useJourneySnap';
 import '../../styles/about-journey.css';
@@ -146,6 +147,7 @@ export function AboutJourney() {
         {/* Journey footage scrubbed by scroll — renders once the clip exists */}
         <JourneyScrub sectionRef={trackRef} videoRef={videoRef} />
         <AutoJourneyButton sectionRef={trackRef} videoRef={videoRef} />
+        <JourneyChapters trackRef={trackRef} activeIndex={activeIndex} />
 
         <div className="journey-particles" aria-hidden="true">
           {PARTICLES.map((p, i) => (

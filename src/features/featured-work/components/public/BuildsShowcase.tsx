@@ -2,7 +2,8 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { createPortal } from 'react-dom';
 import type { CSSProperties, MouseEvent, PointerEvent, ReactNode, Ref } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
@@ -31,9 +32,9 @@ import {
 import '../../styles/builds-showcase.css';
 import { EASE } from '@/src/lib/motion';
 import { SectionHead } from '@/src/components/site/SectionHead';
-import { getV2Asset } from '@/src/config/v2Assets';
+import { getEnhancedShots, getV2Asset } from '@/src/config/v2Assets';
 import { getCardImage, getGallery } from '../../lib/projectMedia';
-import { FadeImage, TypographicCover } from '../project/media';
+import { FadeImage, Lightbox, TypographicCover } from '../project/media';
 import { Tilt } from '@/src/components/effects/Tilt';
 
 const ROTATE_INTERVAL_MS = 6000;
@@ -450,6 +451,40 @@ function FeaturedShowcase() {
 
 type CatalogFilter = 'all' | Discipline | 'models';
 
+/* The catalog filter lives in the URL (?d=game), so a filtered view can be
+   shared and Back from a project lands on the same filter. replaceState keeps
+   it out of the history stack; listeners re-read it on popstate. */
+const FILTER_IDS: CatalogFilter[] = ['all', 'game', '3d', 'models', 'app', 'graphic'];
+const filterListeners = new Set<() => void>();
+
+function readFilter(): CatalogFilter {
+  const d = new URLSearchParams(window.location.search).get('d') as CatalogFilter | null;
+  return d && FILTER_IDS.includes(d) ? d : 'all';
+}
+
+function subscribeFilter(l: () => void) {
+  filterListeners.add(l);
+  window.addEventListener('popstate', l);
+  return () => {
+    filterListeners.delete(l);
+    window.removeEventListener('popstate', l);
+  };
+}
+
+function writeFilter(next: CatalogFilter) {
+  const url = new URL(window.location.href);
+  if (next === 'all') url.searchParams.delete('d');
+  else url.searchParams.set('d', next);
+  // Keep Next's router state on the entry (history.state) so Back still works.
+  window.history.replaceState(window.history.state, '', url.toString());
+  filterListeners.forEach((l) => l());
+}
+
+function useCatalogFilter(): [CatalogFilter, (f: CatalogFilter) => void] {
+  const filter = useSyncExternalStore(subscribeFilter, readFilter, () => 'all' as CatalogFilter);
+  return [filter, writeFilter];
+}
+
 function matchesFilter(project: ProjectItem, filter: CatalogFilter) {
   if (filter === 'all') return true;
   if (filter === 'models') return Boolean(project.modelUrl);
@@ -492,6 +527,19 @@ function BuildCard({
     return () => window.clearInterval(id);
   }, [hover, shots.length]);
   const preview = hover && shots.length > 0 ? shots[shot % shots.length] : null;
+  // Explicit preview: the screenshots in a viewer, medium (1280px) copies by
+  // default. Closing returns focus to this button (the viewer's focus trap).
+  const [viewing, setViewing] = useState<number | null>(null);
+  const previewItems = (() => {
+    if (viewing === null) return [];
+    const enh = getEnhancedShots(project.slug);
+    return getGallery(project).map((g, i) => ({
+      src: enh[i]?.variants?.md ?? g.src,
+      alt: g.alt,
+      w: g.w,
+      h: g.h,
+    }));
+  })();
 
   return (
     <Tilt
@@ -532,7 +580,24 @@ function BuildCard({
           <StatusBadge project={project} solid />
           <span className="bp-card__num">{project.id}</span>
         </div>
+        {shots.length > 0 && (
+          <button
+            type="button"
+            className="bp-preview-btn"
+            onClick={() => setViewing(0)}
+            aria-label={`Preview ${shots.length} screenshot${shots.length === 1 ? '' : 's'} of ${project.title}`}
+          >
+            <Images size={14} aria-hidden />
+            <span>Preview</span>
+          </button>
+        )}
       </div>
+      {viewing !== null &&
+        previewItems.length > 0 &&
+        createPortal(
+          <Lightbox items={previewItems} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} title={project.title} />,
+          document.body,
+        )}
 
       <div className="bp-card__body">
         <span className="bp-kicker">{project.category}</span>
@@ -592,8 +657,9 @@ function BuildCard({
 }
 
 function Catalog() {
-  const [filter, setFilter] = useState<CatalogFilter>('all');
+  const [filter, setFilter] = useCatalogFilter();
   const visible = INDEPENDENT_PROJECTS.filter((p) => matchesFilter(p, filter));
+  const label = CATALOG_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
 
   return (
     <section id="catalog" className="bp-section" aria-labelledby="bp-catalog-title">
@@ -624,6 +690,10 @@ function Catalog() {
           })}
         </div>
       </BuildsHead>
+
+      <p className="sr-only" aria-live="polite">
+        {filter === 'all' ? `Showing all ${visible.length} projects` : `${label}: ${visible.length} project${visible.length === 1 ? '' : 's'}`}
+      </p>
 
       <div className="bp-grid">
         <AnimatePresence mode="popLayout">

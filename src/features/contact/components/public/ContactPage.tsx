@@ -4,7 +4,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, MapPin, Clock3, Send, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Mail, MapPin, Clock3, Send, CheckCircle2, AlertCircle, Loader2, RotateCcw, Copy, Check, WifiOff } from 'lucide-react';
 
 import { getSocialLinks, type SocialLink } from '@/src/features/social-links/api/social-links';
 import { Button } from '@/src/components/ui/Button';
@@ -49,7 +49,20 @@ export function ContactPage() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<'idle' | 'pending' | 'success' | 'error' | 'cooldown'>('idle');
+  const [status, setStatus] = useState<'idle' | 'pending' | 'success' | 'error' | 'offline' | 'cooldown'>('idle');
+  const [copied, setCopied] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  /** Resend exactly what is still in the form. */
+  const retry = () => formRef.current?.requestSubmit();
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      /* clipboard blocked: the address is still a visible mail link */
+    }
+  };
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const messageRef = useRef<HTMLTextAreaElement>(null);
@@ -104,6 +117,12 @@ export function ContactPage() {
       /* storage off: no client cooldown, the database still checks lengths */
     }
 
+    // No network: say so plainly; nothing typed is lost.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setStatus('offline');
+      return;
+    }
+
     setStatus('pending');
     try {
       await createContactSubmission({
@@ -120,7 +139,8 @@ export function ContactPage() {
       setStatus('success');
       setForm(EMPTY_FORM);
     } catch {
-      setStatus('error'); // the form keeps everything they typed
+      // The form keeps everything they typed; Retry resends it.
+      setStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error');
     }
   }
 
@@ -209,6 +229,8 @@ export function ContactPage() {
         </div>
 
         <motion.form
+          ref={formRef}
+          aria-busy={status === 'pending'}
           className="contact-form"
           onSubmit={handleSubmit}
           noValidate
@@ -312,8 +334,15 @@ export function ContactPage() {
             />
           </div>
 
-          <Button type="submit" variant="primary" size="lg" icon={<Send />} disabled={status === 'pending'} className="contact-send">
-            {status === 'pending' ? 'Sending…' : 'Send Message'}
+          <Button
+            type="submit"
+            variant="primary"
+            size="lg"
+            icon={status === 'pending' ? <Loader2 className="contact-spin" /> : <Send />}
+            disabled={status === 'pending'}
+            className="contact-send"
+          >
+            {status === 'pending' ? 'Sending your message…' : 'Send Message'}
           </Button>
 
           <div aria-live="polite" className="contact-form__live">
@@ -329,28 +358,40 @@ export function ContactPage() {
                   transition={{ duration: 0.4, ease: EASE }}
                 >
                   <CheckCircle2 size={16} aria-hidden="true" />
-                  Thanks — I&apos;ll reply within two days.
+                  Sent. Thanks — I&apos;ll reply within two days.
                 </motion.p>
               )}
-              {status === 'error' && (
-                <motion.p
-                  key="err"
-                  className="contact-form__status contact-form__status--error"
+              {(status === 'error' || status === 'offline') && (
+                <motion.div
+                  key={status}
+                  className="contact-form__status contact-form__status--error contact-form__status--block"
                   role="alert"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.4, ease: EASE }}
                 >
-                  <AlertCircle size={16} aria-hidden="true" />
-                  <span>
-                    Something went wrong sending that. Email me directly at{' '}
+                  <p>
+                    {status === 'offline' ? <WifiOff size={16} aria-hidden="true" /> : <AlertCircle size={16} aria-hidden="true" />}
+                    <span>
+                      {status === 'offline'
+                        ? 'You seem to be offline. Your message is still here — retry once you’re back.'
+                        : 'That didn’t send. Your message is still here — try again, or email me directly.'}
+                    </span>
+                  </p>
+                  <div className="contact-form__actions">
+                    <button type="button" className="contact-retry" onClick={retry}>
+                      <RotateCcw size={14} aria-hidden="true" /> Retry
+                    </button>
+                    <button type="button" className="contact-retry" onClick={copyEmail}>
+                      {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                      {copied ? 'Copied' : 'Copy email'}
+                    </button>
                     <a href={`mailto:${CONTACT_EMAIL}`} className="contact-mail-link">
                       {CONTACT_EMAIL}
                     </a>
-                    .
-                  </span>
-                </motion.p>
+                  </div>
+                </motion.div>
               )}
               {status === 'cooldown' && (
                 <motion.p

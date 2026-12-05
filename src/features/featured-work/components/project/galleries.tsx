@@ -3,8 +3,8 @@
 'use client';
 
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Copy, Maximize2 } from 'lucide-react';
-import { useAnchorCount } from '@/src/features/comments';
+import { Check, Copy, List, Maximize2 } from 'lucide-react';
+import { AnchorCommentButton, useAnchorCount } from '@/src/features/comments';
 import { FadeImage, Lightbox, type LightboxItem } from './media';
 
 export interface GalleryItem extends LightboxItem {
@@ -106,10 +106,56 @@ export function Filmstrip({
         </div>
       )}
 
+      {items.length > 1 && <ImageList items={items} title={title} onOpen={(i) => {
+        setActive(i);
+        setOpen(true);
+      }} />}
+
       {open && (
         <Lightbox items={items} index={active} onIndex={setActive} onClose={() => setOpen(false)} title={title} />
       )}
     </div>
+  );
+}
+
+/* =========================================================
+   ImageList — every image as a row: view it, or comment on it.
+   Touch-sized (44px rows), native <details> so it works without JS
+   timing; element comments (round 1) hook in through the anchor.
+========================================================= */
+
+function ImageList({
+  items,
+  title,
+  onOpen,
+}: {
+  items: GalleryItem[];
+  title: string;
+  onOpen: (i: number) => void;
+}) {
+  return (
+    <details className="pj-imglist">
+      <summary className="pj-imglist__summary">
+        <List size={14} aria-hidden="true" />
+        All {items.length} images, with notes
+      </summary>
+      <ol className="pj-imglist__list">
+        {items.map((it, i) => (
+          <li key={it.src} className="pj-imglist__row">
+            <button type="button" className="pj-imglist__open" onClick={() => onOpen(i)} aria-label={`View ${it.label || it.alt || `image ${i + 1}`}`}>
+              <span className="pj-imglist__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <span className="pj-imglist__thumb" aria-hidden="true">
+                <FadeImage src={it.src} alt="" sizes="96px" />
+              </span>
+              <span className="pj-imglist__label">{it.label || it.alt || `${title} — image ${i + 1}`}</span>
+            </button>
+            {it.anchor && <AnchorCommentButton anchor={it.anchor} label={`image ${i + 1}`} />}
+          </li>
+        ))}
+      </ol>
+    </details>
   );
 }
 

@@ -96,8 +96,8 @@
   align-items: center;
   gap: 9px;
   padding: 0 10px 0 13px;
-  height: 40px;
-  border: 1px solid rgba(242, 239, 231, 0.2);
+  height: 44px;
+  border: 1px solid rgba(242, 239, 231, 0.3);
   border-radius: 4px;
   background: rgba(12, 6, 6, 0.55);
   transition: border-color 200ms ease;
@@ -128,8 +128,9 @@
 }
 
 .sl-search__input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.5;
+  /* IDEAS.md: the placeholder was too faint on the dark field (now ≈ 6:1) */
+  color: var(--ink-2);
+  opacity: 1;
 }
 
 .sl-search__clear {
@@ -692,4 +693,54 @@
   .sl__side {
     display: none;
   }
+}
+
+/* ------------------------ Used in (verified project links) ------------------------ */
+.sl-used__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sl-used__link {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(242, 239, 231, 0.12);
+  color: var(--light);
+  text-decoration: none;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.sl-used__link:hover {
+  border-color: rgba(242, 239, 231, 0.32);
+  background: rgba(242, 239, 231, 0.04);
+}
+
+.sl-used__link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sl-used__kind {
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.sl-used__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
