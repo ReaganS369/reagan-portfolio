@@ -1,3 +1,95 @@
 {
-  "slots": {}
+  "slots": {
+    "og-default": {
+      "file": "og-default.jpg",
+      "alt": "Reagan Sagolsem — Technical Artist, Game Developer and XR Creator",
+      "w": 1200,
+      "h": 630,
+      "version": 1
+    },
+    "og-builds": {
+      "file": "og-builds.jpg",
+      "alt": "Selected Work, with screenshots from KingSummon, AeiMate and SanaEase",
+      "w": 1200,
+      "h": 630,
+      "version": 1
+    },
+    "og-origin": {
+      "file": "og-origin.jpg",
+      "alt": "Where It All Began, with sunrise over layered hills",
+      "w": 1200,
+      "h": 630,
+      "version": 1
+    },
+    "og-stats": {
+      "file": "og-stats.jpg",
+      "alt": "What I’m Made Of, with a copper neural brain motif",
+      "w": 1200,
+      "h": 630,
+      "version": 1
+    },
+    "og-comms": {
+      "file": "og-comms.jpg",
+      "alt": "Let's build something worth remembering, beside an open illuminated doorway",
+      "w": 1200,
+      "h": 630,
+      "version": 1
+    },
+    "icon-512": {
+      "file": "icon-512.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 512,
+      "h": 512,
+      "version": 1
+    },
+    "icon-maskable-512": {
+      "file": "icon-maskable-512.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 512,
+      "h": 512,
+      "version": 1
+    },
+    "apple-touch-icon": {
+      "file": "apple-touch-icon.png",
+      "alt": "Orange RS monogram on warm near-black",
+      "w": 180,
+      "h": 180,
+      "version": 1
+    },
+    "notfound-art": {
+      "file": "notfound-art.webp",
+      "alt": "A broken floating level dissolving into orange wireframe and fragments",
+      "w": 1600,
+      "h": 1000,
+      "version": 1
+    },
+    "bento-3d-cover": {
+      "file": "bento-3d-cover.webp",
+      "alt": "A relit screenshot of the Human Heart 3D model with visible wireframe",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "bento-graphic-cover": {
+      "file": "bento-graphic-cover.webp",
+      "alt": "Brand boards with real KingSummon, AeiMate and SanaEase logos and interface details",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "bento-game-cover": {
+      "file": "bento-game-cover.webp",
+      "alt": "KingSummon gameplay beside Arithmetic Destination on a phone",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    },
+    "bento-xr-cover": {
+      "file": "bento-xr-cover.webp",
+      "alt": "SanaEase on a phone beside AeiMate in a dark browser frame",
+      "w": 1600,
+      "h": 1200,
+      "version": 1
+    }
+  }
 }
