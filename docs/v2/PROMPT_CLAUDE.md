@@ -7,6 +7,44 @@ Paste everything below the line into a new Claude Code session opened in
 
 You are finishing Reagan Sagolsem's portfolio site to a shippable v2 **today**. Work on the `version-2` branch only. Never commit to `main`, never merge into `main`, never force-push. Reagan reviews `version-2` and merges it themself.
 
+## Operating mode: autonomous, finish everything, don't ask questions
+
+- **Run every step below to the end in this one session.** Don't stop to report progress. Don't ask Reagan questions midway. Don't hand back a partial result. Your only message to Reagan is the final report after Step 10 passes.
+- Every decision you'd normally ask about is answered in the "Decisions already made" section at the bottom. For anything not covered there, make the call that best matches the existing dark/warm/editorial look and the 10/10 bar, write it in `docs/v2/REPORT.md` under "Calls I made", and keep going.
+- The only things you may leave for Reagan are actions that need credentials you don't have (Supabase dashboard / database access), listed in the report as exact copy-paste steps.
+
+## Quality bar: 10/10, measured, not claimed
+
+Every page must score 10/10 on this rubric before you finish. Step 10 has a scoring loop.
+- **Spacing:**
+  - Every section uses the token rhythm (Step 1).
+  - Headings, eyebrows and body text have the same spacing relationships on every page.
+  - Nothing touches the viewport edge or the custom scroll track.
+  - No orphan single words in headings at 1280/1440.
+  - Equal-height cards in each grid.
+- **Interaction:**
+  - Every interactive element has hover, focus-visible, active and disabled states.
+  - Touch targets are ≥ 44px.
+  - Motion is 60fps (only transform/opacity animated) and respects reduced motion.
+  - No interaction depends on hover alone; touch can do everything.
+- **UX:**
+  - Every data-driven block designs all four states: loading (skeleton, not spinner text), empty, error with retry, success.
+  - No dead ends: every page ends with a next action.
+  - Back/forward work.
+  - Deep links work.
+  - Forms keep the user's input on error.
+- **Visual:**
+  - One palette, one type scale, one button system, one card system.
+  - Images never stretch or pop in; aspect ratio is reserved and they fade in.
+  - CLS < 0.05.
+- **Mobile parity:** 390px is designed, not squeezed. Every feature works there, either directly or through an equivalent.
+- **Accessibility:**
+  - Keyboard can reach and operate everything.
+  - Visible focus.
+  - Correct heading order (one h1 per page).
+  - Contrast ≥ 4.5:1.
+  - Screen-reader labels on icon buttons.
+
 ## How this job is split (read first)
 
 A second worker, ChatGPT, is producing **visual assets only** (images, video loops, OG cards, covers, mockups) in parallel. You own **all code, copy, interaction, SEO, security and QA**. You will never edit each other's files.
@@ -18,6 +56,7 @@ A second worker, ChatGPT, is producing **visual assets only** (images, video loo
   - Before every push: `git pull --rebase origin version-2`.
   - Commit after every finished step, prefixed `v2:`. Push to `origin version-2`.
   - If a rebase conflicts in `public/v2-assets/**`, take theirs. ChatGPT's commits are prefixed `assets:`.
+- **ChatGPT's notes:** ChatGPT may also write `public/v2-assets/IDEAS.md` (visual-QA notes) and `enh-*` enhanced screenshots. Read IDEAS.md before Step 6 and again before Step 10, and implement what fits the bar. Prefer `enh-*` versions of gallery screenshots when they exist.
 - **Missing assets:** if you need an asset that is not in the slot list, add it to the bottom of `docs/v2/ASSET_SLOTS.md` under "## Requested by Claude" and tell Reagan in your final report. Don't create image art yourself.
 
 ## Rules for this repo
@@ -125,6 +164,110 @@ Today every project uses one generic detail page, and the only branch is `is3D =
 6. **Homepage bento:** the 3D Design card has `cardMedia: []` and shows no 3D work. Use `bento-3d-cover`/`bento-3d-loop`. Graphic Design shows only two logos; use `bento-graphic-cover`. Game and XR covers are optional upgrades. Keep the avatar cut-out behaviour only if it still reads well with real media; otherwise drop it on that card.
 7. **Sitemap:** add every `/builds/[slug]` and `/builds/category/[category]`.
 
+### Step 2B — Comments on projects + editable reviews, with no accounts (the "guest pass")
+
+Reagan wants visitors to comment on any project, and on individual elements inside a project (a specific gallery image, the 3D model, a video). Comments can be public or private. Visitors can edit or delete their own comments and reviews later. **No sign-up, no accounts, no email login. This is a portfolio, not a social network.** Build exactly this:
+
+#### 1. Guest pass (browser-held identity)
+- On a visitor's first comment or review, create a guest pass and store it in `localStorage` under `rs-guest-v1`:
+  - `guestId`: UUID, public
+  - `secret`: 32 random bytes from `crypto.getRandomValues`, base64url, private
+  - `displayName`
+  - `avatar`: the existing custom-avatar string from the review modal's avatar builder; reuse `serializeCustomAvatar`/`parseCustomAvatar`/`ReviewAvatar`
+  - `relationship`
+  - `createdAt`
+- Put all of this in one module, `src/lib/guestPass.ts`: get, create, update, clear, export, import. SSR-safe; it must never touch `window` during render.
+- **The server never stores the secret,** only `secret_hash = sha256(secret)`, via pgcrypto inside the database functions below.
+- **Returning visitor** (pass present):
+  - Every comment/review form is prefilled.
+  - It shows a chip "Commenting as {avatar} {name} · Change".
+  - They never retype their name or redraw their character.
+- **Change identity:** editing the name/avatar from the chip updates the pass and calls `update_guest(guest_id, secret, name, avatar, relationship)`. Every earlier comment and review by that guest shows the new name/avatar automatically, because public views join to `guests` and never copy the name per row. Legacy reviews without a `guest_id` keep their stored name.
+- **Own content:** comments/reviews whose `guest_id` matches the local pass show a "⋯" menu with **Edit** and **Delete**.
+  - Edit is in place, with Save/Cancel. Esc cancels, ⌘/Ctrl+Enter saves. It then shows an "edited" label with a relative time.
+  - Delete is a soft delete (`deleted_at`). It disappears immediately (optimistic), with an **Undo** toast for 6 seconds. Undo calls `restore_comment`.
+  - Editing has no time limit: as long as the pass is in this browser, the visitor stays in control (Reagan's decision).
+- **Clearing browser data = losing control.** That's expected. A small info tooltip on the "⋯" menu says: "You can edit or delete this from this browser. Clearing your browser data removes that." After a wipe the visitor simply starts a new pass next time.
+- **Optional device transfer** (not an account): in the identity chip menu, "Use on another device" shows a one-time **recovery code**. It is the `guestId.secret` pair, shown with a copy button and the warning "Anyone with this code can edit your comments." The other device pastes it under "I have a code". Also include "Forget me on this browser", which clears the pass after a confirm.
+
+#### 2. Database (new migration `supabase/migrations/20261205_guest_comments.sql`, additive, idempotent)
+**Tables:**
+- `guests`: `id uuid pk`, `secret_hash text not null`, `display_name text check(len 1–60)`, `avatar text check(len ≤ 2000)`, `relationship text`, `created_at`, `updated_at`.
+- `comments`:
+  - `id uuid pk`, `guest_id uuid fk → guests`
+  - `target_type text check in ('project','site')`, `target_id text` (project slug, or `'site'`), `anchor text null` (element inside the target: `'model'`, `'gallery-3'`, `'video'`, `'board-2'`)
+  - `parent_id uuid null` (one level of replies)
+  - `body text check(len 1–2000)`
+  - `visibility text check in ('public','private')`, `status text default 'approved' check in ('approved','pending','hidden')`
+  - `is_owner boolean default false` (Reagan's replies, set only from admin)
+  - `created_at`, `updated_at`, `edited_at null`, `deleted_at null`
+- `comment_reactions`: `comment_id`, `guest_id`, `emoji text check in ('👍','❤️','🔥','👏')`, pk(comment_id, guest_id, emoji).
+- `reviews`: add `guest_id uuid null`, `edited_at`, `deleted_at`.
+
+**Locking down tables:**
+- RLS on, and **no direct anon INSERT/UPDATE/DELETE on any of these tables**.
+- `revoke select on comments, guests from anon`. Anon reads only through views.
+
+**Views** (anon SELECT):
+- `public_comments`: approved, not deleted, public only. Joins `guests` for the current `display_name`/`avatar`. Excludes `secret_hash` and private rows. Includes reaction counts.
+- `public_reviews`: same idea. **Excludes `private_suggestion`.**
+
+**Functions:** all writes go through `security definer` functions with `set search_path = public`, each verifying `encode(digest(p_secret,'sha256'),'hex') = guests.secret_hash`:
+- `upsert_guest`, `update_guest`
+- `create_comment`, `edit_comment`, `delete_comment`, `restore_comment`
+- `toggle_reaction`
+- `create_review`, `edit_review`, `delete_review`
+- `get_my_private_comments(guest_id, secret, target_id)`, so authors see their own private comments with a 🔒 "Only you and Reagan can see this" badge
+
+Grant `execute` to anon.
+
+**Abuse limits inside the functions:**
+- Max 5 comments per guest per minute and 40 per day.
+- Max 2 URLs per body.
+- Reject bodies that are all whitespace or repeated characters.
+- Trim everything.
+- The honeypot is checked client-side and rejected server-side if non-empty.
+
+**Realtime:** publish `comments` changes. The client re-reads the view on change; don't trust payload columns, because they could include private rows. Prefer broadcasting only ids.
+
+#### 3. The existing reviews hole (fix it in the same migration)
+`supabase/migrations/20260704_reviews.sql` creates the policy `reviews_public_all … for all using (true) with check (true)`. Right now **any visitor can read, edit or delete every review, and read every "private note · only Reagan sees this"** (`select('*')` in `src/features/testimonials/api/reviews.ts`, and realtime broadcasts the column too).
+- Drop that policy and revoke direct anon writes.
+- Switch the site to the `public_reviews` view plus the RPCs.
+- Stop selecting `private_suggestion` anywhere in the public site.
+- The admin app uses the service-role key and keeps full access. Don't break it, and don't rename existing columns.
+- Existing reviews created in localStorage (`user_submitted_reviews`) are migrated once into the guest pass flow, or shown read-only. Don't lose them.
+
+#### 4. UI
+- **Project comments** (`ProjectComments`): a section on every project detail page, above prev/next. It contains:
+  - a composer (identity chip or first-time name + avatar builder, textarea with a counter, Public/Private segmented toggle, Post);
+  - a sort control (Newest / Top);
+  - the list;
+  - one-level replies;
+  - reactions;
+  - Reagan's replies shown with an "Author" badge.
+  - Skeleton while loading. Empty state: "No comments yet — tell me what you think of {project}." Error state with retry.
+  - Optimistic posting, with rollback and inline error on failure.
+- **Element comments:**
+  - In the gallery lightbox, the 3D viewer and the video blocks, a small speech-bubble button with a count badge opens a side drawer (bottom sheet on mobile) with that anchor's thread, using the same component filtered by `anchor`.
+  - Gallery thumbnails with comments show a tiny count dot.
+  - Deep link `?comment=<id>` scrolls to the comment and highlights it; the anchor opens its drawer.
+- **Reviews:** the testimonials carousel cards get the same "⋯" Edit/Delete for the visitor's own reviews. The review modal prefills from the guest pass. Remove the "only Reagan sees this" promise until the leak is fixed and verified, then restore it.
+- **Graceful fallback:** if the new tables/functions don't exist yet (PostgREST `PGRST202` / `42P01`):
+  - The composer still works in **local-only mode**: comments are saved in localStorage and shown only to the author, with the label "Saved on this device — it'll be published once comments go live".
+  - They sync automatically on a later visit once the functions respond.
+  - Nothing looks broken.
+
+#### 5. Applying the migration
+- If you have database access (a linked Supabase CLI, or `SUPABASE_DB_URL`/`DATABASE_URL` in `.env.local`), apply this **additive** migration and verify it with anon-key requests:
+  - anon cannot `select private_suggestion`;
+  - anon cannot `update`/`delete` reviews directly;
+  - the RPCs work with the right secret and fail with a wrong one.
+- If you don't have access, put the full SQL in `docs/v2/APPLY_ME.sql` with a short "paste into Supabase → SQL Editor → Run" instruction. This is one of the few allowed manual steps.
+- Never drop tables or delete data.
+
+**Tests:** write `src/lib/guestPass.test.ts`-style unit checks (or a scratchpad script if no test runner exists) for create/import/export/clear. Write an end-to-end playwright script: post as a new guest, rename, confirm the old comment shows the new name, edit, delete, undo, clear storage, confirm the ⋯ menu is gone.
+
 ### Step 3 — Copy deck (apply exactly; keep Reagan's voice: confident, concrete, no buzzwords)
 **Global:**
 - One role line everywhere: **"Technical Artist · Game Developer · XR Creator"**. Today it varies: "XR Explorer" in the OG/schema, "Creative Technologist" on /origin, "Game Designer… 3D Generalist" on /comms.
@@ -221,8 +364,8 @@ Don't add new heavy dependencies without need. `three`/R3F/drei, `motion`, `gsap
 - **Contact form:**
   - Add a honeypot field, `maxLength` on every input (name 120, email 254, company 160, message 4000), a client-side cooldown (one submit / 30 s), and server-safe trimming.
   - Check `supabase/migrations/20261129_contact_submissions.sql`: the anon role may only INSERT (no SELECT/UPDATE/DELETE), with column length checks.
-  - Don't apply migrations to the live database yourself. Write them and tell Reagan.
-- **Reviews:** same check (insert-only for anon, length limits).
+  - Database changes follow the Step 2B rule: apply additive migrations only if you have database access; otherwise put them in `docs/v2/APPLY_ME.sql`.
+- **Reviews:** handled in Step 2B (the `using (true)` policy hole). Re-verify it here.
 - Model proxy route: keep the same-site check. Add `Cache-Control` and limit the slug to the allow-list.
 - **Report to Reagan (needs dashboard action, you can't fix it from code):** the Supabase `nngtw-assets` storage bucket accepts anonymous INSERT/DELETE. Anyone with the public key can overwrite or delete site media. Tell them which storage policies to change. RLS migration `0008` in the admin repo is written but not applied.
 - Add security headers in `next.config.ts`: `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `frame-ancestors` via CSP. CSP must allow Supabase, YouTube (`youtube-nocookie.com`) and blob: for the model loader. Test that nothing breaks.
@@ -241,6 +384,12 @@ Don't add new heavy dependencies without need. `three`/R3F/drei, `motion`, `gsap
   - no console errors (except the known Supabase 400s for the dormant hero videos, which should now be gone);
   - nothing collides with the custom scroll track.
 - Compare with the baseline and fix regressions.
+- **10/10 scoring loop:**
+  - Score every route (home, /builds, one project per discipline, 4 category pages, /origin, /stats, /comms, 404) against each rubric line (Spacing, Interaction, UX, Visual, Mobile, Accessibility), with the screenshot evidence.
+  - Anything below 10: fix it, re-shoot, re-score.
+  - Repeat until everything is 10, or the remaining gap is an asset ChatGPT hasn't delivered (list those).
+  - Put the final score table in the report.
+- Re-check `public/v2-assets/manifest.json` one last time and wire every delivered slot.
 - Write `docs/v2/REPORT.md` covering:
   - what changed, per step;
   - which asset slots are wired and which are still on fallback;
@@ -248,4 +397,19 @@ Don't add new heavy dependencies without need. `three`/R3F/drei, `motion`, `gsap
   - known limitations.
 - Push everything to `origin version-2`. Don't open a PR to main unless Reagan asks.
 
-Work through every step to completion. Don't stop after the first few. If something is ambiguous and it's a design taste call, make the call that matches the existing dark/warm/editorial look, note it in the report, and keep going. Ask Reagan only when you're truly blocked (e.g. a credential or a destructive action).
+## Decisions already made (don't ask about these)
+
+- **Branch:** `version-2` only. Push after every step. No PR, no merge to main.
+- **Scope:** every step, 0–10, including 2B. Order is as listed. If time runs short, still finish Steps 8 and 10.
+- **Copy:** use the Step 3 deck verbatim. Anything not in it should be short and concrete, in Reagan's voice, with no buzzwords.
+- **Visual direction:** keep the existing dark warm palette (`#1d1010` / `#f58a1f` / `#df138a`) and fonts. No new colours or fonts. No light theme.
+- **Comments:** auto-approved (same as reviews today). Public by default, Private is optional. Unlimited editing while the guest pass exists. Soft delete with undo. One reply level. Four reactions. No accounts, ever.
+- **Moderation UI:** lives in the separate `nngtw-admin` repo, which is out of scope here. Provide admin-friendly SQL views (`admin_comments` with everything, service-role only) and note it in the report.
+- **Assets:** if a slot is missing, use the fallback. Never block on ChatGPT, and never draw art yourself.
+- **Dependencies:** small, well-known packages are allowed if clearly needed (e.g. `sharp` as a dev/no-save tool). No UI kits, no Tailwind activation, no Lenis.
+- **Dead code:** delete it once a grep shows it's unused. Keep generated files and `career/assets/**`.
+- **Test pages** (`/test`, `/test-split`): delete them.
+- **Lint errors that already existed:** fix them if they're in files you touch; otherwise list them.
+- **The live Supabase database / storage dashboard:** see the Step 2B rule. Storage bucket policies are always a manual step for Reagan, written as exact instructions.
+
+When everything passes, send Reagan one final message: a short summary, the 10/10 score table, the manual steps (if any), and how to view it (`git switch version-2 && npm run dev` → http://localhost:3000).

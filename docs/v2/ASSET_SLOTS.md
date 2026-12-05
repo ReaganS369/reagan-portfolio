@@ -104,6 +104,15 @@ Built only from real logos/UI already in the project folders.
 | `gd-aeimate-board` | 2000×1500 | Same treatment. |
 | `gd-sanaease-board` | 2000×1500 | Same treatment. |
 
+### H. Enhancements, loops and comments art (priority 3)
+| Slot ID | Size | What |
+|---|---|---|
+| `enh-<project>-<nn>` | ≥ original, max 2400 wide | Enhanced versions of real screenshots: upscaled, cleaned, graded. UI content unchanged. |
+| `loop-cat-games` / `-3d` / `-apps` / `-graphic` | 1280×720 mp4 | Optional 6–8 s seamless silent loops for the category banners. |
+| `comments-empty-art` | 800×500 png | Empty-state art for project comments: empty speech bubbles in thin orange line-art. |
+
+`public/v2-assets/IDEAS.md` is ChatGPT's visual-QA notes for Claude.
+
 ### G. Ambient textures (priority 3)
 | Slot ID | Size | What |
 |---|---|---|

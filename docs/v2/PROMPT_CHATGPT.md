@@ -80,11 +80,22 @@ Per-slot notes:
 - **`og-*` cards:** name or page title large, role line small, a hint of the relevant work on the right (project collage for builds, brain/neural motif for stats, a warm horizon/sunrise for origin, an open-door or signal motif for comms), and a small "RS" monogram in a corner.
 - **`notfound-art`:** a "missing level" scene, e.g. an unfinished game level drifting in the dark, wireframe tiles breaking off into orange particles. No characters, no text.
 
+## Extra jobs beyond the slot list (all visual, none of them code)
+
+1. **Enhance the existing project images.** For each real screenshot in the project folders: upscale, sharpen, colour-grade to the warm palette, and remove compression artefacts. Never alter the UI content itself. Save the results as `enh-<project>-<nn>.webp` (e.g. `enh-kingsummon-01.webp`) with manifest entries. Claude will swap them into galleries automatically.
+2. **Video.** If you can generate video, make the `bento-3d-loop` and optional 6–8 s loops `loop-cat-games`, `loop-cat-3d`, `loop-cat-apps` and `loop-cat-graphic` (1280×720, silent, seamless, slow camera motion over the matching key art). If you can't make video, skip these and say so in your reply; don't fake it with a GIF. Claude falls back to stills.
+3. **Comments feature art:** `comments-empty-art` (800×500, transparent png). A small, friendly illustration of empty speech bubbles in thin orange line-art, used when a project has no comments yet. No text, no characters.
+4. **Visual QA ideas.** Look at the live site (`npm run dev` → http://127.0.0.1:3000, branch `version-2`) and write visual improvement ideas for Claude in `public/v2-assets/IDEAS.md`: what looks off (spacing, contrast, image crops, weak visuals) and what new imagery would lift a section. Give the page, section, problem, suggestion and slot ID if it needs an asset. Claude reads this file and implements what fits. Don't edit any code yourself.
+
+## Operating mode
+
+Work through every priority and every extra job to the end without asking Reagan questions. If something is ambiguous, make the call that best fits the art direction and note it in your final reply. Reply once at the end with the full delivery table.
+
 ## Delivery: how your work gets into the project without colliding
 
 All your files go in one folder only: **`public/v2-assets/`** in the repo, on the git branch **`version-2`**. Use option A or B:
 
-- **A. You have repo access (GitHub connector, Codex or similar):**
+- **A. You're working in the project folder (Codex or similar, the usual case):** the slot list is at `docs/v2/ASSET_SLOTS.md`; read it from there. Then:
   - Work only on branch `version-2`, and change only files inside `public/v2-assets/`. Never edit anything else: no code, no `docs/`, no `package.json`, and not the `public/v2-assets/_opt/` folder (Claude's).
   - Before each commit, pull the latest `version-2`. Commit in small batches with messages starting `assets:`, e.g. `assets: og cards + icons`. Push to `version-2`. Never touch `main`.
 - **B. No repo access:** give Reagan each batch as downloadable files with the exact filenames, plus the manifest snippet below. Reagan drops them into `public/v2-assets/` and commits them as `assets: …`.
