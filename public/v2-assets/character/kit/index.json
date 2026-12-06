@@ -552,6 +552,253 @@
       "zIndex": 16,
       "default": false,
       "label": "Turtleneck and blazer with cleaned collar"
+    },
+    {
+      "id": "base-v3",
+      "file": "base-v3.png",
+      "files": {
+        "png": "base-v3.png",
+        "1x": "base-v3-1x.webp",
+        "2x": "base-v3-2x.webp"
+      },
+      "group": "base",
+      "zIndex": 10,
+      "default": false,
+      "label": "Bare torso with grey shorts"
+    },
+    {
+      "id": "base-v3-hands",
+      "file": "base-v3-hands.png",
+      "files": {
+        "png": "base-v3-hands.png",
+        "1x": "base-v3-hands-1x.webp",
+        "2x": "base-v3-hands-2x.webp"
+      },
+      "group": "base",
+      "zIndex": 10,
+      "default": false,
+      "label": "Bare torso with visible hands and short boxer briefs"
+    },
+    {
+      "id": "top-leather-jacket-v3",
+      "file": "top-leather-jacket-v3.png",
+      "files": {
+        "png": "top-leather-jacket-v3.png",
+        "1x": "top-leather-jacket-v3-1x.webp",
+        "2x": "top-leather-jacket-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Leather jacket with base-v3 coverage"
+    },
+    {
+      "id": "top-hoodie-v3",
+      "file": "top-hoodie-v3.png",
+      "files": {
+        "png": "top-hoodie-v3.png",
+        "1x": "top-hoodie-v3-1x.webp",
+        "2x": "top-hoodie-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Charcoal hoodie with base-v3 coverage"
+    },
+    {
+      "id": "top-studio-tee-v3",
+      "file": "top-studio-tee-v3.png",
+      "files": {
+        "png": "top-studio-tee-v3.png",
+        "1x": "top-studio-tee-v3-1x.webp",
+        "2x": "top-studio-tee-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Studio tee with base-v3 coverage"
+    },
+    {
+      "id": "top-blazer-v3",
+      "file": "top-blazer-v3.png",
+      "files": {
+        "png": "top-blazer-v3.png",
+        "1x": "top-blazer-v3-1x.webp",
+        "2x": "top-blazer-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Cocoa blazer with base-v3 coverage"
+    },
+    {
+      "id": "top-suit-tie-v3",
+      "file": "top-suit-tie-v3.png",
+      "files": {
+        "png": "top-suit-tie-v3.png",
+        "1x": "top-suit-tie-v3-1x.webp",
+        "2x": "top-suit-tie-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Suit with tie with base-v3 coverage"
+    },
+    {
+      "id": "top-suit-open-v3",
+      "file": "top-suit-open-v3.png",
+      "files": {
+        "png": "top-suit-open-v3.png",
+        "1x": "top-suit-open-v3-1x.webp",
+        "2x": "top-suit-open-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Open-collar suit with base-v3 coverage"
+    },
+    {
+      "id": "top-turtleneck-blazer-v3",
+      "file": "top-turtleneck-blazer-v3.png",
+      "files": {
+        "png": "top-turtleneck-blazer-v3.png",
+        "1x": "top-turtleneck-blazer-v3-1x.webp",
+        "2x": "top-turtleneck-blazer-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Turtleneck and blazer with base-v3 coverage"
+    },
+    {
+      "id": "top-turtleneck-blazer-collar-v3",
+      "file": "top-turtleneck-blazer-collar-v3.png",
+      "files": {
+        "png": "top-turtleneck-blazer-collar-v3.png",
+        "1x": "top-turtleneck-blazer-collar-v3-1x.webp",
+        "2x": "top-turtleneck-blazer-collar-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Turtleneck and blazer with cleaned collar with base-v3 coverage"
+    },
+    {
+      "id": "top-hawaiian-hero-v3",
+      "file": "top-hawaiian-hero-v3.png",
+      "files": {
+        "png": "top-hawaiian-hero-v3.png",
+        "1x": "top-hawaiian-hero-v3-1x.webp",
+        "2x": "top-hawaiian-hero-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Hawaiian for split hero"
+    },
+    {
+      "id": "top-leather-jacket-hero-v2",
+      "file": "top-leather-jacket-hero-v2.png",
+      "files": {
+        "png": "top-leather-jacket-hero-v2.png",
+        "1x": "top-leather-jacket-hero-v2-1x.webp",
+        "2x": "top-leather-jacket-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Leather jacket for split hero"
+    },
+    {
+      "id": "top-hoodie-hero-v2",
+      "file": "top-hoodie-hero-v2.png",
+      "files": {
+        "png": "top-hoodie-hero-v2.png",
+        "1x": "top-hoodie-hero-v2-1x.webp",
+        "2x": "top-hoodie-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Hoodie for split hero"
+    },
+    {
+      "id": "top-studio-tee-hero-v2",
+      "file": "top-studio-tee-hero-v2.png",
+      "files": {
+        "png": "top-studio-tee-hero-v2.png",
+        "1x": "top-studio-tee-hero-v2-1x.webp",
+        "2x": "top-studio-tee-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Studio tee for split hero"
+    },
+    {
+      "id": "top-dress-shirt-hero-v2",
+      "file": "top-dress-shirt-hero-v2.png",
+      "files": {
+        "png": "top-dress-shirt-hero-v2.png",
+        "1x": "top-dress-shirt-hero-v2-1x.webp",
+        "2x": "top-dress-shirt-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Dress shirt for split hero"
+    },
+    {
+      "id": "top-suit-open-hero-v2",
+      "file": "top-suit-open-hero-v2.png",
+      "files": {
+        "png": "top-suit-open-hero-v2.png",
+        "1x": "top-suit-open-hero-v2-1x.webp",
+        "2x": "top-suit-open-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Open-collar suit for split hero"
+    },
+    {
+      "id": "top-turtleneck-blazer-hero-v2",
+      "file": "top-turtleneck-blazer-hero-v2.png",
+      "files": {
+        "png": "top-turtleneck-blazer-hero-v2.png",
+        "1x": "top-turtleneck-blazer-hero-v2-1x.webp",
+        "2x": "top-turtleneck-blazer-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Turtleneck and blazer for split hero"
+    },
+    {
+      "id": "top-blazer-hero-v2",
+      "file": "top-blazer-hero-v2.png",
+      "files": {
+        "png": "top-blazer-hero-v2.png",
+        "1x": "top-blazer-hero-v2-1x.webp",
+        "2x": "top-blazer-hero-v2-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Cocoa blazer for split hero"
+    },
+    {
+      "id": "top-suit-tie-hero-v3",
+      "file": "top-suit-tie-hero-v3.png",
+      "files": {
+        "png": "top-suit-tie-hero-v3.png",
+        "1x": "top-suit-tie-hero-v3-1x.webp",
+        "2x": "top-suit-tie-hero-v3-2x.webp"
+      },
+      "group": "top",
+      "zIndex": 16,
+      "default": false,
+      "label": "Suit with tie for split hero"
     }
   ],
   "presets": [
