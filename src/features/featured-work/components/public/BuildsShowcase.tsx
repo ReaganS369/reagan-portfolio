@@ -149,9 +149,12 @@ const SLIDE_VARIANTS: Variants = {
     visibility: 'visible',
     transition: { duration: 0.5, delay: 0.16, ease: EASE },
   }),
-  inactive: ({ dir, shift }: SlideMotion) => ({
+  // A hidden slide's offset is never seen, so it ignores reduced motion: the
+  // server can't know that setting, and a reduced-motion 0 here made the
+  // inactive slides' first paint mismatch the server HTML (hydration warning).
+  inactive: ({ dir }: SlideMotion) => ({
     opacity: 0,
-    x: -dir * shift,
+    x: -dir * 28,
     transition: { duration: 0.2, ease: 'easeIn' },
     transitionEnd: { visibility: 'hidden' },
   }),

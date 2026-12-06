@@ -157,123 +157,11 @@ export type CompanyWorkItem = {
 };
 
 /* =========================================================================
-   1. STRICTLY 3 SELECTED PRIMARY BUILDS (ROTATING HERO ON /builds)
+   1. SELECTED PRIMARY BUILDS (ROTATING HERO ON /builds): one game, one 3D model, two apps
    From Apply Laser Focus Master Archive
 ========================================================================= */
 
 export const SELECTED_WORKS: ProjectItem[] = [
-  {
-    id: "01",
-    discipline: "app",
-    slug: "aeimate",
-    title: "AeiMate",
-    shortTitle: "AeiMate",
-    category: "AI & ADAPTIVE PRODUCTIVITY",
-    filterCategory: "products",
-    meta: { role: "Design & development", platform: "Web app" },
-    statusBadge: "IN DEVELOPMENT (~3-4/10)",
-    statusType: "dev",
-    tags: ["AI", "PRODUCT", "GAMIFICATION", "DEVELOPMENT", "PRODUCTIVITY", "AUTOMATION"],
-    description: "An AI-assisted life-management system combining task management, daily planning, activity tracking, and routine creation in one adaptive workspace.",
-    longDescription: "AeiMate combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control.",
-    logo: projectAssetUrl("AM/aeimate_logo.png"),
-    thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
-    aspectRatio: "16/10",
-    previewImages: [
-      projectAssetUrl("AM/Plan Table.png"),
-      projectAssetUrl("AM/AI Chat.png"),
-      projectAssetUrl("AM/Behind 49 Specialist with Each specific models.png"),
-      projectAssetUrl("AM/Behind How Chat Works.png"),
-      projectAssetUrl("AM/Behind Providers Model.png"),
-      projectAssetUrl("AM/Behind the work Admin.png")
-    ],
-    links: [
-      { label: "Visit Website", href: "https://aeimate.nngtw.com/", primary: true }
-    ],
-    metrics: {
-      label: "ARCHITECTURE",
-      value: "49 SPECIALIST MULTI-WORKER PIPELINE"
-    },
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "OpenAI API", "Python", "Multi-Agent System", "Supabase"],
-    highlights: [
-      "7-Stage Distributed AI Multi-Worker Pipeline with 49 Specialized Domain Agents",
-      "Living Activity Record converting daily actions into long-term personal analytics and feedback loops",
-      "Context-Aware Distraction Interventions evaluating sustained effort before interrupting",
-      "Goal Hierarchy structure connecting immediate daily tasks to overarching lifelong milestones (Goal → Milestones → Projects → Tasks)"
-    ],
-    isSelectedWork: true,
-    caseStudy: {
-      overview: {
-        id: "overview",
-        label: "01 — Overview & Philosophy",
-        content: {
-          sections: [
-            {
-              title: "The Problem",
-              body: "Most productivity tools treat tasks as isolated items. Daily life is dynamic — priorities change, routines evolve, distractions appear, and progress is influenced by what actually happens throughout the day. AeiMate explores a more adaptive approach: connecting tasks, routines, activities, personal goals, and progress within one unified workspace."
-            },
-            {
-              title: "The Philosophy",
-              body: "Combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control."
-            },
-            {
-              title: "Key Product Goals",
-              bullets: [
-                "Reduce Distraction: Intervene when distracting apps are opened during scheduled work sessions; evaluate context (time, previous work duration, workload) to determine if a break is warranted.",
-                "Intelligent Breaks: Suggest appropriate breaks according to sustained effort rather than treating interruptions as failure.",
-                "Living Activity Record: Collect optional lightweight context throughout the day without constant interrogations.",
-                "Activity to Feedback: Convert activities, completed sessions, and routines into long-term personal statistics and evolving patterns.",
-                "Connect Daily Actions to Long-Term Goals: Structure: Goal -> Milestones -> Projects -> Tasks.",
-                "Gamified Progression: Earn XP/points on meaningful tasks and milestone completions. Progress stats increase with consistency and decrease on repeated neglect.",
-                "Reusable Systems: Allow users to export/share roadmaps and workflows as community templates.",
-                "Open System: Extensible via external APIs."
-              ]
-            }
-          ]
-        }
-      },
-      design: {
-        id: "design",
-        label: "02 — Features & Mechanics",
-        content: {
-          sections: [
-            {
-              title: "Features Implemented",
-              bullets: [
-                "Task Management & Adaptive Queuing",
-                "Daily Planning & Timetable Matrix",
-                "Activity Tracking & Session Timers",
-                "AI-Assisted Context Controls",
-                "Personal Stats & Gamification Hub",
-                "Manual Routine Maker & Template Builder"
-              ]
-            }
-          ]
-        }
-      },
-      implementation: {
-        id: "implementation",
-        label: "03 — Multi-Worker Architecture",
-        content: {
-          sections: [
-            {
-              title: "7-Stage Distributed AI Multi-Worker Pipeline",
-              body: "A modular, multi-specialist routing pipeline ensuring low latency and specialized model selection for every query.",
-              codeBlock: [
-                "01 [Router]          -> Routes requests to appropriate domain specialists",
-                "02 [Specialist]      -> 49 specialized domain agents with dedicated models",
-                "03 [Planner]         -> Structures information into schedules and timetables",
-                "04 [Reviewer]        -> Validates and optimizes generated workflows",
-                "05 [Structured JSON] -> Converts results into validated UI data format",
-                "06 [Memory]          -> Persists user preferences and progress context",
-                "07 [Response]        -> The single user-facing worker that delivers the final message"
-              ]
-            }
-          ]
-        }
-      }
-    }
-  },
   {
     id: "02",
     discipline: "game",
@@ -399,6 +287,98 @@ export const SELECTED_WORKS: ProjectItem[] = [
     }
   },
   {
+    id: "08B",
+    discipline: "3d",
+    slug: "human-heart",
+    title: "Human Heart",
+    shortTitle: "Human Heart 3D",
+    category: "3D MODEL & BAKED PBR",
+    filterCategory: "3d",
+    meta: { role: "Modelling, shading & animation", platform: "glTF 2.0 · WebGL" },
+    model: {
+      specs: [
+        { label: "File", value: "Human Heart with Texture.glb" },
+        { label: "Size", value: "9.04 MB" },
+        { label: "Geometry", value: "9,416 polys · 9,539 verts" },
+        { label: "Textures", value: "2K PBR (colour, roughness, normal)" },
+        { label: "Animation", value: "KeyAction (193 frames)" },
+      ],
+      workDone: [
+        "Organic sculpting and clean topology for real-time anatomical presentation",
+        "Two procedural materials (skin and organ) baked to 2K PBR maps",
+        "Shape-key heartbeat cycle (Basis → Key 1 / Key 2) exported as KeyAction",
+        "glTF 2.0 binary export with embedded textures for WebGL playback",
+      ],
+      software: ["Blender 5.0", "Cycles GPU Bake", "Three.js", "React Three Fiber"],
+      marketplaces: [],
+    },
+    statusBadge: "3D MODEL",
+    statusType: "live",
+    tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
+    description: "Anatomically detailed 3D human heart featuring 2K Cycles-baked PBR textures and a continuous shape-key heartbeat animation.",
+    longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
+    thumbnail: HEART_MODEL_THUMB_URL,
+    modelUrl: HEART_MODEL_URL,
+    // Marketplace listings go here once they have real listing URLs.
+    links: [],
+    metrics: {
+      label: "SPEC",
+      value: "9,416 POLYS · 2K PBR · 9.04 MB GLB"
+    },
+    technologies: ["Blender 5.0", "Cycles GPU Bake", "Shape Keys", "glTF 2.0", "Three.js", "React Three Fiber"],
+    highlights: [
+      "Organic sculpting & clean topology (9,416 polys / 9,539 verts)",
+      "Dual procedural shaders baked to 2048×2048 BaseColor, Roughness, and Normal maps",
+      "193-frame KeyAction heartbeat shape-key animation exported for WebGL"
+    ],
+    caseStudy: {
+      overview: {
+        id: "overview",
+        label: "01 — Model Overview",
+        content: {
+          sections: [
+            {
+              title: "Real-Time Animated Anatomical Asset",
+              body: "Built in Blender 5.0 and baked on Cycles GPU so the procedural surface detail transfers cleanly into any WebGL, Unreal Engine, Unity, or 3D marketplace viewer."
+            }
+          ]
+        }
+      },
+      design: {
+        id: "design",
+        label: "02 — Materials & Baking",
+        content: {
+          sections: [
+            {
+              title: "Procedural-to-PBR Pipeline",
+              bullets: [
+                "Authored two procedural node trees (Relastic Skin V1 and Bloody Organ) across 9,416 faces",
+                "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
+                "Packed all three 2K PNG maps directly inside the GLB binary"
+              ]
+            }
+          ]
+        }
+      },
+      implementation: {
+        id: "implementation",
+        label: "03 — Animation & Export",
+        content: {
+          sections: [
+            {
+              title: "Shape-Key Heartbeat",
+              bullets: [
+                "Keyframed Basis → Key 1 / Key 2 shape-key morphs across frames 1–193 (KeyAction)",
+                "Exported as glTF 2.0 Binary (.glb) with morph targets and normals intact",
+                "Interactive WebGL viewer supports drag-to-rotate and double-tap lens zoom"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
     id: "03",
     discipline: "app",
     slug: "sanaease",
@@ -486,6 +466,79 @@ export const SELECTED_WORKS: ProjectItem[] = [
                 "Mobile Application: React Native",
                 "Backend & Database: Supabase (PostgreSQL, Realtime, Storage, Auth, Row Level Security), Prisma ORM",
                 "Key Modules: Role-based authentication (Customer vs. Seller), persistent cart state engine, location-based shop discovery, seller reward wallet engine."
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  {
+    id: "05",
+    discipline: "app",
+    slug: "richingness",
+    title: "Richingness",
+    shortTitle: "Richingness",
+    category: "FINTECH & PERSONAL FINANCE",
+    filterCategory: "products",
+    meta: { role: "Design & development", platform: "Web app" },
+    statusBadge: "IN DEVELOPMENT · LIVE BETA",
+    statusType: "dev",
+    tags: ["FINTECH", "BUDGETING", "PERSONAL FINANCE", "WEB"],
+    description: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health.",
+    longDescription: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health.",
+    links: [
+      { label: "Website", href: "https://richingness.nngtw.com/", primary: true },
+      { label: "GitHub", href: "https://github.com/ReaganS369/richingness" }
+    ],
+    metrics: {
+      label: "PROGRESS",
+      value: "EARLY BUILD · LIVE WEB APP"
+    },
+    technologies: ["React", "TypeScript", "Tailwind CSS", "Chart.js"],
+    highlights: [
+      "Borrow/lend-from-self budgeting mechanism preserving long-term savings",
+      "Personal financial tracking and loan repayment milestones",
+      "Live web deployment at richingness.nngtw.com"
+    ],
+    caseStudy: {
+      overview: {
+        id: "overview",
+        label: "01 — Philosophy",
+        content: {
+          sections: [
+            {
+              title: "The Self-Lending Mechanism",
+              body: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health."
+            }
+          ]
+        }
+      },
+      design: {
+        id: "design",
+        label: "02 — Workflows",
+        content: {
+          sections: [
+            {
+              title: "Financial Restructuring",
+              bullets: [
+                "Automatic self-debt calculation when emergency savings are withdrawn",
+                "Structured reimbursement scheduling integrated into regular budgets"
+              ]
+            }
+          ]
+        }
+      },
+      implementation: {
+        id: "implementation",
+        label: "03 — Web Architecture",
+        content: {
+          sections: [
+            {
+              title: "React Web App",
+              bullets: [
+                "Modular ledger state management",
+                "Reactive financial chart visualizations"
               ]
             }
           ]
@@ -600,56 +653,89 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     }
   },
   {
-    id: "05",
+    id: "01",
     discipline: "app",
-    slug: "richingness",
-    title: "Richingness",
-    shortTitle: "Richingness",
-    category: "FINTECH & PERSONAL FINANCE",
+    slug: "aeimate",
+    title: "AeiMate",
+    shortTitle: "AeiMate",
+    category: "AI & ADAPTIVE PRODUCTIVITY",
     filterCategory: "products",
     meta: { role: "Design & development", platform: "Web app" },
-    statusBadge: "IN DEVELOPMENT (EARLY BASE ~2/10)",
+    statusBadge: "IN DEVELOPMENT",
     statusType: "dev",
-    tags: ["FINTECH", "BUDGETING", "PERSONAL FINANCE", "WEB"],
-    description: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health.",
-    longDescription: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health.",
+    tags: ["AI", "PRODUCT", "GAMIFICATION", "DEVELOPMENT", "PRODUCTIVITY", "AUTOMATION"],
+    description: "An AI-assisted life-management system combining task management, daily planning, activity tracking, and routine creation in one adaptive workspace.",
+    longDescription: "AeiMate combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control.",
+    logo: projectAssetUrl("AM/aeimate_logo.png"),
+    thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
+    aspectRatio: "16/10",
+    previewImages: [
+      projectAssetUrl("AM/Plan Table.png"),
+      projectAssetUrl("AM/AI Chat.png"),
+      projectAssetUrl("AM/Behind 49 Specialist with Each specific models.png"),
+      projectAssetUrl("AM/Behind How Chat Works.png"),
+      projectAssetUrl("AM/Behind Providers Model.png"),
+      projectAssetUrl("AM/Behind the work Admin.png")
+    ],
     links: [
-      { label: "Website", href: "https://richingness.nngtw.com/", primary: true },
-      { label: "GitHub", href: "https://github.com/ReaganS369/richingness" }
+      { label: "Visit Website", href: "https://aeimate.nngtw.com/", primary: true }
     ],
     metrics: {
-      label: "PROGRESS",
-      value: "EARLY BASE (~2/10) · WEB APP"
+      label: "ARCHITECTURE",
+      value: "49 SPECIALIST MULTI-WORKER PIPELINE"
     },
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Chart.js"],
+    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "OpenAI API", "Python", "Multi-Agent System", "Supabase"],
     highlights: [
-      "Borrow/lend-from-self budgeting mechanism preserving long-term savings",
-      "Personal financial tracking and loan repayment milestones",
-      "Live web deployment at richingness.nngtw.com"
+      "7-Stage Distributed AI Multi-Worker Pipeline with 49 Specialized Domain Agents",
+      "Living Activity Record converting daily actions into long-term personal analytics and feedback loops",
+      "Context-Aware Distraction Interventions evaluating sustained effort before interrupting",
+      "Goal Hierarchy structure connecting immediate daily tasks to overarching lifelong milestones (Goal → Milestones → Projects → Tasks)"
     ],
+    isSelectedWork: true,
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Philosophy",
+        label: "01 — Overview & Philosophy",
         content: {
           sections: [
             {
-              title: "The Self-Lending Mechanism",
-              body: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health."
+              title: "The Problem",
+              body: "Most productivity tools treat tasks as isolated items. Daily life is dynamic — priorities change, routines evolve, distractions appear, and progress is influenced by what actually happens throughout the day. AeiMate explores a more adaptive approach: connecting tasks, routines, activities, personal goals, and progress within one unified workspace."
+            },
+            {
+              title: "The Philosophy",
+              body: "Combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control."
+            },
+            {
+              title: "Key Product Goals",
+              bullets: [
+                "Reduce Distraction: Intervene when distracting apps are opened during scheduled work sessions; evaluate context (time, previous work duration, workload) to determine if a break is warranted.",
+                "Intelligent Breaks: Suggest appropriate breaks according to sustained effort rather than treating interruptions as failure.",
+                "Living Activity Record: Collect optional lightweight context throughout the day without constant interrogations.",
+                "Activity to Feedback: Convert activities, completed sessions, and routines into long-term personal statistics and evolving patterns.",
+                "Connect Daily Actions to Long-Term Goals: Structure: Goal -> Milestones -> Projects -> Tasks.",
+                "Gamified Progression: Earn XP/points on meaningful tasks and milestone completions. Progress stats increase with consistency and decrease on repeated neglect.",
+                "Reusable Systems: Allow users to export/share roadmaps and workflows as community templates.",
+                "Open System: Extensible via external APIs."
+              ]
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Workflows",
+        label: "02 — Features & Mechanics",
         content: {
           sections: [
             {
-              title: "Financial Restructuring",
+              title: "Features Implemented",
               bullets: [
-                "Automatic self-debt calculation when emergency savings are withdrawn",
-                "Structured reimbursement scheduling integrated into regular budgets"
+                "Task Management & Adaptive Queuing",
+                "Daily Planning & Timetable Matrix",
+                "Activity Tracking & Session Timers",
+                "AI-Assisted Context Controls",
+                "Personal Stats & Gamification Hub",
+                "Manual Routine Maker & Template Builder"
               ]
             }
           ]
@@ -657,14 +743,20 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Web Architecture",
+        label: "03 — Multi-Worker Architecture",
         content: {
           sections: [
             {
-              title: "React Web App",
-              bullets: [
-                "Modular ledger state management",
-                "Reactive financial chart visualizations"
+              title: "7-Stage Distributed AI Multi-Worker Pipeline",
+              body: "A modular, multi-specialist routing pipeline ensuring low latency and specialized model selection for every query.",
+              codeBlock: [
+                "01 [Router]          -> Routes requests to appropriate domain specialists",
+                "02 [Specialist]      -> 49 specialized domain agents with dedicated models",
+                "03 [Planner]         -> Structures information into schedules and timetables",
+                "04 [Reviewer]        -> Validates and optimizes generated workflows",
+                "05 [Structured JSON] -> Converts results into validated UI data format",
+                "06 [Memory]          -> Persists user preferences and progress context",
+                "07 [Response]        -> The single user-facing worker that delivers the final message"
               ]
             }
           ]
@@ -753,7 +845,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     category: "COMPUTER VISION & ACCESSIBILITY",
     filterCategory: "ai",
     meta: { role: "Concept & prototype", platform: "Desktop (on-device CV)" },
-    statusBadge: "EARLY CONCEPT (~1/10)",
+    statusBadge: "EARLY CONCEPT",
     statusType: "dev",
     tags: ["COMPUTER VISION", "ACCESSIBILITY", "EXPERIMENTAL", "ERGONOMICS"],
     description: "A context-aware 20/20/20 eye break utility using on-device computer vision/cameras to verify whether the user is actively staring at the display, pausing unnecessary countdowns and verifying genuine distant gaze before completing breaks.",
@@ -761,7 +853,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     links: [],
     metrics: {
       label: "STATUS",
-      value: "EARLY CONCEPT (~1/10)"
+      value: "EARLY CONCEPT"
     },
     technologies: ["MediaPipe", "TensorFlow Lite", "Computer Vision", "Privacy Edge AI"],
     highlights: [
@@ -882,98 +974,6 @@ export const OTHER_PROJECTS: ProjectItem[] = [
                 "Blender 3D modeling & UV layout",
                 "Substance Painter 4K PBR texturing",
                 "Unreal Engine 5 Sequencer camera tracks and cinematic renders"
-              ]
-            }
-          ]
-        }
-      }
-    }
-  },
-  {
-    id: "08B",
-    discipline: "3d",
-    slug: "human-heart",
-    title: "Human Heart",
-    shortTitle: "Human Heart 3D",
-    category: "3D MODEL & BAKED PBR",
-    filterCategory: "3d",
-    meta: { role: "Modelling, shading & animation", platform: "glTF 2.0 · WebGL" },
-    model: {
-      specs: [
-        { label: "File", value: "Human Heart with Texture.glb" },
-        { label: "Size", value: "9.04 MB" },
-        { label: "Geometry", value: "9,416 polys · 9,539 verts" },
-        { label: "Textures", value: "2K PBR (colour, roughness, normal)" },
-        { label: "Animation", value: "KeyAction (193 frames)" },
-      ],
-      workDone: [
-        "Organic sculpting and clean topology for real-time anatomical presentation",
-        "Two procedural materials (skin and organ) baked to 2K PBR maps",
-        "Shape-key heartbeat cycle (Basis → Key 1 / Key 2) exported as KeyAction",
-        "glTF 2.0 binary export with embedded textures for WebGL playback",
-      ],
-      software: ["Blender 5.0", "Cycles GPU Bake", "Three.js", "React Three Fiber"],
-      marketplaces: [],
-    },
-    statusBadge: "3D MODEL",
-    statusType: "live",
-    tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
-    description: "Anatomically detailed 3D human heart featuring 2K Cycles-baked PBR textures and a continuous shape-key heartbeat animation.",
-    longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
-    thumbnail: HEART_MODEL_THUMB_URL,
-    modelUrl: HEART_MODEL_URL,
-    // Marketplace listings go here once they have real listing URLs.
-    links: [],
-    metrics: {
-      label: "SPEC",
-      value: "9,416 POLYS · 2K PBR · 9.04 MB GLB"
-    },
-    technologies: ["Blender 5.0", "Cycles GPU Bake", "Shape Keys", "glTF 2.0", "Three.js", "React Three Fiber"],
-    highlights: [
-      "Organic sculpting & clean topology (9,416 polys / 9,539 verts)",
-      "Dual procedural shaders baked to 2048×2048 BaseColor, Roughness, and Normal maps",
-      "193-frame KeyAction heartbeat shape-key animation exported for WebGL"
-    ],
-    caseStudy: {
-      overview: {
-        id: "overview",
-        label: "01 — Model Overview",
-        content: {
-          sections: [
-            {
-              title: "Real-Time Animated Anatomical Asset",
-              body: "Built in Blender 5.0 and baked on Cycles GPU so the procedural surface detail transfers cleanly into any WebGL, Unreal Engine, Unity, or 3D marketplace viewer."
-            }
-          ]
-        }
-      },
-      design: {
-        id: "design",
-        label: "02 — Materials & Baking",
-        content: {
-          sections: [
-            {
-              title: "Procedural-to-PBR Pipeline",
-              bullets: [
-                "Authored two procedural node trees (Relastic Skin V1 and Bloody Organ) across 9,416 faces",
-                "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
-                "Packed all three 2K PNG maps directly inside the GLB binary"
-              ]
-            }
-          ]
-        }
-      },
-      implementation: {
-        id: "implementation",
-        label: "03 — Animation & Export",
-        content: {
-          sections: [
-            {
-              title: "Shape-Key Heartbeat",
-              bullets: [
-                "Keyframed Basis → Key 1 / Key 2 shape-key morphs across frames 1–193 (KeyAction)",
-                "Exported as glTF 2.0 Binary (.glb) with morph targets and normals intact",
-                "Interactive WebGL viewer supports drag-to-rotate and double-tap lens zoom"
               ]
             }
           ]
