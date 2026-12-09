@@ -211,6 +211,16 @@
   box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
 }
 
+/* 3D builds: the hero holds the live model viewer (stage + toolbar), which
+   draws its own stage frame, so the media box steps back. */
+.pj-hero__media--model {
+  aspect-ratio: auto;
+  border: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+}
+
 .pj-pills {
   display: flex;
   flex-wrap: wrap;

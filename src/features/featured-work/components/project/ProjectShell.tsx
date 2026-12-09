@@ -16,6 +16,7 @@ import { DISCIPLINE_LABEL, type ProjectItem, type ProjectLink } from '../../data
 import { getCategoryForDiscipline } from '../../data/workCategories';
 import { getCardImage, getCover } from '../../lib/projectMedia';
 import { FadeImage, TypographicCover } from './media';
+import { ModelHero } from './templates';
 import { useTiltHandlers } from '@/src/components/effects/Tilt';
 import './project.css';
 
@@ -292,6 +293,12 @@ export function ProjectShell({
             )}
             <LinksBar links={project.links} />
           </div>
+          {project.modelUrl ? (
+            // 3D builds open on the live model, not a still (Reagan, Dec 2026).
+            <div className="pj-hero__media pj-hero__media--model">
+              <ModelHero project={project} />
+            </div>
+          ) : (
           <div className="pj-hero__media">
             {cover ? (
               <FadeImage src={cover.src} alt={cover.alt} sizes="(max-width: 960px) 92vw, 640px" priority />
@@ -299,6 +306,7 @@ export function ProjectShell({
               <TypographicCover title={project.title} discipline={project.discipline} kicker={project.category} />
             )}
           </div>
+          )}
         </header>
 
         <SectionIndex />

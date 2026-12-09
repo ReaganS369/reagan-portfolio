@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
@@ -27,32 +27,34 @@ import { getDeviceMockups, getGallery } from '../../lib/projectMedia';
 import { SPECIMEN_FONT } from '../../lib/specimenFonts';
 import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
 import { Block, FadeImage, LiteYouTube } from './media';
-// The poster + "Load the 3D model" placeholder renders before the lazy viewer
-// chunk (and its CSS) loads, so the stylesheet is imported here too (Round 3:
-// on touch the button showed unstyled, with no stage behind it).
+// The hero's loader / "Load the 3D model" placeholder renders before the lazy
+// viewer chunk (and its CSS) loads, so the stylesheet is imported here too
+// (Round 3: on touch the button showed unstyled, with no stage behind it).
 import './model-viewer.css';
 
-/* R3F + the viewer load only on 3D pages, only once scrolled near. */
+/** Stage shown while the viewer chunk or the model itself is on its way. */
+function ModelLoading() {
+  return (
+    <div className="mv__stage mv__stage--placeholder" role="status" aria-live="polite">
+      <div className="mv__overlay">
+        <span className="mv__msg">Loading model…</span>
+        <span className="mv__bar" aria-hidden="true">
+          <span className="mv__bar-fill is-indeterminate" style={{ transform: 'scaleX(0.35)' }} />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/* R3F + the viewer load only on 3D pages, client-side, after hydration. */
 const ModelViewer = dynamic(() => import('./ModelViewer'), {
   ssr: false,
-  loading: () => <div className="mv__stage mv__stage--placeholder" aria-hidden="true" />,
+  loading: () => (
+    <div className="mv mv--hero">
+      <ModelLoading />
+    </div>
+  ),
 });
-
-function useNearViewport<T extends HTMLElement>(margin = '400px') {
-  const ref = useRef<T>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || near) return;
-    const io = new IntersectionObserver(
-      (entries) => entries.some((e) => e.isIntersecting) && setNear(true),
-      { rootMargin: margin },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [near, margin]);
-  return [ref, near] as const;
-}
 
 /* ---------- shared: feature beats ---------- */
 
@@ -191,33 +193,66 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
    ThreeDTemplate
 ========================================================= */
 
-/** Desktop on a normal connection loads the model when it scrolls near;
-    touch devices and data-saver get a poster and load it on request. */
-function autoLoadModel() {
-  if (typeof window === 'undefined') return false;
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-  return window.matchMedia('(hover: hover) and (pointer: fine)').matches && !conn?.saveData;
+/** Probes for WebGL once, then frees the probe's context straight away so it
+    never counts against the browser's live-context limit. */
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-function ModelGate({ project }: { project: ProjectItem }) {
-  const [viewerRef, near] = useNearViewport<HTMLDivElement>();
-  const [requested, setRequested] = useState(false);
-  const model = project.model;
-  const size = model?.specs.find((s) => s.label === 'Size')?.value;
-  const poster = (getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`))?.src ?? project.thumbnail;
-  const load = requested || (near && autoLoadModel());
-  return (
-    <div ref={viewerRef}>
-      {load ? (
-        <ModelViewer modelUrl={project.modelUrl!} title={project.title} specs={model?.specs} />
-      ) : (
+type HeroGate = 'pending' | 'load' | 'ask' | 'nogl';
+
+/**
+ * The 3D page's hero visual: the real model, the first thing a visitor sees.
+ * It is the page's ONLY viewer (one WebGL context per model). The model loads
+ * as soon as the page hydrates; data-saver asks first, and a browser without
+ * WebGL falls back to the still cover.
+ */
+export function ModelHero({ project }: { project: ProjectItem }) {
+  const [gate, setGate] = useState<HeroGate>('pending');
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client capability probe
+    setGate(!hasWebGL() ? 'nogl' : conn?.saveData ? 'ask' : 'load');
+  }, []);
+  const size = project.model?.specs.find((s) => s.label === 'Size')?.value;
+
+  if (gate === 'load') return <ModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" />;
+
+  if (gate === 'nogl') {
+    const poster = (getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`))?.src ?? project.thumbnail;
+    return (
+      <div className="mv mv--hero">
         <div className="mv__stage mv__stage--placeholder mv__poster">
-          {poster && <FadeImage src={poster} alt="" sizes="(max-width: 1320px) 92vw, 1200px" />}
-          <button type="button" className="mv__engage mv__engage--load" onClick={() => setRequested(true)}>
+          {poster && <FadeImage src={poster} alt={`${project.title} render`} sizes="(max-width: 960px) 92vw, 640px" />}
+          <p className="mv__note">This browser can&apos;t show the live 3D model, so here is a still render.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (gate === 'ask') {
+    return (
+      <div className="mv mv--hero">
+        <div className="mv__stage mv__stage--placeholder">
+          <button type="button" className="mv__engage mv__engage--load" onClick={() => setGate('load')}>
             <Box size={16} aria-hidden="true" /> Load the 3D model{size ? ` · ${size}` : ''}
           </button>
         </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="mv mv--hero">
+      <ModelLoading />
     </div>
   );
 }
@@ -228,11 +263,20 @@ export function ThreeDTemplate({ project }: { project: ProjectItem }) {
   const listings = model?.marketplaces?.filter((m) => m.href) ?? [];
   return (
     <>
-      {project.modelUrl && (
-        <Block title="Inspect the model" kicker="Interactive 3D" id="pj-model">
-          <ModelGate project={project} />
+      {/* The live model is the hero (ModelHero). This is its spec sheet:
+          plain data, no second viewer. */}
+      {model?.specs.length ? (
+        <Block title="Spec sheet" kicker="The model" id="pj-model">
+          <dl className="mv__specs" aria-label="Model specs">
+            {model.specs.map((s) => (
+              <div key={s.label} className="mv__spec">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
         </Block>
-      )}
+      ) : null}
 
       {project.youtubeId && (
         <Block title="The reel" kicker="Watch" id="pj-reel">

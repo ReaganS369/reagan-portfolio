@@ -239,25 +239,31 @@ export interface ModelViewerProps {
   title: string;
   /** Extra spec rows from the project data (shown under the measured ones). */
   specs?: { label: string; value: string }[];
+  /** 'hero' = the page's first visual: auto-rotates gently, compact toolbar,
+      no spec grid (the page shows the specs from data). */
+  variant?: 'hero' | 'full';
 }
 
 function formatBytes(n: number) {
   return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
 }
 
-export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewerProps) {
+export default function ModelViewer({ modelUrl, title, specs = [], variant = 'full' }: ModelViewerProps) {
+  const hero = variant === 'hero';
   const wrap = useRef<HTMLDivElement>(null);
   const controls = useRef<OrbitControlsImpl | null>(null);
   const [state, setState] = useState<LoadState>({ phase: 'loading', progress: 0 });
   const [attempt, setAttempt] = useState(0);
   const [mode, setMode] = useState<RenderMode>('lit');
   const [preset, setPreset] = useState<LightPreset>('studio');
-  const [autoRotate, setAutoRotate] = useState(false);
-  const [playing, setPlaying] = useState(true);
+  const [autoRotate, setAutoRotate] = useState(hero);
+  // null = untouched: plays unless reduced motion is on (Play still resumes it).
+  const [playPref, setPlaying] = useState<boolean | null>(null);
   const [clips, setClips] = useState(0);
   const [engaged, setEngaged] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const playing = playPref ?? !reduced;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -300,7 +306,9 @@ export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewer
   const onClips = useCallback((n: number) => setClips(n), []);
 
   const measured = useMemo(() => (state.phase === 'ready' ? measure(state.gltf.scene) : null), [state]);
-  const specRows = measured
+  const specRows = hero
+    ? []
+    : measured
     ? [
         { label: 'Triangles', value: measured.tris.toLocaleString('en-US') },
         { label: 'Materials', value: String(measured.materials) },
@@ -311,7 +319,7 @@ export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewer
     : specs;
 
   return (
-    <div className="mv">
+    <div className={`mv${hero ? ' mv--hero' : ''}`}>
       <div
         ref={wrap}
         className={`mv__stage${engaged ? ' is-engaged' : ''}${fullscreen ? ' is-full' : ''}`}
@@ -341,7 +349,7 @@ export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewer
               minDistance={1.4}
               maxDistance={6}
               autoRotate={autoRotate && !reduced}
-              autoRotateSpeed={1.2}
+              autoRotateSpeed={hero ? 0.8 : 1.2}
             />
           </Canvas>
         )}
@@ -395,7 +403,7 @@ export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewer
               </button>
             ))}
           </div>
-          <div className="mv__group" role="radiogroup" aria-label="Lighting">
+          <div className="mv__group mv__group--light" role="radiogroup" aria-label="Lighting">
             {PRESETS.map((p) => (
               <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="mv__seg" onClick={() => setPreset(p.id)}>
                 {p.label}
@@ -414,7 +422,7 @@ export default function ModelViewer({ modelUrl, title, specs = [] }: ModelViewer
               <Rotate3d size={18} />
             </button>
             {clips > 0 && (
-              <button type="button" className="mv__icon" onClick={() => setPlaying((v) => !v)} aria-label={playing ? 'Pause animation' : 'Play animation'}>
+              <button type="button" className="mv__icon" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause animation' : 'Play animation'}>
                 {playing ? <Pause size={18} /> : <Play size={18} />}
               </button>
             )}
