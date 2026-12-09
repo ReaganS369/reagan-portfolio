@@ -21,17 +21,12 @@
     radial-gradient(ellipse 50% 40% at 70% 80%, color-mix(in srgb, var(--secondary) 8%, transparent), transparent 70%),
     var(--surface-well);
   overflow: hidden;
-  /* Until the visitor taps Interact, the page keeps scrolling through it. */
+  /* One-finger vertical swipes keep scrolling the page; sideways drags orbit. */
   touch-action: pan-y;
   cursor: grab;
 }
 
-.mv__stage.is-engaged {
-  touch-action: none;
-  border-color: var(--line-hot);
-}
-
-.mv__stage.is-engaged:active {
+.mv__stage:active {
   cursor: grabbing;
 }
 
@@ -43,6 +38,17 @@
 .mv__canvas {
   position: absolute !important;
   inset: 0;
+}
+
+/* OrbitControls writes an inline touch-action:none on the canvas wrapper,
+   which would trap phones on the model. Keep pan-y: a vertical one-finger
+   swipe scrolls the page, a sideways drag orbits. Full screen owns all touch. */
+.mv__canvas {
+  touch-action: pan-y !important;
+}
+
+.mv__stage.is-full .mv__canvas {
+  touch-action: none !important;
 }
 
 .mv__overlay {
@@ -136,19 +142,6 @@
 
 .mv__engage:active {
   transform: scale(0.98);
-}
-
-.mv__engage--done {
-  left: auto;
-  right: var(--space-4);
-  translate: none;
-}
-
-/* Desktop: the mouse can always orbit; the hint only matters for touch */
-@media (hover: hover) and (pointer: fine) {
-  .mv__engage:not(.mv__engage--done) {
-    opacity: 0.85;
-  }
 }
 
 .mv__toolbar {

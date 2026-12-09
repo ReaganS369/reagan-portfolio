@@ -2,15 +2,14 @@
 
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls, useAnimations } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
   Expand,
-  Hand,
   Minimize,
   Pause,
   Play,
@@ -229,6 +228,30 @@ function Lights({ preset }: { preset: LightPreset }) {
 }
 
 /* =========================================================
+   Pointer follow — the model leans toward the mouse, no click needed
+========================================================= */
+
+/** Normalised pointer over the stage (-1..1), or null when it isn't there. */
+type PointerRef = { current: { x: number; y: number } | null };
+
+const FOLLOW_YAW = 0.55; // rad at the stage's left / right edge
+const FOLLOW_PITCH = 0.3; // rad at the top / bottom edge
+const FOLLOW_LAMBDA = 5; // damping: higher = snappier
+
+function PointerFollow({ pointer, enabled, children }: { pointer: PointerRef; enabled: boolean; children: ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame((_, dt) => {
+    const g = group.current;
+    if (!g) return;
+    const p = enabled ? pointer.current : null;
+    const step = Math.min(dt, 0.1);
+    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, p ? p.x * FOLLOW_YAW : 0, FOLLOW_LAMBDA, step);
+    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, p ? p.y * FOLLOW_PITCH : 0, FOLLOW_LAMBDA, step);
+  });
+  return <group ref={group}>{children}</group>;
+}
+
+/* =========================================================
    Viewer
 ========================================================= */
 
@@ -260,7 +283,9 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   // null = untouched: plays unless reduced motion is on (Play still resumes it).
   const [playPref, setPlaying] = useState<boolean | null>(null);
   const [clips, setClips] = useState(0);
-  const [engaged, setEngaged] = useState(false);
+  // Mouse over the stage: the model follows it and idle auto-rotate pauses.
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const [hovering, setHovering] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [reduced, setReduced] = useState(false);
   const playing = playPref ?? !reduced;
@@ -322,33 +347,44 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
     <div className={`mv${hero ? ' mv--hero' : ''}`}>
       <div
         ref={wrap}
-        className={`mv__stage${engaged ? ' is-engaged' : ''}${fullscreen ? ' is-full' : ''}`}
+        className={`mv__stage${fullscreen ? ' is-full' : ''}`}
         role="region"
-        aria-label={`Interactive 3D model: ${title}. ${engaged ? 'Drag to orbit, scroll or pinch to zoom.' : 'Activate Interact to orbit and zoom.'}`}
-        onPointerLeave={(e) => {
-          if (e.pointerType === 'mouse' && !fullscreen) setEngaged(false);
+        aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit${fullscreen ? ', scroll to zoom' : ''}.`}
+        onPointerMove={(e) => {
+          if (e.pointerType === 'touch') return;
+          // While a drag orbits the camera, hold the lean where it is.
+          if (e.buttons) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+          const y = ((e.clientY - r.top) / r.height) * 2 - 1;
+          pointer.current = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) };
+          if (!hovering) setHovering(true);
         }}
-        onPointerDown={(e) => {
-          if (e.pointerType === 'mouse') setEngaged(true);
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'touch') return;
+          pointer.current = null;
+          setHovering(false);
         }}
       >
         {state.phase === 'ready' && (
           <Canvas className="mv__canvas" camera={{ position: [0, 0, CAMERA_Z], fov: 40 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
             <Lights preset={preset} />
             <Suspense fallback={null}>
-              <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+              <PointerFollow pointer={pointer} enabled={!reduced}>
+                <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+              </PointerFollow>
             </Suspense>
             <OrbitControls
               ref={controls}
               makeDefault
-              enabled={engaged}
               enablePan={false}
-              enableZoom={engaged}
+              // The wheel scrolls the page; it zooms only in full screen.
+              enableZoom={fullscreen}
               enableDamping
               dampingFactor={0.08}
               minDistance={1.4}
               maxDistance={6}
-              autoRotate={autoRotate && !reduced}
+              autoRotate={autoRotate && !reduced && !hovering}
               autoRotateSpeed={hero ? 0.8 : 1.2}
             />
           </Canvas>
@@ -378,17 +414,6 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               <span className="btn__label">Try again</span>
             </button>
           </div>
-        )}
-
-        {state.phase === 'ready' && !engaged && (
-          <button type="button" className="mv__engage" onClick={() => setEngaged(true)}>
-            <Hand size={16} aria-hidden="true" /> Interact
-          </button>
-        )}
-        {state.phase === 'ready' && engaged && (
-          <button type="button" className="mv__engage mv__engage--done" onClick={() => setEngaged(false)}>
-            Done
-          </button>
         )}
 
         <AnchorCommentButton anchor="model" label={`${title} model`} className="pj-anchor-btn--model" />
