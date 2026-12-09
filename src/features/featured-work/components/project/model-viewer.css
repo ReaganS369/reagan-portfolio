@@ -771,3 +771,25 @@
   margin-top: var(--space-5);
   align-items: center;
 }
+
+.pj-credit__links {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+
+.pj-credit__links a {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+.pj-credit__links a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}

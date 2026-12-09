@@ -330,6 +330,17 @@ export function ModelBuildHero({ project, links }: { project: ProjectItem; links
                       ) : (
                         c.value
                       )}
+                      {c.links?.length ? (
+                        <ul className="pj-credit__links">
+                          {c.links.map((l) => (
+                            <li key={l.href}>
+                              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                                {l.label}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
                       {c.todo && <span className="pj-credit__flag">to confirm · dev only</span>}
                     </dd>
                   </div>

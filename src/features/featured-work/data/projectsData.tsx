@@ -82,7 +82,7 @@ export type ProjectModel = {
    * `todo: true` = not confirmed yet: shown only in development (marked
    * "to confirm"), never on the live site. Never invent a source.
    */
-  credits?: { label: string; value: string; href?: string; todo?: boolean }[];
+  credits?: { label: string; value: string; href?: string; links?: { label: string; href: string }[]; todo?: boolean }[];
 };
 
 /** GraphicTemplate: identity work. */
@@ -343,14 +343,20 @@ export const SELECTED_WORKS: ProjectItem[] = [
       ],
       credits: [
         { label: "Software", value: "Blender 5.0 (Cycles GPU bake) · Three.js / React Three Fiber viewer" },
-        // TODO(Reagan): confirm — was the base mesh modelled from scratch, or
-        // started from a downloaded / purchased model? (name + link if so)
-        { label: "Model", value: "TODO: from scratch, or source model + link", todo: true },
-        // TODO(Reagan): the skin / organ materials are procedural per the
-        // breakdown — were any image textures or texture packs used? (owner + link)
-        { label: "Textures", value: "TODO: procedural only, or texture source + owner + link", todo: true },
-        // TODO(Reagan): any anatomy references or tutorials followed? (title + link)
-        { label: "References", value: "TODO: anatomy references / tutorials followed, if any", todo: true },
+        // Confirmed by Reagan (Dec 2026). He modelled it using a 3D model only
+        // as a visual reference — deliberately not named.
+        { label: "Model", value: "Modelled by Reagan Sagolsem" },
+        { label: "Animation", value: "Heartbeat shape-key animation by Reagan Sagolsem" },
+        // The .blend's Heart object uses exactly these two BlenderKit materials.
+        {
+          label: "Textures",
+          value: "Adapted from free BlenderKit materials, modified and baked to 2K PBR",
+          links: [
+            { label: "“Relastic Skin V1” by Matteo Tellez (BlenderKit, royalty-free)", href: "https://www.blenderkit.com/asset-gallery-detail/300061da-0823-46f5-bfe4-a8765a657eb7/" },
+            { label: "“Bloody Organ” by Textures Can (BlenderKit, royalty-free)", href: "https://www.blenderkit.com/asset-gallery-detail/7916ceec-55a4-4fc0-b4b0-b14a2876bd55/" },
+            { label: "Textures Can", href: "https://www.texturecan.com/" },
+          ],
+        },
       ],
     },
     statusBadge: "INTERACTIVE",
