@@ -9,16 +9,21 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {
+  Box,
+  Circle,
   Expand,
+  Grid3x3,
+  Lamp,
   Minimize,
+  Moon,
+  Move3d,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
-  Rotate3d,
-  Move3d,
+  Sunset,
+  type LucideIcon,
 } from 'lucide-react';
-import { AnchorCommentButton } from '@/src/features/comments';
 import './model-viewer.css';
 
 /* =========================================================
@@ -79,18 +84,102 @@ async function loadModel(
 export type RenderMode = 'lit' | 'clay' | 'wire' | 'normals';
 export type LightPreset = 'studio' | 'warm' | 'night';
 
-const MODES: { id: RenderMode; label: string }[] = [
-  { id: 'lit', label: 'Lit' },
-  { id: 'clay', label: 'Clay' },
-  { id: 'wire', label: 'Wireframe' },
-  { id: 'normals', label: 'Normals' },
+// Visitor-facing modes only: Normals is a debugging view (Reagan, Dec 2026).
+const MODES: { id: RenderMode; label: string; Icon: LucideIcon }[] = [
+  { id: 'lit', label: 'Final', Icon: Box },
+  { id: 'clay', label: 'Clay', Icon: Circle },
+  { id: 'wire', label: 'Wireframe', Icon: Grid3x3 },
 ];
 
-const PRESETS: { id: LightPreset; label: string }[] = [
-  { id: 'studio', label: 'Studio' },
-  { id: 'warm', label: 'Warm' },
-  { id: 'night', label: 'Night' },
+const PRESETS: { id: LightPreset; label: string; Icon: LucideIcon }[] = [
+  { id: 'studio', label: 'Studio', Icon: Lamp },
+  { id: 'warm', label: 'Warm', Icon: Sunset },
+  { id: 'night', label: 'Night', Icon: Moon },
 ];
+
+/**
+ * One icon button for a small set of options: a click steps to the next one;
+ * hovering (mouse) or pressing and holding (touch) opens the labelled list.
+ * The current option shows as a thin outline + dot, never a solid fill.
+ */
+function CycleControl<T extends string>({
+  name,
+  value,
+  options,
+  onChange,
+}: {
+  name: string;
+  value: T;
+  options: { id: T; label: string; Icon: LucideIcon }[];
+  onChange: (v: T) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const held = useRef(false);
+  const i = Math.max(0, options.findIndex((o) => o.id === value));
+  const cur = options[i];
+  const next = options[(i + 1) % options.length];
+  const clear = () => window.clearTimeout(timer.current);
+  return (
+    <div
+      className={`mv-ctl${open ? ' is-open' : ''}`}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+    >
+      <button
+        type="button"
+        className="mv-ctl__btn"
+        aria-label={`${name}: ${cur.label}. Activate for ${next.label}.`}
+        title={`${name}: ${cur.label} (click for ${next.label})`}
+        aria-expanded={open}
+        onPointerDown={(e) => {
+          if (e.pointerType !== 'touch') return;
+          held.current = false;
+          clear();
+          timer.current = window.setTimeout(() => {
+            held.current = true;
+            setOpen(true);
+          }, 450);
+        }}
+        onPointerUp={clear}
+        onPointerCancel={clear}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={() => {
+          if (held.current) {
+            held.current = false;
+            return;
+          }
+          onChange(next.id);
+        }}
+      >
+        <cur.Icon size={18} aria-hidden="true" />
+      </button>
+      <div className="mv-ctl__menu" role="radiogroup" aria-label={name}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={o.id === value}
+            tabIndex={open ? 0 : -1}
+            className="mv-ctl__opt"
+            onClick={() => {
+              onChange(o.id);
+              setOpen(false);
+            }}
+          >
+            <o.Icon size={16} aria-hidden="true" />
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 const LIGHTS: Record<
   LightPreset,
@@ -290,7 +379,6 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const [attempt, setAttempt] = useState(0);
   const [mode, setMode] = useState<RenderMode>('lit');
   const [preset, setPreset] = useState<LightPreset>('studio');
-  const [autoRotate, setAutoRotate] = useState(hero);
   // null = untouched: plays unless reduced motion is on (Play still resumes it).
   const [playPref, setPlaying] = useState<boolean | null>(null);
   const [clips, setClips] = useState(0);
@@ -398,7 +486,8 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               dampingFactor={0.08}
               minDistance={1.4}
               maxDistance={6}
-              autoRotate={autoRotate && !reduced && !hovering}
+              // Idle auto-rotate is always on (off while hovering or under reduced motion).
+              autoRotate={!reduced && !hovering}
               autoRotateSpeed={hero ? 0.8 : 1.2}
             />
           </Canvas>
@@ -430,58 +519,44 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           </div>
         )}
 
-        {/* The only thing on the model: a quiet, non-interactive hint. */}
         {state.phase === 'ready' && (
-          <span className={`mv__hint${dragged ? ' is-faded' : ''}`} aria-hidden="true">
-            <Move3d size={13} /> drag to rotate
-          </span>
+          <>
+            {/* Compact controls in the card's top-left corner. */}
+            <div className="mv-ctls" role="toolbar" aria-label="3D viewer controls" aria-orientation="vertical">
+              <CycleControl name="Render mode" value={mode} options={MODES} onChange={setMode} />
+              <CycleControl name="Lighting" value={preset} options={PRESETS} onChange={setPreset} />
+              {clips > 0 && (
+                <button
+                  type="button"
+                  className="mv-ctl__btn"
+                  onClick={() => setPlaying(!playing)}
+                  aria-label={playing ? 'Pause the heartbeat' : 'Play the heartbeat'}
+                  title={playing ? 'Pause the heartbeat' : 'Play the heartbeat'}
+                  aria-pressed={playing}
+                >
+                  {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+                </button>
+              )}
+              <button type="button" className="mv-ctl__btn" onClick={reset} aria-label="Reset view" title="Reset view">
+                <RotateCcw size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="mv-ctl__btn"
+                onClick={toggleFullscreen}
+                aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
+                title={fullscreen ? 'Exit full screen' : 'Full screen'}
+              >
+                {fullscreen ? <Minimize size={18} aria-hidden="true" /> : <Expand size={18} aria-hidden="true" />}
+              </button>
+            </div>
+            {/* A quiet, non-interactive hint; fades for good after the first drag. */}
+            <span className={`mv__hint${dragged ? ' is-faded' : ''}`} aria-hidden="true">
+              <Move3d size={13} /> drag to rotate
+            </span>
+          </>
         )}
       </div>
-
-      {state.phase === 'ready' && (
-        <div className="mv__toolbar" role="toolbar" aria-label="3D viewer controls">
-          <div className="mv__group" role="radiogroup" aria-label="Render mode">
-            {MODES.map((m) => (
-              <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} className="mv__seg" onClick={() => setMode(m.id)}>
-                {m.label}
-              </button>
-            ))}
-          </div>
-          <div className="mv__group mv__group--light" role="radiogroup" aria-label="Lighting">
-            {PRESETS.map((p) => (
-              <button key={p.id} type="button" role="radio" aria-checked={preset === p.id} className="mv__seg" onClick={() => setPreset(p.id)}>
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <div className="mv__group mv__group--icons">
-            <button
-              type="button"
-              className="mv__icon"
-              aria-pressed={autoRotate}
-              onClick={() => setAutoRotate((v) => !v)}
-              aria-label="Auto-rotate"
-              title={reduced ? 'Auto-rotate (off while reduced motion is on)' : 'Auto-rotate'}
-            >
-              <Rotate3d size={18} />
-            </button>
-            {/* Comments on the model (its own thread, opened in the drawer) —
-                moved here from the corner of the stage so nothing sits on the model. */}
-            <AnchorCommentButton anchor="model" label={`${title} model`} className="mv__icon mv__comment" />
-            {clips > 0 && (
-              <button type="button" className="mv__icon" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause animation' : 'Play animation'}>
-                {playing ? <Pause size={18} /> : <Play size={18} />}
-              </button>
-            )}
-            <button type="button" className="mv__icon" onClick={reset} aria-label="Reset view">
-              <RotateCcw size={18} />
-            </button>
-            <button type="button" className="mv__icon" onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}>
-              {fullscreen ? <Minimize size={18} /> : <Expand size={18} />}
-            </button>
-          </div>
-        </div>
-      )}
 
       {specRows.length > 0 && (
         <dl className="mv__specs" aria-label="Model specs">

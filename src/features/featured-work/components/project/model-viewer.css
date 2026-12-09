@@ -307,13 +307,6 @@
   height: 100%;
 }
 
-.mv--hero .mv__toolbar {
-  justify-content: center;
-}
-
-.mv--hero .mv__group--icons {
-  margin-left: 0;
-}
 
 .mv__facts {
   display: grid;
@@ -346,10 +339,6 @@
     height: 100%;
   }
 
-  /* Above the title on phones: keep the hero lean; lighting lives on desktop. */
-  .mv--hero .mv__group--light {
-    display: none;
-  }
 }
 
 /* "drag to rotate" — a quiet label in the stage's corner, never a button
@@ -381,27 +370,291 @@
   opacity: 0;
 }
 
-/* The model's comment entry, as a toolbar icon (overrides .cm-anchor's
-   floating-disc look). */
-.mv__group .cm-anchor.mv__comment {
-  position: relative;
-  z-index: auto;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  backdrop-filter: none;
-  color: var(--ink-2);
-}
-
-.mv__group .cm-anchor.mv__comment:hover {
-  color: var(--ink);
-  background: rgba(242, 239, 231, 0.06);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .mv__hint {
     transition: none;
+  }
+}
+
+/* =========================================================
+   On-card controls (top-left): mode · light · heartbeat · reset · full screen
+========================================================= */
+
+.mv-ctls {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.mv-ctl {
+  position: relative;
+}
+
+.mv-ctl__btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: rgba(20, 10, 10, 0.55);
+  backdrop-filter: blur(6px);
+  color: var(--ink-2);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.mv-ctl__btn:hover,
+.mv-ctl.is-open .mv-ctl__btn {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.mv-ctl__btn:focus-visible,
+.mv-ctl__opt:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mv-ctl__btn:active {
+  transform: scale(0.95);
+}
+
+/* The labelled list: opens to the right on hover / long-press. */
+.mv-ctl__menu {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(20, 10, 10, 0.88);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  translate: -4px 0;
+  transition: opacity 160ms ease, translate 160ms ease, visibility 0s linear 160ms;
+}
+
+/* A bridge over the 6px gap so the pointer can cross to the list. */
+.mv-ctl__menu::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -8px;
+  width: 8px;
+}
+
+.mv-ctl.is-open .mv-ctl__menu {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition: opacity 160ms ease, translate 160ms ease, visibility 0s;
+}
+
+.mv-ctl__opt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mv-ctl__opt:hover {
+  color: var(--ink);
+}
+
+/* Selected: a thin orange outline and a dot — never a solid fill (60:30:10). */
+.mv-ctl__opt[aria-checked='true'] {
+  border-color: var(--primary);
+  color: var(--ink);
+}
+
+.mv-ctl__opt[aria-checked='true']::after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+@media (pointer: coarse) {
+  .mv-ctl__btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-ctl__menu,
+  .mv-ctl.is-open .mv-ctl__menu,
+  .mv-ctl__btn {
+    transition: none;
+  }
+}
+
+/* =========================================================
+   Hero of a build with a live model (ModelBuildHero):
+   tag + title + model as one piece, then tools and credits
+========================================================= */
+
+.pj-hero.pj-hero--model {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: stretch;
+}
+
+.pj-hero--model .pj-hero__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.pj-hero--model .pj-hero__media--model {
+  order: 0;
+}
+
+.pj-hero--model .mv--hero .mv__stage {
+  aspect-ratio: 16 / 9;
+  max-height: min(58vh, 600px);
+}
+
+.pj-hero__about {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-5) var(--space-7, 48px);
+  align-items: start;
+}
+
+.pj-hero__about > .pj-links {
+  grid-column: 1 / -1;
+}
+
+.pj-hero__about .pj-block__kicker {
+  margin: 0 0 var(--space-3);
+}
+
+.pj-tools__list,
+.pj-credits__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pj-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pj-tool__name {
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 2.4vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.pj-tool__how {
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.pj-credits__list {
+  gap: var(--space-3);
+}
+
+.pj-credit {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.pj-credit dt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding-top: 2px;
+}
+
+.pj-credit dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+.pj-credit dd a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pj-credit.is-todo dd {
+  color: var(--ink-3);
+  font-style: italic;
+}
+
+.pj-credit__flag {
+  display: inline-block;
+  margin-left: var(--space-2);
+  padding: 0 6px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-pill);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+@media (max-width: 760px) {
+  .pj-hero__about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .pj-hero--model .mv--hero .mv__stage {
+    aspect-ratio: 1 / 1;
+    max-height: none;
+  }
+
+  .pj-credit {
+    grid-template-columns: 84px minmax(0, 1fr);
   }
 }

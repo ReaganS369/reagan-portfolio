@@ -71,6 +71,18 @@ export type ProjectModel = {
   software: string[];
   /** Shown only once a real listing URL exists. */
   marketplaces?: { label: string; href: string }[];
+  /** Hero "Tools": each tool large, the techniques used in it small underneath. */
+  tools?: { name: string; techniques: string[] }[];
+  /** Short "What we did" bullets shown straight after the hero. */
+  summary?: string[];
+  /**
+   * CREDITS / SOURCES — software, outside assets (textures with owner + link,
+   * bought or downloaded models), tutorials followed. If it was all made in
+   * house, one entry: "Modelled and textured from scratch".
+   * `todo: true` = not confirmed yet: shown only in development (marked
+   * "to confirm"), never on the live site. Never invent a source.
+   */
+  credits?: { label: string; value: string; href?: string; todo?: boolean }[];
 };
 
 /** GraphicTemplate: identity work. */
@@ -319,6 +331,27 @@ export const SELECTED_WORKS: ProjectItem[] = [
       ],
       software: ["Blender 5.0", "Cycles GPU Bake", "Three.js", "React Three Fiber"],
       marketplaces: [],
+      tools: [
+        { name: "Blender 5.0", techniques: ["Organic sculpting & retopology", "Cycles GPU bake to 2K PBR", "Shape-key heartbeat animation", "glTF 2.0 export"] },
+        { name: "Three.js · React Three Fiber", techniques: ["Real-time WebGL viewer"] },
+      ],
+      summary: [
+        "Sculpted with clean real-time topology: 9,416 polys · 9,539 verts",
+        "Skin and organ shaders baked to 2K PBR maps (colour, roughness, normal)",
+        "193-frame shape-key heartbeat, exported as one looping action",
+        "Shipped as a single 9.04 MB glTF 2.0 binary for WebGL",
+      ],
+      credits: [
+        { label: "Software", value: "Blender 5.0 (Cycles GPU bake) · Three.js / React Three Fiber viewer" },
+        // TODO(Reagan): confirm — was the base mesh modelled from scratch, or
+        // started from a downloaded / purchased model? (name + link if so)
+        { label: "Model", value: "TODO: from scratch, or source model + link", todo: true },
+        // TODO(Reagan): the skin / organ materials are procedural per the
+        // breakdown — were any image textures or texture packs used? (owner + link)
+        { label: "Textures", value: "TODO: procedural only, or texture source + owner + link", todo: true },
+        // TODO(Reagan): any anatomy references or tutorials followed? (title + link)
+        { label: "References", value: "TODO: anatomy references / tutorials followed, if any", todo: true },
+      ],
     },
     statusBadge: "INTERACTIVE",
     statusType: "live",

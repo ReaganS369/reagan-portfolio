@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useState, type ComponentType } from 'react';
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
@@ -271,24 +271,102 @@ export function ModelHero({ project }: { project: ProjectItem }) {
   );
 }
 
+/**
+ * The hero of a build with a live model: tag, title and the model read as
+ * one piece; under them the tools (each big, its techniques small) and the
+ * credits / sources. No pitch paragraph and no status pill (Reagan, Dec 2026).
+ */
+export function ModelBuildHero({ project, links }: { project: ProjectItem; links?: ReactNode }) {
+  const model = project.model;
+  const tools = model?.tools ?? [];
+  // Unconfirmed sources are visible while developing, never on the live site.
+  const showTodo = process.env.NODE_ENV !== 'production';
+  const credits = [
+    ...(project.meta?.role ? [{ label: 'Role', value: `Reagan Sagolsem · ${project.meta.role}` }] : []),
+    ...(model?.credits ?? []),
+  ].filter((c) => !('todo' in c && c.todo) || showTodo) as NonNullable<NonNullable<ProjectItem['model']>['credits']>;
+  return (
+    <header className="pj-hero pj-hero--model">
+      <div className="pj-hero__head">
+        <div className="pj-pills">
+          <span className="pj-pill">{project.category}</span>
+        </div>
+        <h1 className="pj-title">{project.title}</h1>
+      </div>
+      <div className="pj-hero__media pj-hero__media--model">
+        <ModelHero project={project} />
+      </div>
+      {(tools.length > 0 || credits.length > 0 || links) && (
+        <div className="pj-hero__about">
+          {tools.length > 0 && (
+            <section className="pj-tools" aria-labelledby="pj-tools-h">
+              <h2 className="pj-block__kicker" id="pj-tools-h">
+                Tools
+              </h2>
+              <ul className="pj-tools__list">
+                {tools.map((t) => (
+                  <li key={t.name} className="pj-tool">
+                    <span className="pj-tool__name">{t.name}</span>
+                    <span className="pj-tool__how">{t.techniques.join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {credits.length > 0 && (
+            <section className="pj-credits" aria-labelledby="pj-credits-h">
+              <h2 className="pj-block__kicker" id="pj-credits-h">
+                Credits &amp; sources
+              </h2>
+              <dl className="pj-credits__list">
+                {credits.map((c) => (
+                  <div key={c.label} className={`pj-credit${c.todo ? ' is-todo' : ''}`}>
+                    <dt>{c.label}</dt>
+                    <dd>
+                      {c.href ? (
+                        <a href={c.href} target="_blank" rel="noopener noreferrer">
+                          {c.value}
+                        </a>
+                      ) : (
+                        c.value
+                      )}
+                      {c.todo && <span className="pj-credit__flag">to confirm · dev only</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {links}
+        </div>
+      )}
+    </header>
+  );
+}
+
 export function ThreeDTemplate({ project }: { project: ProjectItem }) {
   const gallery = getGallery(project);
   const model = project.model;
   const listings = model?.marketplaces?.filter((m) => m.href) ?? [];
   return (
     <>
-      {/* The live model is the hero (ModelHero). This is its spec sheet:
-          plain data, no second viewer. */}
-      {model?.specs.length ? (
-        <Block title="Spec sheet" kicker="The model" id="pj-model">
-          <dl className="mv__specs" aria-label="Model specs">
-            {model.specs.map((s) => (
-              <div key={s.label} className="mv__spec">
-                <dt>{s.label}</dt>
-                <dd>{s.value}</dd>
-              </div>
+      {/* Straight after the hero: what was done, in a few short lines. */}
+      {model?.summary?.length ? (
+        <Block title="What we did" kicker="The build" id="pj-model">
+          <ul className="pj-list pj-did">
+            {model.summary.map((w) => (
+              <li key={w}>{w}</li>
             ))}
-          </dl>
+          </ul>
+          {listings.length > 0 && (
+            <div className="pj-links">
+              {listings.map((l) => (
+                <Button key={l.href} href={l.href} variant="secondary">
+                  {l.label}
+                </Button>
+              ))}
+            </div>
+          )}
         </Block>
       ) : null}
 
@@ -298,7 +376,7 @@ export function ThreeDTemplate({ project }: { project: ProjectItem }) {
         </Block>
       )}
 
-      {model && (
+      {model && !model.summary?.length && (
         <div className="pj-split">
           <section className="pj-card" aria-labelledby="pj-done-h">
             <p className="pj-block__kicker">Breakdown</p>

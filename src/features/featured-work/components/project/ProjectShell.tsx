@@ -17,7 +17,7 @@ import { getCategoryForDiscipline } from '../../data/workCategories';
 import { getCardImage, getCover } from '../../lib/projectMedia';
 import { buildHref, categoryHref } from '../../lib/buildRoutes';
 import { FadeImage, TypographicCover } from './media';
-import { ModelHero } from './templates';
+import { ModelBuildHero } from './templates';
 import { useTiltHandlers } from '@/src/components/effects/Tilt';
 import './project.css';
 
@@ -264,14 +264,21 @@ export function ProjectShell({
           </span>
         </nav>
 
+        {project.modelUrl ? (
+          // Builds with a live model: tag + title + model as one piece.
+          <ModelBuildHero project={project} links={<LinksBar links={project.links} />} />
+        ) : (
         <header className="pj-hero">
           <div className="pj-hero__text">
             <div className="pj-pills">
               <span className="pj-pill">{project.category}</span>
-              <span className={`pj-pill pj-pill--status pj-pill--${project.statusType ?? 'dev'}`}>
-                <span className="pj-pill__dot" aria-hidden="true" />
-                {project.statusBadge}
-              </span>
+              {/* 3D builds show only their category tag (Reagan, Dec 2026). */}
+              {project.discipline !== '3d' && (
+                <span className={`pj-pill pj-pill--status pj-pill--${project.statusType ?? 'dev'}`}>
+                  <span className="pj-pill__dot" aria-hidden="true" />
+                  {project.statusBadge}
+                </span>
+              )}
             </div>
             <div className="pj-title-row">
               {project.logo && (
@@ -294,12 +301,6 @@ export function ProjectShell({
             )}
             <LinksBar links={project.links} />
           </div>
-          {project.modelUrl ? (
-            // 3D builds open on the live model, not a still (Reagan, Dec 2026).
-            <div className="pj-hero__media pj-hero__media--model">
-              <ModelHero project={project} />
-            </div>
-          ) : (
           <div className="pj-hero__media">
             {cover ? (
               <FadeImage src={cover.src} alt={cover.alt} sizes="(max-width: 960px) 92vw, 640px" priority />
@@ -307,8 +308,8 @@ export function ProjectShell({
               <TypographicCover title={project.title} discipline={project.discipline} kicker={project.category} />
             )}
           </div>
-          )}
         </header>
+        )}
 
         <SectionIndex />
 
