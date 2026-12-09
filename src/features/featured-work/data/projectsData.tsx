@@ -300,7 +300,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     slug: "human-heart",
     title: "Human Heart",
     shortTitle: "Human Heart 3D",
-    category: "3D MODEL & BAKED PBR",
+    category: "BAKED PBR · SHAPE-KEY ANIMATION",
     filterCategory: "3d",
     meta: { role: "Modelling, shading & animation", platform: "glTF 2.0 · WebGL" },
     model: {
@@ -320,7 +320,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
       software: ["Blender 5.0", "Cycles GPU Bake", "Three.js", "React Three Fiber"],
       marketplaces: [],
     },
-    statusBadge: "3D MODEL",
+    statusBadge: "INTERACTIVE",
     statusType: "live",
     tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
     description: "Anatomically detailed 3D human heart featuring 2K Cycles-baked PBR textures and a continuous shape-key heartbeat animation.",

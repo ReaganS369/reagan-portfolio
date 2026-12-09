@@ -16,6 +16,7 @@ import {
   RefreshCw,
   RotateCcw,
   Rotate3d,
+  Move3d,
 } from 'lucide-react';
 import { AnchorCommentButton } from '@/src/features/comments';
 import './model-viewer.css';
@@ -234,9 +235,15 @@ function Lights({ preset }: { preset: LightPreset }) {
 /** Normalised pointer over the stage (-1..1), or null when it isn't there. */
 type PointerRef = { current: { x: number; y: number } | null };
 
-const FOLLOW_YAW = 0.55; // rad at the stage's left / right edge
-const FOLLOW_PITCH = 0.3; // rad at the top / bottom edge
-const FOLLOW_LAMBDA = 5; // damping: higher = snappier
+/* The same feel as the 2D card tilt (src/components/effects/Tilt.tsx):
+   ≤ 6° each way, the surface under the pointer dips away (top → top tips
+   back, bottom → bottom tips back, right → right side recedes), a quick
+   catch-up while hovering (~120 ms there) and a slower settle on leave
+   (~420 ms ease-out there). Plus a hair of parallax shift. */
+const TILT_MAX = THREE.MathUtils.degToRad(6);
+const TILT_SHIFT = 0.03; // scene units at the card edge
+const TILT_LAMBDA_IN = 12;
+const TILT_LAMBDA_OUT = 6;
 
 function PointerFollow({ pointer, enabled, children }: { pointer: PointerRef; enabled: boolean; children: ReactNode }) {
   const group = useRef<THREE.Group>(null);
@@ -245,8 +252,12 @@ function PointerFollow({ pointer, enabled, children }: { pointer: PointerRef; en
     if (!g) return;
     const p = enabled ? pointer.current : null;
     const step = Math.min(dt, 0.1);
-    g.rotation.y = THREE.MathUtils.damp(g.rotation.y, p ? p.x * FOLLOW_YAW : 0, FOLLOW_LAMBDA, step);
-    g.rotation.x = THREE.MathUtils.damp(g.rotation.x, p ? p.y * FOLLOW_PITCH : 0, FOLLOW_LAMBDA, step);
+    const k = p ? TILT_LAMBDA_IN : TILT_LAMBDA_OUT;
+    const damp = THREE.MathUtils.damp;
+    g.rotation.x = damp(g.rotation.x, p ? p.y * TILT_MAX : 0, k, step);
+    g.rotation.y = damp(g.rotation.y, p ? p.x * TILT_MAX : 0, k, step);
+    g.position.x = damp(g.position.x, p ? p.x * TILT_SHIFT : 0, k, step);
+    g.position.y = damp(g.position.y, p ? -p.y * TILT_SHIFT : 0, k, step);
   });
   return <group ref={group}>{children}</group>;
 }
@@ -286,6 +297,8 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   // Mouse over the stage: the model follows it and idle auto-rotate pauses.
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [hovering, setHovering] = useState(false);
+  // The "drag to rotate" hint fades for good after the first drag.
+  const [dragged, setDragged] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [reduced, setReduced] = useState(false);
   const playing = playPref ?? !reduced;
@@ -375,6 +388,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               </PointerFollow>
             </Suspense>
             <OrbitControls
+              onStart={() => setDragged(true)}
               ref={controls}
               makeDefault
               enablePan={false}
@@ -416,7 +430,12 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           </div>
         )}
 
-        <AnchorCommentButton anchor="model" label={`${title} model`} className="pj-anchor-btn--model" />
+        {/* The only thing on the model: a quiet, non-interactive hint. */}
+        {state.phase === 'ready' && (
+          <span className={`mv__hint${dragged ? ' is-faded' : ''}`} aria-hidden="true">
+            <Move3d size={13} /> drag to rotate
+          </span>
+        )}
       </div>
 
       {state.phase === 'ready' && (
@@ -446,6 +465,9 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
             >
               <Rotate3d size={18} />
             </button>
+            {/* Comments on the model (its own thread, opened in the drawer) —
+                moved here from the corner of the stage so nothing sits on the model. */}
+            <AnchorCommentButton anchor="model" label={`${title} model`} className="mv__icon mv__comment" />
             {clips > 0 && (
               <button type="button" className="mv__icon" onClick={() => setPlaying(!playing)} aria-label={playing ? 'Pause animation' : 'Play animation'}>
                 {playing ? <Pause size={18} /> : <Play size={18} />}
