@@ -9,7 +9,8 @@
   top: 18px;
   left: -5%;
   width: 110%;
-  height: var(--nav-h);
+  /* 2px taller than the nav, so the CV tab hangs just below the bar. */
+  height: calc(var(--nav-h) + 2px);
   background: var(--primarydark);
   border-bottom: 1px solid var(--border);
   display: flex;
