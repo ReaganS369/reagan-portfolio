@@ -326,8 +326,8 @@ export function ProjectShell({
 
         {/* Only the projects prev/next don't already show: in a small
             discipline the grid used to repeat the same two cards (Round 3). */}
-        {moreRelated.length > 0 && (
-          <section className="pj-block pj-related" aria-labelledby="pj-related-h">
+        {/* Always ends on a clear way on: the rest of the category, and all builds. */}
+        <section className="pj-block pj-related" aria-labelledby="pj-related-h">
             <header className="pj-block__head pj-block__head--row">
               <div>
                 <p className="pj-block__kicker">Keep exploring</p>
@@ -339,13 +339,22 @@ export function ProjectShell({
                 All {label}
               </Button>
             </header>
-            <div className="pj-grid pj-grid--3">
-              {moreRelated.map((p) => (
-                <ProjectMiniCard key={p.slug} project={p} />
-              ))}
+            {moreRelated.length > 0 && (
+              <div className="pj-grid pj-grid--3">
+                {moreRelated.map((p) => (
+                  <ProjectMiniCard key={p.slug} project={p} />
+                ))}
+              </div>
+            )}
+            <div className="pj-links pj-related__more">
+              <Button href={categoryHref(category.slug)} variant="secondary" iconEnd={<ArrowRight />}>
+                See all {category.label} builds
+              </Button>
+              <Button href="/builds" variant="link" iconEnd={<ArrowRight />}>
+                All projects
+              </Button>
             </div>
           </section>
-        )}
       </article>
     </CommentsProvider>
   );

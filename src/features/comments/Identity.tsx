@@ -3,7 +3,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { Check, Copy, KeyRound, LogOut, Pencil, Smartphone } from 'lucide-react';
+import { Check, Copy, KeyRound, LogOut, Pencil } from 'lucide-react';
 import {
   clearGuestPass,
   exportGuestPass,
@@ -95,9 +95,10 @@ export function IdentityChip({ pass, verb = 'Commenting' }: { pass: GuestPass; v
               <button type="button" role="menuitem" className="cm-pop__item" onClick={() => open('edit')}>
                 <Pencil size={16} aria-hidden="true" /> Edit name &amp; character
               </button>
-              <button type="button" role="menuitem" className="cm-pop__item" onClick={() => open('export')}>
-                <Smartphone size={16} aria-hidden="true" /> Use on another device
-              </button>
+              {/* The "Use on another device" recovery code is hidden from
+                  visitors (Reagan, Dec 2026): the pass still works silently on
+                  this browser. ExportPanel / ImportCode stay for a later,
+                  clearer design. */}
               <button type="button" role="menuitem" className="cm-pop__item cm-pop__item--danger" onClick={() => open('forget')}>
                 <LogOut size={16} aria-hidden="true" /> Forget me on this browser
               </button>

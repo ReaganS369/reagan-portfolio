@@ -46,7 +46,7 @@ import {
   type CommentRow,
   type Reaction,
 } from './api';
-import { IdentityChip, ImportCode } from './Identity';
+import { IdentityChip } from './Identity';
 import './comments.css';
 
 const MAX = 2000;
@@ -436,6 +436,22 @@ function CommentsDrawer({ anchor, label, onClose }: { anchor: string; label: str
    Composer
 ========================================================= */
 
+/**
+ * Name + character a visitor already gave elsewhere on the site but that has
+ * no guest pass yet: a review saved on this device (`user_submitted_reviews`).
+ * (Anyone with a pass — every review or comment made since v2 — is shown
+ * the "Commenting as …" chip instead, so they never retype anything.)
+ */
+function storedIdentity(): { name: string; avatar: string } {
+  try {
+    const list = JSON.parse(localStorage.getItem('user_submitted_reviews') ?? '[]') as { display_name?: string; avatar?: string }[];
+    const last = Array.isArray(list) ? [...list].reverse().find((r) => r?.display_name?.trim()) : undefined;
+    return { name: last?.display_name?.trim().slice(0, 60) ?? '', avatar: last?.avatar ?? '' };
+  } catch {
+    return { name: '', avatar: '' };
+  }
+}
+
 function Composer({
   anchor,
   parentId = null,
@@ -454,6 +470,14 @@ function Composer({
   const [visibility, setVisibility] = useState<'public' | 'private'>('public');
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState('');
+  // Prefill from what the visitor already told the site on this device.
+  useEffect(() => {
+    if (ctx.pass) return;
+    const known = storedIdentity();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of device storage after hydration
+    if (known.name) setName((n) => n || known.name);
+    if (known.avatar) setAvatar((a) => a || known.avatar);
+  }, [ctx.pass]);
   const [builder, setBuilder] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -525,7 +549,6 @@ function Composer({
                 autoComplete="nickname"
               />
             </label>
-            <ImportCode />
           </div>
         ))}
       {builder && needsName && <AvatarBuilder value={avatar} onChange={setAvatar} onDone={() => setBuilder(false)} />}
@@ -533,6 +556,7 @@ function Composer({
       <label className="sr-only" htmlFor={`${id}-body`}>
         {parentId ? 'Your reply' : 'Your comment'}
       </label>
+      <div className="cm-textarea-wrap">
       <textarea
         id={`${id}-body`}
         className="cm-input cm-textarea"
@@ -546,6 +570,11 @@ function Composer({
         aria-invalid={Boolean(error)}
         aria-describedby={`${id}-count${error ? ` ${id}-err` : ''}`}
       />
+        {/* Inside the box, bottom-right; accent only near the limit. */}
+        <span className={`cm-count${body.length > MAX * 0.9 ? ' is-near' : ''}`} id={`${id}-count`} aria-live={body.length > MAX * 0.9 ? 'polite' : 'off'}>
+          {body.length.toLocaleString('en-US')}/{MAX.toLocaleString('en-US')}
+        </span>
+      </div>
       {/* Honeypot: invisible to people, irresistible to bots */}
       <input
         className="cm-hp"
@@ -568,9 +597,6 @@ function Composer({
             </button>
           </div>
         )}
-        <span className="cm-count" id={`${id}-count`}>
-          {body.length}/{MAX}
-        </span>
         {parentId && (
           <button type="button" className="btn btn--ghost btn--md" onClick={onDone}>
             <span className="btn__label">Cancel</span>

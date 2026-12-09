@@ -3,6 +3,7 @@
 'use client';
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls, useAnimations } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -14,7 +15,7 @@ import {
   Expand,
   Grid3x3,
   Lamp,
-  Minimize,
+  X,
   Moon,
   Move3d,
   Pause,
@@ -24,6 +25,7 @@ import {
   Sunset,
   type LucideIcon,
 } from 'lucide-react';
+import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import './model-viewer.css';
 
 /* =========================================================
@@ -373,7 +375,8 @@ function formatBytes(n: number) {
 
 export default function ModelViewer({ modelUrl, title, specs = [], variant = 'full' }: ModelViewerProps) {
   const hero = variant === 'hero';
-  const wrap = useRef<HTMLDivElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const expandBtn = useRef<HTMLButtonElement>(null);
   const controls = useRef<OrbitControlsImpl | null>(null);
   const [state, setState] = useState<LoadState>({ phase: 'loading', progress: 0 });
   const [attempt, setAttempt] = useState(0);
@@ -387,7 +390,8 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const [hovering, setHovering] = useState(false);
   // The "drag to rotate" hint fades for good after the first drag.
   const [dragged, setDragged] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
+  // The large view: a modal pop-up (true browser full screen was hard to leave).
+  const [modal, setModal] = useState(false);
   const [reduced, setReduced] = useState(false);
   const playing = playPref ?? !reduced;
 
@@ -415,20 +419,28 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   }, [modelUrl, attempt]);
 
   useEffect(() => {
-    const onFs = () => setFullscreen(document.fullscreenElement === wrap.current);
-    document.addEventListener('fullscreenchange', onFs);
-    return () => document.removeEventListener('fullscreenchange', onFs);
+    if (!modal) return;
+    // Lock the page behind the pop-up (the page scrolls on <body>).
+    const body = document.body;
+    const prev = body.style.overflow;
+    body.style.overflow = 'hidden';
+    return () => {
+      body.style.overflow = prev;
+    };
+  }, [modal]);
+  const closeModal = useCallback(() => {
+    setModal(false);
+    // The opener lives on the inline card, which remounts: focus it again.
+    requestAnimationFrame(() => expandBtn.current?.focus({ preventScroll: true }));
   }, []);
+  useFocusTrap(dialog, modal, closeModal);
 
   const retry = () => {
     setState({ phase: 'loading', progress: 0 });
     setAttempt((a) => a + 1);
   };
   const reset = () => controls.current?.reset();
-  const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void wrap.current?.requestFullscreen?.();
-  };
+  const openModal = () => setModal(true);
   const onClips = useCallback((n: number) => setClips(n), []);
 
   const measured = useMemo(() => (state.phase === 'ready' ? measure(state.gltf.scene) : null), [state]);
@@ -444,13 +456,13 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
       ]
     : specs;
 
-  return (
-    <div className={`mv${hero ? ' mv--hero' : ''}`}>
+  // One stage, rendered either in the card or in the pop-up — never both, so
+  // there is only ever one WebGL context for the model.
+  const stage = (
       <div
-        ref={wrap}
-        className={`mv__stage${fullscreen ? ' is-full' : ''}`}
+        className={`mv__stage${modal ? ' is-full' : ''}`}
         role="region"
-        aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit${fullscreen ? ', scroll to zoom' : ''}.`}
+        aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit${modal ? ', scroll to zoom' : ''}.`}
         onPointerMove={(e) => {
           if (e.pointerType === 'touch') return;
           // While a drag orbits the camera, hold the lean where it is.
@@ -481,7 +493,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               makeDefault
               enablePan={false}
               // The wheel scrolls the page; it zooms only in full screen.
-              enableZoom={fullscreen}
+              enableZoom={modal}
               enableDamping
               dampingFactor={0.08}
               minDistance={1.4}
@@ -540,15 +552,18 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               <button type="button" className="mv-ctl__btn" onClick={reset} aria-label="Reset view" title="Reset view">
                 <RotateCcw size={18} aria-hidden="true" />
               </button>
-              <button
-                type="button"
-                className="mv-ctl__btn"
-                onClick={toggleFullscreen}
-                aria-label={fullscreen ? 'Exit full screen' : 'Full screen'}
-                title={fullscreen ? 'Exit full screen' : 'Full screen'}
-              >
-                {fullscreen ? <Minimize size={18} aria-hidden="true" /> : <Expand size={18} aria-hidden="true" />}
-              </button>
+              {!modal && (
+                <button
+                  ref={expandBtn}
+                  type="button"
+                  className="mv-ctl__btn"
+                  onClick={openModal}
+                  aria-label="Open the large viewer"
+                  title="Open the large viewer"
+                >
+                  <Expand size={18} aria-hidden="true" />
+                </button>
+              )}
             </div>
             {/* A quiet, non-interactive hint; fades for good after the first drag. */}
             <span className={`mv__hint${dragged ? ' is-faded' : ''}`} aria-hidden="true">
@@ -557,6 +572,28 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           </>
         )}
       </div>
+  );
+
+  return (
+    <div className={`mv${hero ? ' mv--hero' : ''}`}>
+      {modal ? <div className="mv__stage mv__stage--placeholder" aria-hidden="true" /> : stage}
+      {modal &&
+        createPortal(
+          <div
+            className="mv-modal"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) closeModal();
+            }}
+          >
+            <div ref={dialog} className="mv-modal__box" role="dialog" aria-modal="true" aria-label={`${title}: large 3D viewer`} tabIndex={-1}>
+              {stage}
+              <button type="button" className="mv-modal__close" onClick={closeModal} aria-label="Close the large viewer" title="Close (Esc)">
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
 
       {specRows.length > 0 && (
         <dl className="mv__specs" aria-label="Model specs">
