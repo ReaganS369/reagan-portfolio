@@ -81,8 +81,15 @@ export type ProjectModel = {
   software: string[];
   /** Shown only once a real listing URL exists. */
   marketplaces?: { label: string; href: string }[];
-  /** Hero "Tools": each tool large, the techniques used in it small underneath. */
+  /** One-line summary under the title: what the model is (2 sentences max). */
+  lede?: string;
+  /** Hero "Tools": the 3D software used (Blender…), each with the features
+      used in it as a short dot list (1–2 words each). Never the portfolio's
+      own web viewer (Three.js / React Three Fiber): it isn't part of the build. */
   tools?: { name: string; techniques: string[] }[];
+  /** Hero "What we did": 3–4 short items (2–4 words, no sentences), shown
+      01–04. A summary only: the full process is in the sections below. */
+  whatWeDid?: string[];
   /** Short "What we did" bullets shown straight after the hero. */
   summary?: string[];
   /**
@@ -329,10 +336,11 @@ export const SELECTED_WORKS: ProjectItem[] = [
     slug: "human-heart",
     title: "Human Heart",
     shortTitle: "Human Heart 3D",
-    category: "BAKED PBR · SHAPE-KEY ANIMATION",
+    category: "BAKED PBR · SHAPE-KEY ANIMATION · TOPOLOGY",
     filterCategory: "3d",
     meta: { role: "Modelling, shading & animation", platform: "glTF 2.0 · WebGL" },
     model: {
+      lede: "A human heart model originally built for VR, later refined with a full heartbeat animation.",
       specs: [
         { label: "File", value: "Human Heart with Texture.glb" },
         { label: "Size", value: "9.04 MB" },
@@ -349,9 +357,9 @@ export const SELECTED_WORKS: ProjectItem[] = [
       software: ["Blender 5.0", "Cycles GPU Bake", "Three.js", "React Three Fiber"],
       marketplaces: [],
       tools: [
-        { name: "Blender 5.0", techniques: ["Organic sculpting & retopology", "Cycles GPU bake to 2K PBR", "Shape-key heartbeat animation", "glTF 2.0 export"] },
-        { name: "Three.js · React Three Fiber", techniques: ["Real-time WebGL viewer"] },
+        { name: "Blender 5.0", techniques: ["Sculpt", "Retopology", "Cycles bake", "Shape keys", "glTF export"] },
       ],
+      whatWeDid: ["Sculpted & retopologised", "Baked to 2K PBR", "Heartbeat animation", "Exported for the web"],
       summary: [
         "Sculpted with clean real-time topology: 9,416 polys · 9,539 verts",
         "Skin and organ shaders baked to 2K PBR maps (colour, roughness, normal)",
@@ -359,7 +367,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
         "Shipped as a single 9.04 MB glTF 2.0 binary for WebGL",
       ],
       credits: [
-        { label: "Software", value: "Blender 5.0 (Cycles GPU bake) · Three.js / React Three Fiber viewer" },
+        { label: "Software", value: "Blender 5.0 (Cycles GPU bake)" },
         // Confirmed by Reagan (Dec 2026). He modelled it using a 3D model only
         // as a visual reference — deliberately not named.
         { label: "Model", value: "Modelled by Reagan Sagolsem" },

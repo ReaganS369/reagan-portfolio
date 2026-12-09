@@ -338,42 +338,6 @@
     aspect-ratio: auto;
     height: 100%;
   }
-
-}
-
-/* "drag to rotate" — a quiet label in the stage's corner, never a button
-   and never over the model; fades for good after the first drag. */
-.mv__hint {
-  position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line);
-  background: rgba(20, 10, 10, 0.5);
-  color: var(--ink-3);
-  font-family: var(--font-ui);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  opacity: 0.7;
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 600ms ease;
-}
-
-.mv__hint.is-faded {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mv__hint {
-    transition: none;
-  }
 }
 
 /* =========================================================
@@ -382,7 +346,8 @@
 
 .mv-ctls {
   position: absolute;
-  top: var(--space-3);
+  /* Low enough that the top button's fan (one petal above it) fits inside. */
+  top: 40px;
   left: var(--space-3);
   z-index: 4;
   display: flex;
@@ -428,51 +393,41 @@
   transform: scale(0.95);
 }
 
-/* The labelled list: opens to the right on hover / long-press. */
-.mv-ctl__menu {
+/* The fan: petals beside the button, the middle one level with it. */
+.mv-ctl__fan {
   position: absolute;
-  top: 0;
-  left: calc(100% + 6px);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 4px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-  background: rgba(20, 10, 10, 0.88);
-  backdrop-filter: blur(8px);
-  opacity: 0;
-  visibility: hidden;
-  translate: -4px 0;
-  transition: opacity 160ms ease, translate 160ms ease, visibility 0s linear 160ms;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
 }
 
-/* A bridge over the 6px gap so the pointer can cross to the list. */
-.mv-ctl__menu::before {
+/* A hover bridge between the button and the petals. */
+.mv-ctl.is-open .mv-ctl__fan::before {
   content: '';
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -8px;
-  width: 8px;
-}
-
-.mv-ctl.is-open .mv-ctl__menu {
-  opacity: 1;
-  visibility: visible;
-  translate: 0 0;
-  transition: opacity 160ms ease, translate 160ms ease, visibility 0s;
+  /* Starts at the button's edge so it never covers the button itself. */
+  left: 22px;
+  top: -60px;
+  width: 16px;
+  height: 120px;
+  pointer-events: auto;
 }
 
 .mv-ctl__opt {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 36px;
+  min-height: 32px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
-  border: 1px solid transparent;
-  background: transparent;
+  border: 1px solid var(--line);
+  background: rgba(20, 10, 10, 0.88);
+  backdrop-filter: blur(8px);
   color: var(--ink-2);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
@@ -481,25 +436,49 @@
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* Folded back into the button until the fan opens. */
+  translate: calc(-1 * var(--px) - 8px) calc(-50% - var(--py));
+  scale: 0.6;
+  transition: opacity 160ms ease, translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 200ms ease,
+    color var(--dur-fast) ease, border-color var(--dur-fast) ease, visibility 0s linear 200ms;
 }
 
-.mv-ctl__opt:hover {
-  color: var(--ink);
+.mv-ctl.is-open .mv-ctl__opt {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  translate: 0 -50%;
+  scale: 1;
+  transition: opacity 160ms ease var(--d), translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--d),
+    scale 220ms ease var(--d), color var(--dur-fast) ease, border-color var(--dur-fast) ease, visibility 0s;
 }
 
-/* Selected: a thin orange outline and a dot — never a solid fill (60:30:10). */
-.mv-ctl__opt[aria-checked='true'] {
+/* Fan pills (Reagan, Dec 2026) — no fills, no underline:
+   - in use (aria-checked): plain dark pill, orange label, SOLID orange icon;
+   - aimed (drag) or hovered: orange outline, orange label, outline icon;
+   - both: orange outline + the solid icon. */
+.mv-ctl__opt:hover,
+.mv-ctl__opt.is-aimed {
   border-color: var(--primary);
-  color: var(--ink);
+  color: var(--primary);
 }
 
-.mv-ctl__opt[aria-checked='true']::after {
-  content: '';
-  width: 5px;
-  height: 5px;
-  margin-left: auto;
-  border-radius: 50%;
-  background: var(--primary);
+.mv-ctl__opt[aria-checked='true'] {
+  color: var(--primary);
+}
+
+.mv-ctl__opt[aria-checked='true'] svg {
+  fill: var(--primary);
+}
+
+/* A solid fill hides the cube's edges and the grid's lines: draw those in
+   the pill's dark so the shapes still read on the solid icon. */
+.mv-ctl__opt[aria-checked='true'] svg.lucide-box,
+.mv-ctl__opt[aria-checked='true'] svg.lucide-grid-3x3 {
+  stroke: var(--dark);
 }
 
 @media (pointer: coarse) {
@@ -510,8 +489,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mv-ctl__menu,
-  .mv-ctl.is-open .mv-ctl__menu,
+  .mv-ctl__opt,
+  .mv-ctl.is-open .mv-ctl__opt,
   .mv-ctl__btn {
     transition: none;
   }
@@ -554,6 +533,86 @@
 
 .pj-hero--model .pj-hero__media--model {
   order: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+/* A soft light behind the model card (Reagan, Dec 2026): the home hero's
+   character glow (.hero-background in features/hero/styles/base.css) — the
+   same pre-softened primary gradient, no blur filter — as two layers sized to
+   the card: a larger one up-right, a smaller one lower-left. It sits behind
+   the card, so it shows mostly as a halo past the card's edges. Decoration
+   only: no layout, no pointer events; clipped sideways at the screen edge. */
+.pj-hero--model .pj-hero__media--model::before,
+.pj-hero--model .pj-hero__media--model::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--primary) 17%, transparent) 0%,
+    color-mix(in srgb, var(--primary) 13%, transparent) 18%,
+    color-mix(in srgb, var(--primary) 8%, transparent) 36%,
+    color-mix(in srgb, var(--primary) 3.5%, transparent) 54%,
+    color-mix(in srgb, var(--primary) 1%, transparent) 66%,
+    transparent 74%
+  );
+  transform: translate(-50%, -50%);
+  animation: pj-card-glow-drift 16s ease-in-out infinite alternate;
+}
+
+.pj-hero--model .pj-hero__media--model::before {
+  left: 60%;
+  top: 42%;
+  width: 160%;
+}
+
+.pj-hero--model .pj-hero__media--model::after {
+  left: 34%;
+  top: 70%;
+  width: 115%;
+  animation-direction: alternate-reverse;
+}
+
+/* The home hero's drift, scaled to the card. */
+@keyframes pj-card-glow-drift {
+  from {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% - 24px), -46%) scale(1.07);
+    opacity: 0.85;
+  }
+}
+
+/* The larger glow reaches past the page gutter whenever the card is narrower
+   than its 680px cap (at 1440 its right edge sat at x = 1611, so the page
+   scrolled sideways by 171px). Clip sideways at the screen edge, never
+   vertically: `main` is full-width, and `clip` (unlike `hidden`) makes no
+   scroll container, so the sticky section bar keeps working. */
+main:has(.pj-hero--model) {
+  overflow-x: clip;
+}
+
+@media (max-width: 640px) {
+  .pj-hero--model .pj-hero__media--model::before {
+    width: 130%;
+  }
+
+  .pj-hero--model .pj-hero__media--model::after {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-hero--model .pj-hero__media--model::before,
+  .pj-hero--model .pj-hero__media--model::after {
+    animation: none;
+  }
 }
 
 .pj-hero--model .mv--hero .mv__stage {
@@ -562,53 +621,90 @@
   max-height: none;
 }
 
+/* "C.2" hero info (Reagan, Dec 2026): Tools, What we did, outside links. */
 .pj-hero__about {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
+  gap: var(--space-5);
   align-items: start;
-}
-
-.pj-hero__about > .pj-links {
-  grid-column: 1 / -1;
 }
 
 .pj-hero__about .pj-block__kicker {
   margin: 0 0 var(--space-3);
 }
 
-.pj-tools__list,
-.pj-credits__list {
-  display: grid;
-  gap: var(--space-4);
+.pj-hero__tool + .pj-hero__tool {
+  margin-top: var(--space-4);
+}
+
+.pj-hero__tool-name {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pj-hero__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pj-tool {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.pj-tool__name {
-  font-family: var(--font-heading);
-  font-size: clamp(24px, 2.4vw, 34px);
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--ink);
-}
-
-.pj-tool__how {
+.pj-hero__dots li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   font-family: var(--font-body);
   font-size: var(--fs-small);
-  line-height: 1.5;
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 
-.pj-credits__list {
+.pj-hero__dots li::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+.pj-hero__steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pj-hero__steps li {
+  display: flex;
   gap: var(--space-3);
+  align-items: baseline;
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+
+.pj-hero__n {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--primary);
+}
+
+/* Credits & sources: its own block above the comments (ModelCredits). */
+.pj-credits__list {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 760px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .pj-credit {
@@ -675,16 +771,6 @@
   .pj-hero--model .mv--hero .mv__stage {
     height: auto;
     aspect-ratio: 4 / 3;
-  }
-
-  .pj-hero__about {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .pj-hero__about {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

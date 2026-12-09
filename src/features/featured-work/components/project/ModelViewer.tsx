@@ -4,7 +4,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls, useAnimations } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
@@ -17,7 +17,6 @@ import {
   Lamp,
   X,
   Moon,
-  Move3d,
   Pause,
   Play,
   RefreshCw,
@@ -91,7 +90,7 @@ function fitOf(scene: THREE.Object3D): Fit {
   const box = new THREE.Box3().setFromObject(scene);
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
-  return { scale: 1.75 / (Math.max(size.x, size.y, size.z) || 1), offset: center.multiplyScalar(-1).toArray() as [number, number, number] };
+  return { scale: FIT_SIZE / (Math.max(size.x, size.y, size.z) || 1), offset: center.multiplyScalar(-1).toArray() as [number, number, number] };
 }
 
 /* =========================================================
@@ -115,10 +114,22 @@ const PRESETS: { id: LightPreset; label: string; Icon: LucideIcon }[] = [
 ];
 
 /**
- * One icon button for a small set of options: a click steps to the next one;
- * hovering (mouse) or pressing and holding (touch) opens the labelled list.
+ * One icon button for a small set of options (Reagan's sketch, Dec 2026):
+ * - click / tap: step to the next option;
+ * - press and drag out: the options fan out to the right as petals, the one
+ *   nearest the pointer lights up, and letting go picks it;
+ * - resting the mouse on the button for 1.5 s also opens the fan, so each
+ *   petal can simply be clicked (Reagan's pick: long enough not to pop up
+ *   on a passing cursor).
  * The current option shows as a thin outline + dot, never a solid fill.
  */
+// Petals sit beside the button: the middle one level with it, one above and
+// one below, the middle bowing out a little so the set reads as one fan.
+const FAN_X = 32; // px from the button centre to a petal's left end
+const FAN_BOW = 6; // extra px the middle petal sits further out
+const FAN_GAP_Y = 36; // px between petal centres
+const HOVER_OPEN_MS = 1500;
+
 function CycleControl<T extends string>({
   name,
   value,
@@ -131,68 +142,148 @@ function CycleControl<T extends string>({
   onChange: (v: T) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-  const held = useRef(false);
+  const [aim, setAim] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const petals = useRef<(HTMLButtonElement | null)[]>([]);
+  const press = useRef<{ x: number; y: number; dragged: boolean; timer?: number } | null>(null);
+  const hoverTimer = useRef<number | undefined>(undefined);
+  const stopHover = () => window.clearTimeout(hoverTimer.current);
+  useEffect(() => stopHover, []);
   const i = Math.max(0, options.findIndex((o) => o.id === value));
   const cur = options[i];
   const next = options[(i + 1) % options.length];
-  const clear = () => window.clearTimeout(timer.current);
+  const n = options.length;
+
+  const openFan = () => setOpen(true);
+  const close = () => {
+    setOpen(false);
+    setAim(null);
+  };
+
+  // The petal nearest the pointer, once it has left the button.
+  const nearest = (x: number, y: number) => {
+    const el = root.current;
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    if (Math.hypot(x - (b.left + b.width / 2), y - (b.top + b.height / 2)) < 26) return null;
+    let best: number | null = null;
+    let bestD = Infinity;
+    petals.current.forEach((p, k) => {
+      if (!p) return;
+      const r = p.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + Math.min(40, r.width / 2)), y - (r.top + r.height / 2));
+      if (d < bestD) {
+        bestD = d;
+        best = k;
+      }
+    });
+    return best;
+  };
+
   return (
     <div
+      ref={root}
       className={`mv-ctl${open ? ' is-open' : ''}`}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(true)}
-      onPointerLeave={(e) => e.pointerType === 'mouse' && setOpen(false)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse' || e.buttons) return;
+        stopHover();
+        hoverTimer.current = window.setTimeout(openFan, HOVER_OPEN_MS);
       }}
-      onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        stopHover();
+        if (!press.current) close();
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) close();
+      }}
+      onKeyDown={(e) => e.key === 'Escape' && close()}
     >
       <button
         type="button"
         className="mv-ctl__btn"
         aria-label={`${name}: ${cur.label}. Activate for ${next.label}.`}
-        title={`${name}: ${cur.label} (click for ${next.label})`}
+        title={`${name}: ${cur.label} (click for ${next.label}, drag for all)`}
         aria-expanded={open}
         onPointerDown={(e) => {
-          if (e.pointerType !== 'touch') return;
-          held.current = false;
-          clear();
-          timer.current = window.setTimeout(() => {
-            held.current = true;
-            setOpen(true);
-          }, 450);
+          if (e.button !== 0) return;
+          e.stopPropagation();
+          stopHover();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const p: { x: number; y: number; dragged: boolean; timer?: number } = { x: e.clientX, y: e.clientY, dragged: false };
+          // Press and hold without moving also opens the fan (touch).
+          p.timer = window.setTimeout(() => {
+            p.dragged = true;
+            openFan();
+          }, 350);
+          press.current = p;
         }}
-        onPointerUp={clear}
-        onPointerCancel={clear}
-        onContextMenu={(e) => e.preventDefault()}
-        onClick={() => {
-          if (held.current) {
-            held.current = false;
+        onPointerMove={(e) => {
+          const p = press.current;
+          if (!p) return;
+          if (!p.dragged && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 6) {
+            p.dragged = true;
+            window.clearTimeout(p.timer);
+            openFan();
+          }
+          if (p.dragged) setAim(nearest(e.clientX, e.clientY));
+        }}
+        onPointerUp={(e) => {
+          const p = press.current;
+          press.current = null;
+          if (!p) return;
+          window.clearTimeout(p.timer);
+          if (!p.dragged) {
+            onChange(next.id);
             return;
           }
-          onChange(next.id);
+          const k = nearest(e.clientX, e.clientY);
+          if (k !== null) onChange(options[k].id);
+          if (e.pointerType !== 'mouse' || k !== null) close();
+          else setAim(null);
+        }}
+        onPointerCancel={() => {
+          if (press.current) window.clearTimeout(press.current.timer);
+          press.current = null;
+          close();
+        }}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => {
+          // Pointer presses are handled above; this is the keyboard path.
+          if (e.detail === 0) onChange(next.id);
         }}
       >
         <cur.Icon size={18} aria-hidden="true" />
       </button>
-      <div className="mv-ctl__menu" role="radiogroup" aria-label={name}>
-        {options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={o.id === value}
-            tabIndex={open ? 0 : -1}
-            className="mv-ctl__opt"
-            onClick={() => {
-              onChange(o.id);
-              setOpen(false);
-            }}
-          >
-            <o.Icon size={16} aria-hidden="true" />
-            {o.label}
-          </button>
-        ))}
+      <div className="mv-ctl__fan" role="radiogroup" aria-label={name}>
+        {options.map((o, k) => {
+          const bow = n > 1 ? Math.sin((Math.PI * k) / (n - 1)) : 0;
+          return (
+            <button
+              key={o.id}
+              ref={(el) => {
+                petals.current[k] = el;
+              }}
+              type="button"
+              role="radio"
+              aria-checked={o.id === value}
+              tabIndex={open ? 0 : -1}
+              className={`mv-ctl__opt${aim === k ? ' is-aimed' : ''}`}
+              style={{
+                ['--px' as string]: `${FAN_X + bow * FAN_BOW}px`,
+                ['--py' as string]: `${(k - (n - 1) / 2) * FAN_GAP_Y}px`,
+                ['--d' as string]: `${k * 30}ms`,
+              }}
+              onClick={() => {
+                onChange(o.id);
+                close();
+              }}
+            >
+              <o.Icon size={16} aria-hidden="true" />
+              {o.label}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -202,9 +293,15 @@ const LIGHTS: Record<
   LightPreset,
   { ambient: number; key: string; keyI: number; rim: string; rimI: number; env: [string, number][] }
 > = {
-  studio: { ambient: 0.7, key: '#ffffff', keyI: 2.2, rim: '#ffd9b8', rimI: 0.8, env: [['#ffffff', 2.2], ['#ffe2c4', 1]] },
-  warm: { ambient: 0.55, key: '#ffcf9e', keyI: 2.4, rim: '#f58a1f', rimI: 1.4, env: [['#ffb37a', 2.4], ['#df138a', 0.8]] },
-  night: { ambient: 0.25, key: '#9fb7ff', keyI: 1.4, rim: '#df138a', rimI: 1.6, env: [['#7d8cff', 1.4], ['#df138a', 1.2]] },
+  // Studio (Reagan, Dec 2026): low-key "chiaroscuro" — a strong warm key,
+  // deep shadows and a warm-white rim that lifts the heart off the dark.
+  studio: { ambient: 0.35, key: '#fff4e8', keyI: 3.1, rim: '#ffe0c0', rimI: 1.8, env: [['#ffffff', 1.55], ['#ffe4ca', 0.85]] },
+  // Warm (Reagan, Dec 2026): ~68% of the way from "golden hour" (W1) to
+  // "ember" (W2), with the red pulled back to amber. No magenta.
+  warm: { ambient: 0.32, key: '#ffbc72', keyI: 2.45, rim: '#f8a348', rimI: 2.05, env: [['#ffbb7f', 1.4], ['#d8721a', 0.85]] },
+  // Night (Reagan, Dec 2026): the "blue hour" key and fill with a cyan rim on
+  // the left (rim light + its env panel). No magenta.
+  night: { ambient: 0.2, key: '#b8c6ff', keyI: 1.5, rim: '#5fd4ff', rimI: 2.2, env: [['#8fa2e0', 1.0], ['#3fb8e6', 1.2]] },
 };
 
 /** A warm clay matcap drawn once on a canvas — no texture download. */
@@ -224,18 +321,35 @@ function makeClayMatcap() {
   return t;
 }
 
+/**
+ * The meshes' own (textured) materials, recorded the first time each mesh is
+ * seen. Module-level on purpose: the gltf scene outlives the Canvas, which
+ * remounts when the large viewer opens or closes (and under StrictMode / HMR).
+ * A per-mount map recorded the clay or wire stand-in as the "original", so
+ * Final then brought clay back.
+ */
+const ORIGINALS = new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>();
+/** Every clay / wire / normals stand-in ever made — never an original. */
+const STAND_INS = new WeakSet<THREE.Material>();
+
+function isStandIn(m: THREE.Material | THREE.Material[]) {
+  return (Array.isArray(m) ? m : [m]).some((x) => STAND_INS.has(x));
+}
+
 /** Swaps every mesh's material for the chosen mode, keeping the originals. */
 function applyMode(
   root: THREE.Object3D,
   mode: RenderMode,
-  originals: WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>,
   shared: { clay?: THREE.Material; wire?: THREE.Material; normals?: THREE.Material },
 ) {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh) return;
-    if (!originals.has(mesh)) originals.set(mesh, mesh.material);
-    if (mode === 'lit') mesh.material = originals.get(mesh)!;
+    if (!ORIGINALS.has(mesh) && !isStandIn(mesh.material)) ORIGINALS.set(mesh, mesh.material);
+    const original = ORIGINALS.get(mesh);
+    if (mode === 'lit') {
+      if (original) mesh.material = original;
+    }
     else if (mode === 'clay') mesh.material = shared.clay!;
     else if (mode === 'wire') mesh.material = shared.wire!;
     else mesh.material = shared.normals!;
@@ -276,18 +390,20 @@ function Model({
 }) {
   const group = useRef<THREE.Group>(null);
   const { actions } = useAnimations(gltf.animations, group);
-  const originals = useMemo(() => new WeakMap<THREE.Mesh, THREE.Material | THREE.Material[]>(), []);
-  const shared = useMemo(
-    () => ({
+  // Per mount (disposed on unmount), but registered as stand-ins so they can
+  // never be mistaken for a mesh's own material by a later mount.
+  const shared = useMemo(() => {
+    const m = {
       clay: new THREE.MeshMatcapMaterial({ matcap: makeClayMatcap() }),
       wire: new THREE.MeshBasicMaterial({ color: '#f58a1f', wireframe: true }),
       normals: new THREE.MeshNormalMaterial(),
-    }),
-    [],
-  );
+    };
+    Object.values(m).forEach((x) => STAND_INS.add(x));
+    return m;
+  }, []);
   const fit = FIT.get(gltf) ?? { scale: 1, offset: [0, 0, 0] as [number, number, number] };
 
-  useEffect(() => applyMode(gltf.scene, mode, originals, shared), [gltf, mode, originals, shared]);
+  useEffect(() => applyMode(gltf.scene, mode, shared), [gltf, mode, shared]);
   useEffect(() => {
     const list = Object.values(actions).filter(Boolean) as THREE.AnimationAction[];
     onClips(list.length);
@@ -364,24 +480,195 @@ function PointerFollow({ pointer, enabled, children }: { pointer: PointerRef; en
 }
 
 /* =========================================================
-   Idle turn — one slow, eased turn on arrival, then still
+   Idle turn — one slow, eased turn on arrival; after any hover or
+   drag, it picks up again from where it was once things go quiet
 ========================================================= */
 
 const IDLE_TURN_SECONDS = 36;
+/** Quiet time (no hover, no drag) before the turn picks up again. */
+const IDLE_RESUME_MS = 5000;
+/** The resumed turn's speed: one revolution every IDLE_TURN_SECONDS. */
+const IDLE_SPEED = (Math.PI * 2) / IDLE_TURN_SECONDS;
+/** Ease-in of the resumed turn: ~98% of full speed after about a second. */
+const IDLE_EASE_LAMBDA = 4;
+/** Reset eases the model back to the front over this long (no snap). */
+const RESET_SECONDS = 0.5;
 
-/** Turns the model once (eased in and out), then holds. Stops for good, where
-    it is, as soon as the visitor hovers or drags (`stopped`). */
-function IdleTurn({ stopped, children }: { stopped: boolean; children: ReactNode }) {
+/** Before any interaction (`lastTouch` null): turns the model once, eased in
+    and out, then holds. While `held` (hovered or dragged) it stands still
+    where it is. Once `lastTouch` is IDLE_RESUME_MS old and nothing holds it,
+    it turns again, continuously, from its current angle, easing up to speed.
+    `disabled` (reduced motion, large viewer) means it never turns.
+    Each new `resetKey` (the Reset button) eases the model back to the front
+    over RESET_SECONDS, even while hovered; the turn then waits the usual 5 s. */
+function IdleTurn({
+  disabled,
+  held,
+  lastTouch,
+  resetKey,
+  children,
+}: {
+  disabled: boolean;
+  held: boolean;
+  lastTouch: { current: number | null };
+  resetKey: number;
+  children: ReactNode;
+}) {
   const group = useRef<THREE.Group>(null);
   const t = useRef(0);
+  const speed = useRef(0);
+  const seenReset = useRef(resetKey);
+  // An eased return to the front in progress: start angle and elapsed time.
+  const back = useRef<{ from: number; t: number } | null>(null);
   useFrame((_, dt) => {
     const g = group.current;
-    if (!g || stopped || t.current >= IDLE_TURN_SECONDS) return;
-    t.current = Math.min(IDLE_TURN_SECONDS, t.current + Math.min(dt, 0.1));
-    const k = t.current / IDLE_TURN_SECONDS;
-    g.rotation.y = (0.5 - Math.cos(Math.PI * k) / 2) * Math.PI * 2;
+    if (!g) return;
+    const step = Math.min(dt, 0.1);
+    if (resetKey !== seenReset.current) {
+      seenReset.current = resetKey;
+      speed.current = 0;
+      // The shortest way home: the current angle wrapped to (-π, π].
+      const twoPi = Math.PI * 2;
+      const from = ((((g.rotation.y + Math.PI) % twoPi) + twoPi) % twoPi) - Math.PI;
+      if (disabled) g.rotation.y = 0;
+      else back.current = { from, t: 0 };
+    }
+    if (back.current) {
+      const b = back.current;
+      b.t = Math.min(RESET_SECONDS, b.t + step);
+      const k = b.t / RESET_SECONDS;
+      g.rotation.y = b.from * (1 - (0.5 - Math.cos(Math.PI * k) / 2));
+      if (b.t >= RESET_SECONDS) back.current = null;
+      return;
+    }
+    if (disabled || held) {
+      speed.current = 0;
+      return;
+    }
+    if (lastTouch.current === null) {
+      if (t.current >= IDLE_TURN_SECONDS) return;
+      t.current = Math.min(IDLE_TURN_SECONDS, t.current + step);
+      const k = t.current / IDLE_TURN_SECONDS;
+      g.rotation.y = (0.5 - Math.cos(Math.PI * k) / 2) * Math.PI * 2;
+      return;
+    }
+    if (performance.now() - lastTouch.current < IDLE_RESUME_MS) {
+      speed.current = 0;
+      return;
+    }
+    speed.current = THREE.MathUtils.damp(speed.current, IDLE_SPEED, IDLE_EASE_LAMBDA, step);
+    // Wrapping at a full turn is the same orientation, so it never shows.
+    g.rotation.y = (g.rotation.y + speed.current * step) % (Math.PI * 2);
   });
   return <group ref={group}>{children}</group>;
+}
+
+/* =========================================================
+   Camera guard - zoom right up to the surface, never through it
+========================================================= */
+
+const SURFACE_GAP = 0.18; // scene units kept between the camera and the skin
+// Scratch objects, reused every frame (only one viewer canvas exists at a time).
+const GUARD_RAY = new THREE.Raycaster();
+const GUARD_DIR = new THREE.Vector3();
+
+/** Each frame, checks the path the camera just moved along (zoom or orbit);
+    if it crossed the model's surface, the camera stops just short of it. */
+function CameraGuard({ model }: { model: THREE.Object3D }) {
+  const prev = useRef<THREE.Vector3 | null>(null);
+  useFrame(({ camera }) => {
+    const ray = GUARD_RAY;
+    const dir = GUARD_DIR;
+    const cur = camera.position;
+    if (!prev.current) {
+      prev.current = cur.clone();
+      return;
+    }
+    dir.subVectors(cur, prev.current);
+    const len = dir.length();
+    if (len > 1e-6) {
+      dir.divideScalar(len);
+      ray.set(prev.current, dir);
+      ray.far = len + SURFACE_GAP;
+      const hit = ray.intersectObject(model, true)[0];
+      if (hit) cur.copy(prev.current).addScaledVector(dir, Math.max(0, hit.distance - SURFACE_GAP));
+    }
+    prev.current.copy(cur);
+  });
+  return null;
+}
+
+/* =========================================================
+   Spring back - the view always returns to the front (Reagan, Dec 2026)
+========================================================= */
+
+/** The model is fitted to this many units on its longest side (fitOf). */
+const FIT_SIZE = 1.75;
+/** Breathing room around the heart in the large viewer's rest view. */
+const REST_MARGIN = 1.06;
+
+/** Camera distance at which the whole fitted model fills the frame: its
+    height fits the vertical fov and, on a viewer narrower than it is tall,
+    its width fits the horizontal fov too — nothing cut off. */
+function fittedDistance(fovDeg: number, aspect: number) {
+  const half = (FIT_SIZE / 2) * REST_MARGIN;
+  const tanV = Math.tan(THREE.MathUtils.degToRad(fovDeg) / 2);
+  return Math.max(half / tanV, half / (tanV * Math.max(aspect, 1e-3)));
+}
+const ZOOM_IDLE_MS = 3000;
+const SPRING_LAMBDA = 5; // the rotation's ease back to the front
+const ZOOM_LAMBDA = 3; // the slower glide back out after 3 s of nothing
+const FRONT = new THREE.Vector3(0, 0, 1);
+const SPRING_DIR = new THREE.Vector3();
+
+/** Large viewer: the heart stays where it was turned and zoomed; after 3 s of
+    no dragging or zooming it glides back to the front at the fitted distance
+    (the whole heart in view, recomputed when the viewer resizes). */
+function SpringBack() {
+  const controls = useThree((s) => s.controls) as OrbitControlsImpl | null;
+  const size = useThree((s) => s.size);
+  const fov = useThree((s) => (s.camera as THREE.PerspectiveCamera).fov ?? 40);
+  const restDist = fittedDistance(fov, size.width / Math.max(size.height, 1));
+  const held = useRef(false);
+  const lastTouch = useRef(0);
+  useEffect(() => {
+    if (!controls) return;
+    const start = () => {
+      held.current = true;
+    };
+    const end = () => {
+      held.current = false;
+      lastTouch.current = performance.now();
+    };
+    // The wheel fires start/end too, so a zoom also restarts the 3 s wait.
+    // ('change' would not do: our own easing fires it every frame.)
+    controls.addEventListener('start', start);
+    controls.addEventListener('end', end);
+    return () => {
+      controls.removeEventListener('start', start);
+      controls.removeEventListener('end', end);
+    };
+  }, [controls]);
+  useFrame(({ camera }, dt) => {
+    if (!controls || held.current) return;
+    const step = Math.min(dt, 0.1);
+    const t = controls.target;
+    const dir = SPRING_DIR.subVectors(camera.position, t);
+    let dist = dir.length();
+    if (dist < 1e-6) return;
+    dir.divideScalar(dist);
+    const idle = performance.now() - lastTouch.current > ZOOM_IDLE_MS;
+    if (!idle) return;
+    const k = 1 - Math.exp(-SPRING_LAMBDA * step);
+    const settled = dir.distanceTo(FRONT) < 1e-4 && t.lengthSq() < 1e-8 && (!idle || Math.abs(dist - restDist) < 1e-4);
+    if (settled) return;
+    dir.lerp(FRONT, k).normalize();
+    t.lerp(new THREE.Vector3(), k);
+    if (idle) dist = THREE.MathUtils.damp(dist, restDist, ZOOM_LAMBDA, step);
+    camera.position.copy(t).addScaledVector(dir, dist);
+    camera.lookAt(t);
+  });
+  return null;
 }
 
 /* =========================================================
@@ -419,11 +706,14 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   // Mouse over the stage: the model follows it and idle auto-rotate pauses.
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [hovering, setHovering] = useState(false);
-  // The "drag to rotate" hint fades for good after the first drag.
-  const [dragged, setDragged] = useState(false);
-  // Any hover or drag ends the idle turn for good (it doesn't resume on leave).
-  const [hoveredOnce, setHoveredOnce] = useState(false);
-  const interacted = hoveredOnce || dragged;
+  // A drag (or wheel zoom) in progress on the controls.
+  const [dragging, setDragging] = useState(false);
+  // When the visitor last hovered or dragged (null = never). The card's idle
+  // turn holds while hovered or dragged and picks up again 5 s after this.
+  const lastTouch = useRef<number | null>(null);
+  const touch = () => {
+    lastTouch.current = performance.now();
+  };
   // The large view: a modal pop-up (true browser full screen was hard to leave).
   const [modal, setModal] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -473,7 +763,14 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
     setState({ phase: 'loading', progress: 0 });
     setAttempt((a) => a + 1);
   };
-  const reset = () => controls.current?.reset();
+  // Reset = the whole start view: camera home, and (on the card) the model
+  // eased back to the front; the 5 s wait before it turns again restarts.
+  const [resetKey, setResetKey] = useState(0);
+  const reset = () => {
+    controls.current?.reset();
+    setResetKey((k) => k + 1);
+    touch();
+  };
   const openModal = () => setModal(true);
   const onClips = useCallback((n: number) => setClips(n), []);
 
@@ -496,7 +793,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
       <div
         className={`mv__stage${modal ? ' is-full' : ''}`}
         role="region"
-        aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit${modal ? ', scroll to zoom' : ''}.`}
+        aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit, scroll to zoom.`}
         onPointerMove={(e) => {
           if (e.pointerType === 'touch') return;
           // While a drag orbits the camera, hold the lean where it is.
@@ -505,39 +802,52 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           const x = ((e.clientX - r.left) / r.width) * 2 - 1;
           const y = ((e.clientY - r.top) / r.height) * 2 - 1;
           pointer.current = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) };
-          if (!hovering) {
-            setHovering(true);
-            setHoveredOnce(true);
-          }
+          touch();
+          if (!hovering) setHovering(true);
         }}
         onPointerLeave={(e) => {
           if (e.pointerType === 'touch') return;
           pointer.current = null;
+          touch();
           setHovering(false);
         }}
       >
         {state.phase === 'ready' && (
-          <Canvas className="mv__canvas" camera={{ position: [0, 0, CAMERA_Z], fov: 40 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
+          <Canvas className="mv__canvas" camera={{ position: [0, 0, CAMERA_Z], fov: 40, near: 0.01 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
             <Lights preset={preset} />
             <Suspense fallback={null}>
-              <PointerFollow pointer={pointer} enabled={!reduced}>
-                <IdleTurn stopped={reduced || interacted}>
+              <PointerFollow pointer={pointer} enabled={!reduced && !modal}>
+                <IdleTurn disabled={reduced || modal} held={hovering || dragging} lastTouch={lastTouch} resetKey={resetKey}>
                   <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
                 </IdleTurn>
               </PointerFollow>
             </Suspense>
             <OrbitControls
-              onStart={() => setDragged(true)}
+              onStart={() => {
+                setDragging(true);
+                touch();
+              }}
+              onEnd={() => {
+                setDragging(false);
+                touch();
+              }}
               ref={controls}
               makeDefault
               enablePan={false}
-              // The wheel scrolls the page; it zooms only in full screen.
-              enableZoom={modal}
+              // Both views zoom (Reagan, Dec 2026): the card within its old
+              // range, the large viewer right up to the surface.
+              enableZoom
               enableDamping
               dampingFactor={0.08}
-              minDistance={1.4}
+              // Zoom goes straight into the centre, close enough to read the
+              // surface detail; CameraGuard stops it at the skin (Reagan, Dec 2026).
+              zoomSpeed={1.2}
+              minDistance={modal ? 0.25 : 1.4}
               maxDistance={6}
             />
+            {/* Large viewer only; the page card keeps its plain free drag. */}
+            {modal && <SpringBack />}
+            <CameraGuard model={state.gltf.scene} />
           </Canvas>
         )}
 
@@ -601,10 +911,6 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
                 </button>
               )}
             </div>
-            {/* A quiet, non-interactive hint; fades for good after the first drag. */}
-            <span className={`mv__hint${dragged ? ' is-faded' : ''}`} aria-hidden="true">
-              <Move3d size={13} /> drag to rotate
-            </span>
           </>
         )}
       </div>

@@ -8,7 +8,8 @@
 .pj {
   width: var(--container);
   margin: 0 auto;
-  padding: clamp(96px, 10vw, 128px) 0 var(--section-pad-y);
+  /* Nav (56-64px) plus a short breath, so the breadcrumb sits close under it. */
+  padding: clamp(84px, 5vw, 96px) 0 var(--section-pad-y);
   display: flex;
   flex-direction: column;
   gap: clamp(56px, 7vw, 96px);
@@ -109,19 +110,6 @@
 /* Anchored sections land below the nav and the index */
 .pj .pj-block[id] {
   scroll-margin-top: calc(var(--nav-h) + 72px);
-}
-
-/* ---------- reading progress under the nav ---------- */
-.pj-progress {
-  position: fixed;
-  top: var(--nav-h);
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 998;
-  background: linear-gradient(90deg, var(--primary), var(--secondary));
-  transform-origin: left center;
-  pointer-events: none;
 }
 
 /* ---------- breadcrumb ---------- */
@@ -296,6 +284,16 @@
   width: 56px;
   height: 56px;
   object-fit: contain;
+}
+
+/* One-line summary under a model build's title (2 sentences max). */
+.pj-lede {
+  margin: var(--space-3) 0 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-family: var(--font-description);
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 
 .pj-title {

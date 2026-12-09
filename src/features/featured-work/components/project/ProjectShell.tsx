@@ -7,7 +7,6 @@ import Link from 'next/link';
 import { SectionIndex } from './SectionIndex';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowLeft, ArrowRight, Download, ExternalLink, PenTool } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { GitHubIcon, YouTubeIcon } from '@/src/components/icons/BrandIcons';
@@ -17,7 +16,7 @@ import { getCategoryForDiscipline } from '../../data/workCategories';
 import { getCardImage, getCover } from '../../lib/projectMedia';
 import { buildHref, categoryHref } from '../../lib/buildRoutes';
 import { FadeImage, TypographicCover } from './media';
-import { ModelBuildHero } from './templates';
+import { ModelBuildHero, ModelCredits } from './templates';
 import { useTiltHandlers } from '@/src/components/effects/Tilt';
 import './project.css';
 
@@ -186,20 +185,6 @@ export function ProjectMiniCard({ project, kicker }: { project: ProjectItem; kic
   );
 }
 
-/* ---------- scroll progress (thin bar under the nav) ---------- */
-
-function ScrollProgress() {
-  const reduced = useReducedMotion();
-  // The page scrolls on <body> (overflow: hidden auto), not the window.
-  const body = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    body.current = document.body;
-  }, []);
-  const { scrollYProgress } = useScroll({ container: body });
-  const smooth = useSpring(scrollYProgress, { stiffness: 220, damping: 32, mass: 0.3 });
-  return <motion.div className="pj-progress" style={{ scaleX: reduced ? scrollYProgress : smooth }} aria-hidden="true" />;
-}
-
 /* ---------- keyboard shortcuts: ← / → projects, Esc → /builds ---------- */
 
 function useProjectShortcuts(prevHref: string, nextHref: string) {
@@ -252,7 +237,6 @@ export function ProjectShell({
 
   return (
     <CommentsProvider targetId={project.slug} targetTitle={project.title}>
-      <ScrollProgress />
       <article className={`pj pj--${project.discipline}`}>
         <nav className="pj-crumbs" aria-label="Breadcrumb">
           <Link href="/builds" className="pj-crumbs__back">
@@ -320,6 +304,10 @@ export function ProjectShell({
         {children}
 
         <CaseStudy project={project} />
+
+        {/* Builds with a live model: credits in their own block, right above
+            the comments (out of the hero, Reagan, Dec 2026). */}
+        {project.modelUrl && <ModelCredits project={project} />}
 
         <ProjectComments />
 

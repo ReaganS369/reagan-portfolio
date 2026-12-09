@@ -292,86 +292,122 @@ export function ModelHero({ project }: { project: ProjectItem }) {
 }
 
 /**
- * The hero of a build with a live model: tag, title and the model read as
- * one piece; under them the tools (each big, its techniques small) and the
- * credits / sources. No pitch paragraph and no status pill (Reagan, Dec 2026).
+ * The hero of a build with a live model (the "C.2" layout, Reagan, Dec 2026):
+ * tags, title and summary beside the model; under them "Tools" (each tool
+ * with the features used in it as a dot list) and "What we did" (01–04),
+ * then any outside links (portfolio pages, marketplace listings). Credits
+ * are not in the hero: they have their own block above the comments
+ * (ModelCredits).
  */
 export function ModelBuildHero({ project, links }: { project: ProjectItem; links?: ReactNode }) {
   const model = project.model;
   const tools = model?.tools ?? [];
-  // Unconfirmed sources are visible while developing, never on the live site.
-  const showTodo = process.env.NODE_ENV !== 'production';
-  const credits = [
-    ...(project.meta?.role ? [{ label: 'Role', value: `Reagan Sagolsem · ${project.meta.role}` }] : []),
-    ...(model?.credits ?? []),
-  ].filter((c) => !('todo' in c && c.todo) || showTodo) as NonNullable<NonNullable<ProjectItem['model']>['credits']>;
+  const did = (model?.whatWeDid ?? []).slice(0, 4);
   return (
     <header className="pj-hero pj-hero--model">
       <div className="pj-hero__head">
+        {/* One pill per technique: "A · B · C" in the data becomes three tags. */}
         <div className="pj-pills">
-          <span className="pj-pill">{project.category}</span>
+          {project.category.split(' · ').map((tag) => (
+            <span key={tag} className="pj-pill">
+              {tag}
+            </span>
+          ))}
         </div>
         <h1 className="pj-title">{project.title}</h1>
+        {model?.lede && <p className="pj-lede">{model.lede}</p>}
       </div>
       <div className="pj-hero__media pj-hero__media--model">
         <ModelHero project={project} />
       </div>
-      {(tools.length > 0 || credits.length > 0 || links) && (
+      {(tools.length > 0 || did.length > 0 || links) && (
         <div className="pj-hero__about">
           {tools.length > 0 && (
-            <section className="pj-tools" aria-labelledby="pj-tools-h">
+            <section aria-labelledby="pj-tools-h">
               <h2 className="pj-block__kicker" id="pj-tools-h">
                 Tools
               </h2>
-              <ul className="pj-tools__list">
-                {tools.map((t) => (
-                  <li key={t.name} className="pj-tool">
-                    <span className="pj-tool__name">{t.name}</span>
-                    <span className="pj-tool__how">{t.techniques.join(' · ')}</span>
+              {tools.map((t) => (
+                <div key={t.name} className="pj-hero__tool">
+                  <p className="pj-hero__tool-name">{t.name}</p>
+                  <ul className="pj-hero__dots">
+                    {t.techniques.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </section>
+          )}
+          {did.length > 0 && (
+            <section aria-labelledby="pj-did-h">
+              <h2 className="pj-block__kicker" id="pj-did-h">
+                What we did
+              </h2>
+              <ol className="pj-hero__steps">
+                {did.map((x, i) => (
+                  <li key={x}>
+                    <span className="pj-hero__n" aria-hidden="true">
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    {x}
                   </li>
                 ))}
-              </ul>
+              </ol>
             </section>
           )}
-          {credits.length > 0 && (
-            <section className="pj-credits" aria-labelledby="pj-credits-h">
-              <h2 className="pj-block__kicker" id="pj-credits-h">
-                Credits &amp; sources
-              </h2>
-              <dl className="pj-credits__list">
-                {credits.map((c) => (
-                  <div key={c.label} className={`pj-credit${c.todo ? ' is-todo' : ''}`}>
-                    <dt>{c.label}</dt>
-                    <dd>
-                      {c.href ? (
-                        <a href={c.href} target="_blank" rel="noopener noreferrer">
-                          {c.value}
-                        </a>
-                      ) : (
-                        c.value
-                      )}
-                      {c.links?.length ? (
-                        <ul className="pj-credit__links">
-                          {c.links.map((l) => (
-                            <li key={l.href}>
-                              <a href={l.href} target="_blank" rel="noopener noreferrer">
-                                {l.label}
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : null}
-                      {c.todo && <span className="pj-credit__flag">to confirm · dev only</span>}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          {/* Portfolio pages / marketplace listings, as the site's buttons. */}
           {links}
         </div>
       )}
     </header>
+  );
+}
+
+/**
+ * "Credits & sources" for a build with a live model: its own block, placed
+ * directly above the comments (Reagan, Dec 2026). Role first, then the
+ * model's credits (model, animation, textures with their links…).
+ * `todo` credits are unconfirmed: shown only in development, never live.
+ */
+export function ModelCredits({ project }: { project: ProjectItem }) {
+  const showTodo = process.env.NODE_ENV !== 'production';
+  const credits = [
+    ...(project.meta?.role ? [{ label: 'Role', value: `Reagan Sagolsem · ${project.meta.role}` }] : []),
+    ...(project.model?.credits ?? []),
+  ].filter((c) => !('todo' in c && c.todo) || showTodo) as NonNullable<NonNullable<ProjectItem['model']>['credits']>;
+  if (credits.length === 0) return null;
+  return (
+    <Block title="Credits & sources" kicker="Who made what" id="pj-credits">
+      <dl className="pj-credits__list">
+        {credits.map((c) => (
+          <div key={c.label} className={`pj-credit${c.todo ? ' is-todo' : ''}`}>
+            <dt>{c.label}</dt>
+            <dd>
+              {c.href ? (
+                <a href={c.href} target="_blank" rel="noopener noreferrer">
+                  {c.value}
+                </a>
+              ) : (
+                c.value
+              )}
+              {c.links?.length ? (
+                <ul className="pj-credit__links">
+                  {c.links.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer">
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {c.todo && <span className="pj-credit__flag">to confirm · dev only</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Block>
   );
 }
 
