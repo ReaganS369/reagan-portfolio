@@ -76,7 +76,22 @@ async function loadModel(
   const gltf = await new Promise<GLTF>((resolve, reject) =>
     new GLTFLoader().parse(ab, '', resolve, (e) => reject(e instanceof Error ? e : new Error('The model file could not be read.'))),
   );
+  // Fit once, here, while the scene has no parent: measured later (on a
+  // remount — the large viewer, StrictMode) setFromObject would read the
+  // already-scaled world size and the model would grow every time.
+  FIT.set(gltf, fitOf(gltf.scene));
   return { gltf, bytes: buf.byteLength };
+}
+
+type Fit = { scale: number; offset: [number, number, number] };
+const FIT = new WeakMap<GLTF, Fit>();
+
+function fitOf(scene: THREE.Object3D): Fit {
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(scene);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  return { scale: 1.75 / (Math.max(size.x, size.y, size.z) || 1), offset: center.multiplyScalar(-1).toArray() as [number, number, number] };
 }
 
 /* =========================================================
@@ -270,12 +285,7 @@ function Model({
     }),
     [],
   );
-  const fit = useMemo(() => {
-    const box = new THREE.Box3().setFromObject(gltf.scene);
-    const size = box.getSize(new THREE.Vector3());
-    const center = box.getCenter(new THREE.Vector3());
-    return { scale: 1.75 / (Math.max(size.x, size.y, size.z) || 1), offset: center.multiplyScalar(-1).toArray() };
-  }, [gltf]);
+  const fit = FIT.get(gltf) ?? { scale: 1, offset: [0, 0, 0] as [number, number, number] };
 
   useEffect(() => applyMode(gltf.scene, mode, originals, shared), [gltf, mode, originals, shared]);
   useEffect(() => {
@@ -297,7 +307,7 @@ function Model({
 
   return (
     <group ref={group} scale={fit.scale}>
-      <group position={fit.offset as [number, number, number]}>
+      <group position={fit.offset}>
         <primitive object={gltf.scene} />
       </group>
     </group>
@@ -354,6 +364,27 @@ function PointerFollow({ pointer, enabled, children }: { pointer: PointerRef; en
 }
 
 /* =========================================================
+   Idle turn — one slow, eased turn on arrival, then still
+========================================================= */
+
+const IDLE_TURN_SECONDS = 36;
+
+/** Turns the model once (eased in and out), then holds. Stops for good, where
+    it is, as soon as the visitor hovers or drags (`stopped`). */
+function IdleTurn({ stopped, children }: { stopped: boolean; children: ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  const t = useRef(0);
+  useFrame((_, dt) => {
+    const g = group.current;
+    if (!g || stopped || t.current >= IDLE_TURN_SECONDS) return;
+    t.current = Math.min(IDLE_TURN_SECONDS, t.current + Math.min(dt, 0.1));
+    const k = t.current / IDLE_TURN_SECONDS;
+    g.rotation.y = (0.5 - Math.cos(Math.PI * k) / 2) * Math.PI * 2;
+  });
+  return <group ref={group}>{children}</group>;
+}
+
+/* =========================================================
    Viewer
 ========================================================= */
 
@@ -390,6 +421,9 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const [hovering, setHovering] = useState(false);
   // The "drag to rotate" hint fades for good after the first drag.
   const [dragged, setDragged] = useState(false);
+  // Any hover or drag ends the idle turn for good (it doesn't resume on leave).
+  const [hoveredOnce, setHoveredOnce] = useState(false);
+  const interacted = hoveredOnce || dragged;
   // The large view: a modal pop-up (true browser full screen was hard to leave).
   const [modal, setModal] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -471,7 +505,10 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           const x = ((e.clientX - r.left) / r.width) * 2 - 1;
           const y = ((e.clientY - r.top) / r.height) * 2 - 1;
           pointer.current = { x: Math.max(-1, Math.min(1, x)), y: Math.max(-1, Math.min(1, y)) };
-          if (!hovering) setHovering(true);
+          if (!hovering) {
+            setHovering(true);
+            setHoveredOnce(true);
+          }
         }}
         onPointerLeave={(e) => {
           if (e.pointerType === 'touch') return;
@@ -484,7 +521,9 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
             <Lights preset={preset} />
             <Suspense fallback={null}>
               <PointerFollow pointer={pointer} enabled={!reduced}>
-                <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+                <IdleTurn stopped={reduced || interacted}>
+                  <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+                </IdleTurn>
               </PointerFollow>
             </Suspense>
             <OrbitControls
@@ -498,9 +537,6 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               dampingFactor={0.08}
               minDistance={1.4}
               maxDistance={6}
-              // Idle auto-rotate is always on (off while hovering or under reduced motion).
-              autoRotate={!reduced && !hovering}
-              autoRotateSpeed={hero ? 0.8 : 1.2}
             />
           </Canvas>
         )}

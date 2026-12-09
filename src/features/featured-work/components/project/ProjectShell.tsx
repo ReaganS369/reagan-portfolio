@@ -258,10 +258,8 @@ export function ProjectShell({
           <Link href={categoryHref(category.slug)} className="pj-crumbs__link">
             {category.label}
           </Link>
-          <span className="pj-keys" aria-hidden="true">
-            <kbd>←</kbd>
-            <kbd>→</kbd> projects · <kbd>Esc</kbd> all builds
-          </span>
+          {/* Shortcuts stay; no visible chip (Reagan, Dec 2026). */}
+          <span className="sr-only">Keyboard: left and right arrows open the previous and next project; Escape returns to all builds.</span>
         </nav>
 
         {project.modelUrl ? (
