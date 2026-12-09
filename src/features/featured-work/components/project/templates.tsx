@@ -23,10 +23,10 @@ import {
 import { Button } from '@/src/components/ui/Button';
 import { getV2Asset } from '@/src/config/v2Assets';
 import type { ProjectItem } from '../../data/projectsData';
-import { getDeviceMockups, getGallery } from '../../lib/projectMedia';
+import { getDeviceMockups, getGallery, projectSlot } from '../../lib/projectMedia';
 import { SPECIMEN_FONT } from '../../lib/specimenFonts';
 import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
-import { Block, FadeImage, LiteYouTube } from './media';
+import { Block, LiteYouTube } from './media';
 // The hero's loader / "Load the 3D model" placeholder renders before the lazy
 // viewer chunk (and its CSS) loads, so the stylesheet is imported here too
 // (Round 3: on touch the button showed unstyled, with no stage behind it).
@@ -227,12 +227,26 @@ export function ModelHero({ project }: { project: ProjectItem }) {
   if (gate === 'load') return <ModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" />;
 
   if (gate === 'nogl') {
-    const poster = (getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`))?.src ?? project.thumbnail;
+    // No still image here, ever: a short note plus the spec sheet's headline.
+    const facts = project.model?.specs.filter((s) => ['Geometry', 'Textures', 'Animation'].includes(s.label)) ?? [];
     return (
       <div className="mv mv--hero">
-        <div className="mv__stage mv__stage--placeholder mv__poster">
-          {poster && <FadeImage src={poster} alt={`${project.title} render`} sizes="(max-width: 960px) 92vw, 640px" />}
-          <p className="mv__note">This browser can&apos;t show the live 3D model, so here is a still render.</p>
+        <div className="mv__stage mv__stage--placeholder">
+          <div className="mv__overlay">
+            <span className="mv__msg">3D needs WebGL</span>
+            <span className="mv__detail">
+              This browser can&apos;t show the live model. Open the page in a current browser to orbit it; the full spec sheet is below.
+            </span>
+            {facts.length > 0 && (
+              <ul className="mv__facts">
+                {facts.map((s) => (
+                  <li key={s.label}>
+                    <span>{s.label}</span> {s.value}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -280,7 +294,7 @@ export function ThreeDTemplate({ project }: { project: ProjectItem }) {
 
       {project.youtubeId && (
         <Block title="The reel" kicker="Watch" id="pj-reel">
-          <LiteYouTube id={project.youtubeId} title={project.title} poster={(getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`))?.src} anchor="video" />
+          <LiteYouTube id={project.youtubeId} title={project.title} poster={(projectSlot(project, 'cover-clean') ?? projectSlot(project, 'cover'))?.src} anchor="video" />
         </Block>
       )}
 

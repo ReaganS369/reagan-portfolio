@@ -104,6 +104,14 @@ export type ProjectItem = {
   thumbnail?: string;
   previewImages?: string[];
   modelUrl?: string;
+  /**
+   * Reagan's rule (Dec 2026): AI-generated images may only be backgrounds /
+   * atmosphere, or stand in for a build that has no real media — never a
+   * build's main visual. `true` = this build has real media (a live model,
+   * real renders), so its generated `proj-<slug>-*` v2 slots are never used:
+   * cards, covers and the share image use `thumbnail` (a real render).
+   */
+  realMediaOnly?: boolean;
   links: ProjectLink[];
   aspectRatio?: '16/9' | '9/16' | '16/10' | '1/1';
   caseStudy?: {
@@ -317,8 +325,11 @@ export const SELECTED_WORKS: ProjectItem[] = [
     tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
     description: "Anatomically detailed 3D human heart featuring 2K Cycles-baked PBR textures and a continuous shape-key heartbeat animation.",
     longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
+    // Real Blender wireframe render. The AI-styled proj-human-heart-* covers
+    // are retired for this build (realMediaOnly).
     thumbnail: HEART_MODEL_THUMB_URL,
     modelUrl: HEART_MODEL_URL,
+    realMediaOnly: true,
     // Marketplace listings go here once they have real listing URLs.
     links: [],
     metrics: {

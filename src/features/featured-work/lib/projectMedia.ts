@@ -61,6 +61,12 @@ export function getDeviceMockups(project: ProjectItem): MediaItem[] {
   return getMockups(key).map((m, i) => ({ ...m, anchor: `mockup-${i + 1}` }));
 }
 
+/** A generated `proj-<slug>-<kind>` slot, unless the build is realMediaOnly
+    (see ProjectItem.realMediaOnly — AI images never a build's main visual). */
+export function projectSlot(project: ProjectItem, kind: 'cover' | 'cover-clean' | 'card') {
+  return project.realMediaOnly ? null : getV2Asset(`proj-${project.slug}-${kind}`);
+}
+
 /** Hero image: text-free cover → cover slot → thumbnail → none (the caller
     draws a typographic cover). The detail page's H1 is the title, so the
     `-cover-clean` slot (no baked title) leads; titled covers stay for cards
@@ -68,7 +74,7 @@ export function getDeviceMockups(project: ProjectItem): MediaItem[] {
 export function getCover(project: ProjectItem): MediaItem | null {
   const slot = project.brand
     ? getV2Asset(project.brand.boardSlot)
-    : (getV2Asset(`proj-${project.slug}-cover-clean`) ?? getV2Asset(`proj-${project.slug}-cover`));
+    : (projectSlot(project, 'cover-clean') ?? projectSlot(project, 'cover'));
   if (slot) return { src: slot.src, alt: slot.alt || `${project.title} cover`, w: slot.w, h: slot.h };
   if (project.thumbnail && project.thumbnail !== project.logo)
     return { src: project.thumbnail, alt: `${project.title} cover`, w: 1600, h: 900 };
@@ -78,7 +84,7 @@ export function getCover(project: ProjectItem): MediaItem | null {
 /** Listing card image: card slot → cover slot → thumbnail → none. */
 export function getCardImage(project: ProjectItem): MediaItem | null {
   const slot =
-    getV2Asset(`proj-${project.slug}-card`) ??
+    projectSlot(project, 'card') ??
     (project.brand ? getV2Asset(project.brand.boardSlot) : null);
   if (slot) return { src: slot.src, alt: slot.alt || project.title, w: slot.w, h: slot.h };
   if (project.thumbnail) return { src: project.thumbnail, alt: project.title, w: 1200, h: 900 };

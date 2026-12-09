@@ -33,8 +33,8 @@ import {
 import '../../styles/builds-showcase.css';
 import { EASE } from '@/src/lib/motion';
 import { SectionHead } from '@/src/components/site/SectionHead';
-import { getEnhancedShots, getV2Asset } from '@/src/config/v2Assets';
-import { getCardImage, getGallery } from '../../lib/projectMedia';
+import { getEnhancedShots } from '@/src/config/v2Assets';
+import { getCardImage, getGallery, projectSlot } from '../../lib/projectMedia';
 import { buildHref, buildHrefFromSlug } from '../../lib/buildRoutes';
 import { FadeImage, Lightbox, TypographicCover } from '../project/media';
 import { Tilt } from '@/src/components/effects/Tilt';
@@ -179,7 +179,7 @@ function FeatureSlide({
   // Hover drives the preview for a mouse; touch and keyboard toggle it.
   const lastPointer = useRef('mouse');
 
-  const cover = getV2Asset(`proj-${work.slug}-cover`);
+  const cover = projectSlot(work, 'cover');
   const thumbnail = cover?.src || work.thumbnail || work.logo || null;
   const thumbnailIsLogo = !cover && !!thumbnail && thumbnail === work.logo;
   const shots = getGallery(work).map((g) => g.src);
