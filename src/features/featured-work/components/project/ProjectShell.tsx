@@ -15,6 +15,7 @@ import { CommentsProvider, ProjectComments } from '@/src/features/comments';
 import { DISCIPLINE_LABEL, type ProjectItem, type ProjectLink } from '../../data/projectsData';
 import { getCategoryForDiscipline } from '../../data/workCategories';
 import { getCardImage, getCover } from '../../lib/projectMedia';
+import { buildHref, categoryHref } from '../../lib/buildRoutes';
 import { FadeImage, TypographicCover } from './media';
 import { ModelHero } from './templates';
 import { useTiltHandlers } from '@/src/components/effects/Tilt';
@@ -168,7 +169,7 @@ export function ProjectMiniCard({ project, kicker }: { project: ProjectItem; kic
   const img = getCardImage(project);
   const tilt = useTiltHandlers();
   return (
-    <Link href={`/builds/${project.slug}`} className="pj-mini tilt" {...tilt}>
+    <Link href={buildHref(project)} className="pj-mini tilt" {...tilt}>
       <span className="pj-mini__media">
         {img ? (
           <FadeImage src={img.src} alt="" sizes="(max-width: 768px) 92vw, 420px" fit={img.src === project.logo ? 'contain' : 'cover'} />
@@ -201,7 +202,7 @@ function ScrollProgress() {
 
 /* ---------- keyboard shortcuts: ← / → projects, Esc → /builds ---------- */
 
-function useProjectShortcuts(prev: string, next: string) {
+function useProjectShortcuts(prevHref: string, nextHref: string) {
   const router = useRouter();
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
@@ -209,13 +210,13 @@ function useProjectShortcuts(prev: string, next: string) {
       const t = e.target as HTMLElement | null;
       if (t?.closest('input, textarea, select, [contenteditable="true"], [role="tablist"], [role="slider"], [role="radiogroup"], .pj-film__strip')) return;
       if (document.querySelector('[aria-modal="true"]')) return;
-      if (e.key === 'ArrowLeft') router.push(`/builds/${prev}`);
-      else if (e.key === 'ArrowRight') router.push(`/builds/${next}`);
+      if (e.key === 'ArrowLeft') router.push(prevHref);
+      else if (e.key === 'ArrowRight') router.push(nextHref);
       else if (e.key === 'Escape') router.push('/builds');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [router, prev, next]);
+  }, [router, prevHref, nextHref]);
 }
 
 /* ---------- the shell ---------- */
@@ -233,7 +234,7 @@ export function ProjectShell({
   related: ProjectItem[];
   children: ReactNode;
 }) {
-  useProjectShortcuts(prev.slug, next.slug);
+  useProjectShortcuts(buildHref(prev), buildHref(next));
   const moreRelated = related.filter((p) => p.slug !== prev.slug && p.slug !== next.slug);
   const cover = getCover(project);
   const category = getCategoryForDiscipline(project.discipline);
@@ -254,7 +255,7 @@ export function ProjectShell({
             <ArrowLeft size={16} aria-hidden="true" /> All builds
           </Link>
           <span className="pj-crumbs__sep" aria-hidden="true">/</span>
-          <Link href={`/builds/category/${category.slug}`} className="pj-crumbs__link">
+          <Link href={categoryHref(category.slug)} className="pj-crumbs__link">
             {category.label}
           </Link>
           <span className="pj-keys" aria-hidden="true">
@@ -333,7 +334,7 @@ export function ProjectShell({
                   More {label}
                 </h2>
               </div>
-              <Button href={`/builds/category/${category.slug}`} variant="link" iconEnd={<ArrowRight />}>
+              <Button href={categoryHref(category.slug)} variant="link" iconEnd={<ArrowRight />}>
                 All {label}
               </Button>
             </header>

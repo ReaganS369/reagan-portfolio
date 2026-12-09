@@ -6,13 +6,13 @@ import { ALL_PROJECTS, type Discipline, type ProjectItem } from './projectsData'
 
 /**
  * The four disciplines shown on the home page bento ("Four crafts, one
- * pipeline."). Each card links to /builds/category/<slug>, which lists the
+ * pipeline."). Each card links to /builds/<slug>, which lists the
  * projects whose `discipline` matches.
  */
 
 export type WorkCategorySlug =
   | 'game-development'
-  | 'technical-3d-art'
+  | '3d-design'
   | 'xr-app-development'
   | 'graphic-design';
 
@@ -78,7 +78,7 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     ],
   },
   {
-    slug: 'technical-3d-art',
+    slug: '3d-design',
     discipline: '3d',
     heroSlot: 'cat-3d-hero',
     loopSlot: 'loop-cat-3d',

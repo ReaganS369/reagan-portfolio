@@ -19,6 +19,7 @@ import {
 } from '../../data/workCategories';
 import { ProjectMiniCard } from '../project/ProjectShell';
 import { FadeImage } from '../project/media';
+import { buildHrefFromSlug, categoryHref } from '../../lib/buildRoutes';
 import '../../styles/work-category.css';
 
 /** Banner art: the category key art, with its silent loop on top when the
@@ -105,7 +106,7 @@ function CategoryBanner({
 }
 
 /**
- * /builds/category/[category] — one discipline: banner, its projects (in the
+ * /builds/[category] — one discipline: banner, its projects (in the
  * discipline template's card style), an optional gallery, and the way across
  * to the other three.
  */
@@ -163,7 +164,7 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
             <ul className="wc__tiles">
               {group.items.map((item) => (
                 <li key={item.src}>
-                  <Link href={item.slug ? `/builds/${item.slug}` : '/builds'} className={`wc__tile wc__tile--${item.fit ?? 'cover'}`}>
+                  <Link href={item.slug ? buildHrefFromSlug(item.slug) : '/builds'} className={`wc__tile wc__tile--${item.fit ?? 'cover'}`}>
                     <span className="wc__tile-media">
                       <Image src={item.src} alt="" fill sizes="(max-width: 640px) 46vw, 300px" className="wc__tile-img" />
                     </span>
@@ -189,7 +190,7 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
               const art = getV2Asset(c.heroSlot);
               return (
                 <li key={c.slug}>
-                  <Link href={`/builds/category/${c.slug}`} className="wc__other">
+                  <Link href={categoryHref(c.slug)} className="wc__other">
                     {art && (
                       <span className="wc__other-art" aria-hidden="true">
                         <FadeImage src={art.src} alt="" sizes="(max-width: 768px) 92vw, 420px" />

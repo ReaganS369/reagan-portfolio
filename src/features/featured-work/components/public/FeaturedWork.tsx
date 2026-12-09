@@ -41,6 +41,7 @@ import { SEO_CONFIG, PERSON_SCHEMA } from '@/src/config/seo';
 import { getV2Asset } from '@/src/config/v2Assets';
 import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { EASE } from '@/src/lib/motion';
+import { categoryHref } from '../../lib/buildRoutes';
 
 const CARDS = [
   {
@@ -69,7 +70,7 @@ const CARDS = [
   },
   {
     key: '3d',
-    slug: 'technical-3d-art' as WorkCategorySlug,
+    slug: '3d-design' as WorkCategorySlug,
     linkLabel: '3D Design',
     visualClass: 'bento-visual bento-visual--3d',
     sizes: '',
@@ -267,7 +268,7 @@ function CardMedia({
 function CardLink({ slug, label }: { slug: WorkCategorySlug; label: string }) {
   return (
     <NextLink
-      href={`/builds/category/${slug}`}
+      href={categoryHref(slug)}
       className="bento-link"
       aria-label={`See ${label} projects`}
     />

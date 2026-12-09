@@ -6,6 +6,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { projectsUsing } from '../lib/usedIn';
+import { buildHrefFromSlug } from '@/src/features/featured-work/lib/buildRoutes';
 import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
 import {
   RatingDots,
@@ -249,7 +250,7 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
           <ul className="sl-used__list">
             {usedIn.map((p) => (
               <li key={p.slug}>
-                <Link href={`/builds/${p.slug}`} className="sl-used__link">
+                <Link href={buildHrefFromSlug(p.slug)} className="sl-used__link">
                   <span className="sl-used__name">{p.title}</span>
                   <span className="sl-used__kind">{p.category}</span>
                   <ArrowUpRight size={14} aria-hidden="true" />

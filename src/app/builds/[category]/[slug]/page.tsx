@@ -1,6 +1,6 @@
 /** @format */
 
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   ALL_PROJECTS,
@@ -10,15 +10,18 @@ import {
   DISCIPLINE_LABEL,
 } from '@/src/features/featured-work/data/projectsData';
 import { pageMetadata } from '@/src/config/pageMeta';
+import { getCategoryForDiscipline } from '@/src/features/featured-work/data/workCategories';
+import { buildHref } from '@/src/features/featured-work/lib/buildRoutes';
 import { ProjectView } from '@/src/features/featured-work/components/project/ProjectView';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ category: string; slug: string }>;
 }
 
 export async function generateStaticParams() {
   return ALL_PROJECTS.map((project) => ({
+    category: getCategoryForDiscipline(project.discipline).slug,
     slug: project.slug,
   }));
 }
@@ -31,19 +34,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return pageMetadata({
     title: `${project.title} — ${DISCIPLINE_LABEL[project.discipline]}`,
     description: project.description,
-    path: `/builds/${project.slug}`,
+    path: buildHref(project),
     ogSlot: project.brand ? project.brand.boardSlot : `proj-${project.slug}-cover`,
     ogFallback: project.thumbnail && project.thumbnail !== project.logo ? project.thumbnail : undefined,
   });
 }
 
 export default async function ProjectPage({ params }: PageProps) {
-  const { slug } = await params;
+  const { category, slug } = await params;
   const project = getProjectBySlug(slug);
 
   if (!project) {
     notFound();
   }
+  // A build reached under the wrong category goes to its one canonical URL.
+  if (getCategoryForDiscipline(project.discipline).slug !== category) permanentRedirect(buildHref(project));
 
   const { next, prev } = getNextPrevProjects(slug);
   const related = getRelatedProjects(slug);

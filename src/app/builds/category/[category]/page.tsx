@@ -1,46 +1,13 @@
 /** @format */
 
-import { notFound } from 'next/navigation';
-import type { Metadata } from 'next';
-import {
-  WORK_CATEGORIES,
-  getWorkCategory,
-} from '@/src/features/featured-work/data/workCategories';
-import { WorkCategoryPage } from '@/src/features/featured-work/components/public/WorkCategoryPage';
-import { HomeFooter } from '@/src/components/home/HomeFooter';
-import { pageMetadata } from '@/src/config/pageMeta';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { getWorkCategory } from '@/src/features/featured-work/data/workCategories';
+import { categoryHref, resolveCategoryAlias } from '@/src/features/featured-work/lib/buildRoutes';
 
-interface PageProps {
-  params: Promise<{ category: string }>;
-}
-
-export function generateStaticParams() {
-  return WORK_CATEGORIES.map((c) => ({ category: c.slug }));
-}
-
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+/** Legacy /builds/category/<category> → /builds/<category> (308). */
+export default async function LegacyCategoryPage({ params }: { params: Promise<{ category: string }> }) {
   const { category: slug } = await params;
-  const category = getWorkCategory(slug);
-  if (!category) return { title: 'Category not found', robots: { index: false } };
-
-  return pageMetadata({
-    title: `${category.label} — ${category.title}`,
-    description: category.description,
-    path: `/builds/category/${category.slug}`,
-    ogSlot: category.heroSlot,
-  });
-}
-
-export default async function CategoryPage({ params }: PageProps) {
-  const { category: slug } = await params;
-  if (!getWorkCategory(slug)) notFound();
-
-  return (
-    <>
-      <main id="main">
-        <WorkCategoryPage slug={slug} />
-      </main>
-      <HomeFooter />
-    </>
-  );
+  const category = getWorkCategory(slug) ?? resolveCategoryAlias(slug);
+  if (!category) notFound();
+  permanentRedirect(categoryHref(category.slug));
 }

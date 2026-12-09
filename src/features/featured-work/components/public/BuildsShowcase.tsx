@@ -35,6 +35,7 @@ import { EASE } from '@/src/lib/motion';
 import { SectionHead } from '@/src/components/site/SectionHead';
 import { getEnhancedShots, getV2Asset } from '@/src/config/v2Assets';
 import { getCardImage, getGallery } from '../../lib/projectMedia';
+import { buildHref, buildHrefFromSlug } from '../../lib/buildRoutes';
 import { FadeImage, Lightbox, TypographicCover } from '../project/media';
 import { Tilt } from '@/src/components/effects/Tilt';
 
@@ -248,7 +249,7 @@ function FeatureSlide({
         )}
 
         <div className="bp-slide__actions">
-          <Link href={`/builds/${work.slug}`} className="bp-btn bp-btn--primary">
+          <Link href={buildHref(work)} className="bp-btn bp-btn--primary">
             <span>View Project</span>
             <ArrowRight size={14} />
           </Link>
@@ -613,7 +614,7 @@ function BuildCard({
             </span>
           )}
           <h3 className="bp-card__title">
-            <Link href={`/builds/${project.slug}`} className="bp-card__link">
+            <Link href={buildHref(project)} className="bp-card__link">
               {project.title}
             </Link>
           </h3>
@@ -733,7 +734,7 @@ function CompanyCard({ card, index }: { card: CompanyProjectCard; index: number 
         </div>
 
         <h3 className="bp-card__title">
-          <Link href={`/builds/${card.slug}`} className="bp-card__link">
+          <Link href={buildHrefFromSlug(card.slug)} className="bp-card__link">
             {card.projectTitle}
           </Link>
         </h3>

@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SEO_CONFIG } from '@/src/config/seo';
 import { ALL_PROJECTS } from '@/src/features/featured-work/data/projectsData';
 import { WORK_CATEGORIES } from '@/src/features/featured-work/data/workCategories';
+import { buildHref, categoryHref } from '@/src/features/featured-work/lib/buildRoutes';
 
 /** Bump a route's date when its content meaningfully changes. Stable dates
     (not `new Date()`) so crawlers don't see every deploy as a change. */
@@ -17,13 +18,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/comms`, lastModified: V2_RELEASE, changeFrequency: 'yearly', priority: 0.7 },
   ];
   const categories: MetadataRoute.Sitemap = WORK_CATEGORIES.map((c) => ({
-    url: `${base}/builds/category/${c.slug}`,
+    url: `${base}${categoryHref(c.slug)}`,
     lastModified: V2_RELEASE,
     changeFrequency: 'monthly',
     priority: 0.7,
   }));
   const projects: MetadataRoute.Sitemap = ALL_PROJECTS.map((p) => ({
-    url: `${base}/builds/${p.slug}`,
+    url: `${base}${buildHref(p)}`,
     lastModified: V2_RELEASE,
     changeFrequency: 'monthly',
     priority: p.isSelectedWork ? 0.8 : 0.6,
