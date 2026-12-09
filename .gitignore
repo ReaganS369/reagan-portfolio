@@ -68,3 +68,6 @@ vite.config.ts.timestamp-*
 
 # Asset worker scratch space (ChatGPT) — never committed
 /public/v2-assets/.work/
+
+# screen captures awaiting review (scripts/capture-screens)
+/.capture-review/

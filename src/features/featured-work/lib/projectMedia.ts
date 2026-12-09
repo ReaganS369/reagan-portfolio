@@ -90,3 +90,9 @@ export function getCardImage(project: ProjectItem): MediaItem | null {
   if (project.thumbnail) return { src: project.thumbnail, alt: project.title, w: 1200, h: 900 };
   return null;
 }
+
+/** The project's live web address (its "Website" / "Live …" / "Visit …"
+    link), if it has one. Drives the app hero's live embed. */
+export function getLiveLink(project: ProjectItem): string | undefined {
+  return project.links.find((l) => !l.download && /live|website|visit/i.test(l.label) && /^https?:/.test(l.href))?.href;
+}

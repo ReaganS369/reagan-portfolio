@@ -11,7 +11,6 @@ import {
   Database,
   Download,
   Gamepad2,
-  Globe,
   Layers,
   Monitor,
   Server,
@@ -27,6 +26,9 @@ import { getDeviceMockups, getGallery, projectSlot } from '../../lib/projectMedi
 import { SPECIMEN_FONT } from '../../lib/specimenFonts';
 import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
 import { Block, LiteYouTube } from './media';
+import { getScreenSet } from '../../data/screens';
+import { ScreenGallery } from '../screens/ScreenGallery';
+import { hasAppHero } from './heroes';
 // The hero's loader / "Load the 3D model" placeholder renders before the lazy
 // viewer chunk (and its CSS) loads, so the stylesheet is imported here too
 // (Round 3: on touch the button showed unstyled, with no stage behind it).
@@ -77,6 +79,24 @@ function FeatureBeats({ items, title = 'What makes it work', kicker = 'Highlight
             </li>
           );
         })}
+      </ul>
+    </Block>
+  );
+}
+
+/** "What we did" — the details the stacked hero leaves out, as a short list
+    right after it. */
+function WhatWeDid({ project }: { project: ProjectItem }) {
+  const items = project.whatWeDid?.length
+    ? project.whatWeDid
+    : (project.longDescription ?? project.description).split(/(?<=\.)\s+(?=[A-Z])/).filter(Boolean);
+  if (items.length === 0) return null;
+  return (
+    <Block title="What we did" kicker={project.meta?.role ?? 'Overview'} id="pj-did">
+      <ul className="pj-list pj-did">
+        {items.map((b) => (
+          <li key={b}>{b}</li>
+        ))}
       </ul>
     </Block>
   );
@@ -478,65 +498,39 @@ function Architecture({ tech }: { tech: string[] }) {
   );
 }
 
-function LivePreview({ href, title }: { href: string; title: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="pj-live">
-      {open ? (
-        <div className="pj-frame pj-frame--browser pj-live__frame">
-          <span className="pj-frame__chrome" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <iframe src={href} title={`${title} — live preview`} loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms" referrerPolicy="no-referrer" />
-        </div>
-      ) : (
-        <Button variant="ghost" icon={<Globe />} onClick={() => setOpen(true)}>
-          Preview the live site here
-        </Button>
-      )}
-    </div>
-  );
-}
-
 export function AppTemplate({ project }: { project: ProjectItem }) {
   const gallery = getGallery(project);
   const mocks = getDeviceMockups(project);
-  const live = project.links.find((l) => /live|website|visit/i.test(l.label) && /^https?:/.test(l.href));
   const phone = project.aspectRatio === '9/16';
+  const screens = getScreenSet(project.slug);
   return (
     <>
-      {gallery.length > 0 && (
+      {/* Only with the stacked hero, which drops the description. */}
+      {hasAppHero(project) && <WhatWeDid project={project} />}
+
+      {screens && (
+        <Block title="Inside the app" kicker="Screens" id="pj-screens">
+          <ScreenGallery set={screens} />
+        </Block>
+      )}
+
+      {gallery.length > 0 && !screens && (
         <Block title={phone ? 'On the phone' : 'In the browser'} kicker="Screens" id="pj-gallery">
           <Filmstrip items={gallery} title={project.title} frame={phone ? 'phone' : 'browser'} />
         </Block>
       )}
 
-      {live && <LivePreview href={live.href} title={project.title} />}
-
       <FeatureBeats items={project.highlights} title="Features" kicker="What it does" />
 
       {project.technologies && <Architecture tech={project.technologies} />}
 
+      {/* Platform and stack now sit in the hero; only the project's own figure stays. */}
       {project.metrics && (
         <dl className="pj-metrics pj-metrics--hero">
           <div className="pj-metric">
             <dt>{project.metrics.label}</dt>
             <dd>{project.metrics.value}</dd>
           </div>
-          {project.meta?.platform && (
-            <div className="pj-metric">
-              <dt>Platform</dt>
-              <dd>{project.meta.platform}</dd>
-            </div>
-          )}
-          {project.technologies && (
-            <div className="pj-metric">
-              <dt>Stack size</dt>
-              <dd>{project.technologies.length} tools</dd>
-            </div>
-          )}
         </dl>
       )}
 

@@ -1,0 +1,141 @@
+{
+  "slug": "richingness",
+  "product": "Richingness",
+  "host": "richingness.nngtw.com",
+  "lead": "phone",
+  "logo": {
+    "src": "/builds/richingness/brand/wordmark.webp",
+    "width": 1489,
+    "height": 294
+  },
+  "screens": [
+    {
+      "name": "dashboard",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Home — balances, this month, and every category at a glance",
+      "alt": "Richingness home screen: total balance, income and spending this month, and category envelopes with what is left in each.",
+      "hero": true,
+      "source": "placeholder"
+    },
+    {
+      "name": "dashboard",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Home — balances, this month, and every category at a glance",
+      "alt": "Richingness home screen: total balance, income and spending this month, and category envelopes with what is left in each.",
+      "hero": true,
+      "source": "placeholder"
+    },
+    {
+      "name": "welcome",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Welcome — Split · Spend · Save, no account needed",
+      "alt": "Richingness welcome screen: \"Money, finally making sense.\" with a Get started button and the Split, Spend, Save tagline.",
+      "source": "placeholder"
+    },
+    {
+      "name": "welcome",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Welcome — Split · Spend · Save, no account needed",
+      "alt": "Richingness welcome screen: \"Money, finally making sense.\" with a Get started button and the Split, Spend, Save tagline.",
+      "source": "placeholder"
+    },
+    {
+      "name": "budget",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Budget — every rupee given a purpose",
+      "alt": "Richingness budget screen: categories with their share of income, amount spent and amount still available.",
+      "source": "placeholder"
+    },
+    {
+      "name": "budget",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Budget — every rupee given a purpose",
+      "alt": "Richingness budget screen: categories with their share of income, amount spent and amount still available.",
+      "source": "placeholder"
+    },
+    {
+      "name": "smart-recovery",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Smart Recovery — cover an overspend from another category",
+      "alt": "Richingness Smart Recovery sheet for an overspent category, offering to borrow from another category and repay it later, or move the money for good.",
+      "source": "placeholder"
+    },
+    {
+      "name": "smart-recovery",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Smart Recovery — cover an overspend from another category",
+      "alt": "Richingness Smart Recovery sheet for an overspent category, offering to borrow from another category and repay it later, or move the money for good.",
+      "source": "placeholder"
+    },
+    {
+      "name": "borrowed",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Borrowed — what each category owes, and how it gets paid back",
+      "alt": "Richingness borrowed and repayments screen: open internal loans between categories with their repayment plan and progress.",
+      "source": "placeholder"
+    },
+    {
+      "name": "borrowed",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Borrowed — what each category owes, and how it gets paid back",
+      "alt": "Richingness borrowed and repayments screen: open internal loans between categories with their repayment plan and progress.",
+      "source": "placeholder"
+    },
+    {
+      "name": "history",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "History — an append-only ledger; mistakes are reversed, never erased",
+      "alt": "Richingness history screen: a dated list of income, spends and category moves from the append-only ledger.",
+      "source": "placeholder"
+    },
+    {
+      "name": "history",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "History — an append-only ledger; mistakes are reversed, never erased",
+      "alt": "Richingness history screen: a dated list of income, spends and category moves from the append-only ledger.",
+      "source": "placeholder"
+    },
+    {
+      "name": "recurring",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Bills & recurring — rent, EMIs and subscriptions, with due dates",
+      "alt": "Richingness bills and recurring screen: upcoming bills, EMIs and subscriptions with amounts and next due dates.",
+      "source": "placeholder"
+    },
+    {
+      "name": "recurring",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Bills & recurring — rent, EMIs and subscriptions, with due dates",
+      "alt": "Richingness bills and recurring screen: upcoming bills, EMIs and subscriptions with amounts and next due dates.",
+      "source": "placeholder"
+    }
+  ]
+}

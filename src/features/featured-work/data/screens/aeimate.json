@@ -1,0 +1,96 @@
+{
+  "slug": "aeimate",
+  "product": "AeiMate",
+  "host": "aeimate.nngtw.com",
+  "lead": "desktop",
+  "logo": {
+    "src": "/builds/aeimate/brand/app-icon.webp",
+    "width": 512,
+    "height": 512
+  },
+  "screens": [
+    {
+      "name": "today",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "source": "placeholder",
+      "caption": "Today — the day as a time strip, with the current block in focus",
+      "alt": "AeiMate Today screen: a time strip of the day built from routines, the current block in a focus panel, today’s pulse and active projects.",
+      "hero": true
+    },
+    {
+      "name": "today",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "source": "placeholder",
+      "caption": "Today — the day as a time strip, with the current block in focus",
+      "alt": "AeiMate Today screen: a time strip of the day built from routines, the current block in a focus panel, today’s pulse and active projects.",
+      "hero": true
+    },
+    {
+      "name": "routines",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "source": "placeholder",
+      "caption": "Routines — repeating blocks that build the daily schedule",
+      "alt": "AeiMate Routines screen: a list of routines with start time, duration and repeat days, beside the daily schedule they produce."
+    },
+    {
+      "name": "routines",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "source": "placeholder",
+      "caption": "Routines — repeating blocks that build the daily schedule",
+      "alt": "AeiMate Routines screen: a list of routines with start time, duration and repeat days, beside the daily schedule they produce."
+    },
+    {
+      "name": "assistant",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "source": "placeholder",
+      "caption": "AI Assistant — chat with prompt templates and history",
+      "alt": "AeiMate AI Assistant: a chat thread with prompt templates and recent prompts in a side panel."
+    },
+    {
+      "name": "assistant",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "source": "placeholder",
+      "caption": "AI Assistant — chat with prompt templates and history",
+      "alt": "AeiMate AI Assistant: a chat thread with prompt templates and recent prompts in a side panel."
+    },
+    {
+      "name": "projects",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "source": "placeholder",
+      "caption": "Projects — work grouped by organisation",
+      "alt": "AeiMate Projects screen: projects inside an organisation, each with its status."
+    },
+    {
+      "name": "pipelines",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "source": "placeholder",
+      "caption": "Pipeline test — every worker stage, its model and its output",
+      "alt": "AeiMate admin pipeline test: a message run through the worker pipeline, showing each stage’s worker, prompt, model, time and output."
+    },
+    {
+      "name": "specialists",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "source": "placeholder",
+      "caption": "Specialists — domain experts, each with its own model routing",
+      "alt": "AeiMate admin Specialists screen: specialists grouped by domain, each with an assigned worker, model routing chain and versioned prompt."
+    }
+  ]
+}

@@ -1,0 +1,706 @@
+/** @format */
+
+/* =========================================================
+   Template heroes (heroes.tsx). `ah-` = app hero.
+   Tokens only; the accent is kept to the live dot, the reel's progress
+   and focus rings.
+========================================================= */
+
+/* The template hero draws its own frames, so the shell's media box steps back. */
+.pj-hero__media--bare {
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+}
+
+/* ---------- shared small controls ---------- */
+.ah-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--dark) 72%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+
+.ah-icon:hover {
+  border-color: var(--line-hot);
+}
+
+.ah-icon:focus-visible,
+.ah-try:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+@media (pointer: coarse) {
+  .ah-icon {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* =========================================================
+   AppHero
+========================================================= */
+.ah-stage {
+  position: relative;
+}
+
+/* ---------- browser frame ---------- */
+.ah--desktop .ah-stage {
+  padding: 0 7% 8% 0;
+}
+
+.ah-browser {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-well);
+  overflow: hidden;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.7);
+}
+
+.ah-browser__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 36px;
+  padding: 0 var(--space-4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-raised);
+}
+
+.ah-dots {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.ah-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.ah-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 3px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-well);
+  color: var(--ink-3);
+  font-family: var(--font-description);
+  font-size: var(--fs-micro);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keep the address centred under the dots' weight. */
+.ah-browser__bar::after {
+  content: '';
+  width: 39px;
+  flex: none;
+}
+
+.ah-browser__screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-well);
+}
+
+.ah-browser__screen .pj-img,
+.ah-phone__screen .pj-img {
+  object-position: top center;
+}
+
+/* The live site, laid out at 1280px and scaled to the frame. */
+.ah-live {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--dur-slow) ease;
+}
+
+.ah-browser__screen.is-live .ah-live {
+  opacity: 1;
+}
+
+.ah-live iframe {
+  display: block;
+  width: 1280px;
+  height: calc(100% / var(--ah-s));
+  border: 0;
+  background: var(--surface-well);
+  transform: scale(var(--ah-s));
+  transform-origin: 0 0;
+}
+
+/* Click-to-interact: the frame is a button that opens the real preview. */
+.ah-shield {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 var(--space-5);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ah-shield:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.ah-shield__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--dark) 84%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  opacity: 0;
+  translate: 0 6px;
+  transition: opacity var(--dur-base) ease, translate var(--dur-base) var(--ease-out-expo);
+}
+
+.ah-shield:hover .ah-shield__pill,
+.ah-shield:focus-visible .ah-shield__pill {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Touch: no hover to reveal it, and the bar under the frame already has
+   the same button. */
+@media (hover: none) {
+  .ah-shield__pill {
+    display: none;
+  }
+}
+
+/* ---------- phone frame ---------- */
+.ah-phone {
+  position: relative;
+  /* Inner screen ≈ 390 × 844, the captures' own shape. */
+  aspect-ratio: 9 / 18.8;
+  padding: 3.2%;
+  border-radius: 15% / 7%;
+  border: 1px solid var(--line-strong);
+  background: #0e0707;
+  box-shadow: inset 0 0 0 3px #1d1212, 0 30px 60px -24px rgba(0, 0, 0, 0.85);
+}
+
+.ah-phone__notch {
+  position: absolute;
+  top: 2.6%;
+  left: 50%;
+  z-index: 2;
+  width: 26%;
+  height: 2.2%;
+  border-radius: var(--radius-pill);
+  background: #0e0707;
+  translate: -50% 0;
+}
+
+.ah-phone__screen {
+  position: relative;
+  height: 100%;
+  border-radius: 12% / 5.6%;
+  overflow: hidden;
+  background: var(--surface-well);
+}
+
+.ah-phone__shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.ah-phone__shot.is-on {
+  opacity: 1;
+}
+
+/* Desktop-led: a phone overlaps the browser's lower right. */
+.ah--desktop .ah-phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 22%;
+}
+
+/* Phone-led: the product is a phone app — a pair of phones. */
+.ah--phone .ah-stage {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4) 0;
+  isolation: isolate;
+}
+
+.ah--phone .ah-stage::before {
+  content: '';
+  position: absolute;
+  inset: 8% 10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--tint-1), transparent);
+}
+
+.ah--phone .ah-phone {
+  grid-area: 1 / 1;
+  width: min(250px, 30%);
+}
+
+.ah--phone .ah-phone {
+  translate: 0 0;
+}
+
+/* The screens either side of the current one, set back. */
+.ah--phone .ah-phone--back {
+  scale: 0.84;
+  opacity: 0.42;
+  filter: saturate(0.7);
+}
+
+.ah--phone .ah-phone--left {
+  translate: -92% 3%;
+}
+
+.ah--phone .ah-phone--right {
+  translate: 92% 3%;
+}
+
+/* ---------- caption + actions under the frame ---------- */
+.ah-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.ah--desktop .ah-bar {
+  /* Clears the overlapping phone. */
+  margin-top: calc(var(--space-2) * -1);
+  padding-right: 26%;
+}
+
+.ah-caption {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ah-caption__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 4px var(--tint-2);
+}
+
+.ah-bar__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+
+.ah-try {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
+}
+
+.ah-try:hover {
+  border-color: var(--line-hot);
+  background: var(--tint-1);
+}
+
+/* ---------- interactive preview dialog ---------- */
+.ah-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: rgba(10, 5, 5, 0.94);
+  backdrop-filter: blur(6px);
+}
+
+.ah-dialog__bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.ah-url--lg {
+  justify-self: start;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: var(--fs-small);
+}
+
+.ah-dialog__seg {
+  position: static;
+}
+
+.ah-dialog__seg .pj-seg__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ah-dialog__tools {
+  display: inline-flex;
+  gap: var(--space-2);
+  justify-self: end;
+}
+
+.ah-dialog__stage {
+  display: flex;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+}
+
+.ah-dialog__frame {
+  position: relative;
+  width: min(1280px, 100%);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-well);
+  overflow: hidden;
+}
+
+.ah-dialog__stage--phone {
+  align-items: center;
+}
+
+.ah-dialog__stage--phone .ah-dialog__frame {
+  width: min(400px, 100%);
+  height: min(860px, 100%);
+  border: 10px solid #0e0707;
+  border-radius: 40px;
+  box-shadow: 0 0 0 1px var(--line-strong), 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+}
+
+.ah-dialog__frame iframe {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ah-dialog__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+}
+
+/* =========================================================
+   Stacked hero (Reagan, Dec 2026): title first, the tags small under it,
+   then the product with the links and the stack beside it — one piece in
+   the first view. The long description and the small meta row leave the
+   hero; "What we did" right after it carries the details.
+   Done here, scoped to the app / game heroes, so the shell's markup stays
+   as it is: its text column and this media box become `display: contents`
+   and their parts are placed on one grid.
+========================================================= */
+.pj-hero:has(> .ah) {
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+  grid-template-rows: auto auto auto auto auto 1fr auto;
+  grid-template-areas:
+    'title title'
+    'summary summary'
+    'pills pills'
+    'stage links'
+    'stage stack'
+    'stage .'
+    'bar   .';
+  column-gap: clamp(32px, 4vw, 56px);
+  row-gap: 0;
+  align-items: start;
+}
+
+.pj-hero:has(> .ah) > .pj-hero__text,
+.pj-hero > .ah {
+  display: contents;
+}
+
+.pj-hero:has(> .ah) .pj-title-row {
+  grid-area: title;
+}
+
+.pj-hero:has(> .ah) .pj-pills {
+  grid-area: pills;
+  margin: var(--space-3) 0 var(--space-6);
+}
+
+.pj-hero:has(> .ah) .pj-pill {
+  padding: 4px 10px;
+  font-size: 0.6875rem;
+}
+
+.pj-hero:has(> .ah) .pj-pitch,
+.pj-hero:has(> .ah) .pj-meta {
+  display: none;
+}
+
+.pj-hero:has(> .ah) .pj-links {
+  grid-area: links;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.pj-hero > .ah .ah-stage {
+  grid-area: stage;
+}
+
+.pj-hero > .ah .ah-bar {
+  grid-area: bar;
+}
+
+.pj-hero .hx-stack {
+  grid-area: stack;
+}
+
+/* The desktop-led phone overlaps the browser, so the bar no longer needs
+   to clear it here: the stage's own bottom padding does. */
+.pj-hero > .ah--desktop .ah-bar {
+  margin-top: var(--space-3);
+  padding-right: 0;
+}
+
+/* Keep the product inside the first view on a laptop screen: the frame
+   is sized from the viewport height as well as the column width. */
+.pj-hero > .ah--desktop .ah-browser__screen {
+  aspect-ratio: 16 / 9;
+}
+
+.pj-hero > .ah--desktop .ah-stage {
+  width: min(100%, max(560px, (100svh - 400px) * 1.78));
+}
+
+.pj-hero > .ah--phone .ah-phone {
+  width: min(250px, 30%, max(180px, (100svh - 470px) * 0.48));
+}
+
+.pj-hero > .ah--phone .ah-stage {
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-well);
+  padding: var(--space-6) 0;
+}
+
+.pj-hero .hx-summary {
+  grid-area: summary;
+  max-width: 64ch;
+  margin: var(--space-3) 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-description);
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  text-wrap: balance;
+  /* A summary is one line; a fallback sentence is held to two. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* A mockup component in the product spot (heroMedia.tsx) sizes itself. */
+.pj-hero > .ah .ah-stage--slot {
+  padding: 0;
+  min-width: 0;
+}
+
+/* ---------- built with ---------- */
+.hx-stack {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+
+.hx-stack__kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.hx-stack__main {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+}
+
+.hx-stack__rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+}
+
+.hx-stack__rest li:not(:last-child)::after {
+  content: '·';
+  margin: 0 8px;
+  color: var(--ink-3);
+}
+
+.pj-did li {
+  max-width: 70ch;
+}
+
+@media (max-width: 960px) {
+  .pj-hero:has(> .ah) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: 'title' 'summary' 'pills' 'stage' 'bar' 'links' 'stack';
+  }
+
+  .pj-hero:has(> .ah) .pj-pills {
+    margin-bottom: var(--space-5);
+  }
+
+  .pj-hero:has(> .ah) .pj-links {
+    flex-direction: row;
+    margin-top: var(--space-5);
+  }
+
+  .hx-stack {
+    margin-top: var(--space-5);
+  }
+
+  .pj-hero > .ah--phone .ah-stage {
+    max-height: 420px;
+  }
+}
+
+/* =========================================================
+   Responsive
+========================================================= */
+@media (max-width: 960px) {
+  /* The media sits above the title here: keep the phones from pushing the
+     title off the first screen. */
+  .ah--phone .ah-stage {
+    max-height: 360px;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  .ah--desktop .ah-stage {
+    padding: 0 9% 10% 0;
+  }
+
+  .ah--desktop .ah-phone {
+    width: 27%;
+  }
+
+  .ah--desktop .ah-bar {
+    margin-top: var(--space-3);
+    padding-right: 0;
+  }
+
+  .ah--phone .ah-phone {
+    width: 44%;
+  }
+
+  .ah-dialog {
+    padding: var(--space-2);
+  }
+
+  .ah-dialog__bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .ah-dialog__seg {
+    display: none;
+  }
+
+  .ah-dialog__stage--phone .ah-dialog__frame,
+  .ah-dialog__frame {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-live,
+  .ah-phone__shot,
+  .ah-shield__pill {
+    transition: none;
+  }
+}

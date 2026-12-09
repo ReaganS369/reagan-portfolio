@@ -13,6 +13,8 @@ import { pageMetadata } from '@/src/config/pageMeta';
 import { getCategoryForDiscipline } from '@/src/features/featured-work/data/workCategories';
 import { buildHref } from '@/src/features/featured-work/lib/buildRoutes';
 import { ProjectView } from '@/src/features/featured-work/components/project/ProjectView';
+import { getLiveLink } from '@/src/features/featured-work/lib/projectMedia';
+import { checkFrame } from '@/src/features/featured-work/lib/liveFrame';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
 
 interface PageProps {
@@ -53,11 +55,13 @@ export default async function ProjectPage({ params }: PageProps) {
 
   const { next, prev } = getNextPrevProjects(slug);
   const related = getRelatedProjects(slug);
+  // Web/app heroes embed the live site; ask once whether it allows framing.
+  const frame = project.discipline === 'app' ? await checkFrame(getLiveLink(project)) : undefined;
 
   return (
     <>
       <main id="main">
-        <ProjectView project={project} prev={prev} next={next} related={related} />
+        <ProjectView project={project} prev={prev} next={next} related={related} frame={frame} />
       </main>
       <HomeFooter />
     </>

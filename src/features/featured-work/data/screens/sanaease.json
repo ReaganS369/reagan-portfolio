@@ -1,0 +1,141 @@
+{
+  "slug": "sanaease",
+  "product": "SanaEase",
+  "host": "sanaease.nngtw.com",
+  "lead": "phone",
+  "logo": {
+    "src": "/builds/sanaease/brand/wordmark.webp",
+    "width": 569,
+    "height": 185
+  },
+  "screens": [
+    {
+      "name": "home",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Home — connected shops, nearby shops and offers",
+      "alt": "SanaEase customer home: shops connected by QR, nearby shops and current promotions.",
+      "hero": true,
+      "source": "placeholder"
+    },
+    {
+      "name": "home",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Home — connected shops, nearby shops and offers",
+      "alt": "SanaEase customer home: shops connected by QR, nearby shops and current promotions.",
+      "hero": true,
+      "source": "placeholder"
+    },
+    {
+      "name": "shops",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Find shops — search, filter by category, sort by Near me",
+      "alt": "SanaEase shop directory: search by shop or category name, sorted by distance from the customer.",
+      "source": "placeholder"
+    },
+    {
+      "name": "shops",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Find shops — search, filter by category, sort by Near me",
+      "alt": "SanaEase shop directory: search by shop or category name, sorted by distance from the customer.",
+      "source": "placeholder"
+    },
+    {
+      "name": "scan",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Scan — connect to a shop with its QR code",
+      "alt": "SanaEase in-app QR scanner pointed at a shop QR code, connecting the customer to the shop.",
+      "source": "placeholder"
+    },
+    {
+      "name": "scan",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Scan — connect to a shop with its QR code",
+      "alt": "SanaEase in-app QR scanner pointed at a shop QR code, connecting the customer to the shop.",
+      "source": "placeholder"
+    },
+    {
+      "name": "order",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Order — request, seller review, pickup, coins",
+      "alt": "SanaEase customer order detail: order status from requested to approved, ready for pickup and completed, with the reward earned.",
+      "source": "placeholder"
+    },
+    {
+      "name": "order",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Order — request, seller review, pickup, coins",
+      "alt": "SanaEase customer order detail: order status from requested to approved, ready for pickup and completed, with the reward earned.",
+      "source": "placeholder"
+    },
+    {
+      "name": "coins",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Sana Coins — cashback balance and history",
+      "alt": "SanaEase customer profile: Sana Coins balance, cashback earned and reward history.",
+      "source": "placeholder"
+    },
+    {
+      "name": "coins",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Sana Coins — cashback balance and history",
+      "alt": "SanaEase customer profile: Sana Coins balance, cashback earned and reward history.",
+      "source": "placeholder"
+    },
+    {
+      "name": "seller-orders",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Seller orders — approve, edit or reject, then complete",
+      "alt": "SanaEase seller orders: new orders with time left before they expire, and approve, edit and reject actions.",
+      "source": "placeholder"
+    },
+    {
+      "name": "seller-orders",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Seller orders — approve, edit or reject, then complete",
+      "alt": "SanaEase seller orders: new orders with time left before they expire, and approve, edit and reject actions.",
+      "source": "placeholder"
+    },
+    {
+      "name": "reward-rules",
+      "device": "phone",
+      "width": 780,
+      "height": 1688,
+      "caption": "Reward rules — the shop decides its cashback",
+      "alt": "SanaEase seller reward rules: percentage or fixed-coin cashback with minimum purchase, cap, dates and priority.",
+      "source": "placeholder"
+    },
+    {
+      "name": "reward-rules",
+      "device": "desktop",
+      "width": 2400,
+      "height": 1500,
+      "caption": "Reward rules — the shop decides its cashback",
+      "alt": "SanaEase seller reward rules: percentage or fixed-coin cashback with minimum purchase, cap, dates and priority.",
+      "source": "placeholder"
+    }
+  ]
+}

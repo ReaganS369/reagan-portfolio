@@ -226,12 +226,16 @@ export function ProjectShell({
   prev,
   next,
   related,
+  hero,
   children,
 }: {
   project: ProjectItem;
   prev: ProjectItem;
   next: ProjectItem;
   related: ProjectItem[];
+  /** The template's own hero visual (the live product, gameplay…). Without
+      one the shell shows the project's cover. */
+  hero?: ReactNode;
   children: ReactNode;
 }) {
   useProjectShortcuts(buildHref(prev), buildHref(next));
@@ -299,13 +303,15 @@ export function ProjectShell({
             )}
             <LinksBar links={project.links} />
           </div>
-          <div className="pj-hero__media">
-            {cover ? (
-              <FadeImage src={cover.src} alt={cover.alt} sizes="(max-width: 960px) 92vw, 640px" priority />
-            ) : (
-              <TypographicCover title={project.title} discipline={project.discipline} kicker={project.category} />
-            )}
-          </div>
+          {hero ?? (
+            <div className="pj-hero__media">
+              {cover ? (
+                <FadeImage src={cover.src} alt={cover.alt} sizes="(max-width: 960px) 92vw, 640px" priority />
+              ) : (
+                <TypographicCover title={project.title} discipline={project.discipline} kicker={project.category} />
+              )}
+            </div>
+          )}
         </header>
         )}
 

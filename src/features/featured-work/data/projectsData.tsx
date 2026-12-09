@@ -64,6 +64,16 @@ export type ProjectControls = {
   notes: { label: string; value: string }[];
 };
 
+/** AppTemplate hero: real captures of the live site, shown as the poster
+    under the live embed and as the fallback when it can't be framed. Paths
+    under /public. Re-capture when the site changes. */
+export type ProjectLiveCapture = {
+  desktop?: string;
+  phone?: string;
+  /** ISO date the captures were taken. */
+  captured: string;
+};
+
 /** ThreeDTemplate: the spec panel and breakdown (moved out of the viewer). */
 export type ProjectModel = {
   specs: { label: string; value: string }[];
@@ -144,6 +154,13 @@ export type ProjectItem = {
   youtubeId?: string;
   build?: ProjectBuild;
   controls?: ProjectControls;
+  liveCapture?: ProjectLiveCapture;
+  /** "What we did": short bullets right after the hero (app / game pages).
+      Falls back to the description's sentences. Facts from the project only. */
+  whatWeDid?: string[];
+  /** One line under the title in the stacked hero (app pages).
+      Falls back to the description's first sentence. */
+  summary?: string;
   model?: ProjectModel;
   brand?: ProjectBrand;
 };
@@ -436,13 +453,18 @@ export const SELECTED_WORKS: ProjectItem[] = [
     shortTitle: "SanaEase",
     category: "LOCAL COMMERCE & LOYALTY",
     filterCategory: "products",
-    meta: { role: "Product design & development", platform: "Web · React Native" },
-    statusBadge: "V2 MVP LIVE",
+    // Copy from the SanaEase repo (docs/architecture, workflows, rewards,
+    // roadmap, v2/PROGRESS, apps/web/package.json), the 2023 pitch deck and
+    // the 2025 sample video, Dec 2026. The live site runs `main`; the v2
+    // branch (Dec 2026) is finished but not deployed yet.
+    meta: { role: "Concept, product design & full-stack development", platform: "Mobile-first web app · native apps planned" },
+    statusBadge: "LIVE · V2 READY",
     statusType: "live",
-    tags: ["PRODUCT", "UX/UI", "E-COMMERCE", "DEVELOPMENT", "LOCAL COMMERCE", "NEXT.JS", "SUPABASE", "REACT NATIVE"],
-    description: "A multi-vendor and local commerce platform designed to bridge local neighborhood shops and customers through digital discovery, loyalty rewards, cashback, and QR connections.",
-    longDescription: "SanaEase is a multi-vendor and local commerce platform designed to bridge local neighborhood shops and customers through digital discovery, loyalty rewards, cashback, and QR connections.",
-    logo: projectAssetUrl("SE/se_logo.png"),
+    tags: ["LOCAL COMMERCE", "LOYALTY", "PRODUCT", "UX/UI", "NEXT.JS", "SUPABASE"],
+    logo: "/builds/sanaease/brand/app-icon.webp",
+    summary: "Neighbourhood shops reward their regulars with cashback coins.",
+    description: "A local commerce and loyalty platform, starting in Manipur. Customers find nearby shops or connect to one by scanning its QR code, order ahead and pay in the shop, and earn Sana Coins cashback under the shop's own reward rules. Sellers run their shop, orders, offers and rewards from the same app.",
+    longDescription: "Local shops find it hard to keep customers coming back: they have no simple way to reward loyal buyers, advertise nearby or see who their customers are. Customers, in turn, can't easily find what the shops around them sell or keep track of offers. SanaEase gives each shop a page, a QR code and a cashback scheme it controls. Customers order ahead and pay in person, and when the seller completes the order the shop's reward wallet pays them Sana Coins automatically. There is no payment or delivery inside the app: it works the way neighbourhood shopping already does.",
     thumbnail: projectAssetUrl("SE/se_thumbnail.png"),
     aspectRatio: "9/16",
     previewImages: [
@@ -460,45 +482,80 @@ export const SELECTED_WORKS: ProjectItem[] = [
       { label: "Figma System", href: "https://www.figma.com/design/6pw8m92s2S9UDcCPZ4GE1O/SanaEase-All?node-id=0-1" }
     ],
     metrics: {
-      label: "STACK",
-      value: "NEXT.JS · SUPABASE · REACT NATIVE"
+      label: "STATUS",
+      value: "LIVE WEB APP · V2 READY TO DEPLOY"
     },
-    technologies: ["Next.js App Router", "React Native", "TypeScript", "Tailwind CSS", "Supabase PostgreSQL", "Prisma ORM", "Figma"],
+    whatWeDid: [
+      "Took SanaEase from a 2023 concept (pitch deck, Figma screens, a clickable mobile prototype) to a working product with customer, seller and admin sides.",
+      "Designed the order flow around how local shops already work: the customer requests, the seller approves or edits, the customer collects and pays in person, and unanswered orders expire.",
+      "Built Sana Coins: each shop sets its own cashback rules and pays from a prepaid reward wallet, and coins move in the same database transaction that completes the order, so a reward can never be paid twice.",
+      "Built shop QR codes, location-based shop discovery, live chat and notifications, and an admin console for shop approval, wallet recharges, moderation and an audit log.",
+      "Hardened it as v2 (Dec 2026): real admin accounts instead of a shared password, a role check on every admin page, validated and rate-limited APIs, security headers and 201 unit tests.",
+    ],
+    technologies: [
+      "Next.js 16",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Supabase · Auth, Realtime, Storage",
+      "PostgreSQL · Prisma 7",
+      "Zod",
+      "MapLibre · Leaflet · OpenStreetMap",
+      "Resend",
+      "Vitest"
+    ],
     highlights: [
-      "Customer Flow: AUTHENTICATE -> DISCOVER -> BROWSE -> PRODUCT -> CART -> PURCHASE -> EARN REWARDS",
-      "Seller Flow: REGISTER -> SELLER SETUP -> PRODUCT/INVENTORY MANAGEMENT -> CONFIGURE REWARD WALLET -> SELL",
-      "Instant in-store QR code reward scanning and merchant counter ordering",
-      "Supabase PostgreSQL with strict Row-Level Security (RLS) multi-tenancy"
+      "Find shops nearby: search by shop or category, sort by Near me, or scan a shop's QR code to connect to it and see its offers.",
+      "Order ahead, pay in the shop: the seller approves, edits or rejects each request, the customer accepts any changes, and the order is collected and paid for in person.",
+      "Sana Coins cashback (₹10 = 100 coins): each shop sets percentage or fixed-coin rules with a minimum spend, cap and dates, and the coins arrive when the order is completed.",
+      "Shop promotions: percentage off, flat off or bonus cashback, priced on the server and locked into each order line.",
+      "Live chat and notifications between customer and seller, plus an admin console for approvals, wallet recharges, moderation and audits."
     ],
     isSelectedWork: true,
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Product Vision",
+        label: "01 — The idea",
         content: {
           sections: [
             {
-              title: "Bridging Neighborhood Commerce",
-              body: "A multi-vendor and local commerce platform designed to bridge local neighborhood shops and customers through digital discovery, loyalty rewards, cashback, and QR connections."
+              title: "Showcase. Save. Connect.",
+              body: "SanaEase connects neighbourhood shops with the people who shop there. Sellers showcase their products, attract customers and reward them; customers find what is sold nearby, compare offers and save over time. It starts in Manipur and is built to grow to other states."
+            },
+            {
+              title: "Who it is for",
+              gridItems: [
+                { title: "Customers", description: "Find nearby shops, order ahead, and earn cashback from the shops they already visit." },
+                { title: "Shop owners", description: "A shop page, a QR code, orders, promotions and a loyalty scheme, without building their own." },
+                { title: "The platform team", description: "Approves shops, records wallet recharges, moderates and audits from one admin console." }
+              ]
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — User & Merchant Flows",
+        label: "02 — How it works",
         content: {
           sections: [
             {
-              title: "Customer Flow",
+              title: "Customer order",
               codeBlock: [
-                "AUTHENTICATE -> DISCOVER -> BROWSE -> PRODUCT -> CART -> PURCHASE -> EARN REWARDS"
+                "FIND SHOP (NEARBY / QR) -> ORDER -> SELLER APPROVES OR EDITS -> PICK UP & PAY IN SHOP -> COMPLETED -> SANA COINS"
               ]
             },
             {
-              title: "Seller Flow",
+              title: "Seller setup",
               codeBlock: [
-                "REGISTER -> SELLER SETUP -> PRODUCT/INVENTORY MANAGEMENT -> CONFIGURE REWARD WALLET -> SELL"
+                "REGISTER -> CREATE SHOP -> ADMIN APPROVES -> ADD PRODUCTS -> SET REWARD RULES -> WALLET RECHARGED -> TAKE ORDERS"
+              ]
+            },
+            {
+              title: "Reward rules",
+              bullets: [
+                "Rewards come only from the shop's own reward wallet, under the rules the shop set. Every shop starts with a visible 1% default it can edit.",
+                "Coins can't be withdrawn or spent on products; prices and orders stay in rupees.",
+                "If the wallet runs short, the reward waits as pending and is paid automatically on the next recharge. The seller is warned when the wallet runs low."
               ]
             }
           ]
@@ -506,16 +563,23 @@ export const SELECTED_WORKS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Technology Stack",
+        label: "03 — How it is built",
         content: {
           sections: [
             {
-              title: "Architecture & Modules",
+              title: "One app, four roles",
               bullets: [
-                "Web Frontend: Next.js (App Router), React, TypeScript, Tailwind CSS",
-                "Mobile Application: React Native",
-                "Backend & Database: Supabase (PostgreSQL, Realtime, Storage, Auth, Row Level Security), Prisma ORM",
-                "Key Modules: Role-based authentication (Customer vs. Seller), persistent cart state engine, location-based shop discovery, seller reward wallet engine."
+                "One Next.js 16 App Router app serves customers, sellers, admins and a QA portal, with one database and one design system.",
+                "Every API route goes through one wrapper: origin check, role check, Zod validation, Postgres-backed rate limits and one error shape.",
+                "Business rules and every database call live in services; money-moving steps are single transactions with compare-and-set status changes and database-enforced idempotency.",
+                "Supabase Realtime drives chat and notifications under row-level security; uploads go only through server-signed URLs."
+              ]
+            },
+            {
+              title: "Next on the roadmap",
+              bullets: [
+                "Deploy v2 in place of the current live version.",
+                "Android and iOS apps, seller analytics, and later referrals, digital coupons and partner rewards."
               ]
             }
           ]
@@ -531,49 +595,100 @@ export const SELECTED_WORKS: ProjectItem[] = [
     shortTitle: "Richingness",
     category: "FINTECH & PERSONAL FINANCE",
     filterCategory: "products",
-    meta: { role: "Design & development", platform: "Web app" },
+    // Copy from the Richingness repo (CLAUDE.md, docs/ARCHITECTURE, ROADMAP,
+    // DECISIONS, brand blueprint) and the running app, Dec 2026.
+    meta: { role: "Solo build · brand, product design & full-stack development", platform: "Mobile-first web app · installable PWA" },
     statusBadge: "IN DEVELOPMENT · LIVE BETA",
     statusType: "dev",
-    tags: ["FINTECH", "BUDGETING", "PERSONAL FINANCE", "WEB"],
-    description: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health.",
-    longDescription: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health.",
+    tags: ["FINTECH", "BUDGETING", "LOCAL-FIRST", "PWA"],
+    logo: "/builds/richingness/brand/app-icon.webp",
+    summary: "Envelope budgeting that gives every rupee a purpose, with a safety net.",
+    description: "A mobile-first, local-first budgeting app. Income is split across your categories the moment it lands, every spend comes out of one, and when a category runs short, Smart Recovery lets it borrow from another and pay it back on payday. It works offline with no account, and syncs only if you choose to.",
+    longDescription: "Most money apps log spending after the money has gone and flash red the moment life goes off-plan. Richingness is built the other way round: give every rupee a job when income arrives (Split), spend from those jobs (Spend), and keep what is left working (Save). When a category overspends, nothing breaks. You cover it from another category, either as a repayable internal loan (repaid automatically on payday, when there is money spare, or by hand) or as a one-off move. Everything lives on your device first, so it works offline as a guest; signing in later moves it all to your account and keeps your devices in sync.",
+    whatWeDid: [
+      "Built the brand from scratch: the name, the R mark and wordmark, the olive-and-orange palette on brand black, and the type system (Parkinsans, Red Hat Text, Prompt).",
+      "Designed the mobile-first flows: welcome, a 4-step guided setup, home, budget, Smart Recovery, bills, borrowed and history, each with empty, loading and error states.",
+      "Engineered a local-first TypeScript monorepo, with the budgeting, borrowing, bill-schedule and ledger logic in pure, unit-tested modules separate from the UI.",
+      "Wrote the sync layer: an outbox with hybrid logical clocks over IndexedDB, merged into Supabase Postgres under row-level security, with a guest-to-account upgrade that loses nothing.",
+      "Shipped the admin console and the privacy controls. Every admin action is an audited database function, and nobody can see a user's money unless that user allows it.",
+    ],
     links: [
       { label: "Website", href: "https://richingness.nngtw.com/", primary: true },
       { label: "GitHub", href: "https://github.com/ReaganS369/richingness" }
     ],
-    metrics: {
-      label: "PROGRESS",
-      value: "EARLY BUILD · LIVE WEB APP"
+    liveCapture: {
+      desktop: "/builds/richingness/live-desktop.webp",
+      phone: "/builds/richingness/live-phone.webp",
+      captured: "2026-12-09",
     },
-    technologies: ["React", "TypeScript", "Tailwind CSS", "Chart.js"],
+    metrics: {
+      label: "STATUS",
+      value: "LIVE BETA · WEB + PWA"
+    },
+    technologies: [
+      "Next.js 15",
+      "React 18",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Zustand",
+      "Dexie · IndexedDB",
+      "Supabase · Postgres, Auth, RLS",
+      "Turborepo · pnpm",
+      "Vitest"
+    ],
     highlights: [
-      "Borrow/lend-from-self budgeting mechanism preserving long-term savings",
-      "Personal financial tracking and loan repayment milestones",
-      "Live web deployment at richingness.nngtw.com"
+      "Envelope budgeting: income is split across your categories by share (50/30/20 or one of four other templates), every spend comes out of a category, and Home shows what is left in each.",
+      "Smart Recovery: when a category overspends, cover it from one with money spare. Make it a repayable borrow (paid back automatically, when there is money spare, or by hand) or a one-off move.",
+      "Bills, EMIs and subscriptions with due dates and alerts, plus a history built on an append-only ledger: mistakes are reversed with a compensating entry, never erased.",
+      "Local-first: works offline as a guest with no account, installs as a PWA, and syncs across devices once you sign in. An admin console never sees anyone's money unless they allow it."
     ],
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Philosophy",
+        label: "01 — The idea",
         content: {
           sections: [
             {
-              title: "The Self-Lending Mechanism",
-              body: "A budget and loan/borrowing management platform exploring a 'borrow/lend-from-self' budgeting mechanism to account for dipping into personal savings and restoring financial health."
+              title: "Give every rupee a purpose",
+              body: "Richingness is an active budget, not a rear-view mirror. Instead of logging spending after the money has gone, it assigns every rupee a job the moment income lands, and treats running short as something to recover from, not a failure. The interface keeps the mechanics (nested envelopes, double-entry ledger, internal borrowing) out of sight and speaks in everyday actions: Split, Spend, Save."
+            },
+            {
+              title: "Who it is for",
+              gridItems: [
+                { title: "Everyday earners", description: "One unexpected bill shouldn't wreck the month. Smart Recovery rebalances in a couple of taps." },
+                { title: "Intentional budgeters", description: "Flat expense lists don't match how people think about money. Categories nest (Needs → Food → Groceries) and split by share." },
+                { title: "People juggling tools", description: "Bank, cash, cards and wallets live in one place, with one picture of balances and cash flow." },
+                { title: "Freelancers", description: "Variable income fits too: templates for operating costs, a tax buffer and owner pay, and the split is applied when each payment lands." }
+              ]
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Workflows",
+        label: "02 — How it works",
         content: {
           sections: [
             {
-              title: "Financial Restructuring",
+              title: "One loop on every screen",
+              codeBlock: [
+                "INCOME -> SPLIT INTO CATEGORIES -> SPEND FROM A CATEGORY -> RUN SHORT? BORROW OR MOVE -> REPAY ON PAYDAY -> SAVE"
+              ]
+            },
+            {
+              title: "Smart Recovery and internal borrowing",
               bullets: [
-                "Automatic self-debt calculation when emergency savings are withdrawn",
-                "Structured reimbursement scheduling integrated into regular budgets"
+                "An overspent category gets a one-tap Fix. The sheet lists categories with money spare, with their priority.",
+                "Repayable borrows choose a plan. Automatic is repaid from the next income before anything else. Flexible is repaid at the start of a month if the borrower has money spare. Manual waits for Repay now.",
+                "One-off moves never create a debt. The Borrowed screen shows only what is really owed, with progress and history."
+              ]
+            },
+            {
+              title: "Calm, mobile-first design",
+              bullets: [
+                "Dark-first surfaces in brand black, olive green for actions and positive money, and orange for what is due or owed.",
+                "Three tabs on the phone (History · Home · Settings); desktop gets a sidebar with the same screens.",
+                "Deep links for every screen, a 4-step guided setup that spotlights the real controls, and sheets that stay usable with the keyboard open."
               ]
             }
           ]
@@ -581,14 +696,33 @@ export const SELECTED_WORKS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Web Architecture",
+        label: "03 — How it is built",
         content: {
           sections: [
             {
-              title: "React Web App",
+              title: "Local-first architecture",
+              codeBlock: [
+                "UI (Next.js) -> Zustand store -> domain modules (budget, finance, goals, reports)",
+                "-> IndexedDB via Dexie + sync outbox -> sync engine (HLC, last-writer-wins, delete-wins)",
+                "-> Supabase Postgres (row-level security, append-only ledger trigger)"
+              ]
+            },
+            {
+              title: "Rules the code keeps",
               bullets: [
-                "Modular ledger state management",
-                "Reactive financial chart visualizations"
+                "Money is integer paise (bigint) in storage, sync and logic, never floats; it is formatted only for display.",
+                "The ledger is append-only. A correction is a compensating entry, and a database trigger enforces this on the server too.",
+                "Business logic lives in pure, tested modules; the UI only calls them.",
+                "Guest mode works with no server at all. Signing in re-keys local data to the account and uploads a full snapshot.",
+                "There is no service-role key in the browser. Admin rights come from Postgres (RLS and audited SECURITY DEFINER functions) plus a server-side route gate."
+              ]
+            },
+            {
+              title: "Next on the roadmap",
+              bullets: [
+                "Cleared vs pending balances with a reconcile flow, and a dedicated envelope detail screen.",
+                "Realtime sync instead of the 15-second poll, and end-to-end tests for onboarding, spending, recovery and sync.",
+                "Later: a native mobile app, CSV and SMS/UPI capture, investments, and smarter alerts."
               ]
             }
           ]
@@ -708,65 +842,70 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     slug: "aeimate",
     title: "AeiMate",
     shortTitle: "AeiMate",
-    category: "AI & ADAPTIVE PRODUCTIVITY",
+    category: "AI & LIFE OPERATING SYSTEM",
     filterCategory: "products",
-    meta: { role: "Design & development", platform: "Web app" },
-    statusBadge: "IN DEVELOPMENT",
+    // Copy from the AeiMate repo (PROJECT_IDENTITY, docs/00_Foundation,
+    // PRD, AI_Worker_Architecture, Implementation_Roadmap, package files,
+    // Prisma schema and the specialist seed), Dec 2026.
+    meta: { role: "Solo build · product direction, architecture & full-stack development (AI-assisted)", platform: "Web app" },
+    statusBadge: "IN DEVELOPMENT · EARLY PROTOTYPE",
     statusType: "dev",
-    tags: ["AI", "PRODUCT", "GAMIFICATION", "DEVELOPMENT", "PRODUCTIVITY", "AUTOMATION"],
-    description: "An AI-assisted life-management system combining task management, daily planning, activity tracking, and routine creation in one adaptive workspace.",
-    longDescription: "AeiMate combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control.",
-    logo: projectAssetUrl("AM/aeimate_logo.png"),
+    tags: ["AI", "PRODUCTIVITY", "LIFE OS", "MONOREPO"],
+    logo: "/builds/aeimate/brand/app-icon.webp",
     thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
     aspectRatio: "16/10",
-    previewImages: [
-      projectAssetUrl("AM/Plan Table.png"),
-      projectAssetUrl("AM/AI Chat.png"),
-      projectAssetUrl("AM/Behind 49 Specialist with Each specific models.png"),
-      projectAssetUrl("AM/Behind How Chat Works.png"),
-      projectAssetUrl("AM/Behind Providers Model.png"),
-      projectAssetUrl("AM/Behind the work Admin.png")
+    summary: "An AI life OS that ties each day's routines to your long-term goals.",
+    description: "An AI-powered Life Operating System, in early development. Routines build a Today view of your day, projects sit inside organisations, and an AI assistant runs on a seven-worker pipeline that sends each request to the right specialist and model. The v1.0 architecture is frozen and documented; the first modules are running.",
+    longDescription: "Productivity tools are fragmented, need constant upkeep, and punish you when the day goes sideways. AI assistants answer questions but know nothing about your life or your goals. AeiMate is designed the other way round: one system for tasks, routines, projects and goals, with an AI that acts as a coach rather than a chatbot. It explains its important decisions, adapts instead of punishing a missed day, and leaves the user in control. The product was fully specified before code began. The first modules (Today, Routines, Projects and the AI Control Center) are being built on that frozen architecture.",
+    whatWeDid: [
+      "Specified the product before writing code: 113 documents on identity, principles, personas, AI behaviour, privacy and system design, ending in a frozen v1.0 architecture (ADR-0001).",
+      "Set up a Turborepo + pnpm monorepo: a Next.js 15 app on nine shared packages (auth, config, database, server, storage, AI, UI, types, utils), with Zod-validated env vars and typed server actions.",
+      "Built the first user modules: Supabase sign-in, a Today dashboard generated from routines, a Routines planner, organisations and projects, and an AI assistant chat.",
+      "Designed the AI Control Center: providers and models, a seven-worker pipeline with priority and fallback routing, 124 domain specialists in 10 groups, versioned prompts, and a test center that shows every stage's model, prompt, time and output.",
+      "Wrote adapters for ten AI providers (Groq, Cerebras, Google, Mistral, Cohere, OpenRouter, Cloudflare Workers AI, Hugging Face, SambaNova and any OpenAI-compatible API) and an admin console with users, audit log, feature flags and maintenance mode.",
     ],
     links: [
-      { label: "Visit Website", href: "https://aeimate.nngtw.com/", primary: true }
+      { label: "Website", href: "https://aeimate.nngtw.com/", primary: true }
     ],
     metrics: {
-      label: "ARCHITECTURE",
-      value: "49 SPECIALIST MULTI-WORKER PIPELINE"
+      label: "AI ARCHITECTURE",
+      value: "7 WORKERS · 124 SPECIALISTS · 10 PROVIDERS"
     },
-    technologies: ["Next.js", "TypeScript", "Tailwind CSS", "OpenAI API", "Python", "Multi-Agent System", "Supabase"],
+    technologies: [
+      "Next.js 15",
+      "React 19",
+      "TypeScript",
+      "Tailwind CSS v4",
+      "Supabase · Postgres, Auth, Storage",
+      "Prisma",
+      "Zod",
+      "Turborepo · pnpm",
+      "10 AI provider adapters"
+    ],
     highlights: [
-      "7-Stage Distributed AI Multi-Worker Pipeline with 49 Specialized Domain Agents",
-      "Living Activity Record converting daily actions into long-term personal analytics and feedback loops",
-      "Context-Aware Distraction Interventions evaluating sustained effort before interrupting",
-      "Goal Hierarchy structure connecting immediate daily tasks to overarching lifelong milestones (Goal → Milestones → Projects → Tasks)"
+      "Today, built from routines: repeating blocks (start time, duration, repeat days) become a time strip of the day, with the current block in focus and active projects beside it.",
+      "A coach, not a chatbot: the AI is meant to guide action through goals, schedules and context, explain its important decisions, and adapt rather than punish a missed day.",
+      "Seven-worker pipeline: an Orchestrator picks which workers a request needs (Specialist, Planner, Reviewer, Structured Output, Memory), and a single Response worker replies.",
+      "124 specialists with their own routing: domain experts from Finance to Game Development, each with an assigned worker, a weighted chain of providers and models, and versioned prompts."
     ],
     isSelectedWork: true,
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Overview & Philosophy",
+        label: "01 — The idea",
         content: {
           sections: [
             {
-              title: "The Problem",
-              body: "Most productivity tools treat tasks as isolated items. Daily life is dynamic — priorities change, routines evolve, distractions appear, and progress is influenced by what actually happens throughout the day. AeiMate explores a more adaptive approach: connecting tasks, routines, activities, personal goals, and progress within one unified workspace."
+              title: "Turn intention into action",
+              body: "The mission is to align daily actions with long-term aspirations. Most tools treat a task as an isolated item, and most AI treats a question as an isolated chat. AeiMate connects the two: the day's routines and tasks ladder up to projects and goals, and the AI uses that context to suggest what to do next, not just to answer."
             },
             {
-              title: "The Philosophy",
-              body: "Combines deterministic execution for predictable tasks (timers, schedules, app blocks, rule-based triggers) with AI-assisted decision making (interpreting context, evaluating priorities, roadmap generation) while keeping the human in control."
-            },
-            {
-              title: "Key Product Goals",
-              bullets: [
-                "Reduce Distraction: Intervene when distracting apps are opened during scheduled work sessions; evaluate context (time, previous work duration, workload) to determine if a break is warranted.",
-                "Intelligent Breaks: Suggest appropriate breaks according to sustained effort rather than treating interruptions as failure.",
-                "Living Activity Record: Collect optional lightweight context throughout the day without constant interrogations.",
-                "Activity to Feedback: Convert activities, completed sessions, and routines into long-term personal statistics and evolving patterns.",
-                "Connect Daily Actions to Long-Term Goals: Structure: Goal -> Milestones -> Projects -> Tasks.",
-                "Gamified Progression: Earn XP/points on meaningful tasks and milestone completions. Progress stats increase with consistency and decrease on repeated neglect.",
-                "Reusable Systems: Allow users to export/share roadmaps and workflows as community templates.",
-                "Open System: Extensible via external APIs."
+              title: "Who it is for",
+              gridItems: [
+                { title: "Knowledge workers", description: "Complex projects, constant learning and competing priorities, in one place instead of a stack of apps." },
+                { title: "Ambitious creators", description: "Plenty of ideas, too little follow-through. The system helps bridge ideation and execution." },
+                { title: "Systems thinkers", description: "People who love organisation but are tired of maintaining the system itself." },
+                { title: "Growth seekers", description: "Building habits without rigid streaks: consistency is rewarded, and a lapse is never punished." }
               ]
             }
           ]
@@ -774,18 +913,32 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Features & Mechanics",
+        label: "02 — How it works",
         content: {
           sections: [
             {
-              title: "Features Implemented",
+              title: "Principles the product keeps",
               bullets: [
-                "Task Management & Adaptive Queuing",
-                "Daily Planning & Timetable Matrix",
-                "Activity Tracking & Session Timers",
-                "AI-Assisted Context Controls",
-                "Personal Stats & Gamification Hub",
-                "Manual Routine Maker & Template Builder"
+                "The user always stays in control, and the AI explains important decisions.",
+                "Privacy before convenience, and the user owns their memories.",
+                "The AI never manipulates and adapts instead of punishing.",
+                "Clarity over clutter: surface only what matters right now."
+              ]
+            },
+            {
+              title: "The planned loop",
+              codeBlock: [
+                "VISION -> GOAL -> MISSION -> MILESTONE -> QUEST -> TASK",
+                "OBSERVE -> UNDERSTAND -> REASON -> PLAN -> GUIDE -> REFLECT -> LEARN"
+              ]
+            },
+            {
+              title: "What runs today",
+              bullets: [
+                "Today: routines become a time strip, a focus panel for the current block, today's pulse and active projects.",
+                "Routines: name, start time, duration, category and repeat days, with a daily schedule view.",
+                "Organisations and projects, profile, settings and notifications.",
+                "An AI assistant chat with prompt templates and history (still a prototype)."
               ]
             }
           ]
@@ -793,20 +946,37 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Multi-Worker Architecture",
+        label: "03 — How it is built",
         content: {
           sections: [
             {
-              title: "7-Stage Distributed AI Multi-Worker Pipeline",
-              body: "A modular, multi-specialist routing pipeline ensuring low latency and specialized model selection for every query.",
+              title: "Seven-worker AI pipeline",
+              body: "Not every request passes through every worker: the Orchestrator decides which ones it needs. Each worker has a primary, secondary and fallback model, chosen for speed or for reasoning quality.",
               codeBlock: [
-                "01 [Router]          -> Routes requests to appropriate domain specialists",
-                "02 [Specialist]      -> 49 specialized domain agents with dedicated models",
-                "03 [Planner]         -> Structures information into schedules and timetables",
-                "04 [Reviewer]        -> Validates and optimizes generated workflows",
-                "05 [Structured JSON] -> Converts results into validated UI data format",
-                "06 [Memory]          -> Persists user preferences and progress context",
-                "07 [Response]        -> The single user-facing worker that delivers the final message"
+                "01 [Orchestrator]      -> intent detection and routing (fast, high-volume models)",
+                "02 [Specialist]        -> one of 124 domain experts, each with its own model chain",
+                "03 [Planner]           -> schedules, roadmaps and project plans (long context)",
+                "04 [Reviewer]          -> verification and hallucination checks (strongest reasoning)",
+                "05 [Structured Output] -> validated JSON the UI can render",
+                "06 [Memory]            -> preferences and context, summarised and recalled",
+                "07 [Response]          -> the single user-facing reply"
+              ]
+            },
+            {
+              title: "Monorepo",
+              codeBlock: [
+                "apps/web (Next.js 15, App Router) -> @aeimate/server (typed actions, permissions, audit)",
+                "-> @aeimate/database (Prisma -> Supabase Postgres) · @aeimate/auth (Supabase SSR)",
+                "-> @aeimate/ai (provider adapters) · @aeimate/storage · @aeimate/ui (Tailwind v4)"
+              ]
+            },
+            {
+              title: "Next on the roadmap",
+              bullets: [
+                "Context Engine and Memory Vault: time, device and calendar signals; stated facts and preferences.",
+                "The Mission System: goals broken into quests, evidence, and XP and levels.",
+                "The AI Coach loop at suggest-only autonomy, then the Focus Engine with an interruption budget.",
+                "Later: a Life Timeline, daily, weekly and monthly reviews, and cross-device sync."
               ]
             }
           ]
