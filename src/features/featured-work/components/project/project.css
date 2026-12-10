@@ -145,12 +145,25 @@
   color: var(--ink-3);
 }
 
-/* The breadcrumb starts 16px from the page edge, not at the column
-   (Reagan, Dec 2026). .pj is the centred column with no side padding, so
-   (100vw - 100%) / 2 is its left edge. Phones keep the page padding. */
+/* The back arrow sits a fixed distance from the page edge, not at the column
+   (Reagan, Dec 2026: 56 / 32 / 24 px by screen size). .pj is the centred
+   column with no side padding, so (100vw - 100%) / 2 is its left edge; the
+   margin pulls the row out from there. The link has no left padding, so the
+   arrow is the row's left edge. */
+.pj-crumbs {
+  --pj-crumbs-x: 24px;
+  margin-left: calc(var(--pj-crumbs-x) - (100vw - 100%) / 2);
+}
+
 @media (min-width: 769px) {
   .pj-crumbs {
-    margin-left: calc(16px - (100vw - 100%) / 2);
+    --pj-crumbs-x: 32px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .pj-crumbs {
+    --pj-crumbs-x: 56px;
   }
 }
 
