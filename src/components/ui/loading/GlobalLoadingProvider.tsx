@@ -19,7 +19,13 @@ import './global-loading-overlay.css';
 import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 
 const HOME_PATH = '/';
-const MIN_LOADING_MS = 1500;
+// No fixed time: the loader hides at the end of a loader cycle (the dot back on
+// the ı), and only after MIN_CYCLES full cycles (swing out and back,
+// 1.8s each). If the page is not ready by then it keeps cycling. Fallback for a
+// hidden tab, where animations do not tick: the minimum plus 5s of slack.
+const MIN_CYCLES = 2;
+const CYCLE_MS = 1800;
+const CYCLE_FALLBACK_MS = MIN_CYCLES * CYCLE_MS + 5000;
 const FADE_OUT_MS = 350;
 
 /* ===== Cinematic intro (first home visit per session) =====
@@ -38,6 +44,10 @@ const INTRO_START_BUFFER_S = 2;
 /** Intro phases during which the opaque splash fully covers the page. */
 const INTRO_COVERING: IntroPhase[] = ['preloading', 'ready', 'playing', 'zooming'];
 const INTRO_WATCHED_KEY = 'reagan-intro-watched';
+// TEMP: show every refresh for review. true = the loader and the intro splash
+// play on every visit to the homepage (the once-per-session flag is ignored).
+// Set to false to go back to once per session.
+const TEMP_SHOW_EVERY_REFRESH = true;
 /** Give up preloading after this long and load the page normally. */
 // The intro is a first-visit treat, never a wait: if it isn't playable this
 // soon, the home page simply appears.
@@ -109,7 +119,7 @@ function fitIntroToCompactAvatar(
     before first paint whether the once-per-session home intro will play. If
     not, html[data-intro=skip] hides the overlay (global-loading-overlay.css)
     and the page paints at once. */
-const INTRO_CHECK = `try{var d=document.documentElement,c=navigator.connection,q=location.search;if(location.pathname!=='/'||sessionStorage.getItem('reagan-intro-watched')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))||/[?&]quality=lite/.test(q))d.dataset.intro='skip'}catch(e){}`;
+const INTRO_CHECK = `try{var d=document.documentElement,c=navigator.connection,q=location.search;if(location.pathname!=='/'||${TEMP_SHOW_EVERY_REFRESH ? 'false' : "sessionStorage.getItem('reagan-intro-watched')==='1'"}||matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))||/[?&]quality=lite/.test(q))d.dataset.intro='skip'}catch(e){}`;
 
 /** Set before first paint by INTRO_CHECK. */
 function introSkipped(): boolean {
@@ -160,6 +170,8 @@ export function GlobalLoadingProvider({
   const hlsRef = useRef<import('hls.js').default | null>(null);
   const handleIntroCanPlayRef = useRef<() => void>(() => {});
   const pendingHideRef = useRef(false);
+  // Hide requested but waiting for the loader to finish a cycle (dot on the ı).
+  const hidePendingRef = useRef(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const introLayerRef = useRef<HTMLDivElement>(null);
   /** Phone / portrait-tablet layout (see src/lib/breakpoints). */
@@ -251,6 +263,16 @@ export function GlobalLoadingProvider({
     }, FADE_OUT_MS);
   }, [setIntro]);
 
+  // A parked hide is released (the intro is ready or abandoned): fire it at the
+  // next loader cycle end, not mid-swing. Reduced motion has no swing.
+  const releaseParkedHide = useCallback(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      hide();
+      return;
+    }
+    hidePendingRef.current = true;
+  }, [hide]);
+
   // Abandon the intro (fetch error / timeout) and release any parked hide.
   const skipIntro = useCallback(() => {
     if (
@@ -262,9 +284,9 @@ export function GlobalLoadingProvider({
     setIntro('inactive');
     if (pendingHideRef.current) {
       pendingHideRef.current = false;
-      hide();
+      releaseParkedHide();
     }
-  }, [hide, setIntro]);
+  }, [releaseParkedHide, setIntro]);
 
   // First home visit per session (desktop, full motion): preload the entire
   // intro clip behind the loading screen. Runs once for the app's lifetime.
@@ -283,7 +305,9 @@ export function GlobalLoadingProvider({
     // Once per session: a returning visit in the same tab goes straight in.
     let watched = false;
     try {
-      watched = sessionStorage.getItem(INTRO_WATCHED_KEY) === '1';
+      watched =
+        !TEMP_SHOW_EVERY_REFRESH &&
+        sessionStorage.getItem(INTRO_WATCHED_KEY) === '1';
     } catch {
       /* storage off: play it */
     }
@@ -373,9 +397,9 @@ export function GlobalLoadingProvider({
     setIntro('ready');
     if (pendingHideRef.current) {
       pendingHideRef.current = false;
-      hide();
+      releaseParkedHide();
     }
-  }, [hide, setIntro]);
+  }, [releaseParkedHide, setIntro]);
 
   useEffect(() => {
     handleIntroCanPlayRef.current = handleIntroCanPlay;
@@ -405,12 +429,29 @@ export function GlobalLoadingProvider({
     hlsRef.current = null;
   }, [introPhase]);
 
-  // loading time = MAX(page loading time, MIN_LOADING_MS)
+  // The page is ready: hide, but only at the end of a loader cycle (dot on the ı).
   const scheduleHide = useCallback(() => {
-    if (scheduleTimeoutRef.current !== null) return;
-    const remaining = MIN_LOADING_MS - (Date.now() - startRef.current);
-    scheduleTimeoutRef.current = window.setTimeout(hide, Math.max(0, remaining));
+    if (scheduleTimeoutRef.current !== null || hidePendingRef.current) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      // No swing under reduced motion: hide as soon as the page is ready.
+      scheduleTimeoutRef.current = window.setTimeout(hide, 0);
+      return;
+    }
+    hidePendingRef.current = true;
+    scheduleTimeoutRef.current = window.setTimeout(hide, CYCLE_FALLBACK_MS);
   }, [hide]);
+
+  // `cycle` = how many full cycles the loader has played since it first showed
+  // (from the animation clock, so cycles played before hydration count too).
+  const handleCycleEnd = useCallback(
+    (cycle: number) => {
+      if (!hidePendingRef.current || cycle < MIN_CYCLES) return;
+      hidePendingRef.current = false;
+      hide();
+    },
+    [hide],
+  );
 
   const markReady = useCallback(() => {
     if (readyRef.current) return;
@@ -517,7 +558,7 @@ export function GlobalLoadingProvider({
           className={`global-loading-overlay ${fading ? '' : 'global-loading-overlay--visible'}`}
           aria-hidden="true"
         >
-          <KineticTextLoader text="Loading" />
+          <KineticTextLoader text="Loading" onCycleEnd={handleCycleEnd} />
         </div>
       )}
       {children}

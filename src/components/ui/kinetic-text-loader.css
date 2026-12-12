@@ -1,14 +1,92 @@
 /** @format */
 
 
+/* One loop = 1.8s (as in the v2 loader): the dot swings ı -> L -> ı, the L
+   bounces when it lands, the ı squashes/stretches in step with the dot. */
+@property --ktl-s {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --ktl-hu {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --ktl-oy {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.75;
+}
+
 .ktl-loading {
   position: relative;
+  /* --ktl-s: the ı's height scale; --ktl-oy: where it scales from. Both are
+     animated here so the ı and the dot (which rides the ı's top) read the same
+     values every frame. */
+  animation:
+    ktl-spring 1800ms cubic-bezier(0.25, 0.23, 0.73, 0.75) infinite,
+    ktl-origin 1800ms cubic-bezier(0.25, 0.23, 0.73, 0.75) infinite;
+}
+
+/* The ı: the v2 stretch (0.35 -> 1.4, flinging the dot) but with no frozen top.
+   It pops to 1.4 and rebounds straight away, then wobbles out like the L's
+   bounce (ktl-l-bounce): dip, overshoot, dip, settle, each swing a fraction of
+   the last, at the L's pace. The squash back to 0.35 at the end is the catch
+   when the dot returns (the v2 value), the L's dive. */
+@keyframes ktl-spring {
+  0%,
+  100% {
+    --ktl-s: 0.35;
+  }
+
+  8% {
+    --ktl-s: 1.4;
+  }
+
+  15% {
+    --ktl-s: 0.84;
+  }
+
+  22% {
+    --ktl-s: 1.12;
+  }
+
+  29% {
+    --ktl-s: 0.95;
+  }
+
+  36% {
+    --ktl-s: 1.03;
+  }
+
+  43%,
+  97% {
+    --ktl-s: 1;
+  }
+}
+
+/* Its transform-origin: 75% -> 67% around the pop, as in v2. */
+@keyframes ktl-origin {
+  0%,
+  22%,
+  100% {
+    --ktl-oy: 0.75;
+  }
+
+  8% {
+    --ktl-oy: 0.67;
+  }
 }
 
 .ktl-text {
+  position: relative;
+  z-index: 1;
   margin: 0;
   white-space: nowrap;
-  font-size: 3.75rem;
+  font-size: var(--fs-h1);
   /* The site's own UI face (self-hosted) — no third-party font request */
   font-family: var(--font-ui), system-ui, sans-serif;
   color: #ffffff;
@@ -20,16 +98,145 @@
   letter-spacing: 8px;
 }
 
+/* The dot's arc height is a fixed proportion of the type size (about 1.48em,
+   like the original). The circle through the ı and the L is flatter or taller
+   than that at some sizes, so the component measures the difference
+   (--ktl-flat) and this sine hump adds it back, once per leg. */
+@keyframes ktl-hump {
+  0% {
+    --ktl-hu: 0;
+  }
+  5% {
+    --ktl-hu: 0.309;
+  }
+  10% {
+    --ktl-hu: 0.5878;
+  }
+  15% {
+    --ktl-hu: 0.809;
+  }
+  20% {
+    --ktl-hu: 0.9511;
+  }
+  25% {
+    --ktl-hu: 1;
+  }
+  30% {
+    --ktl-hu: 0.9511;
+  }
+  35% {
+    --ktl-hu: 0.809;
+  }
+  40% {
+    --ktl-hu: 0.5878;
+  }
+  45% {
+    --ktl-hu: 0.309;
+  }
+  50% {
+    --ktl-hu: 0;
+  }
+  55% {
+    --ktl-hu: 0.309;
+  }
+  60% {
+    --ktl-hu: 0.5878;
+  }
+  65% {
+    --ktl-hu: 0.809;
+  }
+  70% {
+    --ktl-hu: 0.9511;
+  }
+  75% {
+    --ktl-hu: 1;
+  }
+  80% {
+    --ktl-hu: 0.9511;
+  }
+  85% {
+    --ktl-hu: 0.809;
+  }
+  90% {
+    --ktl-hu: 0.5878;
+  }
+  95% {
+    --ktl-hu: 0.309;
+  }
+  100% {
+    --ktl-hu: 0;
+  }
+}
+
+/* The dot: a plain round shape the size of the font's tittle (the glyph is a
+   circle). No glyph, no clipping, so it can never show slivers. The component
+   measures the exact size and spot and sets them inline after hydration; the
+   numbers below are the same ones for each --fs-h1 step (64 / 48 / 40px) so
+   it is right from the very first frame, before any JavaScript. */
 .ktl-dot {
   position: absolute;
-  top: 40px;
-  left: 85px;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: #ffffff;
-  z-index: 10;
-  animation: ktl-dotMove 1800ms cubic-bezier(0.25, 0.25, 0.75, 0.75) infinite;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--primary);
+  pointer-events: none;
+  z-index: 10; /* above every letter for the whole flight */
+  /* Rides the ı's top while the ı is at or below its resting height
+     (min(--ktl-s, 1)). --ktl-ti is the ı's top height below the ı box top and
+     --ktl-ih the box height; with the ı's origin (--ktl-oy) they give its
+     distance from the squash origin. */
+  translate: 0
+    calc(
+      (var(--ktl-ti, 0px) - var(--ktl-oy) * var(--ktl-ih, 0px)) *
+        (min(var(--ktl-s), 1) - 1) + var(--ktl-flat, 0px) * var(--ktl-hu)
+    );
+  animation:
+    ktl-dotMove 1800ms cubic-bezier(0.25, 0.25, 0.75, 0.75) infinite,
+    ktl-hump 1800ms linear infinite;
+  left: 184.703px;
+  top: 20px;
+  width: 12.25px;
+  height: 12.25px;
+  --ktl-dx: -180.453px;
+  --ktl-dy: 21.45px;
+  --ktl-ti: 36.75px;
+  --ktl-ih: 85px;
+  --ktl-flat: 6.919px;
+}
+
+@media (max-width: 1439px) {
+  .ktl-dot {
+    left: 146.547px;
+    top: 14.75px;
+    width: 9.25px;
+    height: 9.25px;
+    --ktl-dx: -143.297px;
+    --ktl-dy: 16.392px;
+    --ktl-ti: 27.25px;
+    --ktl-ih: 64px;
+    --ktl-flat: 9.34px;
+  }
+}
+
+@media (max-width: 768px) {
+  .ktl-dot {
+    left: 127.406px;
+    top: 12px;
+    width: 7.5px;
+    height: 7.75px;
+    --ktl-dx: -124.656px;
+    --ktl-dy: 13.654px;
+    --ktl-ti: 22.5px;
+    --ktl-ih: 53px;
+    --ktl-flat: 10.401px;
+  }
+}
+
+/* Zero-size marker sitting on the text baseline; the component reads its offset. */
+.ktl-probe {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
 }
 
 .ktl-l {
@@ -38,49 +245,28 @@
 }
 
 .ktl-i {
-  transform-origin: 100% 70%;
-  animation: ktl-letterStretch 1800ms cubic-bezier(0.25, 0.23, 0.73, 0.75)
-    infinite;
+  transform-origin: 100% calc(var(--ktl-oy) * 100%);
+  transform: scale(1, var(--ktl-s));
 }
 
+/* The original swing: rotate -> translate -> rotate(-) with the angle going
+   180deg -> 0deg, so the dot circles over in a round arc. Here the translate is
+   half the measured ı -> L distance, so the swing starts exactly on the ı
+   tittle and ends exactly on top of the L at any size. */
 @keyframes ktl-dotMove {
   0%,
   100% {
-    transform: rotate(180deg) translate(-80px, -10px) rotate(-180deg);
+    transform: translate(calc(var(--ktl-dx, 0px) / 2), calc(var(--ktl-dy, 0px) / 2))
+      rotate(180deg)
+      translate(calc(var(--ktl-dx, 0px) / 2), calc(var(--ktl-dy, 0px) / 2))
+      rotate(-180deg);
   }
 
   50% {
-    transform: rotate(0deg) translate(-81px, 10px) rotate(0deg);
-  }
-}
-
-@keyframes ktl-letterStretch {
-  0%,
-  100% {
-    transform: scale(1, 0.35);
-    transform-origin: 100% 75%;
-  }
-
-  8%,
-  28% {
-    transform: scale(1, 1.4);
-    transform-origin: 100% 67%;
-  }
-
-  37% {
-    transform: scale(1, 0.875);
-    transform-origin: 100% 75%;
-  }
-
-  46% {
-    transform: scale(1, 1.03);
-    transform-origin: 100% 75%;
-  }
-
-  50%,
-  97% {
-    transform: scale(1);
-    transform-origin: 100% 75%;
+    transform: translate(calc(var(--ktl-dx, 0px) / 2), calc(var(--ktl-dy, 0px) / 2))
+      rotate(0deg)
+      translate(calc(var(--ktl-dx, 0px) / 2), calc(var(--ktl-dy, 0px) / 2))
+      rotate(0deg);
   }
 }
 
@@ -110,5 +296,13 @@
 
   68% {
     transform: scaleY(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ktl-loading,
+  .ktl-dot,
+  .ktl-l {
+    animation: none;
   }
 }

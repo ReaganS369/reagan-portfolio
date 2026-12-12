@@ -29,9 +29,13 @@ export const posteramaTextBold = localFont({
   src: '../public/fonts/PosteramaText/PosteramaText-Bold.woff2',
   variable: '--font-ui',
   weight: '700',
-  display: 'swap',
-  // Only the hero's two faces are preloaded; the rest load on use.
-  preload: false,
+  // block, not swap: preloaded, so the invisible period is a few frames, and the
+  // loader's dot never sits against a fallback-font ı.
+  display: 'block',
+  // Preloaded: the first-paint loader (kinetic-text-loader) is set in this face,
+  // and its dot is placed for it. A late face would flash the fallback and
+  // leave the dot off the ı.
+  preload: true,
 });
 
 export const posteramaTextRegular = localFont({
