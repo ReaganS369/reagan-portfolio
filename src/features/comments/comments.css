@@ -857,3 +857,17 @@
 .cm-rating .is-on {
   color: var(--primary);
 }
+
+/* Phones: while a pop-up's bottom sheet is open, toasts drop in from the top,
+   so they never cover the sheet's buttons (v3, Dec 2026). */
+@media (max-width: 768px) {
+  .cm-toasts {
+    width: max-content;
+    max-width: calc(100vw - 2 * var(--space-4));
+  }
+
+  body:has(.review-modal-backdrop) .cm-toasts {
+    top: var(--space-4);
+    bottom: auto;
+  }
+}

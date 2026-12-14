@@ -248,6 +248,15 @@ export function CommentsProvider({
     window.setTimeout(() => setHighlight(null), 4000);
   }, [status, rows]);
 
+  /** "Show it": scrolls the comment into view and rings it for a moment. */
+  const showComment = (id: string) => {
+    window.setTimeout(() => {
+      document.getElementById(`comment-${id}`)?.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
+      setHighlight(id);
+      window.setTimeout(() => setHighlight((h) => (h === id ? null : h)), 2500);
+    }, 50);
+  };
+
   const post: Ctx['post'] = async (input, profile) => {
     // one profile per guest: what the form holds becomes the guest's name,
     // character and "how you know me" everywhere
@@ -291,6 +300,20 @@ export function CommentsProvider({
       // a first post mints the pass (and a profile change updates it), which
       // re-reads the list mid-write; read it again now the server has it
       else if (me !== pass) reload();
+      // Specific done state (what, where, who sees it) and a next step.
+      toast(
+        {
+          text: created.local
+            ? 'Saved on this device. It posts as soon as comments are back on.'
+            : input.parentId
+              ? 'Reply posted.'
+              : input.visibility === 'private'
+                ? `Private comment sent on "${targetTitle}". Only you and Reagan can see it.`
+                : `Comment posted on "${targetTitle}". Everyone can see it now.`,
+          action: input.parentId ? undefined : { label: 'Show it', run: () => showComment(created.id) },
+        },
+        5000,
+      );
     } catch (err) {
       setOptimistic((o) => o.filter((x) => x.id !== tempId)); // roll back
       throw new Error(commentErrorText(err));
@@ -331,6 +354,14 @@ export function CommentsProvider({
       }));
       if (!res.full && (input.visibility !== row.visibility || (input.rating ?? null) !== (row.rating ?? null))) {
         toast({ text: 'Saved your text. Rating and Public / Private changes switch on soon.' }, 5000);
+      } else {
+        toast(
+          {
+            text: `Comment updated on "${targetTitle}"${res.visibility === 'private' ? ' (private: only you and Reagan see it)' : ''}.`,
+            action: { label: 'Show it', run: () => showComment(row.id) },
+          },
+          5000,
+        );
       }
       // Public <-> Private moves it between the public list and your own; a
       // profile change re-read the list mid-write: read it again either way
@@ -352,7 +383,7 @@ export function CommentsProvider({
     deleteComment(pass, row).then(
       () =>
         toast({
-          text: 'Comment deleted.',
+          text: row.parent_id ? 'Reply deleted.' : `Comment deleted from "${targetTitle}".`,
           action: {
             label: 'Undo',
             run: () => {
@@ -1100,6 +1131,7 @@ export function CommentModal({ open, onClose, anchor = null }: { open: boolean; 
           : null
       }
       onDelete={mine ? () => ctx.remove(mine) : undefined}
+      targetLabel={ctx.targetTitle}
     />
   );
 }

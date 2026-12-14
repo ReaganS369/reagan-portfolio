@@ -222,6 +222,7 @@ export function Testimonials() {
           private_suggestion: privateNote(values),
           recommendation: values.recommend || undefined,
         });
+        setToast({ text: 'Your review is updated on the homepage.' });
       } catch {
         setApprovedReviews(before);
         setToast({ text: "Couldn't save that edit — try again." });
@@ -252,7 +253,7 @@ export function Testimonials() {
     deleteReview(review).then(
       () =>
         setToast({
-          text: 'Note deleted.',
+          text: 'Your review is deleted from What Others Say.',
           undo: () =>
             restoreReview(review)
               .then(() => setApprovedReviews((list) => [review, ...list.filter((r) => r.id !== review.id)]))
@@ -351,6 +352,7 @@ export function Testimonials() {
         pass={pass}
         privacyPromise={secure}
         onDelete={editing ? () => handleDelete(editing) : undefined}
+        targetLabel="What Others Say"
       />
 
       {toast && (

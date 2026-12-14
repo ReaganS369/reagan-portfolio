@@ -1280,3 +1280,133 @@
     margin-bottom: var(--space-2);
   }
 }
+
+/* ===================================================
+   v3 (Dec 2026): Reagan's form rules. Kept last so it wins over the
+   layers above.
+   - Inputs 44px tall with 16px text (no iOS zoom on focus).
+   - Resting edge at 3:1 or better (40% of the light text colour on the
+     dark sheet), a 2px accent focus outline with a 2px offset.
+   - Each field has a fixed error slot, so an error never moves the buttons;
+     errors carry an icon, not colour alone.
+   - Delete asks "Delete comment?" with the post named; Cancel, then
+     "Delete comment", left-aligned.
+=================================================== */
+.review-input,
+.review-textarea,
+.review-select,
+.review-input--compact,
+.review-textarea--compact,
+.identity-row__role .review-select {
+  font-size: var(--fs-body);
+  border-color: color-mix(in srgb, var(--light) 40%, transparent);
+}
+
+.review-input:hover,
+.review-textarea:hover,
+.review-select:hover {
+  border-color: color-mix(in srgb, var(--light) 56%, transparent);
+}
+
+.review-input:focus-visible,
+.review-textarea:focus-visible,
+.review-select:focus-visible,
+.review-input:focus,
+.review-textarea:focus {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.identity-row__name,
+.identity-row__role .review-select,
+.review-input--compact {
+  height: 44px;
+  padding-block: 0;
+}
+
+.avatar-trigger {
+  width: 44px;
+  height: 44px;
+}
+
+.review-textarea--error,
+.review-input--error,
+.review-textarea--error:hover,
+.review-input--error:hover {
+  border-color: rgba(222, 72, 87, 0.8);
+}
+
+/* the error slot: one line kept free under each field */
+.review-error--slot {
+  min-height: var(--space-4);
+}
+
+.review-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  line-height: var(--space-4);
+}
+
+.review-error svg,
+.review-error-summary svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+/* Spacing (form rules): input -> error 4px, input -> next label 20px. The
+   slot is the 16px line between them, so it takes 4px back from the
+   section's 8px gap above it and the whole of the form's 16px gap below it. */
+.review-error--slot {
+  margin-top: calc(-1 * var(--space-1));
+}
+
+.review-modal__section:has(> .review-error--slot) {
+  margin-bottom: calc(-1 * var(--space-4));
+}
+
+.review-error-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: rgba(222, 72, 87, 0.12);
+  color: #f47c88;
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+}
+
+.review-error-summary svg {
+  margin-top: var(--space-1);
+}
+
+.review-modal__body--confirm {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-5);
+}
+
+.review-confirm-caption {
+  margin: 0;
+  max-width: 48ch;
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.review-confirm-caption strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.review-modal__footer--confirm {
+  justify-content: flex-start;
+}

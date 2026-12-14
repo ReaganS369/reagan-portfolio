@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Globe, Lock, Star } from 'lucide-react';
+import { ChevronDown, CircleAlert, Globe, Lock, Star } from 'lucide-react';
 import { randomCustomAvatar, serializeCustomAvatar } from '../data/reviewAvatars';
 import { setCharacterCue } from '@/src/features/paper-character/stage';
 import { ReviewAvatar } from './ReviewAvatar';
@@ -77,6 +77,8 @@ interface ReviewModalProps {
   editComment?: { id: string; text: string; rating: number; visibility: 'public' | 'private' } | null;
   /** Editing: shows Delete (with a confirm step); called once confirmed. */
   onDelete?: () => Promise<void> | void;
+  /** Where the post lives, named in the delete confirmation ("Human Heart"). */
+  targetLabel?: string;
 }
 
 const initialValues: ReviewFormValues = {
@@ -100,8 +102,10 @@ function ReviewModalContent({
   variant = 'review',
   editComment = null,
   onDelete,
+  targetLabel,
 }: Omit<ReviewModalProps, 'open'>) {
   const isComment = variant === 'comment';
+  const noun = isComment ? 'comment' : 'review';
   // editing your own post (one per person): the review, or this page's comment
   const isEdit = isComment ? Boolean(editComment) : Boolean(editing);
   const maxLength = isComment ? MAX_COMMENT_LENGTH : MAX_PUBLIC_REVIEW_LENGTH;
@@ -231,17 +235,27 @@ function ReviewModalContent({
     });
   };
 
+  // Validation timing (Reagan's form rules): a field is first checked when
+  // the visitor leaves it after typing in it (never while typing), or on
+  // submit. Once its error shows, it clears live as soon as it is fixed.
+  const [dirty, setDirty] = useState<Partial<Record<'displayName' | 'publicReview' | 'recommendReason', boolean>>>({});
+  const [touched, setTouched] = useState<Partial<Record<'displayName' | 'publicReview' | 'recommendReason', boolean>>>({});
+  const leaveField = (field: 'displayName' | 'publicReview' | 'recommendReason') => {
+    if (dirty[field]) setTouched((t) => (t[field] ? t : { ...t, [field]: true }));
+  };
   const errors = useMemo(() => {
+    const checked = (field: 'displayName' | 'publicReview' | 'recommendReason') => submitted || Boolean(touched[field]);
     return {
-      displayName: submitted && values.displayName.trim().length === 0,
+      displayName: checked('displayName') && values.displayName.trim().length === 0,
       publicReview:
-        submitted && values.publicReview.trim().length < minLength,
+        checked('publicReview') && values.publicReview.trim().length < minLength,
       recommendReason:
-        submitted &&
+        checked('recommendReason') &&
         values.recommend === 'no' &&
         values.recommendReason.trim().length === 0,
     };
-  }, [submitted, values.displayName, values.publicReview, values.recommend, values.recommendReason, minLength]);
+  }, [submitted, touched, values.displayName, values.publicReview, values.recommend, values.recommendReason, minLength]);
+  const errorCount = Number(errors.displayName) + Number(errors.publicReview) + Number(errors.recommendReason);
 
   const openBuilder = () => {
     setBuilderEdited(false);
@@ -273,6 +287,9 @@ function ReviewModalContent({
       ...prev,
       [field]: value,
     }));
+    if (field === 'displayName' || field === 'publicReview' || field === 'recommendReason') {
+      setDirty((d) => (d[field] ? d : { ...d, [field]: true }));
+    }
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -407,6 +424,9 @@ function ReviewModalContent({
                   onChange={(event) =>
                     handleChange('publicReview', event.target.value)
                   }
+                  onBlur={() => leaveField('publicReview')}
+                  aria-invalid={errors.publicReview || undefined}
+                  aria-describedby={errors.publicReview ? 'review-public-review-err' : undefined}
                   maxLength={maxLength}
                   placeholder={
                     isComment
@@ -419,13 +439,19 @@ function ReviewModalContent({
                   {values.publicReview.length}/{maxLength}
                 </span>
               </div>
-              {errors.publicReview && (
-                <p className="review-error">
-                  {values.publicReview.trim().length === 0
-                    ? 'Write a line or two first.'
-                    : `A few more words, please (at least ${minLength} characters).`}
-                </p>
-              )}
+              {/* the slot is always there, so an error never moves the buttons */}
+              <p className="review-error review-error--slot" id="review-public-review-err">
+                {errors.publicReview && (
+                  <>
+                    <CircleAlert aria-hidden="true" />
+                    {values.publicReview.trim().length === 0
+                      ? isComment
+                        ? 'Write your comment first.'
+                        : 'Write a line or two first.'
+                      : `A few more words, please (at least ${minLength} characters).`}
+                  </>
+                )}
+              </p>
             </div>
   );
 
@@ -455,7 +481,13 @@ function ReviewModalContent({
               {isComment ? (isEdit ? 'Your comment' : 'Leave a comment') : isEdit ? 'Your note' : 'Leave a note'}
             </p>
             <h2 id="review-modal-title" className="review-modal__title">
-              {isEdit ? (isComment ? 'Edit your comment' : 'Edit your review') : 'Share your thoughts'}
+              {confirmDelete
+                ? `Delete ${noun}?`
+                : isEdit
+                  ? isComment
+                    ? 'Edit your comment'
+                    : 'Edit your review'
+                  : 'Share your thoughts'}
             </h2>
           </div>
           <button
@@ -468,12 +500,52 @@ function ReviewModalContent({
           </button>
         </div>
 
-        <div className="review-modal__body" ref={modalBodyRef}>
+        {/* Delete, step 2 (Reagan's confirmation rules): a Verb + Noun title,
+            the exact post named, then Cancel and "Delete comment". The form
+            stays mounted (hidden), so Cancel returns to it as it was. */}
+        {confirmDelete && (
+          <div className="review-modal__body review-modal__body--confirm">
+            <p className="review-confirm-caption" id="review-confirm-caption">
+              This permanently deletes your {noun}
+              {targetLabel ? (
+                <>
+                  {' '}on <strong>&ldquo;{targetLabel}&rdquo;</strong>
+                </>
+              ) : null}
+              {isComment ? (values.rating >= 1 ? ', with its rating' : '') : ', with its stars and private note'}. This can&apos;t be undone.
+            </p>
+            {submitError && (
+              <p className="review-error" role="alert">
+                <CircleAlert aria-hidden="true" />
+                {submitError}
+              </p>
+            )}
+          </div>
+        )}
+        <div className="review-modal__body" ref={modalBodyRef} hidden={confirmDelete}>
           <form
             id="review-form"
             className="review-modal__form"
             onSubmit={handleSubmit}
+            noValidate
           >
+            {/* After a submit with problems: one line naming them (the first
+                field with a problem also takes focus). */}
+            {submitted && errorCount > 0 && (
+              <p className="review-error-summary" role="alert">
+                <CircleAlert aria-hidden="true" />
+                {errorCount === 1 ? 'One thing to fix before ' : `${errorCount} things to fix before `}
+                {isEdit ? 'saving' : 'posting'}:{' '}
+                {[
+                  errors.publicReview && (isComment ? 'your comment' : 'your note'),
+                  errors.displayName && 'your name',
+                  errors.recommendReason && 'what would change your mind',
+                ]
+                  .filter(Boolean)
+                  .join(', ')}
+                .
+              </p>
+            )}
             {ratingBlock}
             {noteBlock}
 
@@ -505,8 +577,12 @@ function ReviewModalContent({
                   onChange={(event) =>
                     handleChange('displayName', event.target.value)
                   }
+                  onBlur={() => leaveField('displayName')}
                   placeholder="Your name"
-                  aria-label="Your name"
+                  autoComplete="nickname"
+                  maxLength={60}
+                  aria-invalid={errors.displayName || undefined}
+                  aria-describedby={errors.displayName ? 'review-display-name-err' : undefined}
                 />
 
                 <div
@@ -581,9 +657,14 @@ function ReviewModalContent({
                 </div>
               </div>
 
-              {errors.displayName && (
-                <p className="review-error">Add your name so people know who wrote this.</p>
-              )}
+              <p className="review-error review-error--slot" id="review-display-name-err">
+                {errors.displayName && (
+                  <>
+                    <CircleAlert aria-hidden="true" />
+                    Add your name so people know who wrote this.
+                  </>
+                )}
+              </p>
 
               {/* Character panel: opens from the face button, hides itself
                   after 15s if untouched, stays put once edited until Save. */}
@@ -686,13 +767,19 @@ function ReviewModalContent({
                       onChange={(event) =>
                         handleChange('recommendReason', event.target.value)
                       }
+                      onBlur={() => leaveField('recommendReason')}
+                      aria-invalid={errors.recommendReason || undefined}
+                      aria-describedby={errors.recommendReason ? 'review-recommend-reason-err' : undefined}
                       placeholder="Be honest, it helps me improve."
                     />
-                    {errors.recommendReason && (
-                      <p className="review-error">
-                        A quick reason helps me get better.
-                      </p>
-                    )}
+                    <p className="review-error review-error--slot" id="review-recommend-reason-err">
+                      {errors.recommendReason && (
+                        <>
+                          <CircleAlert aria-hidden="true" />
+                          A quick reason helps me get better.
+                        </>
+                      )}
+                    </p>
                   </div>
                 </div>
               )}
@@ -757,16 +844,13 @@ function ReviewModalContent({
         <div className={`review-modal__footer${confirmDelete ? ' review-modal__footer--confirm' : ''}`}>
           {confirmDelete ? (
             <>
-              <p className="review-confirm" role="alert">
-                Delete your {isComment ? 'comment' : 'review'} for good?
-              </p>
               <button
                 type="button"
                 className="btn btn--secondary btn--md review-secondary"
                 onClick={() => setConfirmDelete(false)}
                 disabled={deleting}
               >
-                Keep it
+                Cancel
               </button>
               <button
                 type="button"
@@ -778,14 +862,14 @@ function ReviewModalContent({
                     await onDelete?.();
                     onClose();
                   } catch (err) {
-                    setSubmitError((err as Error)?.message || "Couldn't delete that right now.");
-                    setConfirmDelete(false);
+                    // stays on this step, the reason shown above the buttons
+                    setSubmitError((err as Error)?.message || "Couldn't delete that right now. Try again.");
                   } finally {
                     setDeleting(false);
                   }
                 }}
               >
-                {deleting ? 'Deleting…' : 'Delete'}
+                {deleting ? 'Deleting…' : `Delete ${noun}`}
               </button>
             </>
           ) : (
@@ -794,7 +878,10 @@ function ReviewModalContent({
                 <button
                   type="button"
                   className="btn btn--link btn--md review-delete"
-                  onClick={() => setConfirmDelete(true)}
+                  onClick={() => {
+                    setSubmitError('');
+                    setConfirmDelete(true);
+                  }}
                   disabled={submitting}
                 >
                   <span className="btn__label">Delete</span>
@@ -842,6 +929,7 @@ export default function ReviewModal({
   variant,
   editComment,
   onDelete,
+  targetLabel,
 }: ReviewModalProps) {
   if (!open || typeof document === 'undefined') return null;
 
@@ -856,6 +944,7 @@ export default function ReviewModal({
       variant={variant}
       editComment={editComment}
       onDelete={onDelete}
+      targetLabel={targetLabel}
     />,
     document.body,
   );

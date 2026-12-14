@@ -91,8 +91,11 @@ function CommentCard({
   row,
   onReadMore,
   duplicate,
+  highlight,
 }: {
   row: CommentRow;
+  /** Deep-linked (?comment=<id>): ringed for a moment. */
+  highlight?: boolean;
   onReadMore: (row: CommentRow) => void;
   /** The marquee's looping copy: hidden from assistive tech and the tab order. */
   duplicate?: boolean;
@@ -110,7 +113,8 @@ function CommentCard({
   }, [row.body]);
   return (
     <li
-      className={`cmx-item${row.id.startsWith('pending-') ? ' is-pending' : ''}`}
+      id={duplicate ? undefined : `comment-${row.id}`}
+      className={`cmx-item${row.id.startsWith('pending-') ? ' is-pending' : ''}${highlight ? ' is-highlight' : ''}`}
       style={swayOf(row.id)}
       aria-hidden={duplicate || undefined}
       inert={duplicate || undefined}
@@ -204,7 +208,7 @@ function ReadMore({ row, onClose }: { row: CommentRow | null; onClose: () => voi
   );
 }
 
-export function CommentsShowcase({ onLeave }: { onLeave?: () => void }) {
+export function CommentsShowcase({ onLeave, id }: { onLeave?: () => void; id?: string }) {
   const ctx = useComments();
   const rows = useShowcaseRows();
   const reduced = usePrefersReducedMotion();
@@ -296,7 +300,7 @@ export function CommentsShowcase({ onLeave }: { onLeave?: () => void }) {
   if (rows.length === 0) return null;
 
   return (
-    <section className={`pj-block cmx cmx--${mode}`} aria-labelledby={titleId}>
+    <section id={id} className={`pj-block cmx cmx--${mode}`} aria-labelledby={titleId}>
       <BlockHead
         kicker="What people think"
         title="Comments"
@@ -332,7 +336,7 @@ export function CommentsShowcase({ onLeave }: { onLeave?: () => void }) {
           }}
         >
           {cards.map((r) => (
-            <CommentCard key={r.id} row={r} onReadMore={setReadMore} />
+            <CommentCard key={r.id} row={r} onReadMore={setReadMore} highlight={ctx?.highlight === r.id} />
           ))}
           {/* the marquee's second copy, so the loop has no seam */}
           {loop && cards.map((r) => <CommentCard key={`${r.id}-copy`} row={r} onReadMore={setReadMore} duplicate />)}
