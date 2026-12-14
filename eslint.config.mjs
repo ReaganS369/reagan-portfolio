@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Offline art-pipeline tooling (paper-cut character builders), not site
     // code: its `use()` helpers trip react-hooks/rules-of-hooks.
     "career/**",
+    // Claude Code worktrees (full copies of the repo) are not site code.
+    ".claude/**",
   ]),
 ]);
 

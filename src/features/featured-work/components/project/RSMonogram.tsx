@@ -37,7 +37,7 @@ const UNIT = 0.62 / 715;
 
 function letter(d: string) {
   const svg = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
-  const shapes = svg.paths.flatMap((p) => SVGLoader.createShapes(p));
+  const shapes = svg.paths.flatMap((p) => p.toShapes());
   const g = new THREE.ExtrudeGeometry(shapes, {
     depth: 150,
     bevelEnabled: true,
