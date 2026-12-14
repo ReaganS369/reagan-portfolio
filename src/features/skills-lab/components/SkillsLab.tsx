@@ -87,8 +87,8 @@ export function SkillsLab() {
               Explore the mind
             </h1>
             <p className="sl__sub">
-              Every region of the brain is a piece of what I do. Hover one to see what it holds, click to step inside
-              it, or search for a skill or a tool by name.
+              Every region of the brain is a piece of what I do. Point at one to see what it holds, pick it to step
+              inside, or search for a skill or a tool by name.
             </p>
           </motion.header>
 

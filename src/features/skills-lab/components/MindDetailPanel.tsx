@@ -78,7 +78,7 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
 
   // Most nodes have no written description yet, so say what is known about them instead.
   const about = !subject
-    ? `${plural(index.roots.length, 'area')}, each sized by how I rate myself in it. Hover one to preview it, click to step inside.`
+    ? `${plural(index.roots.length, 'area')}, each sized by how I rate myself in it. Point at one to preview it, pick it to step inside.`
     : subject.description ||
       (subject.children.length > 0
         ? `Holds ${plural(subject.children.length, 'skill area')}: ${nameSome(subject.children)}.`
@@ -219,7 +219,8 @@ export function MindDetailPanel({ mind, highlightToolId }: { mind: MindExplorer;
       <section className="sl-tools" aria-labelledby="sl-tools-title">
         <h3 id="sl-tools-title" className="sl-detail__heading">
           {active ? `Tools for ${active.name}` : 'Tools'}
-          <span>{activeTools.length}</span>
+          {/* a bare "0" above "195 tools sit on…" read as a contradiction */}
+          {activeTools.length > 0 && <span>{activeTools.length}</span>}
         </h3>
         {activeTools.length > 0 ? (
           <ul className="mind-chips">

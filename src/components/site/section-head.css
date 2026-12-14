@@ -120,6 +120,14 @@
   overflow-x: clip; /* a long last line can't push the number off-screen */
 }
 
+/* With a lead under the title, the head's bottom edge is under the lead and
+   the number would sit on its text (/origin "Work & Education"): the title
+   becomes the box the number measures from, so it rests on the title's
+   baseline instead. Heads without a lead are unchanged. */
+.sh__text:has(.sh__lead) .sh__title {
+  position: relative;
+}
+
 /* Not positioned, so bottom: 0 below still measures from the head. */
 .sh__ghost-anchor {
   display: inline-block;

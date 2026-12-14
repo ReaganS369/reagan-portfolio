@@ -464,10 +464,12 @@
 
 .sl-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 112px 62px 70px 14px;
+  /* name gets the room: "Communication" fits whole at 1440 (it was cut to
+     "Communica…" with a 112px share bar and 12px gaps) */
+  grid-template-columns: minmax(0, 1fr) 88px 62px 70px 14px;
   grid-template-areas: 'name share dots count go';
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   width: 100%;
   min-height: 38px;
   padding: var(--space-1) var(--space-2);
@@ -507,7 +509,7 @@
   font-family: var(--font-ui);
   font-size: var(--fs-small);
   font-weight: 700;
-  letter-spacing: 1.2px;
+  letter-spacing: 0.6px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
