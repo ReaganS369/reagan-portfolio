@@ -3,6 +3,7 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import Image from 'next/image';
 import { Check, Clock, ImageIcon } from 'lucide-react';
 import type { ProjectItem, ProjectPlaceholder } from '../../data/projectsData';
 import { Block } from './media';
@@ -261,10 +262,16 @@ function Placeholder({ item }: { item: ProjectPlaceholder }) {
   return (
     <figure className={`cs-ph cs-ph--${(item.aspect ?? '16/9').replace('/', 'x')}`}>
       {/* REPLACE LATER: the real image is on Reagan's other PC. */}
-      <div className={`cs-ph__frame${art ? ` cs-ph__frame--art cs-sky cs-sky--${time}` : ''}`} data-replace-later="true">
-        {art ?? <ImageIcon size={24} strokeWidth={1.5} aria-hidden="true" className="cs-ph__icon" />}
-        {DEV && <span className="cs-ph__dev">Replace later</span>}
-      </div>
+      {item.src ? (
+        <div className="cs-ph__frame">
+          <Image src={item.src} alt={item.alt ?? item.label} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: 'cover' }} />
+        </div>
+      ) : (
+        <div className={`cs-ph__frame${art ? ` cs-ph__frame--art cs-sky cs-sky--${time}` : ''}`} data-replace-later="true">
+          {art ?? <ImageIcon size={24} strokeWidth={1.5} aria-hidden="true" className="cs-ph__icon" />}
+          {DEV && <span className="cs-ph__dev">Replace later</span>}
+        </div>
+      )}
       <figcaption className="cs-ph__cap">
         <span className="cs-ph__label">{item.label}</span>
         {item.caption && <span className="cs-ph__sub">{item.caption}</span>}
@@ -386,14 +393,19 @@ export function CompanyTemplate({ project }: { project: ProjectItem }) {
           ) : null}
           {did}
           <Pipeline project={project} />
-          {project.placeholders?.length ? (
+          {/* Production hides the grid while every slot is still a drawn
+              frame (four empty boxes read as missing work); it comes back on
+              its own once any slot has a real src. Development always shows it. */}
+          {project.placeholders?.length && (DEV || project.placeholders.some((p) => p.src)) ? (
             <Block title="Inside the work" kicker="Screens and renders" id="pj-gallery">
               <div className="cs-gallery">
                 {project.placeholders.map((p) => (
                   <Placeholder key={p.label} item={p} />
                 ))}
               </div>
-              <p className="cs-gallery__note">Client images are added once cleared for sharing. The drawings above show the set-up.</p>
+              {project.placeholders.some((p) => !p.src) && (
+                <p className="cs-gallery__note">Client images are added once cleared for sharing. The drawings above show the set-up.</p>
+              )}
             </Block>
           ) : null}
         </>

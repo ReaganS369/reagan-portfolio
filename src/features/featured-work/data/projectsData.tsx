@@ -144,6 +144,12 @@ export type ProjectPlaceholder = {
   label: string;
   caption?: string;
   aspect?: '16/9' | '4/3' | '1/1' | '9/16' | '3/2';
+  /** The real image (a public path, e.g. /builds/manhattan-3d/viewer.webp).
+   *  Unset = a drawn placeholder frame. In production a company gallery stays
+   *  hidden until at least one slot has a src (companyCase.tsx). */
+  src?: string;
+  /** Alt text for src; defaults to the label. */
+  alt?: string;
 };
 
 /** ThreeDTemplate: the spec panel and breakdown (moved out of the viewer). */
