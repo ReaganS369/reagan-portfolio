@@ -436,6 +436,7 @@ function FeaturedShowcase() {
                   className={`bp-tab${isActive ? ' is-active' : ''}`}
                   aria-current={isActive ? 'true' : undefined}
                   aria-label={`Show ${work.title} (${i + 1} of ${works.length})`}
+                  title={work.title}
                   onClick={() => {
                     if (!isActive) goTo(i, i > active ? 1 : -1);
                   }}

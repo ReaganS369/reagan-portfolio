@@ -685,9 +685,18 @@
 }
 
 .bp-tab__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* names read in full: wrap to a second line rather than an ellipsis */
+  min-width: 0;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+/* Narrower rails: tighter tracking so names fit on one or two lines */
+@media (max-width: 1079px) {
+  .bp-tab {
+    gap: var(--space-2);
+    letter-spacing: 0.5px;
+  }
 }
 
 /* Rides on the rail's top border */
@@ -1378,9 +1387,19 @@
     display: none;
   }
 
+  /* the active tab shows only its name, so it has room to read in full */
+  .bp-tab.is-active .bp-tab__num {
+    display: none;
+  }
+
+  .bp-tab {
+    padding-inline: var(--space-3);
+  }
+
+  /* the numbered tabs already move between projects; dropping the arrows
+     here leaves the active tab room to show its full name */
   .bp-arrows {
-    padding: 0 var(--space-3);
-    gap: var(--space-2);
+    display: none;
   }
 
   .bp-arrow {
