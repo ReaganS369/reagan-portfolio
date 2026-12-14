@@ -60,7 +60,10 @@ const SETS: Record<string, ScreenSet> = {
 
 export function getScreenSet(slug: string): ScreenSet | undefined {
   const set = SETS[slug];
-  return set && set.screens.length > 0 ? set : undefined;
+  // A set that is still all placeholders is not shown: empty "screenshot to
+  // come" frames read as unfinished work. The page falls back to the build's
+  // real screenshots / live capture until the capture script fills `src`.
+  return set && set.screens.some((s) => s.src) ? set : undefined;
 }
 
 /** "Home — balances…" → ["Home", "Balances…"] */

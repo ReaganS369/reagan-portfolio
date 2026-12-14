@@ -87,7 +87,7 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     label: '3D Design',
     title: 'Assets that hold up in real time',
     description:
-      'Production 3D, city-scale model pipelines and automated renders in Blender — 200+ models delivered for studios.',
+      'Production 3D, city-scale model pipelines and automated renders in Blender — including 200+ models for an EdTech studio.',
     cardMedia: [
       { src: HEART_MODEL_THUMB_URL, label: 'Human Heart', slug: 'human-heart' },
       { src: projectAssetUrl('sr_thumbnail.jpg'), label: '3D Showreel', slug: '3d-showreel' },
@@ -102,7 +102,7 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     label: 'XR & App Development',
     title: 'Products people actually open',
     description:
-      'Web, mobile and AI products — SanaEase, AeiMate, Richingness — built with React Native, Next.js and TypeScript.',
+      'Web and AI products and QA tooling — SanaEase, Richingness, AeiMate — built with Next.js, React and TypeScript.',
     cardMedia: [
       { src: projectAssetUrl('SE/se_thumbnail.png'), label: 'SanaEase', slug: 'sanaease' },
       // Real app screen, not the rendered gold logo.
@@ -127,7 +127,7 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     label: 'Graphic Design',
     title: 'Identity, interface, motion',
     description:
-      'Logos, UI systems and motion graphics, designed with the same rigour as the code behind them.',
+      'Logos, palettes and game and product UI, designed with the same rigour as the code behind them.',
     cardMedia: [
       // Real product marks and game UI (the KingSummon crest and gold AeiMate render were AI-made).
       { src: projectAssetUrl('KS/Menu.png'), label: 'KingSummon — Game UI', slug: 'kingsummon-identity' },

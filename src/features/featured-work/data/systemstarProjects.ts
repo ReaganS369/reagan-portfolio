@@ -389,8 +389,8 @@ export const SYSTEMSTAR_PROJECTS: ProjectItem[] = [
     client: SYSTEMSTAR,
     isCompanyWork: true,
     meta: { role: '3D lighting & rendering', year: '2026', platform: 'Stills · render pipeline & dashboard' },
-    statusBadge: '9 RENDERS',
-    statusType: 'live',
+    statusBadge: 'RENDERED · IMAGES TO COME',
+    statusType: 'dev',
     tags: ['ARCHITECTURE', 'LIGHTING', 'RENDERING', 'PIPELINE'],
     summary: 'Three Manhattan supertalls, each rendered at noon, dawn and night.',
     description:

@@ -77,7 +77,7 @@ function GameRow({ project, index }: { project: ProjectItem; index: number }) {
           )}
           <span className="gl-foot">
             <span className="gl-open">
-              {project.isCompanyWork ? 'Read the breakdown' : 'Open the build'} <ArrowRight size={16} aria-hidden="true" />
+              {project.isCompanyWork ? 'Read the breakdown' : 'See the game'} <ArrowRight size={16} aria-hidden="true" />
             </span>
             {cta && (cta.kind === 'download' || cta.kind === 'play' || cta.kind === 'store') && (
               <span className="gl-avail">

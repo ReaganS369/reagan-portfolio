@@ -558,7 +558,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
             {
               title: "Procedural-to-PBR Pipeline",
               bullets: [
-                "Authored two procedural node trees (Relastic Skin V1 and Bloody Organ) across 9,416 faces",
+                "Adapted two free BlenderKit materials (Relastic Skin V1, Bloody Organ) as the starting point, then reworked them across 9,416 faces",
                 "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
                 "Packed all three 2K maps inside the GLB, then re-encoded them as WebP for a 2.9 MB web file with no visible loss up close"
               ]
@@ -596,7 +596,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     // roadmap, v2/PROGRESS, apps/web/package.json), the 2023 pitch deck and
     // the 2025 sample video, Dec 2026. The live site runs `main`; the v2
     // branch (Dec 2026) is finished but not deployed yet.
-    meta: { role: "Concept, product design & full-stack development", platform: "Mobile-first web app · native apps planned" },
+    meta: { role: "Concept, product design & full-stack development", year: "2023 – 2026", platform: "Mobile-first web app · native apps planned" },
     statusBadge: "LIVE · V2 READY",
     statusType: "live",
     tags: ["LOCAL COMMERCE", "LOYALTY", "PRODUCT", "UX/UI", "NEXT.JS", "SUPABASE"],
@@ -736,7 +736,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     filterCategory: "products",
     // Copy from the Richingness repo (CLAUDE.md, docs/ARCHITECTURE, ROADMAP,
     // DECISIONS, brand blueprint) and the running app, Dec 2026.
-    meta: { role: "Solo build · brand, product design & full-stack development", platform: "Mobile-first web app · installable PWA" },
+    meta: { role: "Solo build · brand, product design & full-stack development", year: "2026", platform: "Mobile-first web app · installable PWA" },
     statusBadge: "IN DEVELOPMENT · LIVE BETA",
     statusType: "dev",
     tags: ["FINTECH", "BUDGETING", "LOCAL-FIRST", "PWA"],
@@ -1039,7 +1039,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     // Copy from the AeiMate repo (PROJECT_IDENTITY, docs/00_Foundation,
     // PRD, AI_Worker_Architecture, Implementation_Roadmap, package files,
     // Prisma schema and the specialist seed), Dec 2026.
-    meta: { role: "Solo build · product direction, architecture & full-stack development (AI-assisted)", platform: "Web app" },
+    meta: { role: "Solo build · product direction, architecture & full-stack development (AI-assisted)", year: "2026", platform: "Web app" },
     statusBadge: "IN DEVELOPMENT · EARLY PROTOTYPE",
     statusType: "dev",
     tags: ["AI", "PRODUCTIVITY", "LIFE OS", "MONOREPO"],
@@ -1187,7 +1187,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     filterCategory: "products",
     meta: { role: "Design & development", platform: "Android" },
     statusBadge: "READY TO TEST (~90% COMPLETE)",
-    statusType: "live",
+    statusType: "dev",
     tags: ["UTILITY", "MOBILE TESTING", "DEVELOPER TOOLS", "ANDROID"],
     description: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations.",
     longDescription: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations.",
