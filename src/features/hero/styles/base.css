@@ -221,7 +221,9 @@
 @media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .hero-grid {
     --hero-pad-b: var(--space-7);
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a bare 1fr grows to the chip row's no-wrap width (469px
+       at 390), pushing the pitch and buttons past the screen's right edge */
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     align-items: end;
     width: min(1600px, 90%);
