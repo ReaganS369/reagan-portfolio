@@ -21,7 +21,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { SlotImage as Image } from '@/src/components/media/SlotImage';
-import { Globe, Info, Lock, MessageCircle, MoreHorizontal, RefreshCw, Reply, Star, X } from 'lucide-react';
+import { Globe, Info, Lock, MessageCircle, MessageCirclePlus, MoreHorizontal, RefreshCw, Reply, Star, X } from 'lucide-react';
 import { ensureGuestPass, type GuestPass } from '@/src/lib/guestPass';
 import { useGuestPass } from '@/src/lib/useGuestPass';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
@@ -106,6 +106,8 @@ interface Ctx {
   reload: () => void;
   countFor: (anchor: string) => number;
   openDrawer: (anchor: string, label: string) => void;
+  /** Opens the shared comment pop-up for one element (closes its drawer first). */
+  openComposer: (anchor: string) => void;
   highlight: string | null;
   post: (
     input: { body: string; anchor: string | null; parentId: string | null; visibility: 'public' | 'private'; honeypot: string; rating?: number | null },
@@ -151,6 +153,7 @@ export function CommentsProvider({
   const [status, setStatus] = useState<Status>('loading');
   const [nonce, setNonce] = useState(0);
   const [drawer, setDrawer] = useState<{ anchor: string; label: string } | null>(null);
+  const [composer, setComposer] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [mine, setMine] = useState<Record<string, Reaction[]>>({});
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -436,6 +439,10 @@ export function CommentsProvider({
     reload,
     countFor,
     openDrawer: (anchor, label) => setDrawer({ anchor, label }),
+    openComposer: (anchor) => {
+      setDrawer(null);
+      setComposer(anchor);
+    },
     highlight,
     post,
     edit,
@@ -450,6 +457,8 @@ export function CommentsProvider({
     <CommentsCtx.Provider value={value}>
       {children}
       {drawer && <CommentsDrawer anchor={drawer.anchor} label={drawer.label} onClose={() => setDrawer(null)} />}
+      {/* a comment on one element (an image, a video): the same pop-up as the page's */}
+      <CommentModal open={composer !== null} anchor={composer} onClose={() => setComposer(null)} />
       <div className="cm-toasts" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className="cm-toast" role="status">
@@ -1010,8 +1019,21 @@ function CommentThread({ anchor, compact }: { anchor: string | null | undefined;
       {/* one comment per person per page: once posted, it is edited, not repeated */}
       {!anchor && ctx.myComment ? (
         <EditOwnComment />
+      ) : anchor ? (
+        /* v3: no inline form any more; the shared pop-up takes the comment */
+        <button
+          type="button"
+          className="btn btn--link btn--md btn--comment cm-thread__leave"
+          onClick={() => ctx.openComposer(anchor)}
+          aria-haspopup="dialog"
+        >
+          <span className="btn__icon" aria-hidden="true">
+            <MessageCirclePlus />
+          </span>
+          <span className="btn__label">Leave a comment on {anchorLabel(anchor)}</span>
+        </button>
       ) : (
-        <Composer anchor={anchor ?? null} placeholder={anchor ? `Say something about ${anchorLabel(anchor)}…` : undefined} />
+        <Composer anchor={null} />
       )}
 
       {!ctx.live && ctx.status === 'ready' && (

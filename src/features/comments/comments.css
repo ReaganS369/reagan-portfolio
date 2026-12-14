@@ -871,3 +871,9 @@
     bottom: auto;
   }
 }
+
+/* A drawer's "Leave a comment on image 2" (opens the shared pop-up). */
+.btn.cm-thread__leave {
+  justify-self: start;
+  align-self: flex-start;
+}
