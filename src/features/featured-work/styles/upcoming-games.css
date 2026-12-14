@@ -1,0 +1,303 @@
+/** @format */
+
+/* =========================================================
+   "In the works" on /builds/game-development (UpcomingGames.tsx, `ug-`).
+   Planned games as poster cards. Posters are CSS-drawn motifs in neutral
+   ink (or real concept art). Accent: index numbers + one small dot per
+   poster; the status chip stays neutral so real builds keep the spotlight.
+   Tokens only: --space-* for spacing, --fs-* for type.
+========================================================= */
+
+/* ---------- intro: lede + data strip ---------- */
+.ug-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-4) var(--space-7);
+  margin: 0 0 var(--space-5);
+}
+
+.ug-lede {
+  max-width: 58ch;
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.ug-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.ug-strip div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ug-strip dt,
+.ug-fact dt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ug-strip dd {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+/* ---------- grid ---------- */
+.ug {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Never more than three across, so 4–6 games wrap into full rows. */
+@media (min-width: 1100px) {
+  .ug {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ug-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--surface-card);
+  overflow: hidden;
+}
+
+/* ---------- poster ---------- */
+.ug-poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 110%, color-mix(in srgb, var(--ink) 6%, transparent), transparent 70%),
+    var(--surface-deep);
+  border-bottom: 1px solid var(--line);
+}
+
+.ug-poster__motif {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* On Earth: a horizon with a low sun and a reclaimed ground line. */
+.ug-poster--horizon .ug-poster__motif {
+  background:
+    radial-gradient(circle at 62% 64%, transparent 0 21%, color-mix(in srgb, var(--ink) 22%, transparent) 21.2% 21.6%, transparent 21.8%),
+    radial-gradient(circle at 62% 64%, transparent 0 31%, color-mix(in srgb, var(--ink) 9%, transparent) 31.2% 31.5%, transparent 31.7%),
+    linear-gradient(to bottom, transparent 64%, color-mix(in srgb, var(--ink) 30%, transparent) 64% calc(64% + 1px), color-mix(in srgb, var(--dark) 70%, transparent) calc(64% + 1px)),
+    repeating-linear-gradient(90deg, transparent 0 14px, color-mix(in srgb, var(--ink) 7%, transparent) 14px 15px);
+}
+
+/* Bored Zombie: a timesheet, row after identical row. */
+.ug-poster--routine .ug-poster__motif {
+  background:
+    linear-gradient(90deg, transparent 22%, color-mix(in srgb, var(--ink) 14%, transparent) 22% calc(22% + 1px), transparent calc(22% + 1px)),
+    repeating-linear-gradient(to bottom, transparent 0 27px, color-mix(in srgb, var(--ink) 11%, transparent) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), color-mix(in srgb, var(--ink) 5%, transparent) calc(12.5% - 1px) 12.5%);
+}
+
+/* The Vastness: a scatter of stars at different depths. */
+.ug-poster--stars .ug-poster__motif {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, color-mix(in srgb, var(--ink) 70%, transparent), transparent),
+    radial-gradient(1px 1px at 28% 68%, color-mix(in srgb, var(--ink) 50%, transparent), transparent),
+    radial-gradient(2px 2px at 41% 34%, color-mix(in srgb, var(--ink) 60%, transparent), transparent),
+    radial-gradient(1px 1px at 55% 80%, color-mix(in srgb, var(--ink) 45%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 67% 18%, color-mix(in srgb, var(--ink) 65%, transparent), transparent),
+    radial-gradient(1px 1px at 78% 52%, color-mix(in srgb, var(--ink) 50%, transparent), transparent),
+    radial-gradient(2px 2px at 88% 30%, color-mix(in srgb, var(--ink) 55%, transparent), transparent),
+    radial-gradient(1px 1px at 92% 74%, color-mix(in srgb, var(--ink) 40%, transparent), transparent),
+    radial-gradient(1px 1px at 20% 88%, color-mix(in srgb, var(--ink) 40%, transparent), transparent),
+    radial-gradient(1px 1px at 6% 50%, color-mix(in srgb, var(--ink) 45%, transparent), transparent),
+    radial-gradient(ellipse 60% 40% at 70% 40%, color-mix(in srgb, var(--ink) 6%, transparent), transparent 70%);
+}
+
+/* Fallback for a 4th+ game: a quiet blueprint grid. */
+.ug-poster--grid .ug-poster__motif {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 23px, color-mix(in srgb, var(--ink) 7%, transparent) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, color-mix(in srgb, var(--ink) 7%, transparent) 23px 24px);
+}
+
+/* One small accent point per poster: the sun, the clock-in, the star you steer by. */
+.ug-poster__motif::after {
+  content: '';
+  position: absolute;
+  left: 62%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 60%, transparent);
+}
+
+.ug-poster--routine .ug-poster__motif::after {
+  left: 22%;
+  top: calc(28px * 4 - 4px);
+  translate: -4px 0;
+}
+
+.ug-poster--stars .ug-poster__motif::after {
+  left: 41%;
+  top: 34%;
+}
+
+.ug-poster--grid .ug-poster__motif::after {
+  left: calc(24px * 3 - 4px);
+  top: calc(24px * 3 - 4px);
+}
+
+.ug-poster__num {
+  position: absolute;
+  left: var(--space-5);
+  bottom: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--fs-ghost);
+  font-weight: 700;
+  line-height: 0.85;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--ink) 28%, transparent);
+  letter-spacing: -0.02em;
+}
+
+.ug-poster__genre {
+  position: absolute;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  max-width: 50%;
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: right;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ug-chip {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--dark) 70%, transparent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* ---------- body ---------- */
+.ug-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.ug-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.ug-num {
+  color: var(--primary);
+}
+
+.ug-studio {
+  color: var(--ink-3);
+}
+
+.ug-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.ug-pitch {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.ug-concept {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.ug-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: auto 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.ug-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ug-fact dd {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .ug-intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ug-poster {
+    aspect-ratio: 16 / 9;
+  }
+}
