@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useRef, type FocusEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type PointerEvent } from 'react';
 import {
   motion,
   useInView,
@@ -11,7 +11,7 @@ import {
   useTransform,
   type MotionValue,
 } from 'motion/react';
-import { Mail, FileText } from 'lucide-react';
+import { Mail, FileText, Copy, Check } from 'lucide-react';
 import { GitHubIcon, LinkedInIcon } from '@/src/components/icons/BrandIcons';
 import { buttonClass } from '@/src/components/ui/Button';
 import { CONTACT_EMAIL, SOCIAL } from '@/src/config/site';
@@ -42,6 +42,13 @@ const ACTIONS = [
     variant: 'primary' as const,
   },
   {
+    key: 'cv',
+    label: 'CV',
+    href: RESUME_URL,
+    icon: FileText,
+    variant: 'secondary' as const,
+  },
+  {
     key: 'linkedin',
     label: 'LinkedIn',
     href: SOCIAL.linkedin,
@@ -53,13 +60,6 @@ const ACTIONS = [
     label: 'GitHub',
     href: SOCIAL.github,
     icon: GitHubIcon,
-    variant: 'secondary' as const,
-  },
-  {
-    key: 'resume',
-    label: 'Resume',
-    href: RESUME_URL,
-    icon: FileText,
     variant: 'secondary' as const,
   },
 ];
@@ -93,6 +93,39 @@ function HeadingLine({
         {text}
       </motion.span>
     </motion.span>
+  );
+}
+
+/** The address as text, with a one-tap copy for people without a mail app
+ *  set up (common on recruiters' work machines). Optimistic: the tick shows
+ *  at once and falls back to "Select it" if the clipboard is refused. */
+function CopyEmail() {
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  useEffect(() => {
+    if (state === 'idle') return;
+    const t = window.setTimeout(() => setState('idle'), 2400);
+    return () => window.clearTimeout(t);
+  }, [state]);
+
+  const copy = () => {
+    setState('copied');
+    navigator.clipboard?.writeText(CONTACT_EMAIL).catch(() => setState('failed'));
+    if (!navigator.clipboard) setState('failed');
+  };
+
+  return (
+    <p className="contact-cta-email">
+      <span className="contact-cta-email__address">{CONTACT_EMAIL}</span>
+      <button type="button" className="contact-cta-email__copy" onClick={copy}>
+        <span className="contact-cta-email__icon" aria-hidden="true">
+          {state === 'copied' ? <Check size={16} /> : <Copy size={16} />}
+        </span>
+        <span>{state === 'copied' ? 'Copied' : state === 'failed' ? 'Select to copy' : 'Copy'}</span>
+      </button>
+      <span className="sr-only" aria-live="polite">
+        {state === 'copied' ? 'Email address copied' : ''}
+      </span>
+    </p>
   );
 }
 
@@ -151,6 +184,15 @@ export function ContactCTA() {
           )}
         </div>
 
+        <motion.p
+          className="contact-cta-lead"
+          initial={{ opacity: 0, y: 16 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7, ease: EASE, delay: 0.4 }}
+        >
+          Open to technical art, 3D, game and web/app roles. Email reaches me fastest.
+        </motion.p>
+
         {/* Action buttons */}
         <motion.div
           className="contact-cta-actions"
@@ -177,6 +219,8 @@ export function ContactCTA() {
             </a>
           ))}
         </motion.div>
+
+        <CopyEmail />
       </div>
 
       {/* Background glow */}

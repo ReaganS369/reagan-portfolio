@@ -657,7 +657,7 @@
   align-items: center;
   gap: var(--space-4);
   font-family: var(--font-ui);
-  font-size: clamp(var(--fs-micro), 0.78vw, 0.76rem);
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 0.24em;
   text-transform: uppercase;
@@ -921,14 +921,21 @@ html.auto-journey-lock .journey-chapters {
   outline-offset: 2px;
 }
 
+/* Phones: six years + two steps must fit 360px without clipping the ends
+   (at 390 the old padding ran "2020" and the back arrow off-screen). */
 @media (max-width: 520px) {
+  .journey-chapters {
+    max-width: calc(100vw - var(--space-4));
+  }
+
   .journey-chapters__tick {
-    padding: 0 var(--space-2);
+    padding: 0 var(--space-1);
     min-width: 40px;
+    letter-spacing: 0.5px;
   }
 
   .journey-chapters__step {
-    min-width: 36px;
+    min-width: 32px;
     padding: 0;
   }
 }

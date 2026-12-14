@@ -34,7 +34,19 @@
 
 .contact-cta-type {
   position: relative;
-  margin-bottom: var(--space-8);
+  /* eyebrow 32 · heading 32 · lead 32 · actions 16 · email */
+  margin-bottom: var(--space-6);
+}
+
+.contact-cta-lead {
+  /* Ends before the leaning character's coat: he stands at the end of the
+     heading's widest line, which is about 5.7× the display size wide. */
+  max-width: calc(var(--fs-display) * 5);
+  margin: 0 0 var(--space-6);
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
 }
 
 .contact-cta-heading {
@@ -76,6 +88,13 @@
 }
 
 @media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  /* the small still figure stands on the right of the heading block and
+     reaches down past it: the lead keeps clear of it */
+  .contact-cta-lead {
+    max-width: none;
+    padding-right: 30%;
+  }
+
   .contact-cta-figure {
     display: block;
     position: absolute;
@@ -94,6 +113,59 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+}
+
+/* Address + copy: quiet text under the buttons, accent only on focus. */
+.contact-cta-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  color: var(--ink-3);
+  font-family: var(--font-body);
+  font-size: var(--fs-small);
+  line-height: 20px;
+}
+
+.contact-cta-email__address {
+  user-select: all;
+}
+
+.contact-cta-email__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.contact-cta-email__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+}
+
+@media (hover: hover) {
+  .contact-cta-email__copy:hover {
+    background: color-mix(in srgb, var(--text) 12%, transparent);
+    color: var(--ink);
+  }
+}
+
+.contact-cta-email__copy:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Faces come from the shared Button (lg); this only sets the row's sizing. */
@@ -132,7 +204,12 @@
 
 @media (max-width: 640px) {
   .contact-cta-type {
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
+  }
+
+  .contact-cta-lead {
+    margin-bottom: var(--space-5);
+    font-size: var(--fs-body);
   }
 
   .contact-cta-line {
@@ -156,17 +233,23 @@
     margin-bottom: var(--space-5);
   }
 
+  .contact-cta-email {
+    margin-top: var(--space-3);
+  }
+
   .contact-cta-line {
     font-size: var(--fs-display);
     letter-spacing: -1px;
   }
 
   .contact-cta-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     width: 100%;
   }
 
   .cta-action {
+    min-width: 0;
     width: 100%;
   }
 }

@@ -7,20 +7,52 @@ import Link from 'next/link';
 import { motion, useInView } from 'motion/react';
 import { RESUME_URL } from '@/src/lib/storage';
 import { buttonClass } from '@/src/components/ui/Button';
-import { SOCIAL } from '@/src/config/site';
+import { CONTACT_EMAIL, SOCIAL } from '@/src/config/site';
 import './home-footer.css';
 import { EASE } from '@/src/lib/motion';
 
 
-/** Same order and labels as the site nav. */
-const NAV_LINKS = [
+type FooterLink = { label: string; href: string; external: boolean };
+
+/** Pages: same order and labels as the site nav. */
+const PAGE_LINKS: FooterLink[] = [
   { label: 'Builds', href: '/builds', external: false },
   { label: 'Origin', href: '/origin', external: false },
   { label: 'Stats', href: '/stats', external: false },
   { label: 'Comms', href: '/comms', external: false },
+];
+
+/** Reach: every way to get hold of Reagan or his CV, so no page ends in a
+ *  dead end (HR-first: CV leads). */
+const REACH_LINKS: FooterLink[] = [
   { label: 'CV', href: RESUME_URL, external: true },
+  { label: 'Email', href: `mailto:${CONTACT_EMAIL}`, external: false },
+  { label: 'LinkedIn', href: SOCIAL.linkedin, external: true },
   { label: 'GitHub', href: SOCIAL.github, external: true },
 ];
+
+function FooterLinkItem({ label, href, external }: FooterLink) {
+  const className = buttonClass({ variant: 'link', className: 'footer-nav__link' });
+  if (external) {
+    return (
+      <a href={href} className={className} target="_blank" rel="noopener noreferrer">
+        {label}
+      </a>
+    );
+  }
+  if (href.startsWith('mailto:')) {
+    return (
+      <a href={href} className={className}>
+        {label}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {label}
+    </Link>
+  );
+}
 
 export function HomeFooter() {
   const ref = useRef<HTMLElement>(null);
@@ -52,29 +84,19 @@ export function HomeFooter() {
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ duration: 0.7, delay: 0.4 }}
       >
-        <nav className="footer-nav" aria-label="Footer navigation">
-          {NAV_LINKS.map(({ label, href, external }) =>
-            external ? (
-              <a
-                key={label}
-                href={href}
-                className={buttonClass({ variant: 'link', className: 'footer-nav__link' })}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {label}
-              </a>
-            ) : (
-              <Link
-                key={label}
-                href={href}
-                className={buttonClass({ variant: 'link', className: 'footer-nav__link' })}
-              >
-                {label}
-              </Link>
-            ),
-          )}
-        </nav>
+        <div className="footer-nav">
+          <nav className="footer-nav__group" aria-label="Pages">
+            {PAGE_LINKS.map((l) => (
+              <FooterLinkItem key={l.label} {...l} />
+            ))}
+          </nav>
+          <span className="footer-nav__divider" aria-hidden="true" />
+          <nav className="footer-nav__group" aria-label="Contact and CV">
+            {REACH_LINKS.map((l) => (
+              <FooterLinkItem key={l.label} {...l} />
+            ))}
+          </nav>
+        </div>
 
         <div className="footer-credits">
           <span>© {new Date().getFullYear()} Reagan Sagolsem</span>
