@@ -89,7 +89,7 @@ function FeatureBeats({ items, title = 'What makes it work', kicker = 'Highlight
   if (beats.length === 0) return null;
   return (
     <Block title={title} kicker={kicker} id="pj-beats">
-      <ul className={`pj-grid pj-grid--${beats.length >= 4 ? 4 : beats.length}`}>
+      <ul className={`pj-grid pj-grid--${beats.length === 4 ? 4 : beats.length >= 5 ? 3 : beats.length}`}>
         {beats.map((b, i) => {
           const Icon = BEAT_ICONS[i % BEAT_ICONS.length];
           return (

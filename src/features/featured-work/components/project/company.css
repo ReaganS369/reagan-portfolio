@@ -372,15 +372,22 @@
   background: var(--surface-well);
 }
 
-/* the connecting line to the next step */
-.cs-step:not(:last-child, .cs-step--row-end)::after {
-  content: '';
+/* the connecting line to the next step: side by side on wide screens,
+   between stacked steps on phones, none in between (rows change length) */
+.cs-step::after {
+  content: none;
   position: absolute;
-  top: 36px;
-  right: calc(-1 * var(--space-4));
-  width: var(--space-4);
-  height: 2px;
   background: var(--tint-line);
+}
+
+@media (min-width: 1101px) {
+  .cs-step:not(:last-child, .cs-step--row-end)::after {
+    content: '';
+    top: 36px;
+    right: calc(-1 * var(--space-4));
+    width: var(--space-4);
+    height: 2px;
+  }
 }
 
 .cs-step--next {
@@ -532,11 +539,6 @@
   .cs-pipe {
     --cols: 2;
   }
-
-  /* rows change length here, so the side connectors go */
-  .cs-step:not(:last-child, .cs-step--row-end)::after {
-    content: none;
-  }
 }
 
 @media (max-width: 768px) {
@@ -556,13 +558,10 @@
   }
 
   /* vertical line between stacked steps */
-  .cs-step:not(:last-child)::after,
-  .cs-step:not(:last-child, .cs-step--row-end)::after {
+  .cs-step:not(:last-child)::after {
     content: '';
-    top: auto;
     bottom: calc(-1 * var(--space-3));
     left: var(--space-6);
-    right: auto;
     width: 2px;
     height: var(--space-3);
   }
