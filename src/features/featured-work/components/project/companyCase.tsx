@@ -273,70 +273,131 @@ function Placeholder({ item }: { item: ProjectPlaceholder }) {
   );
 }
 
-export function CompanyTemplate({ project }: { project: ProjectItem }) {
+/** Towers: the render dashboard as a 3 × 3 shot tracker (tower × time of
+    day), each cell a small drawing of that shot. It stands in for the nine
+    renders until they are cleared for sharing. */
+function ShotTracker() {
+  return (
+    <div className="cs-shots">
+      <table className="cs-shots__table">
+        <caption className="sr-only">Render tracker: three towers, each rendered at noon, dawn and night</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="sr-only">Tower</span>
+            </th>
+            {TIMES.map((t) => (
+              <th key={t.id} scope="col">
+                {t.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {TOWER_NAMES.map((name, i) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              {TIMES.map((t) => (
+                <td key={t.id}>
+                  <span className={`cs-shot cs-sky cs-sky--${t.id}`} data-replace-later="true">
+                    <TowerShape tower={i as 0 | 1 | 2} time={t.id} />
+                    {DEV && <span className="cs-ph__dev">Replace later</span>}
+                  </span>
+                  <span className="cs-shot__state">
+                    <Check size={14} aria-hidden="true" />
+                    Rendered
+                  </span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="cs-gallery__note">The final renders are added once cleared for sharing; the drawings mark each shot.</p>
+    </div>
+  );
+}
+
+function Pipeline({ project }: { project: ProjectItem }) {
   const steps = project.pipeline?.steps ?? [];
+  if (steps.length === 0) return null;
   // Whole rows on desktop: 4 → 4, 6 → 3 + 3, 7 → 4 + 3.
   const cols = steps.length <= 4 ? Math.max(steps.length, 1) : steps.length % 3 === 0 ? 3 : 4;
+  return (
+    <Block title={project.pipeline?.title ?? 'Pipeline'} kicker="Pipeline" id="pj-pipeline">
+      <ol className="cs-pipe" style={{ '--cols-wide': cols } as CSSProperties}>
+        {steps.map((s, i) => {
+          const next = s.status === 'next';
+          const rowEnd = (i + 1) % cols === 0;
+          return (
+            <li key={s.title} className={`cs-step${next ? ' cs-step--next' : ''}${rowEnd ? ' cs-step--row-end' : ''}`}>
+              <span className="cs-step__num" aria-hidden="true">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              <h3 className="cs-step__title">{s.title}</h3>
+              <p className="cs-step__detail">{s.detail}</p>
+              <span className="cs-step__state">
+                {next ? <Clock size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
+                {next ? 'Next' : s.status === 'built' ? 'Built' : 'Done'}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </Block>
+  );
+}
+
+export function CompanyTemplate({ project }: { project: ProjectItem }) {
   const towers = project.illustration === 'towers';
+  const did = project.whatWeDid?.length ? (
+    <Block title="What I did" kicker={project.meta?.role ?? 'Role'} id="pj-did">
+      <ul className="pj-list pj-did">
+        {project.whatWeDid.map((b) => (
+          <li key={b}>{b}</li>
+        ))}
+      </ul>
+    </Block>
+  ) : null;
   return (
     <>
-      {project.stats?.length ? (
-        <Block title="By the numbers" kicker={project.client?.note ?? 'Scale'} id="pj-stats">
-          <dl className="cs-stats">
-            {project.stats.map((s) => (
-              <div key={s.label} className="cs-stat">
-                <dd>{s.value}</dd>
-                <dt>{s.label}</dt>
+      {towers ? (
+        // No renders to show yet: lead with how the set is made and tracked.
+        <>
+          <Pipeline project={project} />
+          <Block title="Render tracker" kicker="Dashboard" id="pj-gallery">
+            <ShotTracker />
+          </Block>
+          {did}
+        </>
+      ) : (
+        <>
+          {project.stats?.length ? (
+            <Block title="By the numbers" kicker={project.client?.note ?? 'Scale'} id="pj-stats">
+              <dl className="cs-stats">
+                {project.stats.map((s) => (
+                  <div key={s.label} className="cs-stat">
+                    <dd>{s.value}</dd>
+                    <dt>{s.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            </Block>
+          ) : null}
+          {did}
+          <Pipeline project={project} />
+          {project.placeholders?.length ? (
+            <Block title="Inside the work" kicker="Screens and renders" id="pj-gallery">
+              <div className="cs-gallery">
+                {project.placeholders.map((p) => (
+                  <Placeholder key={p.label} item={p} />
+                ))}
               </div>
-            ))}
-          </dl>
-        </Block>
-      ) : null}
-
-      {project.whatWeDid?.length ? (
-        <Block title="What I did" kicker={project.meta?.role ?? 'Role'} id="pj-did">
-          <ul className="pj-list pj-did">
-            {project.whatWeDid.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-        </Block>
-      ) : null}
-
-      {steps.length > 0 && (
-        <Block title={project.pipeline?.title ?? 'Pipeline'} kicker="Pipeline" id="pj-pipeline">
-          <ol className="cs-pipe" style={{ '--cols-wide': cols } as CSSProperties}>
-            {steps.map((s, i) => {
-              const next = s.status === 'next';
-              const rowEnd = (i + 1) % cols === 0;
-              return (
-                <li key={s.title} className={`cs-step${next ? ' cs-step--next' : ''}${rowEnd ? ' cs-step--row-end' : ''}`}>
-                  <span className="cs-step__num" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  <h3 className="cs-step__title">{s.title}</h3>
-                  <p className="cs-step__detail">{s.detail}</p>
-                  <span className="cs-step__state">
-                    {next ? <Clock size={14} aria-hidden="true" /> : <Check size={14} aria-hidden="true" />}
-                    {next ? 'Next' : s.status === 'built' ? 'Built' : 'Done'}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </Block>
+              <p className="cs-gallery__note">Client images are added once cleared for sharing. The drawings above show the set-up.</p>
+            </Block>
+          ) : null}
+        </>
       )}
-
-      {project.placeholders?.length ? (
-        <Block title={towers ? 'The nine renders' : 'Inside the work'} kicker={towers ? 'Renders' : 'Screens & renders'} id="pj-gallery">
-          <div className={`cs-gallery${towers ? ' cs-gallery--towers' : ''}`}>
-            {project.placeholders.map((p) => (
-              <Placeholder key={p.label} item={p} />
-            ))}
-          </div>
-          <p className="cs-gallery__note">Client images are added once cleared for sharing. The drawings above show the set-up.</p>
-        </Block>
-      ) : null}
 
       {project.highlights?.length ? (
         <Block title="Why it works" kicker="Highlights" id="pj-beats">
