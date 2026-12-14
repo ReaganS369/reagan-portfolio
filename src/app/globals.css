@@ -113,6 +113,13 @@ body {
   pointer-events: none;
   transition: transform 380ms cubic-bezier(0.23, 1, 0.32, 1), opacity 320ms ease;
   will-change: transform, opacity;
+  /* The ribbons inside are fixed, but `will-change: transform` makes this box
+     their containing block. Both are drawn 110% wide (so the home hero's tilt
+     never shows a bare corner), which pushed ~27px of sideways scroll onto
+     every page at 390px. Clip sideways only: the tilted ribbons still hang
+     below the bar's 64px over the hero. */
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .site-nav-container > * {
