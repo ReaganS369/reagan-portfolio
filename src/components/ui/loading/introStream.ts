@@ -18,7 +18,7 @@ import { getStorageUrl } from '@/src/lib/storage';
 // TEMP: show every refresh for review. true = the loader and the intro splash
 // play on every visit to the homepage (the once-per-session flag is ignored).
 // Set to false to go back to once per session.
-export const TEMP_SHOW_EVERY_REFRESH = true;
+export const TEMP_SHOW_EVERY_REFRESH = false;
 
 export const INTRO_HLS_DIR = 'videos/intro-hls-v2';
 export const INTRO_HLS_URL = getStorageUrl(`${INTRO_HLS_DIR}/master.m3u8`);
@@ -90,4 +90,11 @@ const START_FN = `function(){var c=navigator.connection,fast=!!(c&&!c.saveData&&
 
 const SKIP_FN = `function(){var swallow=0,armed=function(){var p=performance.getEntriesByType('paint').filter(function(e){return e.name==='first-contentful-paint'})[0];return!!p&&performance.now()-p.startTime>=${INTRO_SKIP_AFTER_MS}&&d.dataset.intro!=='skip'&&!!document.querySelector('.intro-skip-hint')},skip=function(){if(window.__introReact)dispatchEvent(new Event('intro-skip'));else d.dataset.intro='skip'};addEventListener('pointerdown',function(e){if(e.button>0||!armed())return;swallow=Date.now();skip()},true);addEventListener('click',function(e){if(Date.now()-swallow<600){e.preventDefault();e.stopPropagation()}},true);addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Enter'||e.key===' ')&&armed()){e.preventDefault();skip()}},true)}`;
 
-export const INTRO_START_SCRIPT = `try{var d=document.documentElement,c=navigator.connection;if(location.pathname==='/'&&${TEMP_SHOW_EVERY_REFRESH ? '' : "sessionStorage.getItem('reagan-intro-watched')!=='1'&&"}!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))&&!/[?&]quality=lite/.test(location.search)&&window.fetch){(${SKIP_FN})();var b=${JSON.stringify(getStorageUrl(INTRO_HLS_DIR))},o={priority:'low',mode:'cors',credentials:'omit'},rtt=1e9,g=function(p){var t0=performance.now(),t1;return fetch(b+'/'+p,o).then(function(r){t1=performance.now();return r.blob()}).then(function(x){if(p!=='master.m3u8')rtt=Math.min(rtt,t1-t0);if(/seg_000/.test(p))window.__introNet={bw:x.size*8000/Math.max(performance.now()-t1,1),rtt:rtt}}).catch(function(){})};window.__introStart=(${START_FN})();Promise.all([g('master.m3u8'),window.__introStart]).then(function(a){var s=a[1],l=(s.av1?'av1-':'h264-')+s.height;g(l+'/index.m3u8');g(l+'/init.mp4');g(l+'/seg_000.m4s')})}}catch(e){}`;
+/* Fetch options for the early fetches. They must match how hls.js fetches
+   the same files, or the HTTP cache keeps two copies: cross-origin
+   (Storage) without credentials, same-origin (the local mirror) as normal. */
+const INTRO_FETCH_OPTS = /^https?:/.test(INTRO_HLS_URL)
+  ? "{priority:'low',mode:'cors',credentials:'omit'}"
+  : "{priority:'low'}";
+
+export const INTRO_START_SCRIPT = `try{var d=document.documentElement,c=navigator.connection;if(location.pathname==='/'&&${TEMP_SHOW_EVERY_REFRESH ? '' : "sessionStorage.getItem('reagan-intro-watched')!=='1'&&"}!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))&&!/[?&]quality=lite/.test(location.search)&&window.fetch){(${SKIP_FN})();var b=${JSON.stringify(getStorageUrl(INTRO_HLS_DIR))},o=${INTRO_FETCH_OPTS},rtt=1e9,g=function(p){var t0=performance.now(),t1;return fetch(b+'/'+p,o).then(function(r){t1=performance.now();return r.blob()}).then(function(x){if(p!=='master.m3u8')rtt=Math.min(rtt,t1-t0);if(/seg_000/.test(p))window.__introNet={bw:x.size*8000/Math.max(performance.now()-t1,1),rtt:rtt}}).catch(function(){})};window.__introStart=(${START_FN})();Promise.all([g('master.m3u8'),window.__introStart]).then(function(a){var s=a[1],l=(s.av1?'av1-':'h264-')+s.height;g(l+'/index.m3u8');g(l+'/init.mp4');g(l+'/seg_000.m4s')})}}catch(e){}`;

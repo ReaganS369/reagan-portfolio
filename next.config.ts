@@ -42,6 +42,12 @@ const nextConfig: NextConfig = {
   // Development only: lets a cloudflared quick tunnel or LAN phone testing load
   // the dev server's scripts and live reload. Ignored by production builds.
   allowedDevOrigins: ['*.trycloudflare.com', '10.246.28.9', '10.232.106.9'],
+  // The heart model proxy reads its GLB from a private folder next to the
+  // route (src/lib/storage explains the local media mirror); make sure the
+  // file ships in that route's server bundle.
+  outputFileTracingIncludes: {
+    '/api/models/*': ['./src/app/api/models/_files/**/*'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     // v2 asset slots are served as /v2-assets/<file>?v=<version> so a revised
@@ -76,6 +82,26 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
+      // Local media mirror (public/media, see src/lib/storage). A file there
+      // is never replaced under the same name (a new version gets a new name,
+      // like intro-hls-v2), so browsers and CDNs may keep it for a year.
+      // (Hashed /_next/static files already get this from Next itself.)
+      {
+        source: '/media/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      // v2 asset slots are requested as /v2-assets/<file>?v=<version>, but
+      // some files are still being refined under the same name, so they get a
+      // day plus a week of background refresh, not "immutable". Production
+      // only: in development every reload must see a freshly regenerated file.
+      ...(isDev
+        ? []
+        : [
+            {
+              source: '/v2-assets/:path*',
+              headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+            },
+          ]),
       {
         source: '/(.*).(woff|woff2|ttf|otf)',
         headers: [

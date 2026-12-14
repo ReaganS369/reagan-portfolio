@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1000 1000">
+  <!-- Generator: Adobe Illustrator 30.5.1, SVG Export Plug-In . SVG Version: 2.1.4 Build 3)  -->
+  <defs>
+    <style>
+      .st0 {
+        fill: #f58a1f;
+      }
+
+      .st1 {
+        fill: none;
+      }
+
+      .st2 {
+        fill: #df138a;
+      }
+    </style>
+  </defs>
+  <g id="Outer">
+    <g>
+      <path class="st0" d="M245.9,645.6l229.8,122.5-.2,231.8L45.5,755.8l.2-482.1,190.6,114.4v237.9c.2,8.2,2.9,13.4,9.7,19.6h-.1Z"/>
+      <path class="st0" d="M524.1,768.4l228-121.9c7.8-4.2,11.1-12.1,11.6-20.5v-237.9l190.6-114.4.2,482.1-430,244.2-.3-231.6h0Z"/>
+      <polygon class="st0" points="739.1 346.5 524.2 232 524.3 0 930.2 230.9 739.1 346.5"/>
+      <polygon class="st0" points="261.6 346.5 69.7 230.9 475.5 .2 475.7 232 261.6 346.5"/>
+    </g>
+  </g>
+  <g id="Inner">
+    <g>
+      <polygon class="st2" points="715 585.1 524.4 485.6 525.2 287.7 715 388.9 715 585.1"/>
+      <polygon class="st2" points="285 583.4 284.9 389.1 475.8 287.2 475.8 485.5 285 583.4"/>
+      <polygon class="st2" points="685.1 627 500 726 313.6 626.3 500 527.6 685.1 627"/>
+    </g>
+  </g>
+  <rect class="st1" y="0" width="1000" height="1000"/>
+</svg>

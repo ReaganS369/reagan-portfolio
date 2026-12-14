@@ -173,8 +173,9 @@ export function GlobalLoadingProvider({
 }) {
   const pathname = usePathname();
   const isHome = pathname === HOME_PATH;
-  // Warm up the TLS connection to Storage before hls.js asks for the playlist.
-  preconnect(new URL(INTRO_HLS_URL).origin, { crossOrigin: 'anonymous' });
+  // Warm up the TLS connection to Storage before hls.js asks for the playlist
+  // (only when the stream comes from Storage; the local mirror is same-origin).
+  if (/^https?:/.test(INTRO_HLS_URL)) preconnect(new URL(INTRO_HLS_URL).origin, { crossOrigin: 'anonymous' });
 
   // The overlay exists only to cover the cinematic intro while it buffers on
   // the first home visit of a session. Every other entry (inner routes, a

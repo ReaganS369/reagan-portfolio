@@ -1,7 +1,9 @@
 /** @format */
 
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
-import { getStorageUrl } from '@/src/lib/storage';
+import { getRemoteStorageUrl, USE_LOCAL_MEDIA } from '@/src/lib/storage';
 
 /**
  * The allow-list: only these slugs are ever proxied. Add new models here.
@@ -16,6 +18,16 @@ const MODEL_PATHS: Readonly<Record<string, string>> = Object.freeze({
   'human-heart': 'models/human-heart-opt-v2.glb',
 });
 
+/**
+ * Local copies (v3): the GLB is read from ./_files/<file name> next to this
+ * route (a private folder: never served as a page or a public file), so a
+ * model view costs no Supabase egress. next.config.ts traces _files/ into the
+ * route's server bundle (outputFileTracingIncludes). With
+ * NEXT_PUBLIC_MEDIA_SOURCE=supabase, or if the local file is missing, the
+ * route fetches Storage as before.
+ */
+const LOCAL_DIR = path.join(process.cwd(), 'src', 'app', 'api', 'models', '_files');
+
 const SLUG_RE = /^[a-z0-9-]{1,64}$/;
 
 // Simple XOR mask so any file saved from DevTools Network is unreadable by
@@ -26,7 +38,7 @@ const XOR_KEY = [0x52, 0x45, 0x41, 0x47, 0x41, 0x4e, 0x33, 0x44];
    Server-side cache: the scrambled bytes, per storage path, in memory
 --------------------------------------------------------- */
 
-/** How long a cached model is served before Storage is asked again. */
+/** How long a cached model is served before it is read again. */
 const REVALIDATE_MS = 24 * 60 * 60 * 1000;
 /** A single file bigger than this is streamed through but never kept. */
 const MAX_ENTRY_BYTES = 32 * 1024 * 1024;
@@ -44,13 +56,27 @@ function mask(chunk: Uint8Array, offset: number) {
   return chunk;
 }
 
-/** Fetches the model from Storage, masks it, and caches it (if small enough). */
-async function load(storagePath: string): Promise<Entry | null> {
+/** The raw model: the local copy, else Storage. */
+async function readRaw(storagePath: string): Promise<Uint8Array | null> {
+  if (USE_LOCAL_MEDIA) {
+    try {
+      return new Uint8Array(await readFile(path.join(LOCAL_DIR, path.basename(storagePath))));
+    } catch {
+      // No local copy: fall through to Storage.
+    }
+  }
   // The app's own Map is the cache: Next's fetch Data Cache won't keep items
   // over 2 MB, so the upstream fetch itself is left uncached.
-  const upstream = await fetch(getStorageUrl(storagePath), { cache: 'no-store' });
+  const upstream = await fetch(getRemoteStorageUrl(storagePath), { cache: 'no-store' });
   if (!upstream.ok) return null;
-  const bytes = mask(new Uint8Array(await upstream.arrayBuffer()), 0);
+  return new Uint8Array(await upstream.arrayBuffer());
+}
+
+/** Reads the model, masks it, and caches it (if small enough). */
+async function load(storagePath: string): Promise<Entry | null> {
+  const raw = await readRaw(storagePath);
+  if (!raw) return null;
+  const bytes = mask(raw, 0);
   const entry = { bytes, at: Date.now() };
   if (bytes.byteLength <= MAX_ENTRY_BYTES) cache.set(storagePath, entry);
   return entry;
@@ -131,9 +157,10 @@ export async function GET(
       'Content-Disposition': 'inline',
       // Lets the viewer show real download progress.
       'Content-Length': String(model.bytes.byteLength),
-      // The browser may keep its (scrambled) copy for a week; shared caches
-      // and CDNs may not, so the same-site check runs on every fresh fetch.
-      'Cache-Control': 'private, max-age=604800',
+      // The browser may keep its (scrambled) copy for 30 days (HEART_MODEL_URL's
+      // ?v= changes when the file does); shared caches and CDNs may not, so
+      // the same-site check runs on every fresh fetch.
+      'Cache-Control': 'private, max-age=2592000, immutable',
       Vary: 'Sec-Fetch-Site, Referer',
       'X-Content-Type-Options': 'nosniff',
     },
