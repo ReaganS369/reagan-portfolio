@@ -10,7 +10,8 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Download, ExternalLink, PenTool } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { GitHubIcon, YouTubeIcon } from '@/src/components/icons/BrandIcons';
-import { CommentsProvider, ProjectComments } from '@/src/features/comments';
+import { CommentsProvider } from '@/src/features/comments';
+import { ProjectComments } from '@/src/features/comments/ProjectComments';
 import { DISCIPLINE_LABEL, type ProjectItem, type ProjectLink } from '../../data/projectsData';
 import { getCategoryForDiscipline } from '../../data/workCategories';
 import { getCardImage, getCover } from '../../lib/projectMedia';
@@ -20,6 +21,7 @@ import { BlockHead } from './BlockHead';
 import { CaseTabs } from './CaseTabs';
 import { AlsoLike } from './AlsoLike';
 import { ModelBuildHero, ModelCredits } from './templates';
+import { GameCredits } from './gameHero';
 import { useTiltHandlers } from '@/src/components/effects/Tilt';
 import './project.css';
 
@@ -199,6 +201,7 @@ export function ProjectShell({
   prev,
   next,
   hero,
+  header,
   children,
 }: {
   project: ProjectItem;
@@ -209,6 +212,9 @@ export function ProjectShell({
   /** The template's own hero visual (the live product, gameplay…). Without
       one the shell shows the project's cover. */
   hero?: ReactNode;
+  /** A template's whole hero (title included), replacing the shell's
+      header: game pages use this (GameBuildHero). */
+  header?: ReactNode;
   children: ReactNode;
 }) {
   useProjectShortcuts(buildHref(prev), buildHref(next));
@@ -240,13 +246,17 @@ export function ProjectShell({
         {project.modelUrl ? (
           // Builds with a live model: tag + title + model as one piece.
           <ModelBuildHero project={project} links={<LinksBar links={project.links} />} />
+        ) : header ? (
+          header
         ) : (
         <header className="pj-hero">
           <div className="pj-hero__text">
             <div className="pj-pills">
               <span className="pj-pill">{project.category}</span>
-              {/* 3D builds show only their category tag (Reagan, Dec 2026). */}
-              {project.discipline !== '3d' && (
+              {project.client && <span className="pj-pill">{`At ${project.client.name}`}</span>}
+              {/* 3D builds show only their category tag (Reagan, Dec 2026);
+                  company case studies keep their honest status. */}
+              {(project.discipline !== '3d' || project.client) && (
                 <span className={`pj-pill pj-pill--status pj-pill--${project.statusType ?? 'dev'}`}>
                   <span className="pj-pill__dot" aria-hidden="true" />
                   {project.statusBadge}
@@ -295,6 +305,7 @@ export function ProjectShell({
         {/* Builds with a live model: credits in their own block, right above
             the comments (out of the hero, Reagan, Dec 2026). */}
         {project.modelUrl && <ModelCredits project={project} />}
+        {!project.modelUrl && project.discipline === 'game' && <GameCredits project={project} />}
 
         <ProjectComments />
 

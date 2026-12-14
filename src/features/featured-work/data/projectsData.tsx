@@ -1,6 +1,7 @@
 /** @format */
 
 import { HEART_MODEL_THUMB_URL, HEART_MODEL_URL, projectAssetUrl } from '@/src/lib/storage';
+import { SYSTEMSTAR_PROJECTS } from './systemstarProjects';
 
 export type ProjectLink = {
   label: string;
@@ -72,6 +73,77 @@ export type ProjectLiveCapture = {
   phone?: string;
   /** ISO date the captures were taken. */
   captured: string;
+};
+
+/** GameTemplate hero: a short, muted gameplay loop. It autoplays only while
+    on screen, and never under reduced motion (the poster shows instead).
+    Real captures only, never AI art. */
+export type ProjectGameplayLoop = {
+  /** mp4 / webm (preferred), or a .gif. */
+  src: string;
+  /** Still frame from the same capture (reduced motion / slow connections). */
+  poster?: string;
+  /** Inferred from the file extension when left out. */
+  kind?: 'video' | 'gif';
+  /** Frame shape of the capture; defaults to the project's aspectRatio. */
+  aspect?: '16/9' | '9/16' | '4/3' | '16/10';
+  /** Short caption shown on the frame. */
+  caption?: string;
+};
+
+/** A credits / sources row. Never invent a source; `todo: true` rows show
+    only in development (marked "to confirm"), never on the live site. */
+export type ProjectCredit = {
+  label: string;
+  value: string;
+  href?: string;
+  links?: { label: string; href: string }[];
+  todo?: boolean;
+};
+
+/** GameTemplate: game-only presentation data. Every field is optional; the
+    template falls back to `build`, `links`, `technologies` and `meta`. */
+export type ProjectGame = {
+  /** The ONE primary call to action. Without it: `build` → Download, else a
+      `download` link, else a store link, else the source repo. */
+  cta?: {
+    kind: 'play' | 'download' | 'store';
+    href: string;
+    label?: string;
+    note?: string;
+  };
+  /** Platforms it runs on. Overrides build.platform / meta.platform. */
+  platforms?: string[];
+  /** Hero "Tools": the engine first, each with what was done in it. */
+  tools?: { name: string; techniques: string[] }[];
+  /** Hero "Credits & sources": team, engine, asset packs, tutorials. */
+  credits?: ProjectCredit[];
+};
+
+/** Roles a recruiter browses by on /builds (?role=). A build can sit under
+    several; the first is its main one. Assigned in lib/roles.ts. */
+export type WorkRole = '3d' | 'games' | 'web' | 'design' | 'qa';
+
+/** Client / employer credit, e.g. work done at SystemStar. */
+export type ProjectClient = {
+  /** Employer shown publicly (never the end client's own customers). */
+  name: string;
+  /** e.g. "Client work at SystemStar Infotech". */
+  note?: string;
+};
+
+/** A pipeline diagram drawn in the site theme (company case studies). */
+export type ProjectPipeline = {
+  title?: string;
+  steps: { title: string; detail: string; status?: 'done' | 'built' | 'next' }[];
+};
+
+/** An image slot whose real file is not here yet (e.g. on another PC).
+    Drawn as a clean themed frame; "replace later" shows in development only. */
+export type ProjectPlaceholder = {
+  label: string;
+  caption?: string;
+  aspect?: '16/9' | '4/3' | '1/1' | '9/16' | '3/2';
 };
 
 /** ThreeDTemplate: the spec panel and breakdown (moved out of the viewer). */
@@ -170,6 +242,19 @@ export type ProjectItem = {
   summary?: string;
   model?: ProjectModel;
   brand?: ProjectBrand;
+  gameplayLoop?: ProjectGameplayLoop;
+  /** Game pages only: CTA, platforms, tools, credits. */
+  game?: ProjectGame;
+  /** Employer credit (SystemStar client work). */
+  client?: ProjectClient;
+  /** Scale numbers for the case-study strip, biggest first. */
+  stats?: { value: string; label: string }[];
+  /** Pipeline drawn as a diagram on the project page. */
+  pipeline?: ProjectPipeline;
+  /** Image slots waiting for real files ("replace later"). */
+  placeholders?: ProjectPlaceholder[];
+  /** Which drawn illustration the company template uses as its hero. */
+  illustration?: 'skyline' | 'metro' | 'fleet' | 'towers';
 };
 
 export type CompanyWorkDeliverable = {
@@ -286,26 +371,26 @@ export const SELECTED_WORKS: ProjectItem[] = [
       "The Runners' start zone shrinks over time and works one way, so once you leave it you can't go back",
       "A minimap and a button that switches you to any Runner still alive"
     ],
-    // TODO(Claude 3 template): once ProjectItem has the optional `game` field,
-    // fill it like this:
-    //   game: {
-    //     platforms: ["Android"],
-    //     tools: [
-    //       { name: "Unity 6 · C#", techniques: ["Top-down movement and stamina skills", "AI bots (wander, then chase)", "Cinemachine camera and minimap"] },
-    //       { name: "Figma", techniques: ["Menus, buttons and HUD"] },
-    //       { name: "Blender → SketchBook Pro → Illustrator → Photoshop", techniques: ["Characters drawn in parts from 3D renders, then rigged in Unity"] },
-    //     ],
-    //     credits: [
-    //       { label: "Engine", value: "Unity 6 (6000.1), first built in an earlier Unity for the 2024 thesis" },
-    //       { label: "Team", value: "Reagan Sagolsem, Moirangthem Daniel Singh, Barlin Chongtham · B.Tech CSE, Manipur Technical University" },
-    //       { label: "Supervision", value: "Dr. Roshni Rajkumari (guide) · Mr. Chiranjiv Chingangbam (co-guide)" },
-    //       { label: "Joystick", value: "Joystick Pack (Unity Asset Store)", todo: true },
-    //       { label: "Art", value: "TODO: field backgrounds and castle sprites. Made in-house, or from a pack (owner + link)?", todo: true },
-    //       { label: "Music & SFX", value: "None in the project", todo: true },
-    //     ],
-    //   },
-    //   No `cta`: there is no public build, so the template falls back to the
-    //   GitHub repo.
+    // Game page: hero facts, tools and credits. No `cta`: there is no public
+    // build, so the hero's one action is the GitHub repo. Unconfirmed rows
+    // keep `todo: true` (shown in development only).
+    game: {
+      platforms: ["Android"],
+      tools: [
+        { name: "Unity 6 · C#", techniques: ["Top-down movement and stamina skills", "AI bots (wander, then chase)", "Cinemachine camera and minimap"] },
+        { name: "Figma", techniques: ["Menus, buttons and HUD"] },
+        { name: "Blender → SketchBook Pro → Illustrator → Photoshop", techniques: ["Characters drawn in parts from 3D renders, then rigged in Unity"] },
+      ],
+      credits: [
+        { label: "Engine", value: "Unity 6 (6000.1), first built in an earlier Unity for the 2024 thesis" },
+        { label: "Team", value: "Reagan Sagolsem, Moirangthem Daniel Singh, Barlin Chongtham · B.Tech CSE, Manipur Technical University" },
+        { label: "Supervision", value: "Dr. Roshni Rajkumari, guide · Mr. Chiranjiv Chingangbam, co-guide" },
+        { label: "Project", value: "MTU B.Tech final-year thesis, June 2024" },
+        { label: "Joystick", value: "Joystick Pack (Unity Asset Store)", todo: true },
+        { label: "Art", value: "Field backgrounds and castle sprites: made in-house, or from a pack (owner + link)?", todo: true },
+        { label: "Music & SFX", value: "None in the project", todo: true },
+      ],
+    },
     isSelectedWork: true,
     caseStudy: {
       overview: {
@@ -388,10 +473,10 @@ export const SELECTED_WORKS: ProjectItem[] = [
     model: {
       lede: "A human heart model originally built for VR, later refined with a full heartbeat animation.",
       specs: [
-        { label: "File", value: "Human Heart with Texture.glb" },
-        { label: "Size", value: "9.04 MB" },
+        { label: "File", value: "human-heart-opt-v2.glb" },
+        { label: "Size", value: "2.9 MB" },
         { label: "Geometry", value: "9,416 polys · 9,539 verts" },
-        { label: "Textures", value: "2K PBR (colour, roughness, normal)" },
+        { label: "Textures", value: "2K PBR, WebP (colour, roughness, normal)" },
         { label: "Animation", value: "KeyAction (193 frames)" },
       ],
       workDone: [
@@ -410,7 +495,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
         "Sculpted with clean real-time topology: 9,416 polys · 9,539 verts",
         "Skin and organ shaders baked to 2K PBR maps (colour, roughness, normal)",
         "193-frame shape-key heartbeat, exported as one looping action",
-        "Shipped as a single 9.04 MB glTF 2.0 binary for WebGL",
+        "Shipped as a single 2.9 MB glTF 2.0 binary for WebGL (WebP maps, quantised mesh)",
       ],
       credits: [
         { label: "Software", value: "Blender 5.0 (Cycles GPU bake)" },
@@ -444,7 +529,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     links: [],
     metrics: {
       label: "SPEC",
-      value: "9,416 POLYS · 2K PBR · 9.04 MB GLB"
+      value: "9,416 POLYS · 2K PBR · 2.9 MB GLB"
     },
     technologies: ["Blender 5.0", "Cycles GPU Bake", "Shape Keys", "glTF 2.0", "Three.js", "React Three Fiber"],
     highlights: [
@@ -475,7 +560,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
               bullets: [
                 "Authored two procedural node trees (Relastic Skin V1 and Bloody Organ) across 9,416 faces",
                 "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
-                "Packed all three 2K PNG maps directly inside the GLB binary"
+                "Packed all three 2K maps inside the GLB, then re-encoded them as WebP for a 2.9 MB web file with no visible loss up close"
               ]
             }
           ]
@@ -861,6 +946,26 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "Spike and electric traps end the run the moment the character steps on them, even mid-move",
       "60-second timer per level that starts blinking in the last five seconds"
     ],
+    // Game page. The team and asset credits come from caseStudy.design
+    // ("Team & credits") and the 2023 project report. Fonts and the SFX
+    // source are not checked yet, so they stay `todo`.
+    game: {
+      cta: { kind: "download", href: projectAssetUrl("AD/AD1.apk"), label: "Download APK · 41.2 MB" },
+      platforms: ["Android"],
+      tools: [
+        { name: "Unity · C#", techniques: ["Calculator input and tile movement", "Tilemap board", "Traps, timer and menus", "TextMesh Pro"] },
+        { name: "Sketchbook", techniques: ["Characters and animation"] },
+        { name: "Photoshop", techniques: ["UI and art"] },
+      ],
+      credits: [
+        { label: "Engine", value: "Unity, later moved to Unity 6" },
+        { label: "Team", value: "Cypher Augmentors: Reagan Sagolsem (programming), Barlin Chongtham and Meinam Ashaad (level design), Moirangthem Daniel Singh (user interface)" },
+        { label: "Project", value: "B.Tech CSE Software Engineering mini project, Manipur Technical University, March 2023" },
+        { label: "Art & assets", value: "Characters and animation drawn in Sketchbook; UI and art made in Photoshop" },
+        { label: "Fonts", value: "Black Ops One, Chango, Lilita One and Plaster (Google Fonts), Cascadia Code (Microsoft)", todo: true },
+        { label: "Music & SFX", value: "Source not known yet", todo: true },
+      ],
+    },
     caseStudy: {
       overview: {
         id: "overview",
@@ -937,7 +1042,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusType: "dev",
     tags: ["AI", "PRODUCTIVITY", "LIFE OS", "MONOREPO"],
     logo: "/builds/aeimate/brand/app-icon.webp",
-    thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
+    // A real screen of the app (the gold logo render is AI-made).
+    thumbnail: projectAssetUrl("AM/Plan Table.png"),
     aspectRatio: "16/10",
     summary: "An AI life OS that ties each day's routines to your long-term goals.",
     description: "An AI-powered Life Operating System, in early development. Routines build a Today view of your day, projects sit inside organisations, and an AI assistant runs on a seven-worker pipeline that sends each request to the right specialist and model. The v1.0 architecture is frozen and documented; the first modules are running.",
@@ -1711,26 +1817,24 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "Lobby with character select, ready-up, map choice and kick",
       "Replicated chat in the lobby and in the match",
     ],
-    // The game template (`game` field) is not on this version of ProjectItem,
-    // so its intended values are kept here until it lands:
-    // game: {
-    //   platforms: ["Windows (editor build)"],
-    //   tools: [
-    //     {
-    //       name: "Unreal Engine 5.5",
-    //       techniques: ["Blueprints", "Session nodes (create, find, join, destroy)", "Game Instance across levels", "Server travel and a transition map", "Replicated variables and server / client events"],
-    //     },
-    //     { name: "UMG", techniques: ["Main, host, server-browser and options menus", "Lobby, character select and game settings", "Chat window", "Loading screen and error dialog"] },
-    //   ],
-    //   credits: [
-    //     { label: "Engine", value: "Unreal Engine 5.5 (Epic Games)" },
-    //     { label: "Tutorial followed", value: "Epic Games' \"Blueprint Multiplayer\" video series (matches the project's structure)", todo: true },
-    //     { label: "Art & assets", value: "Characters: a Fantasy Pack (Barbarian, Knight, Werewolf); seller to confirm", todo: true },
-    //     { label: "Template content", value: "UE5 Third Person template, Level Prototyping kit and the UE4 Mannequin (Epic Games)" },
-    //     { label: "Music & SFX", value: "No audio in the project" },
-    //   ],
-    // },
-
+    // Game page. Unconfirmed rows keep `todo: true` (shown in development only).
+    game: {
+      platforms: ["Windows (editor build)"],
+      tools: [
+        {
+          name: "Unreal Engine 5.5",
+          techniques: ["Blueprints", "Session nodes (create, find, join, destroy)", "Game Instance across levels", "Server travel and a transition map", "Replicated variables and server / client events"],
+        },
+        { name: "UMG", techniques: ["Main, host, server-browser and options menus", "Lobby, character select and game settings", "Chat window", "Loading screen and error dialog"] },
+      ],
+      credits: [
+        { label: "Engine", value: "Unreal Engine 5.5 (Epic Games)" },
+        { label: "Tutorial followed", value: "Epic Games' \"Blueprint Multiplayer\" video series (matches the project's structure)", todo: true },
+        { label: "Art & assets", value: "Characters: a Fantasy Pack (Barbarian, Knight, Werewolf); seller to confirm", todo: true },
+        { label: "Template content", value: "UE5 Third Person template, Level Prototyping kit and the UE4 Mannequin (Epic Games)" },
+        { label: "Music & SFX", value: "No audio in the project" },
+      ],
+    },
   }
 ];
 
@@ -1866,7 +1970,19 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
   },
 ];
 
-export const ALL_PROJECTS: ProjectItem[] = [...SELECTED_WORKS, ...OTHER_PROJECTS, ...GRAPHIC_PROJECTS];
+/** Entries kept in the file for reference but no longer published: their
+    content moved into a fuller case study (old slug → new slug). The detail
+    route redirects old URLs. */
+export const LEGACY_SLUGS: Readonly<Record<string, string>> = {
+  'heatfleet-3d-qa': 'heat-fleet-render',
+};
+
+export const ALL_PROJECTS: ProjectItem[] = [
+  ...SELECTED_WORKS,
+  ...OTHER_PROJECTS.filter((p) => !(p.slug in LEGACY_SLUGS)),
+  ...GRAPHIC_PROJECTS,
+  ...SYSTEMSTAR_PROJECTS,
+];
 
 /* =========================================================================
    3. DEDICATED COMPANY & PROFESSIONAL WORK (HORIZONTAL CAROUSEL & ORIGIN)
@@ -2076,7 +2192,7 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
   },
   {
     id: "cp-04",
-    slug: "heatfleet-3d-qa",
+    slug: "heat-fleet-render",
     company: "SystemStar Infotech",
     shortCompany: "SystemStar",
     projectTitle: "HeatFleet: 3D Product Rendering & QA",
@@ -2146,7 +2262,8 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
 ========================================================================= */
 
 export function getProjectBySlug(slug: string): ProjectItem | undefined {
-  return ALL_PROJECTS.find((p) => p.slug === slug);
+  const real = LEGACY_SLUGS[slug] ?? slug;
+  return ALL_PROJECTS.find((p) => p.slug === real);
 }
 
 export function getAllProjectSlugs(): string[] {

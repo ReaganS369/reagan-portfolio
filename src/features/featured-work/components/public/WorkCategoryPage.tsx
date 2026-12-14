@@ -18,6 +18,9 @@ import {
   getWorkCategory,
 } from '../../data/workCategories';
 import { ProjectMiniCard } from '../project/ProjectShell';
+import { GameList } from './GameList';
+import { UpcomingGames } from './UpcomingGames';
+import { UPCOMING_GAMES } from '../../data/upcomingGames';
 import { FadeImage } from '../project/media';
 import { buildHrefFromSlug, categoryHref } from '../../lib/buildRoutes';
 import '../../styles/work-category.css';
@@ -116,6 +119,9 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
 
   const projects = getProjectsForCategory(category);
   const others = WORK_CATEGORIES.filter((c) => c.slug !== category.slug);
+  // Planned games get their own block on the games page; it shifts the section numbers after it.
+  const showUpcoming = category.discipline === 'game' && UPCOMING_GAMES.length > 0;
+  const afterProjects = showUpcoming ? 3 : 2;
 
   return (
     <div className="wc">
@@ -138,7 +144,9 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
             variant="rule"
             reveal
           />
-          {projects.length > 0 ? (
+          {projects.length > 0 && category.discipline === 'game' ? (
+            <GameList projects={projects} />
+          ) : projects.length > 0 ? (
             <ul className="wc__grid">
               {projects.map((project) => (
                 <li key={project.slug}>
@@ -151,10 +159,24 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
           )}
         </section>
 
+        {showUpcoming && (
+          <section className="wc__section" aria-labelledby="wc-upcoming">
+            <SectionHead
+              index="02"
+              eyebrow={`${UPCOMING_GAMES.length} planned`}
+              title="In the works"
+              id="wc-upcoming"
+              variant="rule"
+              reveal
+            />
+            <UpcomingGames />
+          </section>
+        )}
+
         {category.gallery?.map((group, gi) => (
           <section key={group.heading} className="wc__section" aria-labelledby={`wc-gallery-${gi}`}>
             <SectionHead
-              index={String(gi + 2).padStart(2, '0')}
+              index={String(gi + afterProjects).padStart(2, '0')}
               eyebrow="Gallery"
               title={group.heading}
               id={`wc-gallery-${gi}`}
@@ -178,7 +200,7 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
 
         <nav className="wc__section" aria-labelledby="wc-more">
           <SectionHead
-            index={String((category.gallery?.length ?? 0) + 2).padStart(2, '0')}
+            index={String((category.gallery?.length ?? 0) + afterProjects).padStart(2, '0')}
             eyebrow="Keep going"
             title="The other crafts"
             id="wc-more"
