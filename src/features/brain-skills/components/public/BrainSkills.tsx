@@ -77,10 +77,10 @@ export function BrainSkills() {
           : selected
             ? `One of ${plural(level.length, 'skill')} in ${levelParent?.name ?? 'the mind'}.`
             : !levelParent
-              ? 'Hover a region to see what it holds. Click to step inside.'
+              ? 'Point at a region to see what it holds. Pick it to step inside.'
               : level.some((n) => n.children.length > 0)
-                ? `Inside ${levelParent.name}. Click a region to go deeper.`
-                : `Inside ${levelParent.name}. Click a skill for its details.`;
+                ? `Inside ${levelParent.name}. Pick a region to go deeper.`
+                : `Inside ${levelParent.name}. Pick a skill for its details.`;
 
   const selectedStats = selected ? index?.statsById.get(selected.id) : undefined;
   const selectedTools = selected ? (index?.toolsByNode.get(selected.id) ?? []) : [];

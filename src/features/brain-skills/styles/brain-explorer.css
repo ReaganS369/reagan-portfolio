@@ -496,7 +496,11 @@
 .mind-trail__back:focus-visible {
   border-color: var(--primary);
   color: var(--primary);
-  outline: none;
+}
+
+.mind-trail__back:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .mind-trail__back:disabled {

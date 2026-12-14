@@ -104,8 +104,8 @@
   font-weight: 700;
   letter-spacing: 1.5px;
   line-height: 1.5;
-  color: var(--text-muted);
-  opacity: 0.62;
+  /* one grey, no stacked opacity: ink-3 keeps it readable (≈7:1) */
+  color: var(--ink-3);
 }
 
 /* ===================================================

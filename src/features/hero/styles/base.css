@@ -347,3 +347,121 @@
     animation: none;
   }
 }
+
+/* ===================================================
+   Hero — Browse by role (HR-first paths into /builds)
+   Quiet text links: neutral at rest, accent only on hover/focus, so the
+   hero keeps one primary action (Explore Projects).
+=================================================== */
+.hero-role-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  /* desc → roles 16, roles → CTAs 32 (2×) */
+  margin-top: var(--space-4);
+  font-family: var(--font-subtitle);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.hero-role-links__lead {
+  color: var(--ink-3);
+}
+
+.hero-role-links__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-role-links__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    transform 200ms var(--ease-out-expo);
+}
+
+.hero-role-links__link--all {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.hero-role-links__link--all::after {
+  content: '→';
+  margin-left: var(--space-2);
+  transition: transform 200ms var(--ease-out-expo);
+}
+
+@media (hover: hover) {
+  .hero-role-links__link:hover {
+    background: color-mix(in srgb, var(--primary) 14%, transparent);
+    color: var(--primary);
+    transform: translateY(-2px);
+  }
+
+  .hero-role-links__link--all:hover::after {
+    transform: translateX(4px);
+  }
+}
+
+.hero-role-links__link:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Compact hero: the copy sits over the character, so the lead drops and the
+   chips keep one row that scrolls sideways instead of pushing the name up. */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .hero-role-links {
+    flex-wrap: nowrap;
+    margin-top: var(--space-4);
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+
+  .hero-role-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-role-links {
+    font-size: var(--fs-micro);
+  }
+
+  .hero-role-links__lead {
+    display: none;
+  }
+
+  .hero-role-links__list {
+    flex-wrap: nowrap;
+  }
+
+  .hero-role-links__link {
+    white-space: nowrap;
+    background: color-mix(in srgb, var(--dark) 72%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-role-links__link,
+  .hero-role-links__link--all::after {
+    transition: none;
+  }
+}

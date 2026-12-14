@@ -62,15 +62,15 @@
   height: var(--btn-h);
   margin: 0;
   box-shadow: none; /* the base span above is the base here */
-  padding: 0 32px;
-  font-size: 18px;
+  padding: 0 var(--space-6);
+  font-size: var(--fs-body); /* button, large: 16 (TYPE_SCALE) */
   line-height: normal;
 }
 
 @media (max-width: 768px) {
   .hero-buttons {
     gap: var(--space-3);
-    margin-top: var(--space-5);
+    margin-top: var(--space-6);
     flex-wrap: wrap;
   }
 
@@ -83,8 +83,7 @@
 
   .btn-3d .hero-btn {
     --btn-h: 50px;
-    padding: 0 20px;
-    font-size: clamp(14px, 3.8vw, 17px);
+    padding: 0 var(--space-4);
   }
 }
 
@@ -102,7 +101,6 @@
 
   .btn-3d .hero-btn {
     --btn-h: 46px;
-    padding: 0 18px;
-    font-size: 15px;
+    padding: 0 var(--space-4);
   }
 }

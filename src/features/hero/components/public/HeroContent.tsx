@@ -10,6 +10,7 @@ import type { SocialLink } from '@/src/features/social-links/api/social-links';
 import { HeroButtons } from './HeroButtons';
 import { HeroSocials } from './HeroSocials';
 import { HeroMorphRoles } from './HeroMorphRoles';
+import { HeroRoleLinks } from './HeroRoleLinks';
 
 interface HeroContentProps {
   roles: HeroRole[];
@@ -67,9 +68,10 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
       <HeroMorphRoles roles={roles} />
 
       <p className="hero-description">
-        Designing and building immersive worlds through games, XR and animation.
+        Games, real-time 3D, apps and the pipelines that ship them.
       </p>
 
+      <HeroRoleLinks />
       <HeroButtons />
       <HeroSocials socialLinks={socialLinks} />
     </div>
