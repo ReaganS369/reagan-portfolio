@@ -341,6 +341,9 @@
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -1px;
+  /* one long word (e.g. "MultiplayerTrial:") must wrap, never push the page sideways */
+  min-width: 0;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
