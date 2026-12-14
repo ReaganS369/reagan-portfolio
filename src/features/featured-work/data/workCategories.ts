@@ -58,12 +58,11 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     description:
       'Gameplay systems, multiplayer and AI in Unreal Engine 5 and Unity — from first prototype to playable build.',
     cardMedia: [
-      { src: projectAssetUrl('KS/ks_thumbnail.png'), label: 'KingSummon', slug: 'kingsummon' },
-      { src: projectAssetUrl('AD/ad_thumbnail.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
-    ],
-    hoverScreenshots: [
+      // Real in-game frames only (the old ks_thumbnail / ad_thumbnail covers were AI-generated).
       { src: projectAssetUrl('KS/King Attack.png'), label: 'KingSummon', slug: 'kingsummon' },
       { src: projectAssetUrl('AD/HUD.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
+    ],
+    hoverScreenshots: [
       { src: projectAssetUrl('KS/Explore.png'), label: 'KingSummon', slug: 'kingsummon' },
       { src: projectAssetUrl('AD/Menu.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
       { src: projectAssetUrl('KS/Reach Castle.png'), label: 'KingSummon', slug: 'kingsummon' },
@@ -105,11 +104,11 @@ export const WORK_CATEGORIES: WorkCategory[] = [
       'Web, mobile and AI products — SanaEase, AeiMate, Richingness — built with React Native, Next.js and TypeScript.',
     cardMedia: [
       { src: projectAssetUrl('SE/se_thumbnail.png'), label: 'SanaEase', slug: 'sanaease' },
-      { src: projectAssetUrl('AM/aeimate_logo.png'), label: 'AeiMate', slug: 'aeimate', fit: 'contain' },
+      // Real app screen, not the rendered gold logo.
+      { src: projectAssetUrl('AM/Plan Table.png'), label: 'AeiMate', slug: 'aeimate' },
     ],
     hoverScreenshots: [
       { src: projectAssetUrl('SE/Find Shops with Location.jpeg'), label: 'SanaEase', slug: 'sanaease' },
-      { src: projectAssetUrl('AM/Plan Table.png'), label: 'AeiMate', slug: 'aeimate' },
       { src: projectAssetUrl('SE/Find Shops.jpeg'), label: 'SanaEase', slug: 'sanaease' },
       { src: projectAssetUrl('AM/AI Chat.png'), label: 'AeiMate', slug: 'aeimate' },
       { src: projectAssetUrl('SE/Find shop with Scanner 1.jpeg'), label: 'SanaEase', slug: 'sanaease' },
@@ -129,12 +128,12 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     description:
       'Logos, UI systems and motion graphics, designed with the same rigour as the code behind them.',
     cardMedia: [
-      { src: projectAssetUrl('KS/ks_logo.png'), label: 'KingSummon — Icon', slug: 'kingsummon', fit: 'contain' },
-      { src: projectAssetUrl('AM/aeimate_logo.png'), label: 'AeiMate — Icon', slug: 'aeimate', fit: 'contain' },
+      // Real product marks and game UI (the KingSummon crest and gold AeiMate render were AI-made).
+      { src: projectAssetUrl('KS/Menu.png'), label: 'KingSummon — Game UI', slug: 'kingsummon-identity' },
+      { src: '/builds/aeimate/brand/app-icon.webp', label: 'AeiMate — Icon', slug: 'aeimate-identity', fit: 'contain' },
     ],
     hoverScreenshots: [
       { src: projectAssetUrl('AD/Menu.png'), label: 'Arithmetic Destination — Game UI', slug: 'arithmetic-destination' },
-      { src: projectAssetUrl('KS/Menu.png'), label: 'KingSummon — Menu', slug: 'kingsummon' },
       { src: projectAssetUrl('AD/HUD.png'), label: 'Arithmetic Destination — HUD', slug: 'arithmetic-destination' },
       { src: projectAssetUrl('KS/HUD Offline Multiplayer.png'), label: 'KingSummon — HUD', slug: 'kingsummon' },
     ],
@@ -142,10 +141,10 @@ export const WORK_CATEGORIES: WorkCategory[] = [
       {
         heading: 'Icons & Identity',
         items: [
-          { src: projectAssetUrl('KS/ks_logo.png'), label: 'KingSummon', slug: 'kingsummon', fit: 'contain' },
-          { src: projectAssetUrl('AD/ad_logo.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination', fit: 'contain' },
-          { src: projectAssetUrl('AM/aeimate_logo.png'), label: 'AeiMate', slug: 'aeimate', fit: 'contain' },
-          { src: projectAssetUrl('SE/se_logo.png'), label: 'SanaEase', slug: 'sanaease', fit: 'contain' },
+          { src: '/builds/sanaease/brand/app-icon.webp', label: 'SanaEase', slug: 'sanaease', fit: 'contain' },
+          { src: '/builds/richingness/brand/app-icon.webp', label: 'Richingness', slug: 'richingness', fit: 'contain' },
+          { src: '/builds/aeimate/brand/app-icon.webp', label: 'AeiMate', slug: 'aeimate', fit: 'contain' },
+          { src: '/builds/arithmetic-destination/brand/character-icon-2023.webp', label: 'Arithmetic Destination', slug: 'arithmetic-destination', fit: 'contain' },
         ],
       },
       {
