@@ -45,7 +45,7 @@ const MAX_ENTRY_BYTES = 32 * 1024 * 1024;
 /** Chunk size when streaming a cached model out. */
 const CHUNK = 64 * 1024;
 
-type Entry = { bytes: Uint8Array; at: number };
+type Entry = { bytes: Uint8Array; at: number; source: 'local' | 'storage' };
 const cache = new Map<string, Entry>();
 /** One upstream fetch per file at a time; later requests wait for it. */
 const inflight = new Map<string, Promise<Entry | null>>();
@@ -57,10 +57,10 @@ function mask(chunk: Uint8Array, offset: number) {
 }
 
 /** The raw model: the local copy, else Storage. */
-async function readRaw(storagePath: string): Promise<Uint8Array | null> {
+async function readRaw(storagePath: string): Promise<{ raw: Uint8Array; source: Entry['source'] } | null> {
   if (USE_LOCAL_MEDIA) {
     try {
-      return new Uint8Array(await readFile(path.join(LOCAL_DIR, path.basename(storagePath))));
+      return { raw: new Uint8Array(await readFile(path.join(LOCAL_DIR, path.basename(storagePath)))), source: 'local' };
     } catch {
       // No local copy: fall through to Storage.
     }
@@ -69,15 +69,15 @@ async function readRaw(storagePath: string): Promise<Uint8Array | null> {
   // over 2 MB, so the upstream fetch itself is left uncached.
   const upstream = await fetch(getRemoteStorageUrl(storagePath), { cache: 'no-store' });
   if (!upstream.ok) return null;
-  return new Uint8Array(await upstream.arrayBuffer());
+  return { raw: new Uint8Array(await upstream.arrayBuffer()), source: 'storage' };
 }
 
 /** Reads the model, masks it, and caches it (if small enough). */
 async function load(storagePath: string): Promise<Entry | null> {
-  const raw = await readRaw(storagePath);
-  if (!raw) return null;
-  const bytes = mask(raw, 0);
-  const entry = { bytes, at: Date.now() };
+  const read = await readRaw(storagePath);
+  if (!read) return null;
+  const bytes = mask(read.raw, 0);
+  const entry: Entry = { bytes, at: Date.now(), source: read.source };
   if (bytes.byteLength <= MAX_ENTRY_BYTES) cache.set(storagePath, entry);
   return entry;
 }
@@ -163,6 +163,8 @@ export async function GET(
       'Cache-Control': 'private, max-age=2592000, immutable',
       Vary: 'Sec-Fetch-Site, Referer',
       'X-Content-Type-Options': 'nosniff',
+      // Where the bytes came from (local copy or Storage), for checking.
+      'X-Model-Source': model.source,
     },
   });
 }
