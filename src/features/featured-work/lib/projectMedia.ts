@@ -72,7 +72,7 @@ export function projectSlot(project: ProjectItem, kind: 'cover' | 'cover-clean' 
     `-cover-clean` slot (no baked title) leads; titled covers stay for cards
     and OG images. */
 export function getCover(project: ProjectItem): MediaItem | null {
-  const slot = project.brand
+  const slot = project.brand && !project.realMediaOnly
     ? getV2Asset(project.brand.boardSlot)
     : (projectSlot(project, 'cover-clean') ?? projectSlot(project, 'cover'));
   if (slot) return { src: slot.src, alt: slot.alt || `${project.title} cover`, w: slot.w, h: slot.h };
@@ -85,7 +85,7 @@ export function getCover(project: ProjectItem): MediaItem | null {
 export function getCardImage(project: ProjectItem): MediaItem | null {
   const slot =
     projectSlot(project, 'card') ??
-    (project.brand ? getV2Asset(project.brand.boardSlot) : null);
+    (project.brand && !project.realMediaOnly ? getV2Asset(project.brand.boardSlot) : null);
   if (slot) return { src: slot.src, alt: slot.alt || project.title, w: slot.w, h: slot.h };
   if (project.thumbnail) return { src: project.thumbnail, alt: project.title, w: 1200, h: 900 };
   return null;

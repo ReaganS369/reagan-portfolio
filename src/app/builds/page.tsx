@@ -12,7 +12,7 @@ import { Spotlight } from '@/src/components/effects/Tilt';
 
 export const metadata: Metadata = pageMetadata({
   title: 'Builds — games, apps, 3D and identity work',
-  description: 'Games, products and 3D pipelines Reagan Sagolsem designed and built — four in focus, then the full catalog.',
+  description: 'Games, products, 3D and pipelines Reagan Sagolsem designed and built. Browse by role: 3D, games, web and apps, design, QA and pipelines.',
   path: '/builds',
   ogSlot: 'og-builds',
 });
@@ -26,7 +26,7 @@ export default function BuildsPage() {
           <PageIntro
             eyebrow="What I Build"
             title="Selected Work"
-            description="Games, products and 3D pipelines I designed and built — four in focus, then the full catalog."
+            description="Games, products, 3D and pipelines I designed and built. Four in focus, then every build by role."
           />
           <BuildsJumpNav />
         </Spotlight>

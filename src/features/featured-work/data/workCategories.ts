@@ -3,6 +3,7 @@
 import { HEART_MODEL_THUMB_URL, projectAssetUrl } from '@/src/lib/storage';
 
 import { ALL_PROJECTS, type Discipline, type ProjectItem } from './projectsData';
+import { byRank } from '../lib/roles';
 
 /**
  * The four disciplines shown on the home page bento ("Four crafts, one
@@ -86,7 +87,7 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     label: '3D Design',
     title: 'Assets that hold up in real time',
     description:
-      'Production 3D, procedural systems, shaders and rigs in Blender and SolidWorks — 200+ models delivered for studios.',
+      'Production 3D, city-scale model pipelines and automated renders in Blender — 200+ models delivered for studios.',
     cardMedia: [
       { src: HEART_MODEL_THUMB_URL, label: 'Human Heart', slug: 'human-heart' },
       { src: projectAssetUrl('sr_thumbnail.jpg'), label: '3D Showreel', slug: '3d-showreel' },
@@ -164,8 +165,9 @@ export function getWorkCategory(slug: string): WorkCategory | undefined {
   return WORK_CATEGORIES.find((c) => c.slug === slug);
 }
 
+/** One discipline's builds, strongest first (rank lives in lib/roles.ts). */
 export function getProjectsForCategory(category: WorkCategory): ProjectItem[] {
-  return ALL_PROJECTS.filter((p) => p.discipline === category.discipline);
+  return ALL_PROJECTS.filter((p) => p.discipline === category.discipline).sort(byRank);
 }
 
 export function getCategoryForDiscipline(discipline: Discipline): WorkCategory {

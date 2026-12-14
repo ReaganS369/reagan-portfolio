@@ -798,6 +798,136 @@
   color: #1d1010;
 }
 
+/* Role filters sit under the section head; the blurb says what the role covers */
+#catalog .bp-filters {
+  margin-bottom: var(--space-4);
+}
+
+.bp-role-blurb {
+  margin: 0 0 var(--space-6);
+  color: var(--bp-ink-3);
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Quick facts on a card: role · year · tools */
+.bp-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.bp-facts__row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.bp-facts dt {
+  color: var(--bp-ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.bp-facts dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--bp-ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Smaller pieces under a role: compact rows, one line each */
+.bp-more-work {
+  margin-top: var(--space-7);
+}
+
+.bp-more-work__title {
+  margin: 0 0 var(--space-3);
+  color: var(--bp-ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.bp-more-work__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bp-more-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--bp-line);
+  color: var(--bp-ink);
+  text-decoration: none;
+}
+
+.bp-more-row__title {
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.bp-more-row__meta {
+  color: var(--bp-ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-align: right;
+}
+
+.bp-more-row__arrow {
+  color: var(--bp-ink-3);
+  transition:
+    transform 220ms ease,
+    color 220ms ease;
+}
+
+.bp-more-row:hover .bp-more-row__arrow,
+.bp-more-row:focus-visible .bp-more-row__arrow {
+  color: var(--primary);
+  transform: translateX(4px);
+}
+
+@media (max-width: 619px) {
+  .bp-more-row {
+    grid-template-columns: minmax(0, 1fr) 16px;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .bp-more-row__meta {
+    grid-row: 2;
+    text-align: left;
+  }
+
+  .bp-more-row__arrow {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+}
+
 .bp-grid {
   position: relative;
   display: grid;

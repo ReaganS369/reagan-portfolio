@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: project.description,
     path: buildHref(project),
     // realMediaOnly builds skip their generated cover; the share card is the real thumbnail.
-    ogSlot: project.brand ? project.brand.boardSlot : project.realMediaOnly ? 'none' : `proj-${project.slug}-cover`,
+    ogSlot: project.brand && !project.realMediaOnly ? project.brand.boardSlot : project.realMediaOnly ? 'none' : `proj-${project.slug}-cover`,
     ogFallback: project.thumbnail && project.thumbnail !== project.logo ? project.thumbnail : undefined,
   });
 }

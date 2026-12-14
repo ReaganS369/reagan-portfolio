@@ -916,6 +916,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     // proj-arithmetic-destination-* v2 slots are AI-generated: not used here.
     logo: "/builds/arithmetic-destination/brand/character-icon-2023.webp",
     realMediaOnly: true,
+    // Real gameplay frame for listing cards and the share image.
+    thumbnail: projectAssetUrl("AD/HUD.png"),
     previewImages: [
       projectAssetUrl("AD/HUD.png"),
       projectAssetUrl("AD/Menu.png"),
@@ -1857,9 +1859,10 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
     // entry used (KS/ks_logo.png) is AI-generated and is not in the Unity
     // project. The game's real look is the sky-blue Figma UI (the thesis
     // names blue as the main theme), so this entry now covers that UI.
-    // TODO(Reagan): the gd-kingsummon-board slot still shows the AI crest
-    // logo and its gold palette, and it is also this entry's card image.
-    // Rebuild the board from the real UI screens, or hide this entry.
+    // The gd-kingsummon-board slot shows the AI crest logo and its gold
+    // palette, so it is skipped (realMediaOnly): the card and hero use the
+    // real menu screen. TODO(Reagan): rebuild the board from the real UI.
+    realMediaOnly: true,
     meta: { role: "Menus, HUD & palette", platform: "Game UI" },
     statusBadge: "GAME UI",
     statusType: "live",

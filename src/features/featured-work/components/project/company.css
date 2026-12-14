@@ -294,6 +294,22 @@
   stroke-width: 1;
 }
 
+/* listing cards: the drawing fills the card media, no legend */
+.cs-card-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background: var(--surface-well);
+}
+
+.cs-card-art :is(.cs-legend, .cs-ill__note, .cs-stop__label, .cs-moon) {
+  display: none;
+}
+
+.cs-card-art .cs-col {
+  padding-top: var(--space-6);
+}
+
 /* ---------- numbers ---------- */
 
 .cs-stats {

@@ -13,12 +13,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Box,
-  Cuboid,
   Download,
   ExternalLink,
   Gamepad2,
   Images,
   LayoutGrid,
+  ListChecks,
   Palette,
   Smartphone,
 } from 'lucide-react';
@@ -27,9 +27,18 @@ import {
   ALL_PROJECTS,
   COMPANY_PROJECT_CARDS,
   type CompanyProjectCard,
-  type Discipline,
   type ProjectItem,
 } from '../../data/projectsData';
+import {
+  LEGACY_FILTER_TO_ROLE,
+  ROLES,
+  byRank,
+  isMoreWork,
+  matchesRole,
+  quickFacts,
+  type RoleFilter,
+} from '../../lib/roles';
+import { CompanyArt } from '../project/companyCase';
 import '../../styles/builds-showcase.css';
 import { EASE } from '@/src/lib/motion';
 import { SectionHead } from '@/src/components/site/SectionHead';
@@ -42,8 +51,17 @@ import { Tilt } from '@/src/components/effects/Tilt';
 const ROTATE_INTERVAL_MS = 6000;
 const SCREENSHOT_INTERVAL_MS = 2200;
 
-/** Everything that isn't company work — featured projects included. */
-const INDEPENDENT_PROJECTS = ALL_PROJECTS.filter((p) => !p.isCompanyWork);
+/** Every build, strongest first (lib/roles.ts decides the order). */
+const RANKED_PROJECTS = [...ALL_PROJECTS].sort(byRank);
+
+/** Client work done at SystemStar: the new case studies plus the earlier
+    pipeline entries that carry SystemStar as their platform. */
+const SYSTEMSTAR_WORK = RANKED_PROJECTS.filter(
+  (p) => p.client?.name.startsWith('SystemStar') || p.meta?.platform === 'SystemStar Infotech',
+);
+
+/** The rail keeps the other studios; SystemStar has its own section. */
+const OTHER_STUDIO_CARDS = COMPANY_PROJECT_CARDS.filter((c) => !c.company.startsWith('SystemStar'));
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -100,8 +118,8 @@ function BuildsHead({
 
 const JUMP_ITEMS = [
   { href: '#featured', count: SELECTED_WORKS.length, label: 'Featured' },
-  { href: '#catalog', count: INDEPENDENT_PROJECTS.length, label: 'Catalog' },
-  { href: '#professional', count: COMPANY_PROJECT_CARDS.length, label: 'Professional' },
+  { href: '#catalog', count: RANKED_PROJECTS.length, label: 'By role' },
+  { href: '#systemstar', count: SYSTEMSTAR_WORK.length, label: 'SystemStar' },
 ];
 
 export function BuildsJumpNav() {
@@ -457,17 +475,19 @@ function FeaturedShowcase() {
    2. Catalog — every independent build, filterable
 ========================================================= */
 
-type CatalogFilter = 'all' | Discipline | 'models';
-
-/* The catalog filter lives in the URL (?d=game), so a filtered view can be
+/* The role filter lives in the URL (?role=games), so a filtered view can be
    shared and Back from a project lands on the same filter. replaceState keeps
-   it out of the history stack; listeners re-read it on popstate. */
-const FILTER_IDS: CatalogFilter[] = ['all', 'game', '3d', 'models', 'app', 'graphic'];
+   it out of the history stack; listeners re-read it on popstate. Old ?d=
+   discipline links map onto roles. */
+const ROLE_IDS = ROLES.map((r) => r.id);
 const filterListeners = new Set<() => void>();
 
-function readFilter(): CatalogFilter {
-  const d = new URLSearchParams(window.location.search).get('d') as CatalogFilter | null;
-  return d && FILTER_IDS.includes(d) ? d : 'all';
+function readFilter(): RoleFilter {
+  const q = new URLSearchParams(window.location.search);
+  const role = q.get('role') as RoleFilter | null;
+  if (role && ROLE_IDS.includes(role)) return role;
+  const legacy = q.get('d');
+  return (legacy && LEGACY_FILTER_TO_ROLE[legacy]) || 'all';
 }
 
 function subscribeFilter(l: () => void) {
@@ -479,40 +499,49 @@ function subscribeFilter(l: () => void) {
   };
 }
 
-function writeFilter(next: CatalogFilter) {
+function writeFilter(next: RoleFilter) {
   const url = new URL(window.location.href);
-  if (next === 'all') url.searchParams.delete('d');
-  else url.searchParams.set('d', next);
+  url.searchParams.delete('d');
+  if (next === 'all') url.searchParams.delete('role');
+  else url.searchParams.set('role', next);
   // Keep Next's router state on the entry (history.state) so Back still works.
   window.history.replaceState(window.history.state, '', url.toString());
   filterListeners.forEach((l) => l());
 }
 
-function useCatalogFilter(): [CatalogFilter, (f: CatalogFilter) => void] {
-  const filter = useSyncExternalStore(subscribeFilter, readFilter, () => 'all' as CatalogFilter);
+function useCatalogFilter(): [RoleFilter, (f: RoleFilter) => void] {
+  const filter = useSyncExternalStore(subscribeFilter, readFilter, () => 'all' as RoleFilter);
   return [filter, writeFilter];
 }
 
-function matchesFilter(project: ProjectItem, filter: CatalogFilter) {
-  if (filter === 'all') return true;
-  if (filter === 'models') return Boolean(project.modelUrl);
-  return project.discipline === filter;
-}
+const ROLE_ICON = { all: LayoutGrid, '3d': Box, games: Gamepad2, web: Smartphone, design: Palette, qa: ListChecks } as const;
 
-/** Driven by `discipline`; "3D Models" is a sub-filter of 3D (has a viewer). */
-const CATALOG_FILTERS = (
-  [
-    { id: 'all', label: 'All', icon: LayoutGrid },
-    { id: 'game', label: 'Games', icon: Gamepad2 },
-    { id: '3d', label: '3D', icon: Box },
-    { id: 'models', label: '3D Models', icon: Cuboid },
-    { id: 'app', label: 'Apps', icon: Smartphone },
-    { id: 'graphic', label: 'Graphic Design', icon: Palette },
-  ] as const
-).map((f) => ({
-  ...f,
-  count: INDEPENDENT_PROJECTS.filter((p) => matchesFilter(p, f.id)).length,
+const CATALOG_FILTERS = ROLES.map((r) => ({
+  ...r,
+  icon: ROLE_ICON[r.id],
+  count: RANKED_PROJECTS.filter((p) => matchesRole(p, r.id)).length,
 }));
+
+/** Role · year · tools, the three things a recruiter scans for. */
+function Facts({ project }: { project: ProjectItem }) {
+  const f = quickFacts(project);
+  const rows = [
+    f.role && { k: 'Role', v: f.role },
+    f.year && { k: 'Year', v: f.year },
+    f.tools.length > 0 && { k: 'Tools', v: f.tools.join(' · ') },
+  ].filter(Boolean) as { k: string; v: string }[];
+  if (rows.length === 0) return null;
+  return (
+    <dl className="bp-facts">
+      {rows.map((r) => (
+        <div key={r.k} className="bp-facts__row">
+          <dt>{r.k}</dt>
+          <dd>{r.v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 function BuildCard({
   project,
@@ -578,6 +607,8 @@ function BuildCard({
             fit={card.src === project.logo ? 'contain' : 'cover'}
             className="bp-card__img"
           />
+        ) : project.illustration ? (
+          <CompanyArt project={project} />
         ) : (
           <TypographicCover title={project.shortTitle || project.title} discipline={project.discipline} compact />
         )}
@@ -608,7 +639,10 @@ function BuildCard({
         )}
 
       <div className="bp-card__body">
-        <span className="bp-kicker">{project.category}</span>
+        <span className="bp-kicker">
+          {project.client ? `${project.client.name.split(' ')[0]} · ` : ''}
+          {project.category}
+        </span>
 
         <div className="bp-card__title-row">
           {project.logo && (
@@ -623,15 +657,9 @@ function BuildCard({
           </h3>
         </div>
 
-        <p className="bp-card__desc">{project.description}</p>
+        <p className="bp-card__desc">{project.summary ?? project.description}</p>
 
-        <ul className="bp-tags bp-tags--sm">
-          {project.tags.slice(0, 3).map((tag) => (
-            <li key={tag} className="bp-tag">
-              {tag}
-            </li>
-          ))}
-        </ul>
+        <Facts project={project} />
 
         <div className="bp-card__foot">
           <span className="bp-more" aria-hidden>
@@ -664,43 +692,70 @@ function BuildCard({
   );
 }
 
+/** Smaller pieces: one compact row each, under the role's main grid. */
+function MoreWork({ projects }: { projects: ProjectItem[] }) {
+  if (projects.length === 0) return null;
+  return (
+    <div className="bp-more-work">
+      <h3 className="bp-more-work__title">More work</h3>
+      <ul className="bp-more-work__list">
+        {projects.map((p) => {
+          const f = quickFacts(p);
+          return (
+            <li key={p.slug}>
+              <Link href={buildHref(p)} className="bp-more-row">
+                <span className="bp-more-row__title">{p.shortTitle ?? p.title}</span>
+                <span className="bp-more-row__meta">{[p.statusBadge, f.year, f.tools[0]].filter(Boolean).join(' · ')}</span>
+                <ArrowRight size={16} aria-hidden="true" className="bp-more-row__arrow" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function Catalog() {
   const [filter, setFilter] = useCatalogFilter();
-  const visible = INDEPENDENT_PROJECTS.filter((p) => matchesFilter(p, filter));
-  const label = CATALOG_FILTERS.find((f) => f.id === filter)?.label ?? 'All';
+  const inRole = RANKED_PROJECTS.filter((p) => matchesRole(p, filter));
+  const visible = inRole.filter((p) => !isMoreWork(p));
+  const more = inRole.filter(isMoreWork);
+  const role = CATALOG_FILTERS.find((f) => f.id === filter) ?? CATALOG_FILTERS[0];
 
   return (
     <section id="catalog" className="bp-section" aria-labelledby="bp-catalog-title">
       <BuildsHead
         index="02"
         id="bp-catalog-title"
-        eyebrow="Catalog Library"
-        title="All Projects"
-        sub="Filter by discipline — playable games, shipped apps, real-time 3D and identity work."
-      >
-        <div className="bp-filters" role="group" aria-label="Filter projects">
-          {CATALOG_FILTERS.map((f) => {
-            const Icon = f.icon;
-            const isActive = filter === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                className={`bp-filter${isActive ? ' is-active' : ''}${f.id === 'models' ? ' bp-filter--sub' : ''}`}
-                aria-pressed={isActive}
-                onClick={() => setFilter(f.id)}
-              >
-                <Icon size={14} aria-hidden />
-                <span>{f.label}</span>
-                <span className="bp-filter__count">{f.count}</span>
-              </button>
-            );
-          })}
-        </div>
-      </BuildsHead>
+        eyebrow="Browse by role"
+        title="Find the work for your role"
+        sub="Pick the role you are hiring for. The strongest work comes first, with the role I played, the year and the tools on every card."
+      />
+
+      <div className="bp-filters" role="group" aria-label="Filter work by role">
+        {CATALOG_FILTERS.map((f) => {
+          const Icon = f.icon;
+          const isActive = filter === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              className={`bp-filter${isActive ? ' is-active' : ''}`}
+              aria-pressed={isActive}
+              onClick={() => setFilter(f.id)}
+            >
+              <Icon size={14} aria-hidden />
+              <span>{f.label}</span>
+              <span className="bp-filter__count">{f.count}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="bp-role-blurb">{role.blurb}</p>
 
       <p className="sr-only" aria-live="polite">
-        {filter === 'all' ? `Showing all ${visible.length} projects` : `${label}: ${visible.length} project${visible.length === 1 ? '' : 's'}`}
+        {`${role.label}: ${inRole.length} project${inRole.length === 1 ? '' : 's'}`}
       </p>
 
       <div className="bp-grid">
@@ -709,6 +764,31 @@ function Catalog() {
             <BuildCard key={project.id} project={project} index={i} />
           ))}
         </AnimatePresence>
+      </div>
+
+      <MoreWork projects={more} />
+    </section>
+  );
+}
+
+/* =========================================================
+   3. SystemStar: client work, as full case studies
+========================================================= */
+
+function SystemStarWork() {
+  return (
+    <section id="systemstar" className="bp-section" aria-labelledby="bp-systemstar-title">
+      <BuildsHead
+        index="03"
+        id="bp-systemstar-title"
+        eyebrow="SystemStar Infotech · 2025 – present"
+        title="Client work at SystemStar"
+        sub="3D, render automation, AI pipelines and QA tooling, built for SystemStar's clients. City-scale models, a render studio for 900+ fleets and the tools that check it all."
+      />
+      <div className="bp-grid">
+        {SYSTEMSTAR_WORK.map((project, i) => (
+          <BuildCard key={project.id} project={project} index={i} />
+        ))}
       </div>
     </section>
   );
@@ -810,11 +890,11 @@ function CompanyWork() {
   return (
     <section id="professional" className="bp-section" aria-labelledby="bp-professional-title">
       <BuildsHead
-        index="03"
+        index="04"
         id="bp-professional-title"
         eyebrow="Professional Work"
-        title="Company Projects"
-        sub="Production work delivered inside studios and product teams."
+        title="Earlier studios"
+        sub="Production work delivered inside game and 3D studios before SystemStar."
       >
         <button
           type="button"
@@ -858,7 +938,7 @@ function CompanyWork() {
         }}
       >
         <ul className="bp-rail__track">
-          {COMPANY_PROJECT_CARDS.map((card, i) => (
+          {OTHER_STUDIO_CARDS.map((card, i) => (
             <CompanyCard key={card.id} card={card} index={i} />
           ))}
         </ul>
@@ -941,6 +1021,7 @@ export function BuildsShowcase() {
     <div className="bp-wrap">
       <FeaturedShowcase />
       <Catalog />
+      <SystemStarWork />
       <CompanyWork />
     </div>
   );

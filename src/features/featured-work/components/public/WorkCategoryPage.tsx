@@ -23,6 +23,7 @@ import { UpcomingGames } from './UpcomingGames';
 import { UPCOMING_GAMES } from '../../data/upcomingGames';
 import { FadeImage } from '../project/media';
 import { buildHrefFromSlug, categoryHref } from '../../lib/buildRoutes';
+import { ROLES } from '../../lib/roles';
 import '../../styles/work-category.css';
 
 /** Banner art: the category key art, with its silent loop on top when the
@@ -135,6 +136,20 @@ export function WorkCategoryPage({ slug }: { slug: string }) {
       />
 
       <div className="wc__body">
+        {/* Recruiters: the same work, sorted by the role they are hiring for. */}
+        <nav className="wc-roles" aria-label="Browse all work by role">
+          <span className="wc-roles__label">Hiring for a role?</span>
+          <ul className="wc-roles__list">
+            {ROLES.filter((r) => r.id !== 'all').map((r) => (
+              <li key={r.id}>
+                <Link href={`/builds?role=${r.id}#catalog`} className="wc-roles__link">
+                  {r.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
         <section className="wc__section" aria-labelledby="wc-projects">
           <SectionHead
             index="01"

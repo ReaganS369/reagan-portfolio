@@ -571,7 +571,8 @@ export function GraphicTemplate({ project }: { project: ProjectItem }) {
   const brand = project.brand;
   const [surface, setSurface] = useState<'dark' | 'light'>('dark');
   if (!brand) return null;
-  const board = getV2Asset(brand.boardSlot);
+  // realMediaOnly: the generated board shows AI art, so it is left out.
+  const board = project.realMediaOnly ? null : getV2Asset(brand.boardSlot);
   const after = brand.compare ? getV2Asset(brand.compare.after.slot) : null;
   const boards = [
     board && { src: board.src, alt: board.alt, w: board.w, h: board.h, label: 'Design board', anchor: 'board-1' },

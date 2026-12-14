@@ -24,6 +24,7 @@ import { ModelBuildHero, ModelCredits } from './templates';
 import { GameCredits } from './gameHero';
 import { useTiltHandlers } from '@/src/components/effects/Tilt';
 import './project.css';
+import { CompanyArt } from './companyCase';
 
 /* ---------- links bar ---------- */
 
@@ -148,13 +149,18 @@ export function ProjectMiniCard({ project, kicker }: { project: ProjectItem; kic
         {img ? (
           <FadeImage src={img.src} alt="" sizes="(max-width: 768px) 92vw, 420px" fit={img.src === project.logo ? 'contain' : 'cover'} />
         ) : (
-          <TypographicCover title={project.shortTitle ?? project.title} discipline={project.discipline} compact />
+          project.illustration ? (
+            <CompanyArt project={project} />
+          ) : (
+            <TypographicCover title={project.shortTitle ?? project.title} discipline={project.discipline} compact />
+          )
         )}
       </span>
       <span className="pj-mini__body">
         {kicker && <span className="pj-mini__kicker">{kicker}</span>}
         <span className="pj-mini__title">{project.title}</span>
-        <span className="pj-mini__cat">{project.category}</span>
+        {/* Quick facts for a scan: the role played and when; else the category. */}
+        <span className="pj-mini__cat">{[project.meta?.role, project.meta?.year].filter(Boolean).join(' · ') || project.category}</span>
       </span>
     </Link>
   );

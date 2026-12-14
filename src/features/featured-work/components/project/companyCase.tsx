@@ -222,6 +222,17 @@ export function hasCompanyCase(project: ProjectItem) {
   return Boolean(project.client && project.illustration);
 }
 
+/** The drawing alone, for listing cards (legends hidden by .cs-card-art). */
+export function CompanyArt({ project }: { project: ProjectItem }) {
+  const Ill = project.illustration ? ILLUSTRATIONS[project.illustration] : null;
+  if (!Ill) return null;
+  return (
+    <span className="cs-card-art" aria-hidden="true">
+      <Ill />
+    </span>
+  );
+}
+
 /** Hero visual for a company case study (sits where the cover would). */
 export function CompanyHero({ project }: { project: ProjectItem }) {
   const Ill = project.illustration ? ILLUSTRATIONS[project.illustration] : null;

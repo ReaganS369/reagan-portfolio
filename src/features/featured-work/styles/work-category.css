@@ -286,3 +286,55 @@
     translate: none;
   }
 }
+
+/* ---------- Browse by role (links into /builds?role=…) ---------- */
+
+.wc-roles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  /* sits close above the first section, not a full section gap away */
+  margin-bottom: calc(var(--space-6) - var(--section-pad-y));
+}
+
+.wc-roles__label {
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.wc-roles__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wc-roles__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  transition:
+    color 220ms ease,
+    background-color 220ms ease;
+}
+
+.wc-roles__link:hover {
+  color: var(--ink);
+  background: var(--tint-2);
+}
