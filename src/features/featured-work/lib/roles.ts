@@ -41,6 +41,7 @@ const ROLE_MAP: Readonly<Record<string, RoleInfo>> = {
   'aeimate-identity': { roles: ['design'], rank: 16 },
   'kingsummon-identity': { roles: ['design', 'games'], rank: 17 },
   '3d-showreel': { roles: ['3d'], rank: 18 },
+  'kangla-sha': { roles: ['3d'], rank: 19 },
   // Smaller pieces: shown as compact rows under "More work".
   'multiplayer-trial': { roles: ['games'], rank: 30, tier: 'more' },
   nngtest: { roles: ['web'], rank: 31, tier: 'more' },

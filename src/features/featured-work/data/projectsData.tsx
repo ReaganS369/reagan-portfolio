@@ -1837,7 +1837,65 @@ export const OTHER_PROJECTS: ProjectItem[] = [
         { label: "Music & SFX", value: "No audio in the project" },
       ],
     },
-  }
+  },
+  /* -----------------------------------------------------------------------
+     Kangla Sha. Source, read-only: E:\ReaganS369\Portfolio\3D\2022-2024\Kangla
+     (Blender files Mar 2023 → Jul 2024, GLB v3 Nov 2023, a 220-frame clay
+     turntable, Jul 2024). Stills are the project's own renders plus frames
+     from that turntable, converted to WebP in public/builds/kangla-sha.
+     The 22–28 MB GLB is not hosted (no uploads); the turntable video is not
+     published either. Poly count and render engine not checked: left out.
+     ----------------------------------------------------------------------- */
+  {
+    id: "12",
+    discipline: "3d",
+    slug: "kangla-sha",
+    title: "Kangla Sha: Heritage Guardian in 3D",
+    shortTitle: "Kangla Sha",
+    category: "HERITAGE 3D MODEL",
+    filterCategory: "3d",
+    meta: { role: "Modelling & sculpting", year: "2023 – 2024", platform: "Blender · clay turntable" },
+    statusBadge: "3D MODEL",
+    statusType: "live",
+    tags: ["BLENDER", "SCULPTING", "HERITAGE", "MANIPUR"],
+    summary: "Manipur's dragon-headed guardian of Kangla Fort, modelled in Blender from photos.",
+    description: "A 3D model of the Kangla Sha, the dragon-headed lion that guards Kangla Fort in Imphal, Manipur. Modelled in Blender from reference photos, with the carved collar, rows of teeth and branching antlers, and presented as a clay turntable.",
+    longDescription: "The Kangla Sha is the guardian figure of Kangla, the old seat of Manipur's kings, and a symbol of the state. Reagan modelled it in Blender from photos of the statue, starting in early 2023 and refining it into 2024: the heavy body and legs, the open jaw with two rows of teeth, the patterned collar and the branching antlers. It was exported as a GLB and rendered as a 220-frame clay turntable.",
+    realMediaOnly: true,
+    thumbnail: "/builds/kangla-sha/render-three-quarter.webp",
+    aspectRatio: "16/9",
+    previewImages: [
+      "/builds/kangla-sha/render-three-quarter.webp",
+      "/builds/kangla-sha/render-side.webp",
+      "/builds/kangla-sha/turntable-head.webp",
+      "/builds/kangla-sha/turntable-front.webp",
+      "/builds/kangla-sha/turntable-close.webp",
+    ],
+    links: [],
+    metrics: { label: "OUTPUT", value: "GLB MODEL · 220-FRAME TURNTABLE" },
+    // ThreeDTemplate reads "What we did" from model.summary.
+    model: {
+      specs: [],
+      workDone: [],
+      software: ["Blender"],
+      summary: [
+        "Modelled the statue in Blender from reference photos of the real figure",
+        "Sculpted the open jaw and teeth, the patterned collar and the antlers",
+        "Exported as a GLB and rendered as a 220-frame clay turntable",
+      ],
+    },
+    whatWeDid: [
+      "Modelled the statue in Blender from reference photos of the real figure.",
+      "Sculpted the detail that makes it read: the open jaw and teeth, the patterned collar and the antlers.",
+      "Exported the model as a GLB and rendered a 220-frame clay turntable.",
+    ],
+    technologies: ["Blender", "Sculpting", "GLB export", "Turntable render"],
+    highlights: [
+      "A cultural landmark of Manipur, the same heritage KingSummon draws on",
+      "Carved collar, teeth and antlers modelled as real geometry, not painted on",
+      "Shown in clay so the form is judged on its shape alone",
+    ],
+  },
 ];
 
 /* =========================================================================
