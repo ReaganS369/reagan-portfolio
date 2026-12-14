@@ -47,6 +47,10 @@
   position: fixed;
   z-index: 1001;
   pointer-events: none;
+  /* The rig's SVG paints past its crop (overflow: visible), so on phones the
+     torso and legs fell over the form below. Clip only the bottom edge: hair
+     and shoulders that spill above or sideways still show. */
+  clip-path: inset(-100vh -100vw 0 -100vw);
   animation: home-character-compact-in 260ms ease-out both;
 }
 
