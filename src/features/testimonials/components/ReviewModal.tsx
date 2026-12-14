@@ -506,13 +506,13 @@ function ReviewModalContent({
         {confirmDelete && (
           <div className="review-modal__body review-modal__body--confirm">
             <p className="review-confirm-caption" id="review-confirm-caption">
-              This permanently deletes your {noun}
+              This deletes your {noun}
               {targetLabel ? (
                 <>
                   {' '}on <strong>&ldquo;{targetLabel}&rdquo;</strong>
                 </>
               ) : null}
-              {isComment ? (values.rating >= 1 ? ', with its rating' : '') : ', with its stars and private note'}. This can&apos;t be undone.
+              {isComment ? (values.rating >= 1 ? ', with its rating' : '') : ', with its stars and private note'}. You can undo it for a few seconds afterwards.
             </p>
             {submitError && (
               <p className="review-error" role="alert">
