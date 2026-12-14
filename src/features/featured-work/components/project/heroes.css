@@ -323,6 +323,14 @@
   text-overflow: ellipsis;
 }
 
+/* The live screen label is a flex item: it carries its own ellipsis, else a
+   long label ("Find Shops with Location" at 390) is cut mid-word. */
+.ah-caption > span:not(.ah-caption__dot) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .ah-caption__dot {
   flex: none;
   width: 7px;
