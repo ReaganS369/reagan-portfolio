@@ -1283,7 +1283,7 @@
 }
 
 .pj-specimen__glyphs {
-  font-size: clamp(4rem, 9vw, 7rem);
+  font-size: var(--fs-ghost); /* 128 / 96 / 64: nearest role for a display specimen */
   line-height: 1;
   color: var(--ink);
 }
