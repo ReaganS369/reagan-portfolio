@@ -1064,7 +1064,10 @@ html.auto-journey-lock .journey-chapters {
   .year-profile {
     max-height: clamp(240px, 50vh, 420px);
     overflow-y: auto;
-    overscroll-behavior: contain;
+    /* auto, not contain: the card fills the middle of a phone screen, and
+       contain kept the page (and the Journey scrub) from scrolling past it
+       whenever the card itself had nothing left to scroll. */
+    overscroll-behavior: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
     padding-right: var(--space-1);
