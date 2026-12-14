@@ -7,6 +7,7 @@ import {
   CASUAL_ROTATION,
   DEFAULT_CHARACTER,
   FORMAL_ROTATION,
+  SIGNATURE_SPLIT,
   pickerLook,
   resolveCharacterConfig,
   type CharacterConfig,
@@ -22,7 +23,11 @@ import {
  */
 const ROT_KEY = 'rs-split-rot';
 const OLD_KEY = 'rs-wardrobe-v1';
-const SHOW_OUTFIT_SPLIT = false;
+/** v3: the casual | formal split is back (the old hero Reagan prefers). */
+const SHOW_OUTFIT_SPLIT = true;
+/** false: every visit shows the signature split (the same two outfits as the
+    paper-cut character); true: each visit advances through the fitted tops. */
+const ROTATE_SPLIT = false;
 
 const WHOLE_OUTFITS = CASUAL_ROTATION.flatMap<{ look: Look; side: keyof AvatarFallback }>((casual, index) => {
   const formal = FORMAL_ROTATION[index];
@@ -99,10 +104,11 @@ export function rotateOutfit() {
     ...state,
     look: null,
     defaultOutfit: SHOW_OUTFIT_SPLIT ? null : WHOLE_OUTFITS[i % WHOLE_OUTFITS.length],
-    split: SHOW_OUTFIT_SPLIT ? {
-      casual: CASUAL_ROTATION[casualIndex],
-      formal: FORMAL_ROTATION[formalIndex],
-    } : null,
+    split: !SHOW_OUTFIT_SPLIT
+      ? null
+      : ROTATE_SPLIT
+        ? { casual: CASUAL_ROTATION[casualIndex], formal: FORMAL_ROTATION[formalIndex] }
+        : SIGNATURE_SPLIT,
   };
   emit();
 }

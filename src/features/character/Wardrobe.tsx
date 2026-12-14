@@ -35,14 +35,14 @@ import './wardrobe.css';
  * On the lite tier only the flattened presets are offered (no layer stack).
  */
 export function Wardrobe() {
-  const { look, defaultOutfit, config, hydrated } = useCharacterState();
+  const { look, defaultOutfit, split, config, hydrated } = useCharacterState();
   const { tier } = useMediaQuality();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  const base: Look = look ?? defaultOutfit?.look ?? pickerLook(presetLook(config.split.casual)!);
+  const base: Look = look ?? defaultOutfit?.look ?? pickerLook(split?.casual ?? presetLook(config.split.casual)!);
   const lite = tier === 'lite';
 
   const close = useCallback(() => setOpen(false), []);
