@@ -132,8 +132,6 @@ export function ContactCTA() {
           transition={{ duration: 0.6, ease: EASE }}
         >
           <span className="sh__rule" aria-hidden="true" />
-          <span className="sh__num">05</span>
-          <span className="sh__slash" aria-hidden="true">/</span>
           <span className="sh__label">Let&apos;s Talk</span>
         </motion.p>
 

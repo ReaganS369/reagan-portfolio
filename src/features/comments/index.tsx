@@ -21,13 +21,14 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { SlotImage as Image } from '@/src/components/media/SlotImage';
-import { Globe, Info, Lock, MessageCircle, MoreHorizontal, RefreshCw, Reply, X } from 'lucide-react';
+import { Globe, Info, Lock, MessageCircle, MoreHorizontal, RefreshCw, Reply, Star, X } from 'lucide-react';
 import { ensureGuestPass, type GuestPass } from '@/src/lib/guestPass';
 import { useGuestPass } from '@/src/lib/useGuestPass';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import { getV2Asset } from '@/src/config/v2Assets';
 import { ReviewAvatar } from '@/src/features/testimonials/components/ReviewAvatar';
 import { AvatarBuilder } from '@/src/features/testimonials/components/AvatarBuilder';
+import ReviewModal, { type ReviewFormValues } from '@/src/features/testimonials/components/ReviewModal';
 import { randomCustomAvatar, serializeCustomAvatar } from '@/src/features/testimonials/data/reviewAvatars';
 import {
   REACTIONS,
@@ -35,11 +36,13 @@ import {
   createComment,
   deleteComment,
   editComment,
+  editCommentFull,
   fetchMyPrivateComments,
   fetchPublicComments,
   getLocalComments,
   getMyReactions,
   restoreComment,
+  saveGuestProfile,
   subscribeComments,
   syncLocalComments,
   toggleReaction,
@@ -47,6 +50,7 @@ import {
   type Reaction,
 } from './api';
 import { IdentityChip } from './Identity';
+import { BlockHead } from '@/src/features/featured-work/components/project/BlockHead';
 import './comments.css';
 
 const MAX = 2000;
@@ -103,9 +107,20 @@ interface Ctx {
   countFor: (anchor: string) => number;
   openDrawer: (anchor: string, label: string) => void;
   highlight: string | null;
-  post: (input: { body: string; anchor: string | null; parentId: string | null; visibility: 'public' | 'private'; honeypot: string }, profile?: { displayName: string; avatar: string }) => Promise<void>;
+  post: (
+    input: { body: string; anchor: string | null; parentId: string | null; visibility: 'public' | 'private'; honeypot: string; rating?: number | null },
+    profile?: { displayName: string; avatar: string; relationship?: string },
+  ) => Promise<void>;
   edit: (row: CommentRow, body: string) => Promise<void>;
+  /** The pop-up's edit: text, rating and Public / Private, plus the shared profile. */
+  update: (
+    row: CommentRow,
+    input: { body: string; rating: number | null; visibility: 'public' | 'private' },
+    profile?: { displayName: string; avatar: string; relationship: string },
+  ) => Promise<void>;
   remove: (row: CommentRow) => void;
+  /** This guest's own top-level comment on the page (one per person), if any. */
+  myComment: CommentRow | null;
   react: (row: CommentRow, emoji: Reaction) => void;
   mine: Record<string, Reaction[]>;
 }
@@ -129,7 +144,9 @@ export function CommentsProvider({
   const [localRows, setLocalRows] = useState<CommentRow[]>([]);
   const [optimistic, setOptimistic] = useState<CommentRow[]>([]);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
-  const [edits, setEdits] = useState<Record<string, { body: string; edited_at: string }>>({});
+  const [edits, setEdits] = useState<
+    Record<string, { body: string; edited_at: string; rating?: number | null; visibility?: 'public' | 'private' }>
+  >({});
   const [live, setLive] = useState(false);
   const [status, setStatus] = useState<Status>('loading');
   const [nonce, setNonce] = useState(0);
@@ -189,12 +206,23 @@ export function CommentsProvider({
         ...r,
         ...(own ? { display_name: pass.displayName, avatar: pass.avatar } : null),
         ...(e ? { body: e.body, edited_at: e.edited_at } : null),
+        ...(e && e.rating !== undefined ? { rating: e.rating } : null),
+        ...(e?.visibility ? { visibility: e.visibility } : null),
       });
     }
     return [...byId.values()].filter((r) => !hidden.has(r.id));
   }, [server, privateRows, localRows, optimistic, hidden, edits, pass]);
 
   const countFor = useCallback((anchor: string) => rows.filter((r) => r.anchor === anchor).length, [rows]);
+
+  // One top-level comment per guest per page (anchored ones and replies aside).
+  const myComment = useMemo(
+    () =>
+      (pass &&
+        rows.find((r) => r.guest_id === pass.guestId && !r.parent_id && !r.anchor && !r.id.startsWith('pending-'))) ||
+      null,
+    [rows, pass],
+  );
 
   const toast = useCallback((t: Omit<Toast, 'id'>, ms = 6000) => {
     const id = Date.now() + Math.random();
@@ -221,7 +249,13 @@ export function CommentsProvider({
   }, [status, rows]);
 
   const post: Ctx['post'] = async (input, profile) => {
-    const me = pass ?? ensureGuestPass({ displayName: profile?.displayName ?? 'Guest', avatar: profile?.avatar ?? '', relationship: '' });
+    // one profile per guest: what the form holds becomes the guest's name,
+    // character and "how you know me" everywhere
+    const me = pass
+      ? profile
+        ? await saveGuestProfile(pass, { displayName: profile.displayName, avatar: profile.avatar, relationship: profile.relationship ?? '' })
+        : pass
+      : ensureGuestPass({ displayName: profile?.displayName ?? 'Guest', avatar: profile?.avatar ?? '', relationship: profile?.relationship ?? '' });
     const tempId = `pending-${Date.now()}`;
     const temp: CommentRow = {
       id: tempId,
@@ -249,10 +283,14 @@ export function CommentsProvider({
         anchor: input.anchor,
         parentId: input.parentId,
         visibility: input.visibility,
+        rating: input.rating ?? null,
         honeypot: input.honeypot,
       });
       setOptimistic((o) => [created, ...o.filter((x) => x.id !== tempId)]);
       if (created.local) setLocalRows(getLocalComments(targetId, me));
+      // a first post mints the pass (and a profile change updates it), which
+      // re-reads the list mid-write; read it again now the server has it
+      else if (me !== pass) reload();
     } catch (err) {
       setOptimistic((o) => o.filter((x) => x.id !== tempId)); // roll back
       throw new Error(commentErrorText(err));
@@ -267,6 +305,36 @@ export function CommentsProvider({
     try {
       const serverAt = await editComment(pass, row, body);
       setEdits((e) => ({ ...e, [row.id]: { body: body.trim(), edited_at: serverAt } }));
+    } catch (err) {
+      setEdits((e) => {
+        const next = { ...e };
+        if (prev) next[row.id] = prev;
+        else delete next[row.id];
+        return next;
+      });
+      throw new Error(commentErrorText(err));
+    }
+  };
+
+  const update: Ctx['update'] = async (row, input, profile) => {
+    if (!pass) return;
+    const me = profile ? await saveGuestProfile(pass, profile) : pass;
+    const prev = edits[row.id];
+    const at = new Date().toISOString();
+    const body = input.body.trim();
+    setEdits((e) => ({ ...e, [row.id]: { body, edited_at: at, rating: row.parent_id ? null : input.rating, visibility: input.visibility } }));
+    try {
+      const res = await editCommentFull(me, row, input);
+      setEdits((e) => ({
+        ...e,
+        [row.id]: { body, edited_at: res.edited_at, rating: res.rating, visibility: res.visibility },
+      }));
+      if (!res.full && (input.visibility !== row.visibility || (input.rating ?? null) !== (row.rating ?? null))) {
+        toast({ text: 'Saved your text. Rating and Public / Private changes switch on soon.' }, 5000);
+      }
+      // Public <-> Private moves it between the public list and your own; a
+      // profile change re-read the list mid-write: read it again either way
+      if (res.visibility !== row.visibility || me !== pass) reload();
     } catch (err) {
       setEdits((e) => {
         const next = { ...e };
@@ -340,7 +408,9 @@ export function CommentsProvider({
     highlight,
     post,
     edit,
+    update,
     remove,
+    myComment,
     react,
     mine,
   };
@@ -356,7 +426,7 @@ export function CommentsProvider({
             {t.action && (
               <button
                 type="button"
-                className="cm-toast__action"
+                className="btn btn--secondary btn--md cm-toast__action"
                 onClick={() => {
                   t.action?.run();
                   setToasts((list) => list.filter((x) => x.id !== t.id));
@@ -372,7 +442,7 @@ export function CommentsProvider({
   );
 }
 
-function useComments() {
+export function useComments() {
   return useContext(CommentsCtx);
 }
 
@@ -598,7 +668,7 @@ function Composer({
           </div>
         )}
         {parentId && (
-          <button type="button" className="btn btn--ghost btn--md" onClick={onDone}>
+          <button type="button" className="btn btn--secondary btn--md" onClick={onDone}>
             <span className="btn__label">Cancel</span>
           </button>
         )}
@@ -731,6 +801,13 @@ function CommentItem({
         <div className="cm-item__head">
           <strong className="cm-item__name">{row.display_name}</strong>
           {row.is_owner && <span className="cm-badge cm-badge--author">Author</span>}
+          {typeof row.rating === 'number' && row.rating >= 1 && !row.parent_id && (
+            <span className="cm-rating" role="img" aria-label={`Rated ${row.rating} out of 5`}>
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} size={12} strokeWidth={1.75} fill={i < row.rating! ? 'currentColor' : 'none'} aria-hidden="true" className={i < row.rating! ? 'is-on' : undefined} />
+              ))}
+            </span>
+          )}
           <span className="cm-item__time">
             <time dateTime={row.created_at}>{relativeTime(row.created_at)}</time>
             {row.edited_at && (
@@ -779,7 +856,7 @@ function CommentItem({
             />
             <div className="cm-row">
               <span className="cm-hint">Esc cancels · Ctrl/⌘ + Enter saves</span>
-              <button type="button" className="btn btn--ghost btn--md" onClick={() => setEditing(false)}>
+              <button type="button" className="btn btn--secondary btn--md" onClick={() => setEditing(false)}>
                 <span className="btn__label">Cancel</span>
               </button>
               <button type="button" className="btn btn--primary btn--md" onClick={save}>
@@ -818,8 +895,8 @@ function CommentItem({
               })}
             </div>
             {canReply && (
-              <button type="button" className="cm-link" onClick={() => setReplying((r) => !r)} aria-expanded={replying}>
-                <Reply size={14} aria-hidden="true" /> Reply
+              <button type="button" className="btn btn--link btn--md cm-link" onClick={() => setReplying((r) => !r)} aria-expanded={replying}>
+                <Reply size={14} aria-hidden="true" /> <span className="btn__label">Reply</span>
               </button>
             )}
           </div>
@@ -867,6 +944,19 @@ function Skeleton() {
   );
 }
 
+/** In place of the page's comment form once this guest has commented. */
+function EditOwnComment() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="cm-own-edit">
+      <button type="button" className="btn btn--link btn--md" onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <span className="btn__label">Edit your comment</span>
+      </button>
+      <CommentModal open={open} onClose={() => setOpen(false)} />
+    </div>
+  );
+}
+
 function CommentThread({ anchor, compact }: { anchor: string | null | undefined; compact?: boolean }) {
   const ctx = useComments()!;
   const [sort, setSort] = useState<'new' | 'top'>('new');
@@ -886,7 +976,12 @@ function CommentThread({ anchor, compact }: { anchor: string | null | undefined;
 
   return (
     <div className={`cm-thread${compact ? ' cm-thread--compact' : ''}`}>
-      <Composer anchor={anchor ?? null} placeholder={anchor ? `Say something about ${anchorLabel(anchor)}…` : undefined} />
+      {/* one comment per person per page: once posted, it is edited, not repeated */}
+      {!anchor && ctx.myComment ? (
+        <EditOwnComment />
+      ) : (
+        <Composer anchor={anchor ?? null} placeholder={anchor ? `Say something about ${anchorLabel(anchor)}…` : undefined} />
+      )}
 
       {!ctx.live && ctx.status === 'ready' && (
         <p className="cm-note">Comments are being switched on. Anything you post now is saved on this device and published automatically once they go live.</p>
@@ -944,13 +1039,67 @@ export function ProjectComments() {
   if (!ctx) return null;
   return (
     <section className="pj-block cm-section" id="comments" aria-labelledby="cm-title">
-      <header className="pj-block__head">
-        <p className="pj-block__kicker">Comments</p>
-        <h2 className="pj-block__title" id="cm-title">
-          What do you think?
-        </h2>
-      </header>
+      <BlockHead kicker="Comments" title="What do you think?" id="cm-title" />
       <CommentThread anchor={null} />
     </section>
+  );
+}
+
+/**
+ * The comment pop-up: the homepage review pop-up ("Leave a Note") in its
+ * comment variant (same header, stars, note, avatar builder, name field,
+ * buttons and ×), posting to this page's comments. The rating is optional and
+ * per page (kept apart from the homepage's overall review rating); no
+ * recommend question; one Public / Private toggle (Public by default). It
+ * sends the same cue as the review pop-up, so a page that mounts
+ * HomeCharacter gets the character standing beside it. Render inside a
+ * CommentsProvider.
+ */
+export function CommentModal({ open, onClose, anchor = null }: { open: boolean; onClose: () => void; anchor?: string | null }) {
+  const ctx = useComments();
+  if (!ctx) return null;
+  // one comment per person per page: theirs opens to edit (page-level only)
+  const mine = anchor ? null : ctx.myComment;
+  const profileOf = (values: ReviewFormValues) => ({
+    displayName: values.displayName.trim(),
+    avatar: values.avatar || serializeCustomAvatar(randomCustomAvatar()),
+    relationship: values.relationship,
+  });
+  const submit = (values: ReviewFormValues) =>
+    mine
+      ? ctx.update(
+          mine,
+          {
+            body: values.publicReview.trim(),
+            rating: values.rating >= 1 ? values.rating : null,
+            visibility: values.visibility,
+          },
+          profileOf(values),
+        )
+      : ctx.post(
+          {
+            body: values.publicReview.trim(),
+            anchor,
+            parentId: null,
+            visibility: values.visibility,
+            rating: values.rating >= 1 ? values.rating : null,
+            honeypot: '',
+          },
+          profileOf(values),
+        );
+  return (
+    <ReviewModal
+      open={open}
+      onClose={onClose}
+      onSubmit={submit}
+      pass={ctx.pass}
+      variant="comment"
+      editComment={
+        mine
+          ? { id: mine.id, text: mine.body, rating: typeof mine.rating === 'number' ? mine.rating : 0, visibility: mine.visibility }
+          : null
+      }
+      onDelete={mine ? () => ctx.remove(mine) : undefined}
+    />
   );
 }

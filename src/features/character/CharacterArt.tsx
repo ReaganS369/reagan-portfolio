@@ -37,7 +37,8 @@ function keyOf(look: Look, res: Resolution) {
   return `${res}|${look.top}|${look.bottom}|${look.shoes}|${look.hair}|${look.mustache}|${look.beard}|${look.eyewear}`;
 }
 
-function initialFrame(look: Look): Frame[] {
+function initialFrame(look: Look, stacked: boolean): Frame[] {
+  if (stacked) return [];
   // Presets resolve synchronously, so the server HTML carries the image.
   const art = presetFor(look) ? artFor(look, '1x') : null;
   if (!art || art instanceof Promise) return [];
@@ -52,7 +53,10 @@ export function CharacterArt({
   lazy = false,
   className,
   fallbackSrc,
+  stacked = false,
 }: {
+  /** Build from the kit layers even when a preset file matches (see artFor). */
+  stacked?: boolean;
   /** Shown instead if the kit art fails to load (the old profile PNG). */
   fallbackSrc?: string | null;
   look: Look;
@@ -64,7 +68,7 @@ export function CharacterArt({
   lazy?: boolean;
   className?: string;
 }) {
-  const [frames, setFrames] = useState<Frame[]>(() => initialFrame(look));
+  const [frames, setFrames] = useState<Frame[]>(() => initialFrame(look, stacked));
   const res: Resolution = hiRes ? '2x' : '1x';
   const targetKey = keyOf(look, res);
   const current = frames[frames.length - 1];
@@ -84,7 +88,7 @@ export function CharacterArt({
     const run = async () => {
       // A resolution upgrade waits for an idle moment; a new look doesn't.
       if (sameLook) await new Promise<void>((r) => whenIdle(r, 2500));
-      const art = await artFor(look, res);
+      const art = await artFor(look, res, stacked);
       await decodeImage(art.src);
       if (cancelled) return;
       const next: Frame = { key: targetKey, art, res, eyewear: look.eyewear, entering: !sameLook };
@@ -96,7 +100,7 @@ export function CharacterArt({
     return () => {
       cancelled = true;
     };
-  }, [targetKey, res, currentKey]);
+  }, [targetKey, res, currentKey, stacked]);
 
   // Drop the frame underneath once the new one has faded in.
   useEffect(() => {

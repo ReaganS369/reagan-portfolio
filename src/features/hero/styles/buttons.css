@@ -2,76 +2,107 @@
 
 /* ===================================================
    Hero — Buttons
-   The faces themselves are the shared Button (components/ui/button.css,
-   `--lift` variant); this file only lays out the row and the press ripple.
+   The faces are the shared Button's Primary and Secondary
+   (src/components/ui/button.css): colours, border, corners, press and
+   ripple all come from there. This file only sets the row, the hero's size
+   (56px tall, 280px wide, exact copy of the pre-merge site) and the hero's
+   separate base layer under each face.
 =================================================== */
 
 .hero-buttons {
   display: flex;
-  gap: 18px;
-  margin-top: 36px;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
 }
 
-.hero-btn {
+.btn-3d {
+  --btn-h: 56px;
+  --btn-lift: var(--space-1);
+  position: relative;
+  display: inline-block;
   width: 280px;
   max-width: 100%;
-  overflow: hidden;
-  isolation: isolate;
-  font-size: 1.0625rem;
+  height: calc(var(--btn-h) + var(--btn-lift));
 }
 
-/* Soft press ripple travelling across the face from the press point */
-.btn-ripple {
+/* the base: stationary, top-aligned with the face */
+.btn-3d__base {
   position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%) scale(0);
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.35) 0%,
-    rgba(255, 255, 255, 0.12) 40%,
-    transparent 70%
-  );
-  mix-blend-mode: screen;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--btn-h) + var(--btn-lift));
+  border-radius: var(--radius-sm);
   pointer-events: none;
-  animation: btn-ripple-travel 650ms var(--ease-out-expo) forwards;
+  transition: height 90ms ease-out, top 90ms ease-out;
 }
 
-@keyframes btn-ripple-travel {
-  to {
-    transform: translate(-50%, -50%) scale(42);
-    opacity: 0;
-  }
+.btn-3d__base--primary {
+  background: var(--light);
+  border: 0.5px solid var(--light);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .btn-ripple {
-    display: none;
-  }
+.btn-3d__base--secondary {
+  background: var(--text);
+  border: 0.5px solid var(--text);
+}
+
+.btn-3d:active .btn-3d__base {
+  top: var(--btn-lift);
+  height: var(--btn-h);
+}
+
+/* the face: the shared Button, sized for the hero */
+.btn-3d .hero-btn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  --btn-h: 56px;
+  height: var(--btn-h);
+  margin: 0;
+  box-shadow: none; /* the base span above is the base here */
+  padding: 0 32px;
+  font-size: 18px;
+  line-height: normal;
 }
 
 @media (max-width: 768px) {
   .hero-buttons {
-    gap: 12px;
-    margin-top: 24px;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
     flex-wrap: wrap;
   }
 
-  .hero-btn {
+  .btn-3d {
+    --btn-h: 50px;
+    width: 100%;
+    max-width: 280px;
     flex: 1 1 200px;
-    font-size: clamp(0.875rem, 3.8vw, 1rem);
+  }
+
+  .btn-3d .hero-btn {
+    --btn-h: 50px;
+    padding: 0 20px;
+    font-size: clamp(14px, 3.8vw, 17px);
   }
 }
 
 @media (max-width: 480px) {
   .hero-buttons {
-    gap: 10px;
-    margin-top: 20px;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
   }
 
-  .hero-btn {
-    width: 100%;
+  .btn-3d {
+    --btn-h: 46px;
+    max-width: 100%;
     flex: 1 1 100%;
+  }
+
+  .btn-3d .hero-btn {
+    --btn-h: 46px;
+    padding: 0 18px;
+    font-size: 15px;
   }
 }

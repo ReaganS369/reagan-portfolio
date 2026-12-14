@@ -15,12 +15,14 @@ import { SiteNav } from '@/src/components/site/SiteNav';
 import { CustomScrollTrack } from '@/src/components/ui/CustomScrollTrack';
 import { RibbonsCursor } from '@/src/components/effects/RibbonsCursor';
 import { FilmGrain } from '@/src/components/effects/FilmGrain';
+import { ButtonRipple } from '@/src/components/ui/ButtonRipple';
 import './globals.css';
 
 import { MotionProvider } from '@/src/components/site/MotionProvider';
 import { SEO_CONFIG, PERSON_SCHEMA, ORGANIZATION_SCHEMA, WEBSITE_SCHEMA } from '@/src/config/seo';
 import { ogImage } from '@/src/config/pageMeta';
 import { getV2Asset, getV2AssetOriginal } from '@/src/config/v2Assets';
+import { INTRO_START_SCRIPT } from '@/src/components/ui/loading/introStream';
 
 const icon512 = getV2AssetOriginal('icon-512');
 const appleIcon = getV2AssetOriginal('apple-touch-icon');
@@ -101,6 +103,10 @@ export default function RootLayout({
       ].join(' ')}
     >
       <head>
+        {/* Homepage intro: picks the stream's start level and fetches its
+            first chunk at low priority while the loader runs (a no-op on
+            other routes and when the intro is skipped). See introStream.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: INTRO_START_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -118,6 +124,7 @@ export default function RootLayout({
           {children}
           <RibbonsCursor />
           <FilmGrain />
+          <ButtonRipple />
         </GlobalLoadingProvider>
         </MotionProvider>
       </body>

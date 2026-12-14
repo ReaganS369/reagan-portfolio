@@ -59,7 +59,7 @@
 }
 
 .cv-ribbon__track {
-  gap: 30px;
+  gap: var(--space-6);
   animation: cv-ribbon-marquee 100s linear infinite;
   transition: opacity 220ms ease;
   will-change: opacity;
@@ -73,7 +73,7 @@
 .cv-ribbon__track span {
   font-family: var(--font-ui);
   font-weight: 700;
-  font-size: 18px;
+  font-size: var(--fs-lead);
   flex: none;
   white-space: nowrap;
 }
@@ -96,7 +96,7 @@
 .cv-ribbon__label--mobile {
   color: var(--text-muted);
   font-family: var(--font-heading-ultra);
-  font-size: 20px;
+  font-size: var(--fs-lead);
   font-weight: 900;
   letter-spacing: 5px;
   line-height: 1;
@@ -122,7 +122,7 @@
 .cv-ribbon__chars {
   display: inline-flex;
   position: relative;
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 999px;
   background: transparent;
 }
@@ -284,13 +284,13 @@
 
   .cv-ribbon__label--mobile,
   .cv-ribbon--settled .cv-ribbon__label--mobile {
-    font-size: 16px;
+    font-size: var(--fs-body);
     opacity: 1;
     transform: translateY(0);
   }
 
   .cv-ribbon:hover .cv-ribbon__label--mobile {
-    font-size: 18px;
+    font-size: var(--fs-lead);
   }
 
   .cv-ribbon__label--desktop {
@@ -303,6 +303,6 @@
    mark itself via .cv-ribbon--settled, so only the resting state changes.) */
 @media (max-width: 600px) {
   .cv-ribbon:not(.cv-ribbon--settled) .cv-ribbon__label {
-    padding-right: 8%;
+    padding-right: var(--space-6);
   }
 }

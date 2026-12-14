@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { Shuffle } from 'lucide-react';
 import {
   AVATAR_HAIR_STYLES,
@@ -29,11 +29,18 @@ export function AvatarBuilder({
   value,
   onChange,
   onDone,
+  preview,
 }: {
   id?: string;
   value: string;
   onChange: (avatar: string) => void;
   onDone: () => void;
+  /**
+   * A big live picture of the character (the comment pop-up passes one): a
+   * rounded-square tile inside the panel, left of the option rows (on top on
+   * phones). Without it the panel is exactly as before.
+   */
+  preview?: ReactNode;
 }) {
   const customCfg = useMemo<CustomAvatarConfig>(() => parseCustomAvatar(value) ?? DEFAULT_CUSTOM_AVATAR, [value]);
   const updateCustomAvatar = (patch: Partial<CustomAvatarConfig>) =>
@@ -44,10 +51,11 @@ export function AvatarBuilder({
   return (
         <div
           id={id}
-          className="avatar-builder"
+          className={`avatar-builder${preview ? ' avatar-builder--preview' : ''}`}
           role="group"
           aria-label="Your character"
         >
+          {preview && <div className="avatar-builder__preview">{preview}</div>}
           <div className="avatar-customizer">
             <div className="avatar-customizer__row">
               <span className="avatar-customizer__label">Hair</span>

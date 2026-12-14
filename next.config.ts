@@ -39,9 +39,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
-  // Development only: lets a cloudflared quick tunnel (phone testing) load the
-  // dev server's scripts and live reload. Ignored by production builds.
-  allowedDevOrigins: ['*.trycloudflare.com'],
+  // Development only: lets a cloudflared quick tunnel or LAN phone testing load
+  // the dev server's scripts and live reload. Ignored by production builds.
+  allowedDevOrigins: ['*.trycloudflare.com', '10.246.28.9', '10.232.106.9'],
   images: {
     formats: ['image/avif', 'image/webp'],
     // v2 asset slots are served as /v2-assets/<file>?v=<version> so a revised

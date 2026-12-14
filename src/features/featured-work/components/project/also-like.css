@@ -1,0 +1,125 @@
+/* "You might also like" carousel at the bottom of project pages (AlsoLike.tsx).
+   Cards keep the .pj-mini look; desktop shows 3, tablet 2, phone 1. */
+
+.pj-alsolike__track {
+  --al-gap: var(--space-4);
+  --al-per-view: 3;
+  position: relative;
+  display: flex;
+  gap: var(--al-gap);
+  /* Room for the hover lift and the focus ring inside the scroll box; the
+     negative margin keeps the cards on the column's edges. */
+  margin: calc(var(--space-2) * -1);
+  padding: var(--space-2);
+  scroll-padding-inline: var(--space-2);
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  cursor: grab;
+}
+
+.pj-alsolike__track::-webkit-scrollbar {
+  display: none;
+}
+
+.pj-alsolike__track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+
+.pj-alsolike__track.is-dragging .pj-mini {
+  pointer-events: none;
+}
+
+.pj-alsolike__track img {
+  -webkit-user-drag: none;
+}
+
+.pj-alsolike__item {
+  flex: 0 0 calc((100% - (var(--al-per-view) - 1) * var(--al-gap)) / var(--al-per-view));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* Same footprint as a card, before the client picks them. */
+.pj-alsolike__slot {
+  display: block;
+  height: 100%;
+  min-height: 240px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-card);
+}
+
+/* ---------- indicator: dots, the active one a short orange line ---------- */
+.pj-alsolike__dots {
+  display: flex;
+  align-items: center;
+  /* The last dot's visible edge lines up with the cards' right edge. */
+  margin-inline-end: calc(var(--space-3) * -1);
+}
+
+.pj-alsolike__dot {
+  display: grid;
+  place-items: center;
+  width: var(--space-6);
+  height: var(--space-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pj-alsolike__dot:disabled {
+  cursor: default;
+}
+
+.pj-alsolike__dot > span {
+  display: block;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: 999px;
+  background: var(--ink-3);
+  opacity: 0.6;
+  transition:
+    width var(--dur-base) var(--ease-out-expo),
+    background-color var(--dur-base) ease,
+    opacity var(--dur-base) ease;
+}
+
+.pj-alsolike__dot:hover > span {
+  opacity: 1;
+}
+
+.pj-alsolike__dot.is-active > span {
+  width: var(--space-5);
+  height: var(--space-1);
+  background: var(--primary);
+  opacity: 1;
+}
+
+@media (max-width: 960px) {
+  .pj-alsolike__track {
+    --al-per-view: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .pj-alsolike__track {
+    --al-per-view: 1;
+  }
+
+  /* Wrapped under the title: the first mark's line starts on the text edge. */
+  .pj-alsolike__dots {
+    margin-inline: calc(var(--space-1) * -1) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pj-alsolike__dot > span {
+    transition: none;
+  }
+}

@@ -7,7 +7,7 @@
   "format": {
     "joints": "Keyed by joint id. For each: transform = translate(x, y) then rotate(rotate) about the joint's data-pivot-x / data-pivot-y. Degrees, positive is clockwise on screen. x / y are rig px in the parent joint's space; unlisted joints stay at 0. Finger joint pivots are in hand-local units.",
     "segments": "Foreshortening for a sleeve leaf: scale its y by scaleY about its own data-pivot-y (the shoulder), in the shoulder joint's space. The matching slide is already in the child elbow joint's y.",
-    "hands": "Hand shape per screen side: \"pocket\" shows #pocket-hand-{side}, \"open\" shows #hand-{side} (finger joints), \"curl\" shows #hand-{side}-curl. Hide the other two with display=\"none\".",
+    "hands": "Hand shape per screen side: \"pocket\" shows #pocket-hand-{side}, \"open\" shows #hand-{side} (finger joints), \"curl\" shows #hand-{side}-curl, \"relaxed\" shows #hand-{side}-relaxed (side view, palm to the thigh). Hide the others with display=\"none\".",
     "sides": "left / right are screen sides, as in the rig ids.",
     "feet": "Turn feet with joint-{side}-foot (the real ankle). joint-{side}-ankle is the v3 boot-top joint, kept for compatibility: leave it at 0.",
     "anchors": "Optional points in rig viewBox units to line a pose up with the page, e.g. leaning.anchors.ledge is where the top of the ledge touches the underside of the elbow."
@@ -114,7 +114,7 @@
           "rotate": -18
         },
         "joint-left-thumb": {
-          "rotate": -14
+          "rotate": 14
         },
         "joint-left-index": {
           "rotate": -5
@@ -167,6 +167,43 @@
       "hands": {
         "left": "pocket",
         "right": "open"
+      }
+    },
+    "relaxed": {
+      "note": "Calm, friendly stand: both arms hang loosely beside the thighs, clear of the pockets, with the elbows softly bent. Both hands use the relaxed side-view shape: palms towards the thighs, thumbs forward, fingers loosely open. No hand in a pocket.",
+      "joints": {
+        "joint-torso": {
+          "rotate": 0.5
+        },
+        "joint-neck": {
+          "rotate": 1
+        },
+        "joint-head": {
+          "rotate": 2
+        },
+        "joint-left-shoulder": {
+          "rotate": 3.7
+        },
+        "joint-left-elbow": {
+          "rotate": -0.1
+        },
+        "joint-left-wrist": {
+          "rotate": 3
+        },
+        "joint-right-shoulder": {
+          "rotate": -0.6
+        },
+        "joint-right-elbow": {
+          "rotate": -9.1
+        },
+        "joint-right-wrist": {
+          "rotate": -3
+        }
+      },
+      "segments": {},
+      "hands": {
+        "left": "relaxed",
+        "right": "relaxed"
       }
     },
     "leaning": {

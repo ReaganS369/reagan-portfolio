@@ -380,10 +380,10 @@ export function ContactPage() {
                     </span>
                   </p>
                   <div className="contact-form__actions">
-                    <button type="button" className="contact-retry" onClick={retry}>
+                    <button type="button" className="btn btn--secondary btn--md contact-retry" onClick={retry}>
                       <RotateCcw size={14} aria-hidden="true" /> Retry
                     </button>
-                    <button type="button" className="contact-retry" onClick={copyEmail}>
+                    <button type="button" className="btn btn--secondary btn--md contact-retry" onClick={copyEmail}>
                       {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                       {copied ? 'Copied' : 'Copy email'}
                     </button>

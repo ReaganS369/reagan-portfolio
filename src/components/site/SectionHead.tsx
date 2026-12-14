@@ -8,8 +8,10 @@ import { EASE } from '@/src/lib/motion';
 import './section-head.css';
 
 export interface SectionHeadProps {
-  /** Two-digit section index, e.g. "01". */
-  index: string;
+  /** Two-digit section index, e.g. "01", drawn as a faint watermark number
+   *  hanging off the end of the title, its left quarter under the last
+   *  letters. Omit for page openers. */
+  index?: string;
   eyebrow: string;
   title: ReactNode;
   lead?: ReactNode;
@@ -31,8 +33,9 @@ export interface SectionHeadProps {
   className?: string;
 }
 
-/** The one section header every section on every page uses:
- *  index + eyebrow, title, optional lead. */
+/** The one section header every section on every page uses: rule +
+ *  eyebrow, title, optional lead, with a big faint index tucked behind the
+ *  end of the title (the project pages' BlockHead look). */
 export function SectionHead({
   index,
   eyebrow,
@@ -45,18 +48,21 @@ export function SectionHead({
   reveal = false,
   className,
 }: SectionHeadProps) {
-  const classes = ['sh', `sh--${variant}`, className].filter(Boolean).join(' ');
+  const classes = ['sh', `sh--${variant}`, index ? 'sh--ghost' : null, className].filter(Boolean).join(' ');
   const body = (
     <>
       <div className="sh__text">
         <p className="sh__eyebrow">
           <span className="sh__rule" aria-hidden="true" />
-          <span className="sh__num">{index}</span>
-          <span className="sh__slash" aria-hidden="true">/</span>
           <span className="sh__label">{eyebrow}</span>
         </p>
         <Tag id={id} className="sh__title">
           {title}
+          {index && (
+            <span className="sh__ghost-anchor" aria-hidden="true">
+              <span className="sh__ghost">{index}</span>
+            </span>
+          )}
         </Tag>
         {lead && <p className="sh__lead">{lead}</p>}
       </div>

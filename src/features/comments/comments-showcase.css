@@ -1,0 +1,212 @@
+/** @format */
+
+/* =========================================================
+   CommentsShowcase: the Comments section on project pages.
+   The cards themselves are the homepage review cards (testimonials.css,
+   .rvw-carousel-card and friends); this file only lays out the band, the
+   row and its motion.
+========================================================= */
+
+/* ---------- the band ----------
+   A full-width background, edge to edge past the page's side padding, in a
+   slightly lighter warm dark. The colour is painted by the box-shadow and
+   cut to the section's height by clip-path, so it adds no sideways scroll;
+   the content keeps to the page grid. Spacing: the homepage review section's
+   (--section-pad-y top and bottom, --section-head-gap header to cards). */
+.cmx {
+  --cmx-band: color-mix(in srgb, var(--dark) 93%, var(--light));
+  position: relative;
+  min-width: 0;
+  /* header to cards: the homepage's gap, less the row's top padding (room for the sway) */
+  gap: calc(var(--section-head-gap) - var(--space-3));
+  padding-block: var(--section-pad-y);
+  background: var(--cmx-band);
+  box-shadow: 0 0 0 100vmax var(--cmx-band);
+  clip-path: inset(0 -100vmax);
+}
+
+.cmx-viewport {
+  min-width: 0;
+}
+
+/* ---------- the row ---------- */
+
+.cmx-track {
+  /* the homepage card's width (testimonials.css), as one number for the maths */
+  --cmx-card: clamp(260px, 27vw, 320px);
+  --cmx-gap: var(--space-4);
+  display: flex;
+  gap: var(--cmx-gap);
+  margin: 0;
+  /* room for the hanging sway and the card's hover lift */
+  padding: var(--space-3) 0 var(--space-4);
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cmx-track::-webkit-scrollbar {
+  display: none;
+}
+
+.cmx-track:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: var(--space-1);
+  border-radius: var(--radius-sm);
+}
+
+.cmx-item {
+  flex: none;
+  scroll-snap-align: start;
+  /* hangs from its top edge, like paper on a line */
+  transform-origin: 50% 0;
+}
+
+.cmx-item.is-pending {
+  opacity: 0.7;
+}
+
+/* 5+: at most five cards in view; the row steps one card at a time */
+.cmx--step .cmx-track {
+  max-width: calc(5 * var(--cmx-card) + 4 * var(--cmx-gap));
+}
+
+/* 3–4: a seamless loop, like the nav ribbon. The list holds every card
+   twice; sliding it by half its width (one copy) lands on the same picture. */
+.cmx--marquee .cmx-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent 0, black var(--space-5), black calc(100% - var(--space-5)), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--space-5), black calc(100% - var(--space-5)), transparent 100%);
+}
+
+.cmx-track--loop {
+  width: max-content;
+  overflow: visible;
+  scroll-snap-type: none;
+  animation: cmx-marquee var(--cmx-loop, 30s) linear infinite;
+}
+
+/* the gap after the last card belongs to the loop too */
+.cmx-track--loop > .cmx-item:last-child {
+  margin-right: var(--cmx-gap);
+}
+
+.cmx-track--loop:hover,
+.cmx-track--loop:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes cmx-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- the card ----------
+   testimonials.css draws it; on these pages it keeps its fixed width from
+   --cmx-card and its own surface on the lighter band. */
+.cmx-card.rvw-carousel-card {
+  width: var(--cmx-card);
+}
+
+.cmx-card__name {
+  display: block;
+}
+
+.cmx-card__private svg {
+  vertical-align: -1px;
+}
+
+/* ---------- the hanging-paper sway ----------
+   About 1° and a couple of px, each card at its own pace (set inline). A
+   step in the row swings them a little more, then they settle back. */
+@media (prefers-reduced-motion: no-preference) {
+  .cmx-item {
+    animation: cmx-sway var(--cmx-sway-dur, 6.5s) ease-in-out var(--cmx-sway-delay, 0s) infinite alternate;
+  }
+
+  .cmx-track.is-swinging > .cmx-item {
+    animation: cmx-swing 1.3s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  }
+}
+
+@keyframes cmx-sway {
+  from {
+    transform: translate(calc(var(--cmx-sway-dir, 1) * -1px), 0) rotate(calc(var(--cmx-sway-dir, 1) * -0.9deg));
+  }
+  to {
+    transform: translate(calc(var(--cmx-sway-dir, 1) * 1.5px), 1px) rotate(calc(var(--cmx-sway-dir, 1) * 0.9deg));
+  }
+}
+
+@keyframes cmx-swing {
+  0% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: translateX(-2px) rotate(2.2deg);
+  }
+  45% {
+    transform: translateX(1px) rotate(-1.4deg);
+  }
+  70% {
+    transform: rotate(0.6deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* ---------- tablets and phones ---------- */
+
+@media (max-width: 768px) {
+  .cmx-track {
+    --cmx-card: clamp(260px, 78vw, 300px);
+    --cmx-gap: var(--space-3);
+  }
+}
+
+@media (max-width: 640px) {
+  .cmx-track {
+    --cmx-card: clamp(240px, 82vw, 290px);
+  }
+}
+
+/* small phones: the homepage's header-to-cards gap there (testimonials.css, 24px) */
+@media (max-width: 480px) {
+  .cmx {
+    gap: calc(var(--space-5) - var(--space-3));
+  }
+}
+
+/* ---------- the header ---------- */
+
+/* The header's "Leave a comment" sits on the "Comments" heading's baseline
+   (the last line of the title block, not the box bottoms). */
+.cmx > .pj-block__head--row {
+  align-items: last baseline;
+}
+
+.cmx > .pj-block__head--row > .sh__aside {
+  align-items: last baseline;
+}
+
+/* ...also on phones: one line, so the link never drops under the heading */
+.cmx > .pj-block__head--row {
+  flex-wrap: nowrap;
+}
+
+.cmx > .pj-block__head--row > .sh__text {
+  flex: 1 1 auto;
+}
+
+.cmx > .pj-block__head--row > .sh__aside {
+  flex: none;
+}

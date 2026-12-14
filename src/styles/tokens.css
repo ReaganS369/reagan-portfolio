@@ -44,14 +44,17 @@
   --space-10: 128px;
 
   /* Vertical rhythm of one section, and the gap between its header and body */
-  --section-pad-y: clamp(72px, 9vw, 140px);
-  --section-head-gap: clamp(32px, 4vw, 56px);
+  --section-pad-y: var(--space-10); /* 128 desktop; 96 tablet, 64 phone below */
+  --section-head-gap: var(--space-7); /* 48 desktop; 32 tablet and phone below */
 
   /* ---------- Containers ---------- */
   --container-max: 1320px;
   --container-wide-max: 1600px;
-  --container: min(var(--container-max), 92%);
-  --container-wide: min(var(--container-wide-max), 92%);
+  /* Page side gutter: fixed per breakpoint (16 phone, 64 from 769 up). From
+     769 it must stay >= 56px: the custom scroll track sits 24-52px in. */
+  --gutter: var(--space-8);
+  --container: min(var(--container-max), 100% - 2 * var(--gutter));
+  --container-wide: min(var(--container-wide-max), 100% - 2 * var(--gutter));
 
   /* ---------- Radii ---------- */
   --radius-sm: 8px;
@@ -65,15 +68,19 @@
   --dur-base: 300ms;
   --dur-slow: 600ms;
 
-  /* ---------- Type scale (nothing renders below 12px) ---------- */
-  --fs-display: clamp(2.75rem, 6.4vw, 6rem);
-  --fs-h1: clamp(2.25rem, 4.6vw, 4rem);
-  --fs-h2: clamp(1.75rem, 3.4vw, 3rem);
-  --fs-h3: clamp(1.25rem, 1.8vw, 1.6rem);
-  --fs-lead: clamp(1.05rem, 1.3vw, 1.25rem);
-  --fs-body: 1rem;
-  --fs-small: 0.875rem;
-  --fs-micro: 0.75rem; /* 12px floor: chips, tags, kickers */
+  /* ---------- Type scale: docs/TYPE_SCALE.md ----------
+     Fixed sizes only (12 14 16 18 20 24 32 40 48 64 96 128), switched at the
+     three breakpoints below. Desktop >=1440 here; tablet and phone override.
+     Nothing renders below 12px. */
+  --fs-display: 6rem; /* 96 */
+  --fs-h1: 4rem; /* 64 */
+  --fs-h2: 2.5rem; /* 40 */
+  --fs-h3: 1.5rem; /* 24 */
+  --fs-lead: 1.25rem; /* 20 */
+  --fs-body: 1rem; /* 16 */
+  --fs-small: 0.875rem; /* 14 */
+  --fs-micro: 0.75rem; /* 12 floor: chips, tags, kickers */
+  --fs-ghost: 8rem; /* 128 */
 
   /* ---------- Focus ---------- */
   --focus-ring: 2px solid var(--primary);
@@ -81,20 +88,24 @@
 }
 
 /* Phones: tighter section rhythm */
-@media (max-width: 768px) {
+@media (max-width: 1439px) {
   :root {
-    --section-pad-y: clamp(56px, 12vw, 80px);
+    --section-pad-y: var(--space-9); /* 96 */
+    --section-head-gap: var(--space-6); /* 32 */
   }
 }
 
-/* The site's custom scroll track sits 20–48px in from the right edge on
-   anything wider than a phone. Between 769 and 1399px a 4% gutter is narrower
-   than that, so hold a fixed 56px gutter until the percentage one clears it.
-   (Promoted from /origin to the whole site.) */
-@media (min-width: 769px) and (max-width: 1399px) {
+@media (max-width: 768px) {
   :root {
-    --container: min(var(--container-max), 100% - 112px);
-    --container-wide: min(var(--container-wide-max), 100% - 112px);
+    --section-pad-y: var(--space-8); /* 64 */
+  }
+}
+
+/* Phones: 16px side gutter. (From 769 up it is 64px, set on :root above, which
+   also clears the custom scroll track at 24-52px in.) */
+@media (max-width: 768px) {
+  :root {
+    --gutter: var(--space-4);
   }
 }
 
@@ -156,4 +167,28 @@
 /* Headings never leave a single orphan word on the last line. */
 :where(h1, h2, h3) {
   text-wrap: balance;
+}
+
+/* Type scale: tablet 769-1439 */
+@media (max-width: 1439px) {
+  :root {
+    --fs-display: 4rem; /* 64 */
+    --fs-h1: 3rem; /* 48 */
+    --fs-h2: 2rem; /* 32 */
+    --fs-h3: 1.25rem; /* 20 */
+    --fs-lead: 1.125rem; /* 18 */
+    --fs-ghost: 6rem; /* 96 */
+  }
+}
+
+/* Type scale: phone <=768 */
+@media (max-width: 768px) {
+  :root {
+    --fs-display: 2.5rem; /* 40 */
+    --fs-h1: 2.5rem; /* 40 */
+    --fs-h2: 1.5rem; /* 24 */
+    --fs-h3: 1.25rem; /* 20 */
+    --fs-lead: 1.125rem; /* 18 */
+    --fs-ghost: 4rem; /* 64 */
+  }
 }

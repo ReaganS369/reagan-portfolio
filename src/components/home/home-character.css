@@ -39,3 +39,31 @@
     display: none;
   }
 }
+
+/* Phones and upright tablets: head and upper chest over the pop-up's bottom
+   sheet (HomeCharacter.tsx, CompactPopupCharacter). In front of the
+   backdrop (1000), its bottom on the sheet's top edge. */
+.home-character-compact {
+  position: fixed;
+  z-index: 1001;
+  pointer-events: none;
+  animation: home-character-compact-in 260ms ease-out both;
+}
+
+.home-character-compact .paper-character {
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes home-character-compact-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-character-compact {
+    animation: none;
+  }
+}

@@ -13,7 +13,7 @@ import {
   cubicBezier,
 } from 'motion/react';
 import { characterHandoff } from '@/src/features/paper-character/stage';
-import { CHAR_RATIO, presetLook } from '@/src/config/character';
+import { CHAR_RATIO } from '@/src/config/character';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { CharacterArt } from '@/src/features/character/CharacterArt';
 import { useCharacterState } from '@/src/features/character/store';
@@ -107,7 +107,7 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const springY = useSpring(rawScrollY, SCROLL_SPRING);
   const scrollY = prefersReducedMotion ? rawScrollY : springY;
 
-  const { look, config, fallback } = useCharacterState();
+  const { look, defaultOutfit, split: rotation, config, fallback } = useCharacterState();
   const quality = useMediaQuality();
 
   const [marks, setMarks] = useState<PageMarks | null>(null);
@@ -353,13 +353,15 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
         const ny = n * n * 0.85 + n * 0.15;
         const y = ny * H;
         const base = ((top + (bottom - top) * ny) / 100) * W;
-        const wave = reduced ? 0 : 16 * Math.sin(y / 230 + time * 0.7) + 7 * Math.sin(y / 95 - time * 1.1 + 1.3);
+        // The neckline and head use the resting seam. Let the clothing below
+        // the collar move without leaving the fitted x=470–530 artwork band.
+        const bendable = Math.min(1, Math.max(0, (ny - 0.28) / 0.07));
+        const wave = reduced ? 0 : (W / 1070) * bendable * (
+          12 * Math.sin(y / 230 + time * 0.7) + 5 * Math.sin(y / 95 - time * 1.1 + 1.3)
+        );
         ys.push(ny);
         bases.push(base + wave);
         const o = offs[i];
-        // No bend through the collar band: the two collars differ there, and
-        // a bulge exposed a thin wedge of the Hawaiian collar over the tie.
-        const bendable = Math.min(1, Math.max(0, (ny - 0.17) / 0.06));
         if (m.set && finePointer && !reduced && bendable > 0) {
           // distance from the undisplaced seam, so the bend is a smooth
           // function of height (not one point dragged along with the pointer)
@@ -389,8 +391,12 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
       let poly = 'polygon(0% 0%';
       const seam: string[] = [];
       const under = (1 / W) * 100;
+      const seamAtRest = top === SEAM_REST && bottom === SEAM_REST;
       for (let i = 0; i <= SEAM_POINTS; i++) {
-        const xPct = Math.max(0, Math.min(100, ((bases[i] + offs[i].x) / W) * 100));
+        const overlap = seamAtRest
+          ? Math.max(470 / 1070 * W, Math.min(530 / 1070 * W, bases[i] + offs[i].x))
+          : bases[i] + offs[i].x;
+        const xPct = Math.max(0, Math.min(100, (overlap / W) * 100));
         const yPct = (ys[i] * 100).toFixed(2);
         poly += `, ${xPct.toFixed(2)}% ${yPct}%`;
         seam.push(`${Math.max(0, xPct - under).toFixed(2)}% ${yPct}%`);
@@ -569,11 +575,9 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     };
   }, [prefersReducedMotion, targetTiltX, targetTiltY, targetPanX, targetPanY, targetHoverScale]);
 
-  // One look for both halves once the visitor picks an outfit; the default
-  // split otherwise (presets from config, admin-overridable).
-  const casualLook = look ?? presetLook(config.split.casual);
-  const formalLook = look ?? presetLook(config.split.formal);
-  if (!casualLook || !formalLook) return null;
+  const wholeLook = look ?? defaultOutfit?.look;
+  const primaryLook = wholeLook ?? rotation?.formal;
+  const fallbackSide = defaultOutfit?.side ?? 'formal';
 
   // 2× only on dense screens on the high tier (the brief's rule): at 1× the
   // 535px art drawn up to 648px reads the same as the old 640px avatar, and
@@ -602,23 +606,25 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
           <div className="sa-reveal">
             <div className="sa-clip" ref={clipRef}>
               <div className="sa-clip__art" ref={clipArtRef}>
-                {/* Formal: right of the seam (whole when one look is picked) */}
+                {/* Primary outfit, also used for the formal half when the split is enabled. */}
                 <div className="sa-layer sa-layer--formal" ref={formalRef}>
-                  <CharacterArt
-                    look={formalLook}
+                  {primaryLook && <CharacterArt
+                    look={primaryLook}
+                    stacked={!look}
                     hiRes={hiRes}
                     blink={blink}
                     priority
                     lazy
-                    fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)}
-                  />
+                    fallbackSrc={look ? null : optimizedSrc(fallback[fallbackSide] ?? '', 1080)}
+                  />}
                 </div>
                 {/* Casual: clipped by the seam polygon (left of the seam). One
                     picked look shows whole, so no casual layer then. */}
-                {!look && (
+                {!wholeLook && rotation && (
                   <div className="sa-layer sa-layer--casual" ref={casualRef}>
                     <CharacterArt
-                      look={casualLook}
+                      look={rotation.casual}
+                      stacked
                       hiRes={hiRes}
                       blink={blink}
                       priority

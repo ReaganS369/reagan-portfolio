@@ -10,7 +10,7 @@
  * on a later visit once the functions answer.
  */
 import { supabase } from '@/src/lib/supabase/client';
-import type { GuestPass } from '@/src/lib/guestPass';
+import { updateGuestPass, type GuestPass, type GuestProfile } from '@/src/lib/guestPass';
 
 export const REACTIONS = ['👍', '❤️', '🔥', '👏'] as const;
 export type Reaction = (typeof REACTIONS)[number];
@@ -31,6 +31,12 @@ export interface CommentRow {
   relationship: string | null;
   reactions: Partial<Record<Reaction, number>>;
   visibility: 'public' | 'private';
+  /**
+   * The commenter's 1–5 rating of this page (top-level comments only). Only
+   * present once migration 20261211_comment_ratings.sql is applied; until then
+   * it is never saved or shown.
+   */
+  rating?: number | null;
   /** Saved on this device only, waiting for comments to go live. */
   local?: boolean;
 }
@@ -42,6 +48,8 @@ export interface NewComment {
   anchor?: string | null;
   parentId?: string | null;
   visibility: 'public' | 'private';
+  /** 1–5, per page; null/0 = not rated. */
+  rating?: number | null;
   honeypot?: string;
 }
 
@@ -56,6 +64,7 @@ export function isMissingBackend(err: PgErr): boolean {
 /** Friendly text for the errors the functions raise on purpose. */
 export function commentErrorText(err: unknown): string {
   const msg = (err as { message?: string })?.message ?? '';
+  if (msg.includes('already_posted')) return "You've already commented here. Edit your comment instead.";
   if (msg.includes('rate_limited')) return "You're posting quickly — give it a minute and try again.";
   if (msg.includes('too_many_links')) return 'Keep it to two links or fewer.';
   if (msg.includes('repeated') || msg.includes('empty')) return 'Write a few real words first.';
@@ -221,6 +230,22 @@ export async function fetchGuestProfile(pass: GuestPass) {
 
 /* ---------------- writes ---------------- */
 
+/**
+ * create_comment, with the page rating when there is one. Until the rating
+ * migration (20261211_comment_ratings.sql) is applied the function has no
+ * p_rating, so PostgREST answers PGRST202 for that call: post again without
+ * it, so the comment still goes up and the rating is simply not saved.
+ */
+async function rpcCreateComment(args: Record<string, unknown>, rating: number | null | undefined) {
+  const valid = typeof rating === 'number' && rating >= 1 && rating <= 5 ? Math.round(rating) : null;
+  if (valid !== null && !args.p_parent_id) {
+    const res = await supabase.rpc('create_comment', { ...args, p_rating: valid });
+    if (!res.error || res.error.code !== 'PGRST202') return { ...res, rating: res.error ? null : valid };
+  }
+  const res = await supabase.rpc('create_comment', args);
+  return { ...res, rating: null };
+}
+
 export async function createComment(pass: GuestPass, input: NewComment): Promise<CommentRow> {
   const { live } = await syncGuest(pass);
   const base = {
@@ -234,21 +259,25 @@ export async function createComment(pass: GuestPass, input: NewComment): Promise
     edited_at: null,
   };
   if (live) {
-    const { data, error } = await supabase.rpc('create_comment', {
-      p_guest_id: pass.guestId,
-      p_secret: pass.secret,
-      p_target_type: input.targetType,
-      p_target_id: input.targetId,
-      p_body: input.body,
-      p_anchor: input.anchor ?? null,
-      p_parent_id: input.parentId ?? null,
-      p_visibility: input.visibility,
-      p_honeypot: input.honeypot ?? '',
-    });
+    const { data, error, rating } = await rpcCreateComment(
+      {
+        p_guest_id: pass.guestId,
+        p_secret: pass.secret,
+        p_target_type: input.targetType,
+        p_target_id: input.targetId,
+        p_body: input.body,
+        p_anchor: input.anchor ?? null,
+        p_parent_id: input.parentId ?? null,
+        p_visibility: input.visibility,
+        p_honeypot: input.honeypot ?? '',
+      },
+      input.rating,
+    );
     if (!error) {
       const d = data as { id: string; created_at: string; parent_id: string | null };
       return {
         ...base,
+        rating,
         id: d.id,
         parent_id: d.parent_id,
         created_at: d.created_at,
@@ -287,6 +316,76 @@ export async function editComment(pass: GuestPass, row: CommentRow, body: string
   });
   if (error) throw error;
   return data as string;
+}
+
+/**
+ * Edit your own comment in full: text, rating (top-level only) and Public /
+ * Private (edit_comment_full, 20261212_comments_v3.sql). Until that migration
+ * is applied the function is missing (PGRST202): the text is still saved with
+ * the old edit_comment, and `full` says the rest wasn't.
+ */
+export async function editCommentFull(
+  pass: GuestPass,
+  row: CommentRow,
+  input: { body: string; rating: number | null; visibility: 'public' | 'private' },
+): Promise<{ edited_at: string; rating: number | null; visibility: 'public' | 'private'; full: boolean }> {
+  if (row.local) {
+    const at = new Date().toISOString();
+    writeLocal(
+      readLocal().map((c) => (c.id === row.id ? { ...c, body: input.body.trim(), visibility: input.visibility, edited_at: at } : c)),
+    );
+    return { edited_at: at, rating: null, visibility: input.visibility, full: true };
+  }
+  const rating = typeof input.rating === 'number' && input.rating >= 1 && input.rating <= 5 ? Math.round(input.rating) : null;
+  const { data, error } = await supabase.rpc('edit_comment_full', {
+    p_guest_id: pass.guestId,
+    p_secret: pass.secret,
+    p_comment_id: row.id,
+    p_body: input.body,
+    p_rating: rating,
+    p_visibility: input.visibility,
+  });
+  if (!error) {
+    const d = data as { edited_at: string; rating: number | null; visibility: 'public' | 'private' };
+    return { ...d, full: true };
+  }
+  if (error.code !== 'PGRST202') throw error;
+  const at = await editComment(pass, row, input.body);
+  return { edited_at: at, rating: row.rating ?? null, visibility: row.visibility, full: false };
+}
+
+/**
+ * One profile per guest: saves name, character and "how you know me" on this
+ * browser and on the server, where every comment (the views read the guest
+ * row) and the homepage review follow it. update_guest_profile also updates
+ * the review's stored copy (20261212_comments_v3.sql); before that migration
+ * upsert_guest updates the guest row, which the views already show.
+ */
+export async function saveGuestProfile(pass: GuestPass, profile: GuestProfile): Promise<GuestPass> {
+  const same =
+    pass.displayName === profile.displayName.trim() &&
+    pass.avatar === profile.avatar &&
+    pass.relationship === profile.relationship.trim();
+  const next = same ? pass : (updateGuestPass(profile) ?? pass);
+  if (same) return next;
+  const { error } = await supabase.rpc('update_guest_profile', {
+    p_guest_id: next.guestId,
+    p_secret: next.secret,
+    p_display_name: next.displayName,
+    p_avatar: next.avatar,
+    p_relationship: next.relationship,
+  });
+  if (!error) {
+    try {
+      sessionStorage.setItem(SYNCED_KEY, profileKey(next));
+    } catch {
+      /* ignore */
+    }
+    return next;
+  }
+  // not migrated yet, or the guest isn't on the server yet: upsert creates or updates it
+  await syncGuest(next, true).catch(() => ({ live: false }));
+  return next;
 }
 
 export async function deleteComment(pass: GuestPass, row: CommentRow): Promise<void> {

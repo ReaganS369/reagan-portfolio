@@ -6,10 +6,9 @@ import { RefObject, useEffect, useRef } from 'react';
 import { useHeroData } from '../../hooks/useHeroData';
 import { useReportHomeReady } from '@/src/components/ui/loading/GlobalLoadingProvider';
 import { HeroContent } from './HeroContent';
-import { PHONE_PRESET, presetLook } from '@/src/config/character';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { CharacterArt } from '@/src/features/character/CharacterArt';
-import { useCharacterState } from '@/src/features/character/store';
+import { rotateOutfit, useCharacterState } from '@/src/features/character/store';
 import { useBlinkClock } from '@/src/features/character/blink';
 import { Wardrobe } from '@/src/features/character/Wardrobe';
 import { useMediaQuality } from '@/src/lib/media/quality';
@@ -23,11 +22,12 @@ interface HomeHeroProps {
 export default function HomeHero({ sectionRef }: HomeHeroProps) {
   const { roles, socialLinks, isLoading } = useHeroData();
   const reportHomeReady = useReportHomeReady();
-  const { look, config, fallback } = useCharacterState();
+  const { look, defaultOutfit, split, config, fallback } = useCharacterState();
   const quality = useMediaQuality();
-  const casualLook = look ?? presetLook(config.split.casual)!;
-  const formalLook = look ?? presetLook(config.split.formal)!;
-  const phoneLook = look ?? presetLook(PHONE_PRESET) ?? formalLook;
+  useEffect(() => rotateOutfit(), []);
+  const wholeLook = look ?? defaultOutfit?.look;
+  const primaryLook = wholeLook ?? split?.formal;
+  const fallbackSide = defaultOutfit?.side ?? 'formal';
   const blink = config.blink && quality.known && quality.tier !== 'lite';
   // One clock for every copy of the character (this one and the fixed
   // desktop avatar); it runs only while the hero is on screen.
@@ -55,20 +55,15 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
       <div className="hero-grid">
         <HeroContent roles={roles} socialLinks={socialLinks} />
         <div className="hero-right">
-          {/* Tablet (601–900px): the same casual|formal split as desktop.
-              Phone (≤600px): one whole character (PHONE_PRESET). Above 900px
-              the fixed ScrollAvatar takes over. Every copy is lazy, so the
-              ones hidden at the current width are never downloaded. */}
           <div className="character-wrapper" aria-hidden="true">
-            <div className="character character--formal">
-              <CharacterArt look={formalLook} hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)} />
+            <div className={wholeLook ? 'character' : 'character character--formal'}>
+              {primaryLook && <CharacterArt look={primaryLook} stacked={!look} hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={look ? null : optimizedSrc(fallback[fallbackSide] ?? '', 1080)} />}
             </div>
-            <div className={`character character--second${look ? '' : ' character--casual'}`}>
-              <CharacterArt look={casualLook} hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={look ? null : optimizedSrc(fallback.casual ?? '', 1080)} />
-            </div>
-            <div className="character character--phone">
-              <CharacterArt look={phoneLook} hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={look ? null : optimizedSrc(fallback.formal ?? '', 1080)} />
-            </div>
+            {!wholeLook && split && (
+              <div className="character character--casual">
+                <CharacterArt look={split.casual} stacked hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)} />
+              </div>
+            )}
           </div>
           <Wardrobe />
         </div>

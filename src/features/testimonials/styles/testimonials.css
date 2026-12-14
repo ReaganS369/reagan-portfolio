@@ -46,12 +46,18 @@
   padding-right: calc(var(--container-wide) * 0.38);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
   margin-top: var(--section-head-gap);
 }
 
 .testimonials-heading-row .sh {
   margin-bottom: 0;
+}
+
+/* The header fills its line, so its ghost "04" sits at the row's right edge
+   (beside the meta, or above it once that wraps) instead of on the title. */
+.testimonials-heading-row > :first-child {
+  flex-grow: 1;
 }
 
 /* The header row keeps to the same left 62% as the cards, so the rating and
@@ -82,24 +88,24 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
 .testimonials-heading-meta {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: var(--space-5);
 }
 
 .testimonials-avg {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .testimonials-avg__number {
   font-family: var(--font-heading);
-  font-size: 1.5rem;
+  font-size: var(--fs-h3);
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.5px;
@@ -107,7 +113,7 @@
 
 .testimonials-avg__count {
   font-family: var(--font-ui);
-  font-size: 0.75rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
@@ -123,7 +129,7 @@
 }
 
 .star {
-  font-size: 14px;
+  font-size: var(--fs-small);
   color: rgba(242, 239, 231, 0.2);
 }
 
@@ -141,10 +147,10 @@
   background: #1c1111;
   border: 1px dashed color-mix(in srgb, var(--primary) 35%, transparent);
   border-radius: 20px;
-  padding: 28px 32px;
+  padding: var(--space-5) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-3);
 }
 
 .review-preview-badge {
@@ -157,25 +163,25 @@
   color: var(--primary);
   background: color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 999px;
-  padding: 5px 12px;
+  padding: var(--space-1) var(--space-3);
 }
 
 .review-preview-header {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .review-preview-note {
   font-family: var(--font-description);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   color: var(--text-muted);
   opacity: 0.85;
 }
 
 .testimonial-review {
   font-family: var(--font-description);
-  font-size: clamp(0.875rem, 1.2vw, 1rem);
+  font-size: var(--fs-small);
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.75;
@@ -184,7 +190,7 @@
 
 .testimonial-name {
   font-family: var(--font-heading);
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   font-weight: 700;
   color: var(--text);
   letter-spacing: -0.3px;
@@ -208,7 +214,7 @@
 .review-avatar {
   width: 48px;
   height: 48px;
-  border-radius: 50%;
+  border-radius: var(--radius-sm); /* every profile avatar: a square with 8px corners */
   border: 1px solid rgba(255, 255, 255, 0.1);
   display: inline-grid;
   place-items: center;
@@ -229,7 +235,7 @@
 
 .rvw-carousel-track {
   display: flex;
-  gap: 18px;
+  gap: var(--space-4);
   overflow-x: auto;
   overflow-y: hidden;
   scroll-behavior: auto;
@@ -238,7 +244,7 @@
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x;
   cursor: grab;
-  padding-bottom: 4px;
+  padding-bottom: var(--space-1);
   /* fade the edges so cards feel like they scroll "under" the frame */
   mask-image: linear-gradient(
     90deg,
@@ -271,10 +277,10 @@
   background: #1c1111;
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px 22px 18px;
+  padding: var(--space-5) var(--space-5) var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   user-select: none;
   transition:
     border-color 260ms ease,
@@ -291,7 +297,7 @@
 .rvw-carousel-card__header {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
 }
 
 .rvw-carousel-card__identity {
@@ -316,7 +322,7 @@
   flex: 1;
   margin: 0;
   font-family: var(--font-description);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.65;
@@ -330,8 +336,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-top: 12px;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
   border-top: 1px solid rgba(53, 32, 32, 0.6);
 }
 
@@ -345,20 +351,12 @@
   white-space: nowrap;
 }
 
-.rvw-carousel-card__more {
-  border: none;
-  background: none;
+/* "Read more": the shared Link button (button.css); keeps its old footprint
+   (no padding, no 44px box) so the card's height doesn't change. */
+.btn.rvw-carousel-card__more {
+  min-height: 0;
   padding: 0;
-  font-family: var(--font-ui);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--primary);
-  cursor: pointer;
-}
-
-.rvw-carousel-card__more:hover {
-  text-decoration: underline;
+  line-height: normal;
 }
 
 /* ===================================================
@@ -418,11 +416,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: var(--space-3);
   min-height: 220px;
   border: 1px dashed var(--border);
   border-radius: 18px;
-  padding: 32px;
+  padding: var(--space-6);
   text-align: center;
   color: var(--text-muted);
 }
@@ -436,24 +434,12 @@
   color: #f2b8b8;
 }
 
-.rvw-carousel-retry {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  color: var(--primary);
-  border-radius: 999px;
-  padding: 8px 18px;
-  font-family: var(--font-ui);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 180ms ease;
-}
-
-.rvw-carousel-retry:hover {
-  background: color-mix(in srgb, var(--primary) 18%, transparent);
+/* Look = the shared Secondary button (button.css); size only here. */
+.btn.rvw-carousel-retry {
+  min-height: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--fs-small);
+  line-height: normal;
 }
 
 /* ===================================================
@@ -474,7 +460,7 @@
   .rvw-carousel-track {
     mask-image: none;
     -webkit-mask-image: none;
-    gap: 14px;
+    gap: var(--space-3);
   }
 
   .rvw-carousel-card {
@@ -488,7 +474,7 @@
   .testimonials-heading-row {
     flex-direction: column;
     align-items: stretch;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .testimonials-heading-meta {
@@ -501,20 +487,20 @@
   }
 
   .review-preview-card {
-    padding: 20px 18px;
+    padding: var(--space-4) var(--space-4);
   }
 
   .rvw-carousel-card {
     width: clamp(240px, 82vw, 290px);
-    padding: 18px 18px 16px;
+    padding: var(--space-4) var(--space-4) var(--space-4);
   }
 }
 
 /* Mobile large (≤480px) */
 @media (max-width: 480px) {
   .testimonials-container {
-    gap: 16px;
-    margin-top: 28px;
+    gap: var(--space-4);
+    margin-top: var(--space-5);
   }
 
   .review-avatar {
@@ -536,7 +522,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--space-5);
 }
 
 .rm-modal {
@@ -548,10 +534,10 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
   box-shadow: 0 48px 120px rgba(0, 0, 0, 0.45);
-  padding: 36px 36px 30px;
+  padding: var(--space-6) var(--space-6) var(--space-6);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-4);
 }
 
 .rm-close {
@@ -564,7 +550,7 @@
   border: none;
   background: rgba(255, 255, 255, 0.06);
   color: var(--text);
-  font-size: 1.25rem;
+  font-size: var(--fs-lead);
   line-height: 1;
   cursor: pointer;
 }
@@ -576,12 +562,12 @@
 .rm-header {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .rm-name {
   font-family: var(--font-heading);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   font-weight: 700;
   color: var(--text);
 }
@@ -598,11 +584,11 @@
 
 .rm-stars {
   display: flex;
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .rm-star {
-  font-size: 18px;
+  font-size: var(--fs-lead);
   color: rgba(242, 239, 231, 0.2);
 }
 
@@ -614,7 +600,7 @@
 .rm-quote {
   margin: 0;
   font-family: var(--font-description);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1.7;
   color: var(--text);
@@ -631,7 +617,7 @@
 
 @media (max-width: 640px) {
   .rm-modal {
-    padding: 28px 24px 24px;
+    padding: var(--space-5) var(--space-5) var(--space-5);
   }
 }
 
@@ -641,7 +627,7 @@
   margin: 0;
   max-width: 36ch;
   font-family: var(--font-description);
-  font-size: 15px;
+  font-size: var(--fs-body);
   line-height: 1.5;
 }
 

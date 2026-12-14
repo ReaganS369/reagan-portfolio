@@ -185,7 +185,9 @@ function FeatureSlide({
   const shots = getGallery(work).map((g) => g.src);
   const showingShot = previewing && shots.length > 0;
   const mediaSrc = showingShot ? shots[shot % shots.length] : thumbnail;
-  const ratio = (work.aspectRatio || '16/10').replace('/', '-');
+  // A 3D model's render (square) is shown whole in the square frame, never cropped.
+  const containRender = !showingShot && !!work.modelUrl && !!thumbnail && !thumbnailIsLogo;
+  const ratio = containRender ? '1-1' : (work.aspectRatio || '16/10').replace('/', '-');
   // The cover's delivered sm/md copies; the full file only on wide, dense screens.
   const coverSrcSet =
     cover?.variants && !showingShot
@@ -231,7 +233,8 @@ function FeatureSlide({
           <h2 className="bp-slide__title">{work.title}</h2>
         </div>
 
-        <p className="bp-slide__desc">{work.description}</p>
+        {/* The same line the project page shows under its title. */}
+        <p className="bp-slide__desc">{work.summary ?? work.description}</p>
 
         <ul className="bp-tags">
           {work.tags.map((tag) => (
@@ -249,7 +252,7 @@ function FeatureSlide({
         )}
 
         <div className="bp-slide__actions">
-          <Link href={buildHref(work)} className="bp-btn bp-btn--primary">
+          <Link href={buildHref(work)} className="btn btn--primary btn--md bp-btn">
             <span>View Project</span>
             <ArrowRight size={14} />
           </Link>
@@ -261,7 +264,7 @@ function FeatureSlide({
               target="_blank"
               rel="noreferrer"
               download={link.download}
-              className="bp-btn bp-btn--ghost"
+              className="btn btn--secondary btn--md bp-btn"
             >
               <span>{link.label}</span>
               {link.download ? <Download size={14} /> : <ExternalLink size={14} />}
@@ -272,7 +275,7 @@ function FeatureSlide({
 
       <div className="bp-stage">
         <div
-          className={`bp-media bp-media--${ratio}${showingShot ? ' is-previewing' : ''}`}
+          className={`bp-media bp-media--${ratio}${showingShot ? ' is-previewing' : ''}${containRender ? ' bp-media--contain' : ''}`}
           onPointerEnter={onPointerEnter}
           onPointerLeave={onPointerLeave}
           onPointerDown={(e) => {
@@ -588,7 +591,7 @@ function BuildCard({
         {shots.length > 0 && (
           <button
             type="button"
-            className="bp-preview-btn"
+            className="btn btn--secondary btn--md bp-preview-btn"
             onClick={() => setViewing(0)}
             aria-label={`Preview ${shots.length} screenshot${shots.length === 1 ? '' : 's'} of ${project.title}`}
           >

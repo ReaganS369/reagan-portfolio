@@ -72,7 +72,7 @@
   display: block;
   width: clamp(56px, 7vw, 104px);
   height: 1px;
-  margin-top: 14px;
+  margin-top: var(--space-4);
   background: linear-gradient(
     90deg,
     var(--chapter-accent, var(--primary)) 0%,
@@ -306,7 +306,7 @@
   display: grid;
   /* Top pad clears the "02 THE JOURNEY" heading, which sits in normal flow
      above this absolutely-positioned stage. */
-  padding: clamp(150px, 19vh, 235px) clamp(26px, 5vw, 96px) clamp(84px, 11vh, 132px);
+  padding: var(--space-10) var(--space-7) var(--space-9);
 }
 
 .year-stage {
@@ -348,7 +348,7 @@
   top: -0.38em;
   z-index: -2;
   font-family: var(--font-heading);
-  font-size: 340px;
+  font-size: var(--fs-ghost);
   font-weight: 700;
   line-height: 0.82;
   letter-spacing: -0.05em;
@@ -369,7 +369,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: clamp(22px, 2.4vw, 34px) clamp(24px, 2.6vw, 38px);
+  padding: var(--space-5) var(--space-6);
   cursor: pointer;
   user-select: none;
   transition:
@@ -383,12 +383,12 @@
    height budget — the profile can't just push the card off-screen. Opening
    therefore tightens the title block to buy back the room the skills need. */
 .year-item--open {
-  padding-top: clamp(16px, 1.6vw, 24px);
-  padding-bottom: clamp(16px, 1.6vw, 24px);
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 
 .year-item--open .year-rule {
-  margin-top: clamp(12px, 1.2vw, 18px);
+  margin-top: var(--space-4);
 }
 
 /* ===================================================
@@ -458,7 +458,7 @@
    drop shadow. */
 .year-title {
   font-family: var(--font-heading);
-  font-size: clamp(2rem, 4.4vw, 4.2rem);
+  font-size: var(--fs-h1);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -482,7 +482,7 @@
   display: block;
   width: 44px;
   height: 2px;
-  margin-top: clamp(16px, 1.6vw, 24px);
+  margin-top: var(--space-4);
   background: var(--chapter-accent, var(--primary));
   /* The soft highlight glow — subtle, roughly the rule's own thickness */
   box-shadow:
@@ -526,20 +526,20 @@
   .year-row--top-right {
     justify-self: end;
     align-self: start;
-    margin-top: clamp(50px, 7vh, 100px);
+    margin-top: var(--space-8);
   }
 
   .year-row--center-left {
     justify-self: start;
     align-self: center;
-    margin-left: clamp(0px, 15vw, 290px);
+    margin-left: var(--space-4);
   }
 
   /* Right-hand chapters read outward from the right edge, held clear of the
      fixed Auto Journey control that sits against that edge. */
   .year-row--right-mid,
   .year-row--top-right {
-    margin-right: clamp(0px, 3.4vw, 62px);
+    margin-right: var(--space-2);
   }
 
   .year-row--right-mid .year-item,
@@ -557,7 +557,7 @@
 
   .year-row--right-mid .jp__count,
   .year-row--top-right .jp__count {
-    padding: 0 14px 0 0;
+    padding: 0 var(--space-4) 0 0;
     border-left: 0;
     border-right: 1px solid rgba(242, 239, 231, 0.24);
   }
@@ -581,7 +581,7 @@
     justify-self: center;
     align-self: center;
     width: min(100%, 780px);
-    margin-top: clamp(20px, 4vh, 60px);
+    margin-top: var(--space-6);
   }
 
   /* The ghost year is centred and sharp — matching the other milestones */
@@ -592,7 +592,7 @@
     right: auto;
     transform: translateX(-50%);
     transform-origin: center center;
-    font-size: clamp(220px, 22vw, 340px);
+    font-size: var(--fs-ghost);
     color: transparent;
     -webkit-text-stroke: 2px rgba(242, 239, 231, 0.38);
     text-shadow: 0 0 2px rgba(10, 6, 6, 0.4);
@@ -602,19 +602,19 @@
   .year-row--finale .year-item {
     align-items: center;
     text-align: center;
-    padding: clamp(22px, 2.4vw, 34px) clamp(24px, 2.6vw, 38px);
+    padding: var(--space-5) var(--space-6);
     /* Circle swoop starts from the center-aligned orange rule line */
     --clip-origin: 50% clamp(85px, 10vw, 125px);
   }
 
   .year-row--finale .year-item--open {
-    padding-top: clamp(16px, 1.6vw, 24px);
-    padding-bottom: clamp(16px, 1.6vw, 24px);
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
   }
 
   .year-row--finale .year-title {
     margin-top: 0;
-    font-size: clamp(2.4rem, 5vw, 4.6rem);
+    font-size: var(--fs-h1);
     max-width: 18ch;
     letter-spacing: 0.01em;
   }
@@ -623,7 +623,7 @@
   .year-row--finale .year-rule {
     align-self: center;
     transform-origin: center;
-    margin-top: clamp(16px, 1.6vw, 24px);
+    margin-top: var(--space-4);
   }
 
   .year-row--finale .jp__meta {
@@ -632,7 +632,7 @@
 
   .year-row--finale .jp__desc {
     margin-inline: auto;
-    font-size: clamp(0.92rem, 1.05vw, 1.08rem);
+    font-size: var(--fs-body);
     color: rgba(247, 240, 231, 0.84);
   }
 }
@@ -648,14 +648,14 @@
 }
 
 .jp {
-  padding-top: clamp(18px, 1.8vw, 26px);
+  padding-top: var(--space-5);
 }
 
 /* Subtitle + project count, the first thing to arrive */
 .jp__meta {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
   font-family: var(--font-ui);
   font-size: clamp(var(--fs-micro), 0.78vw, 0.76rem);
   font-weight: 700;
@@ -665,15 +665,15 @@
 }
 
 .jp__count {
-  padding-left: 14px;
+  padding-left: var(--space-4);
   border-left: 1px solid rgba(242, 239, 231, 0.24);
   color: var(--chapter-accent, var(--primary));
 }
 
 .jp__desc {
-  margin-top: clamp(14px, 1.4vw, 20px);
+  margin-top: var(--space-4);
   font-family: var(--font-description);
-  font-size: clamp(0.88rem, 0.98vw, 1rem);
+  font-size: var(--fs-body);
   font-weight: 500;
   line-height: 1.85;
   color: rgba(242, 239, 231, 0.8);
@@ -682,7 +682,7 @@
 
 .jp__word {
   display: inline-block;
-  margin-right: 0.28em;
+  margin-right: var(--space-1);
   will-change: transform, opacity;
 }
 
@@ -695,15 +695,15 @@
 .jp__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: clamp(18px, 2vw, 30px) clamp(24px, 2.6vw, 44px);
-  margin-top: clamp(20px, 2vw, 28px);
-  padding-top: clamp(18px, 1.8vw, 26px);
+  gap: var(--space-5) var(--space-6);
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
   border-top: 1px solid rgba(242, 239, 231, 0.14);
 }
 
 .jp__cat-name {
   display: block;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
   font-weight: 700;
@@ -715,7 +715,7 @@
 .jp__skills {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: var(--space-2);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -725,7 +725,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 92px;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .jp__skill-name {
@@ -764,8 +764,8 @@
 .jp__tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: clamp(18px, 1.8vw, 26px);
+  gap: var(--space-2);
+  margin-top: var(--space-5);
 }
 
 .jp__tag {
@@ -783,7 +783,7 @@
   border: 1px solid
     color-mix(in srgb, var(--chapter-accent, var(--primary)) 26%, transparent);
   border-radius: 4px;
-  padding: 4px 10px;
+  padding: var(--space-1) var(--space-3);
 }
 
 /* Alignment follows the chapter's composition */
@@ -849,7 +849,7 @@ html.auto-journey-lock .year-profile {
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
+  padding: var(--space-1);
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong);
   background: rgba(20, 10, 10, 0.82);
@@ -885,7 +885,7 @@ html.auto-journey-lock .journey-chapters {
   place-items: center;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -923,7 +923,7 @@ html.auto-journey-lock .journey-chapters {
 
 @media (max-width: 520px) {
   .journey-chapters__tick {
-    padding: 0 6px;
+    padding: 0 var(--space-2);
     min-width: 40px;
   }
 
@@ -952,7 +952,7 @@ html.auto-journey-lock .journey-chapters {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   opacity: 0;
   pointer-events: none;
   /* hidden = out of the tab order too; visibility flips after the fade */
@@ -1036,7 +1036,7 @@ html.auto-journey-lock .journey-chapters {
 
 @media (max-width: 900px) {
   .about-years {
-    padding: clamp(100px, 14vh, 160px) 5vw clamp(40px, 8vh, 80px);
+    padding: var(--space-10) var(--space-8) var(--space-8);
     align-content: center;
   }
 
@@ -1047,7 +1047,7 @@ html.auto-journey-lock .journey-chapters {
   }
 
   .year-ghost {
-    font-size: clamp(90px, 18vw, 160px);
+    font-size: var(--fs-ghost);
   }
 
   .year-title {
@@ -1060,7 +1060,7 @@ html.auto-journey-lock .journey-chapters {
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    padding-right: 4px;
+    padding-right: var(--space-1);
   }
 
   .jp__desc {
@@ -1069,36 +1069,36 @@ html.auto-journey-lock .journey-chapters {
 
   .jp__grid {
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px 16px;
+    gap: var(--space-3) var(--space-4);
   }
 }
 
 @media (max-width: 640px) {
   .about-section {
-    padding: 60px 0 80px;
+    padding: var(--space-8) 0 var(--space-9);
     height: 100dvh;
   }
 
   .year-item {
-    padding: 16px 14px;
+    padding: var(--space-4) var(--space-4);
     border-radius: 14px;
   }
 
   /* Environmental year text scaled for mobile */
   .year-ghost {
-    font-size: clamp(64px, 22vw, 110px);
+    font-size: var(--fs-ghost);
     top: auto;
     bottom: calc(100% - 0.25em);
     -webkit-text-stroke-width: 2px;
   }
 
   .year-title {
-    font-size: clamp(1.6rem, 7.5vw, 2.4rem);
+    font-size: var(--fs-h1);
   }
 
   .year-rule {
     width: 32px;
-    margin-top: 10px;
+    margin-top: var(--space-3);
   }
 
   .year-item--open .year-rule {
@@ -1107,7 +1107,7 @@ html.auto-journey-lock .journey-chapters {
 
   .jp__skill {
     grid-template-columns: minmax(0, 1fr) 68px;
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .jp__skill-name {

@@ -19,3 +19,19 @@ Every screen, section and component splits its visible colour roughly like this:
 - Check new or changed UI against this rule in screenshots at 390 and 1440. If the accent clearly goes over ~10% of a view, tone it down.
 
 The same proportions guide spacing and layout weight: about 60% calm space, 30% content, 10% emphasis.
+
+## Design rules (coding rules for all UI work)
+
+[docs/DESIGN_RULES.md](docs/DESIGN_RULES.md) is the single rulebook for type, spacing, contrast and colour, written to be copied into other projects as-is (Reagan, Dec 2026). Follow it for every UI change:
+
+- Spacing only from `--space-*`: **4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128 px** (1–2px only for borders). Neighbouring gaps equal or 2×, never 12 next to 14. No clamp/vw spacing.
+- Contrast: different means clearly different (≥10%); headings ≥1.5× body; greys identical or ≥15 L apart; 3–4 levels per property.
+- Run its "How to check" greps before finishing a UI task.
+
+## Type scale
+
+Every font size must follow [docs/TYPE_SCALE.md](docs/TYPE_SCALE.md) (Reagan, Dec 2026):
+
+- Allowed sizes only: **12 · 14 · 16 · 18 · 20 · 24 · 32 · 40 · 48 · 64 · 96 · 128 px**. Never anything else, and never below 12px.
+- Fixed size per breakpoint (phone ≤768 · tablet 769–1439 · desktop ≥1440). No fluid `clamp()`/`vw` font sizes.
+- Use the `--fs-*` tokens, not raw px/rem. The role table (display, h1, h2, h3, lead, body, small, micro, button, ghost numbers) is in that file.

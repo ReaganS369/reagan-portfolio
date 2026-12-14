@@ -21,7 +21,7 @@
   margin: 0 auto;
 }
 
-/* "See all builds →" under the grid */
+/* "See all work →" under the grid */
 .featured-more {
   display: flex;
   justify-content: flex-end;
@@ -59,7 +59,7 @@
   display: grid;
   grid-template-columns: 28fr 28fr 44fr;
   grid-template-rows: 360px 240px;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .bento-card--game {
@@ -227,24 +227,24 @@
   flex-direction: column;
   justify-content: flex-end;
   height: 100%;
-  padding: 28px 28px 24px;
+  padding: var(--space-6) var(--space-6) var(--space-5);
 }
 
 /* Category is the big white heading now */
 .bento-category {
   font-family: var(--font-heading);
-  font-size: clamp(1.3rem, 2vw, 1.85rem);
+  font-size: var(--fs-h3);
   font-weight: 700;
   letter-spacing: 1px;
   line-height: 1.1;
   color: var(--text);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-2);
 }
 
 /* Title becomes the small orange sub */
 .bento-title {
   font-family: var(--font-ui);
-  font-size: clamp(var(--fs-micro), 0.9vw, 0.8rem);
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -256,7 +256,7 @@
 /* Body copy hidden by default — revealed on card hover */
 .bento-desc {
   font-family: var(--font-description);
-  font-size: clamp(0.8rem, 1vw, 0.9rem);
+  font-size: var(--fs-small);
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.6;
@@ -273,7 +273,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 20px 28px;
+  padding: var(--space-5) var(--space-6);
   background: linear-gradient(to top, rgba(29, 16, 16, 0.92) 0%, transparent 100%);
   opacity: 0;
   transform: translateY(8px);
@@ -285,7 +285,7 @@
 
 .bento-cta {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 2px;
   color: var(--secondary);
@@ -298,7 +298,7 @@
 .bento-hover-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -312,7 +312,7 @@
 .bento-card:focus-within .bento-hover-content {
   max-height: 250px;
   opacity: 1;
-  margin-top: 16px;
+  margin-top: var(--space-4);
   transition-delay: 80ms; /* slight delay on hover */
 }
 
@@ -328,21 +328,21 @@
 .bento-chip-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .bento-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--fs-micro);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.85);
   transition: background 200ms ease, border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease, color 200ms ease;
@@ -376,7 +376,7 @@
   .bento-grid {
     grid-template-columns: 66fr 34fr;
     grid-template-rows: 230px minmax(270px, 3fr) minmax(180px, 2fr);
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .bento-card--game {
@@ -404,7 +404,7 @@
   .bento-grid {
     grid-template-columns: 65fr 35fr;
     grid-template-rows: minmax(180px, auto) minmax(225px, 3fr) minmax(150px, 2fr);
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   .bento-card--game {
@@ -428,20 +428,20 @@
   }
 
   .bento-body {
-    padding: 18px 16px 16px;
+    padding: var(--space-4) var(--space-4) var(--space-4);
   }
 
   .bento-card--3d .bento-body {
-    padding: 16px 12px 14px;
+    padding: var(--space-4) var(--space-3) var(--space-4);
   }
 
   .bento-category {
-    font-size: clamp(1rem, 3.6vw, 1.35rem);
-    margin-bottom: 5px;
+    font-size: var(--fs-h3);
+    margin-bottom: var(--space-1);
   }
 
   .bento-card--3d .bento-category {
-    font-size: clamp(0.9rem, 3.2vw, 1.15rem);
+    font-size: var(--fs-lead);
     letter-spacing: 0.6px;
   }
 
@@ -459,8 +459,8 @@
   .bento-hover-content {
     max-height: 200px;
     opacity: 1;
-    margin-top: 10px;
-    gap: 6px;
+    margin-top: var(--space-3);
+    gap: var(--space-2);
   }
 
   /* Keep the narrow 35% right character card unobstructed */
@@ -474,13 +474,13 @@
   }
 
   .bento-chip-list {
-    gap: 5px;
+    gap: var(--space-1);
   }
 
   .bento-chip {
-    padding: 3px 8px;
+    padding: var(--space-1) var(--space-2);
     font-size: var(--fs-micro);
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .bento-chip-icon {
@@ -499,7 +499,7 @@
   .bento-grid {
     grid-template-columns: 65fr 35fr;
     grid-template-rows: minmax(165px, auto) minmax(216px, 3fr) minmax(144px, 2fr);
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .bento-card {
@@ -507,20 +507,20 @@
   }
 
   .bento-body {
-    padding: 14px 12px 12px;
+    padding: var(--space-4) var(--space-3) var(--space-3);
   }
 
   .bento-card--3d .bento-body {
-    padding: 12px 10px 12px;
+    padding: var(--space-3) var(--space-3) var(--space-3);
   }
 
   .bento-category {
-    font-size: 0.96rem;
-    margin-bottom: 4px;
+    font-size: var(--fs-body);
+    margin-bottom: var(--space-1);
   }
 
   .bento-card--3d .bento-category {
-    font-size: 0.85rem;
+    font-size: var(--fs-small);
     letter-spacing: 0.5px;
   }
 
@@ -535,16 +535,16 @@
   }
 
   .bento-hover-content {
-    margin-top: 8px;
-    gap: 5px;
+    margin-top: var(--space-2);
+    gap: var(--space-1);
   }
 
   .bento-chip-list {
-    gap: 4px;
+    gap: var(--space-1);
   }
 
   .bento-chip {
-    padding: 3px 7px;
+    padding: var(--space-1) var(--space-2);
     font-size: var(--fs-micro);
   }
 }
@@ -670,7 +670,7 @@
   z-index: 3;
   top: 20px;
   right: 22px;
-  padding: 5px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   background: rgba(13, 7, 7, 0.6);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -775,11 +775,11 @@
   }
 
   .bento-card--3d .bento-body {
-    padding: 18px 16px 16px;
+    padding: var(--space-4) var(--space-4) var(--space-4);
   }
 
   .bento-card--3d .bento-category {
-    font-size: clamp(0.96rem, 3.6vw, 1.35rem);
+    font-size: var(--fs-h3);
   }
 
   .bento-card--3d .bento-hover-content {

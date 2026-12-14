@@ -28,9 +28,9 @@ export default function OriginPage() {
         <AboutHero />
         <AboutStory />
         <AboutBento />
-        <AboutQuote />
         <OriginTimeline />
         <CompanyExperienceTimeline />
+        <AboutQuote />
         <AboutBeyond />
         <AboutFocus />
         <AboutClosing />

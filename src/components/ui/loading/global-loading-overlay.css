@@ -264,3 +264,48 @@ html.intro-covering body > *:not(.global-intro-layer):not(.global-loading-overla
 html[data-intro='skip'] .global-loading-overlay {
   display: none;
 }
+
+/* ===== "Tap to skip" =====
+   In the server HTML with the loader; fades in 5s after it paints
+   (INTRO_SKIP_AFTER_MS in introStream.ts), above the loader and the playing
+   clip. Quiet on purpose: muted text, no fill, no accent. A tap anywhere
+   skips (head script); the button is there for keyboard and screen readers. */
+.intro-skip-hint {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  z-index: 1000000;
+  transform: translateX(-50%);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--light) 60%, transparent);
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  animation: intro-skip-hint-in 400ms ease 5s forwards;
+}
+
+.intro-skip-hint:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@keyframes intro-skip-hint-in {
+  from {
+    visibility: visible;
+    opacity: 0;
+  }
+  to {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+html[data-intro='skip'] .intro-skip-hint {
+  display: none;
+}

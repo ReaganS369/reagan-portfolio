@@ -5,6 +5,29 @@
    index + eyebrow / title / optional lead
 ========================================================= */
 
+/* Standard section-head sizes, site-wide. project.css (BlockHead) reads
+   these too, so every section heading on every page matches. Fixed steps,
+   not fluid: ≤768px / 769–1439px / ≥1440px. */
+:root {
+  --sh-num: 4rem; /* 64px ghost number */
+  --sh-title: 1.5rem; /* 24px */
+  --sh-label: var(--fs-micro); /* 12px floor */
+}
+
+@media (min-width: 769px) {
+  :root {
+    --sh-num: 6rem; /* 96px */
+    --sh-title: 2rem; /* 32px */
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --sh-num: 8rem; /* 128px */
+    --sh-title: 2.5rem; /* 40px */
+  }
+}
+
 .sh {
   display: flex;
   align-items: flex-end;
@@ -29,7 +52,7 @@
   margin: 0;
   color: var(--primary);
   font-family: var(--font-subtitle);
-  font-size: var(--fs-micro);
+  font-size: var(--sh-label);
   font-weight: 600;
   letter-spacing: 3.5px;
   line-height: 1.3;
@@ -52,13 +75,14 @@
 
 .sh__slash {
   color: var(--ink-3);
-  margin-inline: -4px;
+  margin-inline: calc(var(--space-1) * -1);
 }
 
 .sh__title {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-heading);
+  font-size: var(--sh-title);
   font-weight: 700;
   line-height: 1.05;
   text-wrap: balance;
@@ -81,13 +105,52 @@
   min-width: 0;
 }
 
+/* ---------- ghost index: the big faint "01" behind the title ----------
+   Same values as the project pages' BlockHead (project.css .pj-block__num
+   plus its "behind" rule). With left and right both auto it takes its
+   static x from a zero-size anchor after the title's last word, then shifts
+   back 25% of its width so that word covers its left quarter; it sits on
+   the head's bottom edge. The anchor matters: a bare out-of-flow span at
+   the end of a balanced, wrapping title gets its static x at the start of
+   a new line. Out of flow, so the label, title and head height don't
+   move. */
+.sh--ghost {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip; /* a long last line can't push the number off-screen */
+}
+
+/* Not positioned, so bottom: 0 below still measures from the head. */
+.sh__ghost-anchor {
+  display: inline-block;
+  width: 0;
+  height: 0;
+}
+
+.sh__ghost {
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  translate: -25% 0;
+  color: color-mix(in srgb, var(--text) 8%, transparent);
+  font-family: var(--font-heading);
+  font-size: var(--sh-num);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* ---------- display: homepage sections, page openers ---------- */
 .sh--display {
   margin-bottom: var(--section-head-gap);
 }
 
 .sh--display .sh__title {
-  font-size: var(--fs-h2);
   letter-spacing: -1px;
 }
 
@@ -103,17 +166,15 @@
 
 .sh--rule .sh__title,
 .sh--bare .sh__title {
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
   line-height: 1.08;
 }
 
 /* ---------- stacked: the Journey frame ---------- */
 .sh--stacked .sh__text {
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .sh--stacked .sh__title {
-  font-size: clamp(1rem, 1.5vw, 1.42rem);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   opacity: 0.9;

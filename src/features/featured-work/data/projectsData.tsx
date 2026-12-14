@@ -212,26 +212,44 @@ export const SELECTED_WORKS: ProjectItem[] = [
     slug: "kingsummon",
     title: "KingSummon",
     shortTitle: "KingSummon",
-    category: "GAME DESIGN & MULTIPLAYER",
+    category: "GAME DESIGN & DEVELOPMENT",
     filterCategory: "games",
-    meta: { role: "Game design & development · B.Tech capstone", platform: "Unity · 2D top-down" },
+    // Sources (read-only): E:\Nngtw Studio\Game\King Summon. The Unity project
+    // (README, ProjectSettings, Assets/Script), the B.Tech thesis
+    // (Project Files/College/Thesis/FinalProject.docx, June 2024) and the
+    // public GitHub repo.
+    // TODO(Reagan): role. The thesis lists three students (Reagan Sagolsem,
+    // Moirangthem Daniel Singh, Barlin Chongtham) without saying who did what.
+    // Every commit on GitHub is Reagan's, so "lead developer" is a guess.
+    // Who made the character art and the UI?
+    meta: { role: "Lead developer · team of 3 (B.Tech)", year: "2024", platform: "Android · Unity" },
     controls: {
-      input: "Local (offline) multiplayer",
+      input: "Touch · floating joystick",
       notes: [
-        { label: "Teams", value: "Blue Runners vs Red Chasers" },
-        { label: "Runner goal", value: "Get the secret King to the end line" },
-        { label: "Chaser goal", value: "Find and eliminate the King" },
-        { label: "Pickups", value: "Speed boosters, shields, traps, path blockers" },
+        { label: "Teams", value: "Runners vs Chasers, filled out with AI bots" },
+        { label: "Runners", value: "Get the King across the field to the castle" },
+        { label: "Chasers", value: "Catch the King before he gets there" },
+        { label: "Stamina", value: "10 blocks. A slide costs 3 and each dash costs 2, all on cooldowns" },
+        { label: "Fields", value: "3v3, 5v5 and 7v7, plus a Missionary level" },
       ],
     },
-    statusBadge: "IN DEVELOPMENT (UNITY V1)",
+    statusBadge: "PROTOTYPE · NOT RELEASED",
     statusType: "dev",
-    tags: ["GAME DESIGN", "GAMEPLAY", "UNITY", "MULTIPLAYER", "STRATEGY", "B.TECH CAPSTONE"],
-    description: "A 2D top-down multiplayer game inspired by the Manipuri childhood street game 'king-shwa', adapting physical chasing rules into a digital multiplayer format with hidden roles, asymmetrical objectives, and territory control.",
-    longDescription: "KingSummon is a 2D top-down multiplayer game inspired by the Manipuri childhood street game 'king-shwa'. It adapts physical chasing rules into a digital multiplayer format with hidden roles, asymmetrical objectives, and territory control. Built as a B.Tech final-year capstone project at Manipur Technical University.",
-    logo: projectAssetUrl("KS/ks_logo.png"),
-    thumbnail: projectAssetUrl("KS/ks_thumbnail.png"),
+    tags: ["GAME DESIGN", "GAMEPLAY", "UNITY", "C#", "ANDROID", "AI BOTS", "B.TECH PROJECT"],
+    summary: "A team chase game for Android, built from a Manipuri street game.",
+    description: "A 2D top-down chase game for Android, made in Unity from 'king-shwa', a run-and-chase street game. The Runners have to get their King across an open field to the castle, and the Chasers have to catch him first.",
+    longDescription: "KingSummon turns 'king-shwa', a childhood run-and-chase street game, into a 2D top-down game for Android phones. The Runners have to get their King across an open field to the castle, and the Chasers have to catch him first. You play one character and AI bots fill out both teams, on 3v3, 5v5 or 7v7 fields. It began as a three-person B.Tech final-year project at Manipur Technical University, submitted in June 2024. The project was moved to Unity 6 in 2025. There is no public build yet.",
+    // Real media only. The old logo (KS/ks_logo.png) and cover
+    // (KS/ks_thumbnail.png) are AI-generated, and so are the
+    // proj-kingsummon-* v2 slots, so none of them is used here. The source
+    // project has no real logo or key art, so the logo slot stays empty.
+    // The thumbnail is a real in-game screenshot that is already hosted.
+    realMediaOnly: true,
+    thumbnail: projectAssetUrl("KS/King Attack.png"),
     aspectRatio: "16/9",
+    // These screenshots were already on the site before this rewrite. No new
+    // media was added. Candidates for Reagan to review are listed in the
+    // hand-over note (trailers in Project Files/).
     previewImages: [
       projectAssetUrl("KS/Explore.png"),
       projectAssetUrl("KS/HUD Offline Multiplayer.png"),
@@ -242,20 +260,52 @@ export const SELECTED_WORKS: ProjectItem[] = [
       projectAssetUrl("KS/Reach Castle.png"),
       projectAssetUrl("KS/Win.png")
     ],
+    // Checked 2026-12-09: the repo is public and resolves. No store page,
+    // itch.io page or APK exists.
     links: [
       { label: "GitHub Repository", href: "https://github.com/ReaganS369/KingSummon", primary: true }
     ],
     metrics: {
-      label: "PROJECT CONTEXT",
-      value: "B.TECH FINAL-YEAR PROJECT · UNITY"
+      label: "PROJECT",
+      value: "B.TECH FINAL-YEAR PROJECT · 2024"
     },
-    technologies: ["Unity", "C#", "2D Physics", "Multiplayer Synchronization", "Custom Colliders", "Aseprite"],
-    highlights: [
-      "Digital adaptation of traditional Manipuri street game 'king-shwa'",
-      "Secret King role identity deduction with deceptive team coordination",
-      "Asymmetric team dynamics: Blue Runners (Escape/Escort) vs Red Chasers (Hunt/Block)",
-      "Dynamic Anti-Camping System causing safe zones to shrink and degrade over time"
+    whatWeDid: [
+      "Turned 'king-shwa', a run-and-chase street game, into a 2D top-down Android game in Unity and C#.",
+      "Built the match: Runners escort a King to the castle while Chasers hunt him, on 3v3, 5v5 and 7v7 fields sized to the teams.",
+      "Wrote the movement: a floating joystick, plus a slide and left and right dashes that spend a 10-block stamina bar.",
+      "Filled both teams with AI bots that wander, then lock on and give chase, so a whole match runs on one phone.",
+      "Added a Missionary mode, a minimap and a start zone that shrinks and can't be re-entered once you leave it."
     ],
+    // Engine and code from the Unity project. The art and UI tools are the
+    // ones the thesis names.
+    technologies: ["Unity 6", "C#", "Cinemachine", "Android", "Figma", "Photoshop", "Illustrator", "SketchBook Pro", "Blender"],
+    highlights: [
+      "Two teams with different goals: the Runners win if the King reaches the castle, the Chasers win if they catch him",
+      "When a Runner reaches the castle, the team merges into the King, who switches between attack and shield every 2 seconds",
+      "When he lets them go, the Runners drop back in at his position and a new safe zone opens there",
+      "The Runners' start zone shrinks over time and works one way, so once you leave it you can't go back",
+      "A minimap and a button that switches you to any Runner still alive"
+    ],
+    // TODO(Claude 3 template): once ProjectItem has the optional `game` field,
+    // fill it like this:
+    //   game: {
+    //     platforms: ["Android"],
+    //     tools: [
+    //       { name: "Unity 6 · C#", techniques: ["Top-down movement and stamina skills", "AI bots (wander, then chase)", "Cinemachine camera and minimap"] },
+    //       { name: "Figma", techniques: ["Menus, buttons and HUD"] },
+    //       { name: "Blender → SketchBook Pro → Illustrator → Photoshop", techniques: ["Characters drawn in parts from 3D renders, then rigged in Unity"] },
+    //     ],
+    //     credits: [
+    //       { label: "Engine", value: "Unity 6 (6000.1), first built in an earlier Unity for the 2024 thesis" },
+    //       { label: "Team", value: "Reagan Sagolsem, Moirangthem Daniel Singh, Barlin Chongtham · B.Tech CSE, Manipur Technical University" },
+    //       { label: "Supervision", value: "Dr. Roshni Rajkumari (guide) · Mr. Chiranjiv Chingangbam (co-guide)" },
+    //       { label: "Joystick", value: "Joystick Pack (Unity Asset Store)", todo: true },
+    //       { label: "Art", value: "TODO: field backgrounds and castle sprites. Made in-house, or from a pack (owner + link)?", todo: true },
+    //       { label: "Music & SFX", value: "None in the project", todo: true },
+    //     ],
+    //   },
+    //   No `cta`: there is no public build, so the template falls back to the
+    //   GitHub repo.
     isSelectedWork: true,
     caseStudy: {
       overview: {
@@ -264,13 +314,13 @@ export const SELECTED_WORKS: ProjectItem[] = [
         content: {
           sections: [
             {
-              title: "Cultural Heritage to Digital Game",
-              body: "KingSummon is a 2D top-down multiplayer game inspired by the Manipuri childhood street game 'king-shwa'. It adapts physical chasing rules into a digital multiplayer format with hidden roles, asymmetrical objectives, and territory control."
+              title: "From a street game to a phone game",
+              body: "KingSummon turns 'king-shwa', a childhood run-and-chase street game, into a 2D top-down game for Android. Two teams share an open field: the Runners start in a safe zone on one side and have to get their King to the castle on the other, and the Chasers spread across the field to stop him."
             },
             {
               title: "Core Match Flow",
               codeBlock: [
-                "SETUP -> KING SELECTION -> RUNNERS ESCAPE -> CHASERS HUNT -> TEAM INTERACTIONS -> KING REACHES END / IS ELIMINATED -> WIN / LOSE"
+                "MAIN MENU -> PICK MODE (3v3 / 5v5 / 7v7 / MISSIONARY) -> PICK TEAM & ROLE -> COUNTDOWN -> RUNNERS LEAVE THE START ZONE -> CHASERS HUNT -> KING REACHES THE CASTLE (VICTORY) / KING IS CAUGHT (GAME OVER)"
               ]
             }
           ]
@@ -278,51 +328,47 @@ export const SELECTED_WORKS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Team Rules & Asymmetric Mechanics",
+        label: "02 — Team Rules",
         content: {
           sections: [
             {
-              title: "Blue Team (Runners) Mechanics",
+              title: "Runners",
               bullets: [
-                "Begin from Runner starting line / safe zone.",
-                "One player is secretly designated as the King (voted or random).",
-                "Win condition: King reaches the end line safely.",
-                "Teammates who reach the end line can merge with the King into an Attack/Defend formation.",
-                "Runners can eliminate Chasers who trespass inside the Runner safe zone.",
-                "Broad minimap visibility of ally and enemy positions.",
-                "Temporary boosters: Speed Boosters, Shields."
+                "Start in a wide safe zone. One of them is the King.",
+                "Win when the King reaches the castle. Lose if the King is caught.",
+                "A Runner who reaches the castle merges into the King, who then switches between attack and shield every 2 seconds.",
+                "When the King releases them, the Runners reappear at his position and a new safe zone opens there.",
+                "The start zone shrinks over time, and once you leave it you can't go back in."
               ]
             },
             {
-              title: "Red Team (Chasers) Mechanics",
+              title: "Chasers",
               bullets: [
-                "Area between starting line and end line acts as Chaser zone.",
-                "Win condition: Eliminate the Runner King before the King reaches the goal.",
-                "Do NOT know which Runner is the King (hidden identity).",
-                "Eliminated if they enter the Runner safe zone.",
-                "Minimap visibility is restricted until Runners leave their safe zone.",
-                "Temporary abilities: Traps, Path Blockers."
+                "Spread across the field between the start zone and the castle.",
+                "Win by catching the King before he reaches the castle.",
+                "Are knocked out if they go into the Runners' start zone."
               ]
             },
             {
-              title: "Anti-Camping System",
-              body: "Safe zones dynamically shrink or degrade over time, forcing movement and risk-taking across open territory."
+              title: "Missionary mode",
+              body: "A level-based mode in which the King has to find his castle while his knights protect him."
             }
           ]
         }
       },
       implementation: {
         id: "implementation",
-        label: "03 — Technical Stack & Engine",
+        label: "03 — Built in Unity",
         content: {
           sections: [
             {
-              title: "Unity (C#) Systems Architecture",
+              title: "Unity (C#) systems",
               bullets: [
-                "Custom physics-driven top-down movement with acceleration curves",
-                "Secret King role manager handling hidden identity state across players",
-                "Dynamic safe-zone collision boundaries with real-time decay timers",
-                "Asymmetric minimap visibility renderer masking unrevealed runner coordinates"
+                "Top-down movement on a floating joystick, with characters drawn for eight directions",
+                "Stamina bar of 10 blocks that pays for the slide and the left and right dashes, each on its own cooldown",
+                "AI bots for both teams: they wander at random, then lock on to a target and chase it for a few seconds",
+                "Game manager that counts who is still alive, runs the King's merge and release, and moves the Cinemachine camera between Runners",
+                "Shrinking start zone with a one-way wall, a round timer and a minimap camera"
               ]
             }
           ]
@@ -377,17 +423,17 @@ export const SELECTED_WORKS: ProjectItem[] = [
           label: "Textures",
           value: "Adapted from free BlenderKit materials, modified and baked to 2K PBR",
           links: [
-            { label: "“Relastic Skin V1” by Matteo Tellez (BlenderKit, royalty-free)", href: "https://www.blenderkit.com/asset-gallery-detail/300061da-0823-46f5-bfe4-a8765a657eb7/" },
-            { label: "“Bloody Organ” by Textures Can (BlenderKit, royalty-free)", href: "https://www.blenderkit.com/asset-gallery-detail/7916ceec-55a4-4fc0-b4b0-b14a2876bd55/" },
-            { label: "Textures Can", href: "https://www.texturecan.com/" },
+            { label: "BlenderKit, free material library", href: "https://www.blenderkit.com/" },
+            { label: "“Relastic Skin V1” by Matteo Tellez", href: "https://www.blenderkit.com/asset-gallery-detail/300061da-0823-46f5-bfe4-a8765a657eb7/" },
+            { label: "“Bloody Organ” by Textures Can", href: "https://www.blenderkit.com/asset-gallery-detail/7916ceec-55a4-4fc0-b4b0-b14a2876bd55/" },
           ],
         },
       ],
     },
     statusBadge: "INTERACTIVE",
     statusType: "live",
-    tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLB"],
-    description: "Anatomically detailed 3D human heart featuring 2K Cycles-baked PBR textures and a continuous shape-key heartbeat animation.",
+    tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLTF"],
+    description: "A human heart model originally built for VR, later refined with a full heartbeat animation.",
     longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
     // Real Blender wireframe render. The AI-styled proj-human-heart-* covers
     // are retired for this build (realMediaOnly).
@@ -754,7 +800,10 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     shortTitle: "Arithmetic Dest.",
     category: "MOBILE GAMEPLAY & MATH PUZZLE",
     filterCategory: "games",
-    meta: { role: "Game design & development", platform: "Android" },
+    // Role: Reagan was the team's programmer on the 2023 university build
+    // (per the project report). The 2025-26 rework (Unity 6, skins) is
+    // assumed solo — Reagan to confirm.
+    meta: { role: "Programmer (team of 4)", year: "2023", platform: "Android" },
     aspectRatio: "9/16",
     build: {
       platform: "Android (APK)",
@@ -762,20 +811,26 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       size: "41.2 MB",
     },
     controls: {
-      input: "Touch",
+      input: "Touch · on-screen calculator",
       notes: [
-        { label: "Levels", value: "12, rising difficulty" },
-        { label: "Goal", value: "Solve along the path to reach the destination tile" },
-        { label: "Pressure", value: "Every level runs against a countdown" },
+        { label: "Move", value: "Type a sum; the answer is how many tiles you move" },
+        { label: "Direction", value: "Positive goes right or up, negative left or down; press = on an empty sum to switch axis" },
+        { label: "Goal", value: "Reach the portal before the 60-second timer runs out" },
+        { label: "Levels", value: "11 in the current build" },
       ],
     },
     statusBadge: "PLAYABLE PROTOTYPE",
     statusType: "playable",
-    tags: ["GAMEPLAY", "PUZZLE", "MOBILE", "UNITY", "C#", "ANDROID"],
-    description: "A mobile tile-based puzzle game prototype where character movement is dictated by solving arithmetic challenges within time limits. Players calculate valid moves along mathematical paths to reach destination tiles before the clock expires.",
-    longDescription: "A mobile tile-based puzzle game prototype where character movement is dictated by solving arithmetic challenges within time limits. Players calculate valid moves along mathematical paths to reach destination tiles before the clock expires.",
-    logo: projectAssetUrl("AD/ad_logo.png"),
-    thumbnail: projectAssetUrl("AD/ad_thumbnail.png"),
+    tags: ["GAMEPLAY", "PUZZLE", "EDUCATIONAL", "MOBILE", "UNITY", "C#", "ANDROID"],
+    summary: "A maths puzzle game for Android: the answer to your sum is how far you move.",
+    description: "A 2D tile puzzle game for Android. You guide a small character across a grid to a portal, but there is no joystick: you type a sum on a calculator keypad and the answer is how many tiles you move. Walls and water block the way, traps end the run, and every level runs against a 60-second timer.",
+    longDescription: "Arithmetic Destination started in March 2023 as a four-person Software Engineering mini project at Manipur Technical University, made to help players practise basic arithmetic and quick thinking. You guide a small character across a grid to a portal, but there is no joystick: you type a sum on a calculator keypad and the answer is how many tiles you move. Walls and water block the way, traps end the run, and every level runs against a 60-second timer. The project was later moved to Unity 6 and given character skins and a clearer warning when a move would leave the board.",
+    // Real art only: the 2023 hand-drawn character is the mark (the 2023
+    // title art, brand/title-2023.webp, is unreadable at 56px). The old cover
+    // and logo (AD/ad_thumbnail.png, AD/ad_logo.png) and the
+    // proj-arithmetic-destination-* v2 slots are AI-generated: not used here.
+    logo: "/builds/arithmetic-destination/brand/character-icon-2023.webp",
+    realMediaOnly: true,
     previewImages: [
       projectAssetUrl("AD/HUD.png"),
       projectAssetUrl("AD/Menu.png"),
@@ -789,38 +844,59 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     ],
     metrics: {
       label: "STATUS",
-      value: "12 PLAYABLE LEVELS · ANDROID APK"
+      value: "11 PLAYABLE LEVELS · ANDROID APK"
     },
-    technologies: ["Unity", "C#", "Android NDK", "Mobile Touch Controls", "UI Canvas"],
+    whatWeDid: [
+      "Programmed the game in Unity and C#: the calculator input, tile movement, traps, timer and menus.",
+      "Turned each answer into a move: the result is rounded up and checked against walls and water before the character steps.",
+      "Showed how many free tiles lie in each direction, and lit the = key red when a move would go off the board.",
+      "Built 11 timed levels with the team's two level designers, shipped as an Android APK.",
+      "Later moved the project to Unity 6 and added five character skins."
+    ],
+    technologies: ["Unity", "C#", "Unity Tilemap", "TextMesh Pro", "Android", "Photoshop", "Sketchbook"],
     highlights: [
-      "12 Fully Playable Puzzle Levels with progressive difficulty",
-      "Mathematical path navigation under strict countdown pressure",
-      "Direct downloadable Android APK build"
+      "Calculator movement: add, subtract, multiply or divide numbers up to four digits; the answer, rounded up, is your step count",
+      "Two axes: positive answers move right or up, negative ones left or down, and an empty = switches between X and Y",
+      "Live tile counters show how far you can go in each direction before a wall or water",
+      "Spike and electric traps end the run the moment the character steps on them, even mid-move",
+      "60-second timer per level that starts blinking in the last five seconds"
     ],
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Puzzle Mechanics",
+        label: "01 — The game",
         content: {
           sections: [
             {
-              title: "Mental Math Movement",
-              body: "A mobile tile-based puzzle game prototype where character movement is dictated by solving arithmetic challenges within time limits. Players calculate valid moves along mathematical paths to reach destination tiles before the clock expires."
+              title: "Maths as the controller",
+              body: "You guide a small character across a 10×10 grid to a portal. There is no joystick: you type a sum on a calculator keypad and the answer is how many tiles you move. The aim, in the team's own words, was to help players improve basic arithmetic and think fast."
+            },
+            {
+              title: "Who it's for",
+              body: "Anyone practising mental arithmetic. It runs on Android phones and is played in portrait with touch."
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Progression & Hazards",
+        label: "02 — Team & credits",
         content: {
           sections: [
             {
-              title: "12 Playable Levels",
+              title: "Team: Cypher Augmentors (2023)",
               bullets: [
-                "Addition & Subtraction pathway locks",
-                "Multiplication maze tiles with crumbling floor hazards",
-                "High-speed time attack challenges"
+                "Reagan Sagolsem: programming",
+                "Barlin Chongtham and Meinam Ashaad: level design",
+                "Moirangthem Daniel Singh: user interface",
+                "Made as a B.Tech CSE Software Engineering mini project at Manipur Technical University, March 2023"
+              ]
+            },
+            {
+              title: "Assets",
+              bullets: [
+                "Characters and animation drawn in Sketchbook; UI and art made in Photoshop",
+                "Fonts: Black Ops One, Chango, Lilita One and Plaster (Google Fonts), Cascadia Code (Microsoft)"
               ]
             }
           ]
@@ -828,15 +904,16 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Unity Architecture",
+        label: "03 — How it works",
         content: {
           sections: [
             {
-              title: "C# Systems",
+              title: "Unity & C#",
               bullets: [
-                "Integer arithmetic solver validating tile transitions",
-                "Mobile touch swipe input buffer",
-                "State machine for level selection, live matches, and win/loss states"
+                "Unity Tilemap board; each move is checked tile by tile for walls, water, traps and the portal",
+                "Calculator state for two operands and one operator, with a live preview of the result",
+                "Separate scenes for the menu, settings and each level, with pause, game-over and level-complete screens",
+                "Skin selection carried between scenes, with a simple procedural idle, hop and death animation for skins"
               ]
             }
           ]
@@ -1578,6 +1655,82 @@ export const OTHER_PROJECTS: ProjectItem[] = [
         }
       }
     }
+  },
+  /* -----------------------------------------------------------------------
+     Claude 3.3 (multiplayer). Source, read-only: E:\Unreal Projects\MultiplayerTrial
+     (UE 5.5, Blueprints only, Nov–Dec 2024). Facts below were read from the
+     project's Blueprints, Config and Saved/Logs. Its asset and graph names
+     (GameInfoInstance, LobbyGM/LobbyPC, Host/Server/Option menus, PlayerInfo,
+     CharacterSelect, ChatWindow, TravelMap) follow Epic's "Blueprint
+     Multiplayer" video series, so it is labelled as a learning project.
+     Reagan should confirm which tutorial it was. No screenshots or video
+     exist, so the page shows the placeholder slot until a capture is approved.
+     ----------------------------------------------------------------------- */
+  {
+    id: "mp-01",
+    discipline: "game",
+    slug: "multiplayer-trial",
+    title: "MultiplayerTrial: UE5 Online Lobby",
+    shortTitle: "MultiplayerTrial",
+    category: "MULTIPLAYER NETWORKING · LEARNING PROJECT",
+    filterCategory: "games",
+    meta: { role: "Solo, following a tutorial series", year: "Nov – Dec 2024", platform: "Windows (Unreal Editor)" },
+    aspectRatio: "16/9",
+    realMediaOnly: true,
+    statusBadge: "LEARNING PROJECT",
+    statusType: "dev",
+    tags: ["UNREAL ENGINE 5", "BLUEPRINTS", "MULTIPLAYER", "SESSIONS", "REPLICATION", "LEARNING PROJECT"],
+    summary: "A UE5 multiplayer prototype: host or find a game, pick a character in the lobby, chat, then travel together to an arena.",
+    description: "A Blueprint-only Unreal Engine 5 multiplayer prototype built while learning networking. One player hosts a listen server, others find and join it from a server browser, pick a character and ready up in a lobby with chat, and the host picks the arena and sends everyone there.",
+    longDescription: "A learning project from November and December 2024, built in Blueprints while following a multiplayer tutorial series. It covers the full session loop of an online game: create, find, join and leave a session; a lobby that tracks who is connected, which characters are taken and who is ready; host-only game settings (map, kick); chat that works in the lobby and in the match; and server travel through a transition map into one of two arenas, where each player respawns as the character they picked. Steam was configured as the online subsystem, but the plugin was not enabled, so sessions ran over the NULL subsystem on the local network. The editor log shows a second machine joining a hosted game over LAN and arriving in the lobby (8 Dec 2024).",
+    links: [],
+    controls: {
+      input: "Keyboard & mouse",
+      notes: [
+        { label: "Players", value: "Host sets the player limit when creating the game" },
+        { label: "Network", value: "Listen server; LAN sessions (Steam set up, not enabled)" },
+        { label: "Movement", value: "UE5 Third Person template: move, look, jump" },
+        { label: "Flow", value: "Main menu → host or server browser → lobby → arena" },
+      ],
+    },
+    metrics: {
+      label: "NETWORKING",
+      value: "LISTEN SERVER · LAN SESSIONS",
+    },
+    whatWeDid: [
+      "Built the session flow in Blueprints: host a game (server name, player limit, LAN toggle), browse and join open games, and leave cleanly.",
+      "Lobby run by the server: it handles players joining and leaving, blocks characters already taken, and tracks who is ready before the host can start.",
+      "Host-only settings: choose the arena (name, preview image, match time) and kick players.",
+      "Chat in the lobby and during the match, sent through the server to every player.",
+      "Server travel through a transition map; in the arena each player respawns as the character they chose.",
+      "Saved player profile (name and choices) in a SaveGame; tested a real LAN join between two machines.",
+    ],
+    technologies: ["Unreal Engine 5.5", "Blueprints", "Online Subsystem (NULL / Steam)", "Replication & RPCs", "UMG"],
+    highlights: [
+      "Create, find, join and destroy sessions from a main menu and server browser",
+      "Lobby with character select, ready-up, map choice and kick",
+      "Replicated chat in the lobby and in the match",
+    ],
+    // The game template (`game` field) is not on this version of ProjectItem,
+    // so its intended values are kept here until it lands:
+    // game: {
+    //   platforms: ["Windows (editor build)"],
+    //   tools: [
+    //     {
+    //       name: "Unreal Engine 5.5",
+    //       techniques: ["Blueprints", "Session nodes (create, find, join, destroy)", "Game Instance across levels", "Server travel and a transition map", "Replicated variables and server / client events"],
+    //     },
+    //     { name: "UMG", techniques: ["Main, host, server-browser and options menus", "Lobby, character select and game settings", "Chat window", "Loading screen and error dialog"] },
+    //   ],
+    //   credits: [
+    //     { label: "Engine", value: "Unreal Engine 5.5 (Epic Games)" },
+    //     { label: "Tutorial followed", value: "Epic Games' \"Blueprint Multiplayer\" video series (matches the project's structure)", todo: true },
+    //     { label: "Art & assets", value: "Characters: a Fantasy Pack (Barbarian, Knight, Werewolf); seller to confirm", todo: true },
+    //     { label: "Template content", value: "UE5 Third Person template, Level Prototyping kit and the UE4 Mannequin (Epic Games)" },
+    //     { label: "Music & SFX", value: "No audio in the project" },
+    //   ],
+    // },
+
   }
 ];
 
@@ -1596,28 +1749,36 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
     shortTitle: "KingSummon ID",
     category: "GAME BRANDING & UI",
     filterCategory: "games",
-    meta: { role: "Logo, palette & HUD", platform: "Game identity" },
-    statusBadge: "IDENTITY",
+    // Rewritten 2026-12-09 from the real game files. The crest logo this
+    // entry used (KS/ks_logo.png) is AI-generated and is not in the Unity
+    // project. The game's real look is the sky-blue Figma UI (the thesis
+    // names blue as the main theme), so this entry now covers that UI.
+    // TODO(Reagan): the gd-kingsummon-board slot still shows the AI crest
+    // logo and its gold palette, and it is also this entry's card image.
+    // Rebuild the board from the real UI screens, or hide this entry.
+    meta: { role: "Menus, HUD & palette", platform: "Game UI" },
+    statusBadge: "GAME UI",
     statusType: "live",
-    tags: ["BRANDING", "LOGO", "GAME UI"],
-    description: "The crest-style logo, warm gold palette and HUD language for KingSummon — a royal chase game that had to read as playful and regal at once.",
-    logo: projectAssetUrl("KS/ks_logo.png"),
-    thumbnail: projectAssetUrl("KS/ks_logo.png"),
+    tags: ["GAME UI", "HUD", "FIGMA"],
+    description: "The menus and HUD for KingSummon: a bright sky-blue interface with chunky framed buttons, brush-script titles and a segmented stamina bar, designed in Figma for a phone held sideways.",
+    thumbnail: projectAssetUrl("KS/Menu.png"),
     links: [],
-    technologies: ["Photoshop", "Aseprite", "Unity UI"],
+    technologies: ["Figma", "Photoshop", "Illustrator", "Unity UI"],
     highlights: [
-      "Crest logo that holds up as an app icon and a title card",
-      "Gold-on-umber palette shared by the logo and the in-game HUD",
-      "HUD timers, stamina bars and buttons drawn in one style",
+      "Menu built around the player's character, with the 3v3, 5v5, 7v7 and Missionary modes on one panel",
+      "HUD with a minimap, team counters, a round timer and a 10-block stamina bar",
+      "Round skill buttons for the slide, the dashes and switching characters, within reach of the thumbs",
     ],
     brand: {
       boardSlot: "gd-kingsummon-board",
       productSlug: "kingsummon",
+      // Sampled from the game's own UI files (Assets/Assets/UI/Menu:
+      // BackgroundMain, Multiplayer, MenuH, Devbutton).
       palette: [
-        { hex: "#19130B", name: "Umber" },
-        { hex: "#E7A333", name: "Crown gold" },
-        { hex: "#8E551A", name: "Bronze" },
-        { hex: "#CAB29E", name: "Parchment" },
+        { hex: "#0ACEFF", name: "Sky" },
+        { hex: "#0B8BC6", name: "Deep sky" },
+        { hex: "#B1EEFB", name: "Ice" },
+        { hex: "#BA6300", name: "Amber" },
       ],
     },
   },
@@ -1634,9 +1795,9 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
     statusType: "live",
     tags: ["BRANDING", "LOGO", "UX/UI"],
     description: "A gold triquetra mark and a quiet dark interface for AeiMate — three linked loops for tasks, routines and goals.",
-    logo: projectAssetUrl("AM/aeimate_logo.png"),
+    logo: "/builds/aeimate/brand/app-icon.webp",
     thumbnail: projectAssetUrl("AM/aeimate_logo.png"),
-    links: [{ label: "Visit Website", href: "https://aeimate.nngtw.com/", primary: true }],
+    links: [{ label: "Website", href: "https://aeimate.nngtw.com/", primary: true }],
     technologies: ["Figma", "Photoshop", "Next.js"],
     highlights: [
       "Three interlocking loops: tasks, routines and long-term goals",

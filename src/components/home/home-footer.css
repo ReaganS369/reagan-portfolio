@@ -10,7 +10,7 @@
   background: var(--surface-footer); /* a step darker than --dark */
   border-top: 1px solid var(--border);
   overflow: hidden;
-  padding: 80px 0 0;
+  padding: var(--space-8) 0 0;
 }
 
 /* ===================================================
@@ -29,7 +29,7 @@
   display: inline-block;
   width: max-content;
   font-family: var(--font-heading);
-  font-size: clamp(3.5rem, 16.5vw, 23rem);
+  font-size: var(--fs-ghost);
   font-weight: 700;
   line-height: 0.85;
   letter-spacing: clamp(-10px, -0.7vw, -2px);
@@ -67,9 +67,9 @@
 =================================================== */
 
 .footer-bottom {
-  margin-top: 64px;
+  margin-top: var(--space-8);
   border-top: 1px solid var(--border);
-  padding: 28px 0;
+  padding: var(--space-5) 0;
   width: var(--container-wide);
   /* Full width relative to container */
   margin-left: auto;
@@ -77,12 +77,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--space-5);
 }
 
 .footer-nav {
   display: flex;
-  gap: 4px 24px;
+  gap: var(--space-1) var(--space-5);
   flex-wrap: wrap;
 }
 
@@ -98,7 +98,7 @@
 .footer-credits {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   font-family: var(--font-body);
   font-size: var(--fs-micro);
   color: var(--ink-3);
@@ -121,39 +121,39 @@
 
 @media (max-width: 768px) {
   .footer-name-line {
-    font-size: clamp(3.5rem, 16vw, 12rem);
+    font-size: var(--fs-ghost);
     letter-spacing: -3px;
   }
 
   .footer-bottom {
-    margin-top: 40px;
-    padding: 24px 0;
+    margin-top: var(--space-6);
+    padding: var(--space-5) 0;
     flex-direction: column;
     align-items: flex-start;
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .footer-nav {
-    gap: 0 18px;
+    gap: 0 var(--space-4);
   }
 
   .footer-credits {
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2);
   }
 }
 
 @media (max-width: 480px) {
   .home-footer {
-    padding: 48px 0 0;
+    padding: var(--space-7) 0 0;
   }
 
   .footer-nav {
-    gap: 0 14px;
+    gap: 0 var(--space-3);
   }
 
   .footer-name-line {
-    font-size: clamp(2.8rem, 15vw, 6rem);
+    font-size: var(--fs-ghost);
     letter-spacing: -2px;
   }
 }
@@ -161,11 +161,11 @@
 /* Mobile small (≤375px) */
 @media (max-width: 375px) {
   .home-footer {
-    padding: 40px 0 0;
+    padding: var(--space-6) 0 0;
   }
 
   .footer-name-line {
-    font-size: clamp(2.4rem, 13vw, 5rem);
+    font-size: var(--fs-ghost);
     letter-spacing: -1.5px;
   }
 }

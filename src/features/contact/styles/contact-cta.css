@@ -10,7 +10,7 @@
 .contact-cta-section {
   position: relative;
   background: var(--dark);
-  padding: var(--section-pad-y) 0 calc(var(--section-pad-y) * 1.15);
+  padding: var(--section-pad-y) 0;
   overflow: hidden;
 }
 
@@ -47,7 +47,7 @@
 .contact-cta-line {
   display: block;
   font-family: var(--font-heading);
-  font-size: clamp(3.5rem, 9vw, 9.5rem);
+  font-size: var(--fs-display);
   font-weight: 700;
   color: var(--text);
   line-height: 0.95;
@@ -93,7 +93,7 @@
 .contact-cta-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: var(--space-3);
 }
 
 /* Faces come from the shared Button (lg); this only sets the row's sizing. */
@@ -132,17 +132,17 @@
 
 @media (max-width: 640px) {
   .contact-cta-type {
-    margin-bottom: 36px;
+    margin-bottom: var(--space-6);
   }
 
   .contact-cta-line {
-    font-size: clamp(2.2rem, 9.5vw, 4.5rem);
+    font-size: var(--fs-display);
     letter-spacing: -1.5px;
     line-height: 1.02;
   }
 
   .contact-cta-actions {
-    gap: 10px;
+    gap: var(--space-2);
   }
 
   .cta-action {
@@ -153,11 +153,11 @@
 /* Mobile small (≤480px) */
 @media (max-width: 480px) {
   .contact-cta-type {
-    margin-bottom: 28px;
+    margin-bottom: var(--space-5);
   }
 
   .contact-cta-line {
-    font-size: clamp(2rem, 9vw, 3.2rem);
+    font-size: var(--fs-display);
     letter-spacing: -1px;
   }
 
@@ -177,7 +177,7 @@
   .contact-cta-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
+    gap: var(--space-3);
     max-width: 560px;
   }
 

@@ -113,35 +113,15 @@
   font-variant-numeric: tabular-nums;
 }
 
-.mv__engage {
+/* Look = the shared Primary button (button.css); size only here. */
+.btn.mv__engage {
   position: absolute;
   left: 50%;
   bottom: var(--space-4);
   translate: -50% 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 44px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-strong);
-  background: rgba(20, 10, 10, 0.78);
-  backdrop-filter: blur(8px);
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: var(--fs-small);
-  font-weight: 700;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-}
-
-.mv__engage:hover {
-  border-color: var(--primary);
-}
-
-.mv__engage:active {
-  transform: scale(0.98);
+  --btn-h: 44px;
+  --btn-pad: var(--space-5);
+  --btn-fs: var(--fs-small);
 }
 
 .mv__toolbar {
@@ -153,7 +133,7 @@
 
 .mv__group {
   display: inline-flex;
-  padding: 3px;
+  padding: var(--space-1);
   border-radius: var(--radius-pill);
   border: 1px solid var(--line);
   background: var(--surface-well);
@@ -219,7 +199,7 @@
 .mv__spec {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   padding: var(--space-3) var(--space-4);
   background: var(--surface-well);
 }
@@ -261,8 +241,7 @@
 @media (prefers-reduced-motion: reduce) {
   .mv__bar-fill,
   .mv__seg,
-  .mv__icon,
-  .mv__engage {
+  .mv__icon {
     transition: none;
   }
 
@@ -280,16 +259,9 @@
   overflow: hidden;
 }
 
-.mv__engage--load {
+.btn.mv__engage--load {
   bottom: 50%;
   translate: -50% 50%;
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--dark);
-}
-
-.mv__engage--load:hover {
-  background: color-mix(in srgb, var(--primary) 86%, white);
 }
 
 /* =========================================================
@@ -352,7 +324,7 @@
   z-index: 4;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   -webkit-touch-callout: none;
   user-select: none;
 }
@@ -509,7 +481,7 @@
     'head  media'
     'about media';
   grid-template-rows: auto 1fr;
-  gap: var(--space-5) clamp(32px, 4vw, 64px);
+  gap: var(--space-5) var(--space-8);
   align-items: start;
 }
 
@@ -537,84 +509,6 @@
   isolation: isolate;
 }
 
-/* A soft light behind the model card (Reagan, Dec 2026): the home hero's
-   character glow (.hero-background in features/hero/styles/base.css) — the
-   same pre-softened primary gradient, no blur filter — as two layers sized to
-   the card: a larger one up-right, a smaller one lower-left. It sits behind
-   the card, so it shows mostly as a halo past the card's edges. Decoration
-   only: no layout, no pointer events; clipped sideways at the screen edge. */
-.pj-hero--model .pj-hero__media--model::before,
-.pj-hero--model .pj-hero__media--model::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  pointer-events: none;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--primary) 17%, transparent) 0%,
-    color-mix(in srgb, var(--primary) 13%, transparent) 18%,
-    color-mix(in srgb, var(--primary) 8%, transparent) 36%,
-    color-mix(in srgb, var(--primary) 3.5%, transparent) 54%,
-    color-mix(in srgb, var(--primary) 1%, transparent) 66%,
-    transparent 74%
-  );
-  transform: translate(-50%, -50%);
-  animation: pj-card-glow-drift 16s ease-in-out infinite alternate;
-}
-
-.pj-hero--model .pj-hero__media--model::before {
-  left: 60%;
-  top: 42%;
-  width: 160%;
-}
-
-.pj-hero--model .pj-hero__media--model::after {
-  left: 34%;
-  top: 70%;
-  width: 115%;
-  animation-direction: alternate-reverse;
-}
-
-/* The home hero's drift, scaled to the card. */
-@keyframes pj-card-glow-drift {
-  from {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: translate(calc(-50% - 24px), -46%) scale(1.07);
-    opacity: 0.85;
-  }
-}
-
-/* The larger glow reaches past the page gutter whenever the card is narrower
-   than its 680px cap (at 1440 its right edge sat at x = 1611, so the page
-   scrolled sideways by 171px). Clip sideways at the screen edge, never
-   vertically: `main` is full-width, and `clip` (unlike `hidden`) makes no
-   scroll container, so the sticky section bar keeps working. */
-main:has(.pj-hero--model) {
-  overflow-x: clip;
-}
-
-@media (max-width: 640px) {
-  .pj-hero--model .pj-hero__media--model::before {
-    width: 130%;
-  }
-
-  .pj-hero--model .pj-hero__media--model::after {
-    width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .pj-hero--model .pj-hero__media--model::before,
-  .pj-hero--model .pj-hero__media--model::after {
-    animation: none;
-  }
-}
-
 .pj-hero--model .mv--hero .mv__stage {
   aspect-ratio: auto;
   height: clamp(440px, calc(100vh - 240px), 780px);
@@ -640,7 +534,7 @@ main:has(.pj-hero--model) {
 .pj-hero__tool-name {
   margin: 0 0 var(--space-3);
   font-family: var(--font-heading);
-  font-size: 18px;
+  font-size: var(--fs-lead);
   font-weight: 700;
   color: var(--ink);
 }
@@ -648,7 +542,7 @@ main:has(.pj-hero--model) {
 .pj-hero__dots {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px var(--space-4);
+  gap: var(--space-1) var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -746,11 +640,11 @@ main:has(.pj-hero--model) {
 .pj-credit__flag {
   display: inline-block;
   margin-left: var(--space-2);
-  padding: 0 6px;
+  padding: 0 var(--space-2);
   border: 1px dashed var(--line-strong);
   border-radius: var(--radius-pill);
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: var(--fs-micro);
   font-style: normal;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -796,7 +690,7 @@ main:has(.pj-hero--model) {
   z-index: 1000;
   display: grid;
   place-items: center;
-  padding: clamp(12px, 3vw, 40px);
+  padding: var(--space-7);
   background: rgba(10, 5, 5, 0.82);
   backdrop-filter: blur(6px);
 }
@@ -844,7 +738,7 @@ main:has(.pj-hero--model) {
 
 @media (max-width: 640px) {
   .mv-modal {
-    padding: 8px;
+    padding: var(--space-2);
   }
 
   .mv-modal__box {
@@ -860,8 +754,8 @@ main:has(.pj-hero--model) {
 
 .pj-credit__links {
   display: grid;
-  gap: 4px;
-  margin: 6px 0 0;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--fs-micro);
@@ -878,4 +772,76 @@ main:has(.pj-hero--model) {
 .pj-credit__links a:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
+}
+
+@media (max-width: 1439px) {
+  .pj-hero.pj-hero--model { column-gap: var(--space-6); }
+  .mv-modal { padding: var(--space-5); }
+}
+@media (max-width: 768px) {
+  .mv-modal { padding: var(--space-3); }
+}
+
+/* The side controls come in one by one, top to bottom, during the RS
+   loader's reveal (starting just after the R): a fade with a slight slide and
+   scale. On the RS clock (rsTiming syncs it when the viewer mounts late), and
+   a keyframe animation, so the buttons' own hover and press effects stay. */
+.mv-ctls > * {
+  animation: mv-ctl-in 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 100ms both;
+}
+
+.mv-ctls > :nth-child(2) { animation-delay: 170ms; }
+.mv-ctls > :nth-child(3) { animation-delay: 240ms; }
+.mv-ctls > :nth-child(4) { animation-delay: 310ms; }
+.mv-ctls > :nth-child(5) { animation-delay: 380ms; }
+.mv-ctls > :nth-child(6) { animation-delay: 450ms; }
+
+@keyframes mv-ctl-in {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+    scale: 0.9;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-ctls > * {
+    animation: none;
+  }
+}
+
+/* While a model downloads the viewer shows the RS loader (RSMonogram): the
+   "Loading model…" text stays for screen readers only, and the bar becomes a
+   thin line along the card's bottom with the real progress. */
+.mv__stage > .mv__overlay:has(.mv__bar) {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  pointer-events: none;
+}
+
+.mv__stage > .mv__overlay:has(.mv__bar) .mv__msg,
+.mv__stage > .mv__overlay:has(.mv__bar) .mv__pct {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.mv__stage > .mv__overlay:has(.mv__bar) .mv__bar {
+  display: block;
+  width: 100%;
+  height: 2px;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
 }

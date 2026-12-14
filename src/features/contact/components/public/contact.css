@@ -8,7 +8,7 @@
 .contact-section {
   position: relative;
   /* Content-page top: clears the pinned nav, then the shared section rhythm */
-  padding: clamp(104px, 11vw, 150px) 0 var(--section-pad-y);
+  padding: var(--space-10) 0 var(--section-pad-y);
   background:
     radial-gradient(ellipse 60% 40% at 80% 8%, rgba(223, 19, 138, 0.06), transparent),
     radial-gradient(ellipse 50% 35% at 10% 70%, color-mix(in srgb, var(--primary) 5%, transparent), transparent),
@@ -25,11 +25,11 @@
 .contact-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 48px;
+  gap: var(--space-2);
+  margin-bottom: var(--space-7);
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
   letter-spacing: 1px;
   text-decoration: none;
   transition: color 200ms ease, gap 200ms ease;
@@ -37,24 +37,24 @@
 
 .contact-back:hover {
   color: var(--primary);
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .contact-top {
   display: grid;
   grid-template-columns: 1.2fr 0.8fr;
-  gap: 90px;
-  margin-bottom: 90px;
+  gap: var(--space-9);
+  margin-bottom: var(--space-9);
 }
 
 .section-label {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-3);
   color: var(--primary);
   font-family: var(--font-subtitle);
   letter-spacing: 4px;
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 700;
 }
 
@@ -66,9 +66,9 @@
 }
 
 .contact-left h1 {
-  margin: 20px 0;
+  margin: var(--space-4) 0;
   font-family: var(--font-heading);
-  font-size: clamp(3.5rem, 6vw, 6.5rem);
+  font-size: var(--fs-h1);
   line-height: 0.94;
   letter-spacing: -3px;
   color: var(--text);
@@ -85,12 +85,12 @@
 }
 
 .contact-left p {
-  margin-top: 28px;
+  margin-top: var(--space-5);
   color: var(--text-muted);
   font-family: var(--font-description);
   max-width: 520px;
   line-height: 1.8;
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
 }
 
 /* ------------------------- card ------------------------- */
@@ -103,7 +103,7 @@
   background: linear-gradient(165deg, color-mix(in srgb, var(--primary) 5%, transparent), rgba(29, 16, 16, 0.4) 55%);
   backdrop-filter: blur(20px);
   border-radius: 28px;
-  padding: 40px;
+  padding: var(--space-6);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
   transition: border-color 350ms ease, box-shadow 350ms ease;
 }
@@ -143,18 +143,18 @@
   font-family: var(--font-subtitle);
   letter-spacing: 4px;
   color: var(--primary);
-  margin-bottom: 40px;
+  margin-bottom: var(--space-6);
 }
 
 .info {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--space-5);
 }
 
 .info > div {
   display: flex;
-  gap: 18px;
+  gap: var(--space-4);
 }
 
 .info svg {
@@ -172,13 +172,13 @@
 }
 
 .info p {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   font-family: var(--font-description);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 /* live availability pulse */
@@ -200,20 +200,20 @@
 .socials {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 40px;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
 }
 
 .socials a {
   display: inline-flex;
   align-items: center;
-  padding: 10px 18px;
+  padding: var(--space-2) var(--space-4);
   border-radius: 999px;
   border: 1px solid var(--border);
   background: rgba(242, 239, 231, 0.03);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.5px;
   text-decoration: none;
   transition: border-color 250ms ease, color 250ms ease, background 250ms ease, transform 250ms ease;
@@ -230,14 +230,14 @@
 
 .contact-form {
   display: grid;
-  gap: 22px;
+  gap: var(--space-5);
   max-width: 980px;
 }
 
 .contact-form__row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  gap: var(--space-5);
 }
 
 .contact-form input,
@@ -246,10 +246,10 @@
   background: rgba(242, 239, 231, 0.02);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 22px;
+  padding: var(--space-5);
   color: var(--text);
   font-family: var(--font-description);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   transition: border-color 300ms ease, box-shadow 300ms ease, background 300ms ease;
 }
 
@@ -276,7 +276,7 @@
 .contact-field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-2);
   min-width: 0;
   flex: 1;
 }
@@ -312,7 +312,7 @@
 .contact-field__meta {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .contact-field__count {
@@ -343,9 +343,9 @@
 .contact-form__status {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-family: var(--font-description);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 .contact-form__status--success {
@@ -361,52 +361,34 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
 .contact-form__status--block p {
   display: inline-flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
 }
 
 .contact-form__status--block svg {
   flex: none;
-  margin-top: 3px;
+  margin-top: var(--space-1);
 }
 
 .contact-form__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: var(--space-2) var(--space-3);
 }
 
-.contact-retry {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  cursor: pointer;
-}
-
-.contact-retry:hover {
-  border-color: color-mix(in srgb, var(--light) 45%, transparent);
-}
-
-.contact-retry:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: var(--focus-offset);
+/* Look = the shared Secondary button (button.css); size only here. */
+.btn.contact-retry {
+  --btn-h: 44px;
+  --btn-pad: var(--space-4);
+  --btn-fs: var(--fs-micro);
+  gap: var(--space-1);
 }
 
 /* Sending: the icon turns (static under reduced motion) */
@@ -431,11 +413,11 @@
 @media (max-width: 1000px) {
   .contact-top {
     grid-template-columns: 1fr;
-    gap: 56px;
+    gap: var(--space-7);
   }
 
   .contact-left h1 {
-    font-size: 3.5rem;
+    font-size: var(--fs-h1);
   }
 
   .contact-form__row {
@@ -445,21 +427,21 @@
 
 @media (max-width: 640px) {
   .contact-section {
-    padding: 100px 5% 80px;
+    padding: var(--space-9) var(--space-4) var(--space-8);
   }
 
   .contact-top {
-    gap: 40px;
-    margin-bottom: 48px;
+    gap: var(--space-6);
+    margin-bottom: var(--space-7);
   }
 
   .contact-left h1 {
-    font-size: clamp(2.2rem, 8vw, 3.2rem);
+    font-size: var(--fs-h1);
     letter-spacing: -1px;
   }
 
   .contact-card {
-    padding: 24px 20px;
+    padding: var(--space-5) var(--space-4);
     border-radius: 20px;
   }
 
@@ -470,13 +452,13 @@
   }
 
   .contact-form {
-    gap: 16px;
+    gap: var(--space-4);
   }
 
   .contact-form input,
   .contact-form textarea {
-    padding: 16px;
-    font-size: 0.95rem;
+    padding: var(--space-4);
+    font-size: var(--fs-body);
     border-radius: 12px;
   }
 
@@ -487,16 +469,16 @@
   .contact-send {
     width: 100%;
     justify-content: center;
-    padding: 16px 24px;
-    font-size: 0.95rem;
+    padding: var(--space-4) var(--space-5);
+    font-size: var(--fs-body);
   }
 
   .socials {
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .socials a {
-    padding: 8px 14px;
+    padding: var(--space-2) var(--space-3);
   }
 }
 

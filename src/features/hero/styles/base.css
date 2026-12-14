@@ -113,14 +113,14 @@
 .hero-grid {
   position: relative;
   flex: 1;
-  width: var(--container-wide);
+  width: min(1600px, 92%);
   margin: 0 auto;
   display: grid;
   grid-template-columns: 58% 42%;
   align-items: end;
   /* Guarantees clearance under the two ribbons even on short viewports,
      where flex-end alignment alone would let the name ride up into them. */
-  padding-top: clamp(100px, 14vh, 160px);
+  padding-top: var(--space-10);
 }
 
 .hero-left {
@@ -147,19 +147,19 @@
 
 /* 128px title on desktop, scaling down responsively */
 .hero-name {
-  font-size: clamp(2.4rem, 8.5vw, 8rem);
+  font-size: var(--fs-ghost); /* 128 desktop, 96 tablet */
   word-break: break-word;
 }
 
 /* Name → Role */
 .hero-role-container {
   position: relative;
-  margin-top: 36px;
+  margin-top: var(--space-6);
   height: 40px;
   display: flex;
   align-items: center;
   font-family: var(--font-subtitle);
-  font-size: clamp(1.25rem, 1.5vw + 0.65rem, 2rem); /* 32px desktop */
+  font-size: 2rem; /* 32: old site size at >=1440; no role token */
   font-weight: 500;
   letter-spacing: 0.5px;
   color: var(--primary);
@@ -176,17 +176,17 @@
   flex-shrink: 0;
 }
 
-/* Role → Subtitle. Wraps at ~40ch: on one line it ran under the character's
-   arm at 1280–1440 (Round 3 audit). */
+/* Role → Subtitle (old site: one line, max-content) */
 .hero-description {
-  max-width: min(100%, 40ch);
-  text-wrap: balance;
-  margin-top: 20px;
+  width: max-content;
+  max-width: 100%;
+  margin-top: var(--space-4);
   color: var(--text-muted);
   font-family: var(--font-description);
   font-weight: 500;
-  font-size: clamp(1.125rem, 1vw + 0.75rem, 1.5rem); /* 24px desktop */
+  font-size: 1.5rem; /* 24: old site size at >=769 */
   line-height: 1.5;
+  white-space: nowrap;
 }
 
 /* Shared marquee track layout and the `cv-ribbon-marquee` keyframes moved to
@@ -208,18 +208,25 @@
   }
 }
 
+/* Old site: role line was ~26px at 1024; nearest allowed size is 24 */
+@media (max-width: 1199px) {
+  .hero-role-container {
+    font-size: 1.5rem; /* 24 */
+  }
+}
+
 /* Compact layout (phones + portrait tablets): single column, text at the
    bottom; the avatar sits behind it, its body running to the bottom of the
    screen (see avatar.css). */
 @media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .hero-grid {
-    --hero-pad-b: clamp(28px, 6svh, 64px);
+    --hero-pad-b: var(--space-7);
     grid-template-columns: 1fr;
     grid-template-rows: 1fr auto;
     align-items: end;
     width: min(1600px, 90%);
     min-height: 100svh;
-    padding-top: calc(var(--nav-h) + 48px);
+    padding-top: var(--space-9);
     padding-bottom: var(--hero-pad-b);
   }
 
@@ -263,34 +270,34 @@
 /* Tablet portrait (601–900px) */
 @media (min-width: 601px) and (max-width: 900px), (min-width: 601px) and (max-width: 1199px) and (orientation: portrait) {
   .hero-name {
-    font-size: clamp(3.5rem, 10vw, 6rem);
+    font-size: var(--fs-ghost);
   }
 
   .hero-role-container {
-    margin-top: 24px;
-    font-size: 1.5rem;
+    margin-top: var(--space-5);
+    font-size: 1.5rem; /* 24 */
   }
 
   .hero-description {
     width: 100%;
     max-width: 34ch;
     white-space: normal;
-    font-size: 1.2rem;
-    margin-top: 14px;
+    font-size: 1.25rem; /* 20 */
+    margin-top: var(--space-4);
   }
 }
 
 /* Phone (≤600px) */
 @media (max-width: 600px) {
   .hero-name {
-    font-size: clamp(2.05rem, 11vw, 3.75rem);
+    font-size: var(--fs-display);
   }
 
   .hero-role-container {
-    margin-top: 14px;
+    margin-top: var(--space-4);
     height: auto;
     min-height: 32px;
-    font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+    font-size: var(--fs-lead);
   }
 
   .hero-role-icon {
@@ -301,8 +308,8 @@
   .hero-description {
     width: 100%;
     white-space: normal;
-    font-size: clamp(0.95rem, 3.8vw, 1.05rem);
-    margin-top: 10px;
+    font-size: var(--fs-body);
+    margin-top: var(--space-2);
   }
 }
 
@@ -326,11 +333,9 @@
 @keyframes hero-beat {
   from {
     opacity: 0.4;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

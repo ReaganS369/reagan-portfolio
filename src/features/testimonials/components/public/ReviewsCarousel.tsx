@@ -93,10 +93,10 @@ function ReviewCarouselCard({
         {isClamped && (
           <button
             type="button"
-            className="rvw-carousel-card__more"
+            className="btn btn--link btn--md rvw-carousel-card__more"
             onClick={() => onReadMore(review)}
           >
-            Read more
+            <span className="btn__label">Read more</span>
           </button>
         )}
       </div>
@@ -276,7 +276,7 @@ export function ReviewsCarousel({
     return (
       <div className="rvw-carousel-state rvw-carousel-state--error">
         <p>{error}</p>
-        <button type="button" className="rvw-carousel-retry" onClick={onRetry}>
+        <button type="button" className="btn btn--secondary btn--md rvw-carousel-retry" onClick={onRetry}>
           <RefreshCw size={14} />
           Try again
         </button>

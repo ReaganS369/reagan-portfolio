@@ -4,19 +4,21 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Lock, Star } from 'lucide-react';
+import { ChevronDown, Globe, Lock, Star } from 'lucide-react';
 import { randomCustomAvatar, serializeCustomAvatar } from '../data/reviewAvatars';
 import { setCharacterCue } from '@/src/features/paper-character/stage';
 import { ReviewAvatar } from './ReviewAvatar';
 import { AvatarBuilder } from './AvatarBuilder';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
-import { IdentityChip } from '@/src/features/comments/Identity';
 import type { GuestPass } from '@/src/lib/guestPass';
 import type { Review } from '../api/reviews';
 import './review-modal.css';
 
 const MAX_PUBLIC_REVIEW_LENGTH = 300;
 const MIN_PUBLIC_REVIEW_LENGTH = 3;
+/** Comments share this pop-up (variant "comment"); their own limits. */
+const MAX_COMMENT_LENGTH = 2000;
+const MIN_COMMENT_LENGTH = 1;
 
 const RATING_LABELS: Record<number, string> = {
   1: 'Needs work',
@@ -49,7 +51,11 @@ interface ReviewFormValues {
   recommend: 'yes' | 'maybe' | 'no' | '';
   recommendReason: string;
   relationship: string;
+  /** Comment variant only: who can see it. */
+  visibility: 'public' | 'private';
 }
+
+export type { ReviewFormValues };
 
 interface ReviewModalProps {
   open: boolean;
@@ -61,6 +67,16 @@ interface ReviewModalProps {
   pass?: GuestPass | null;
   /** Only true once private notes are verifiably private (secure view live). */
   privacyPromise?: boolean;
+  /**
+   * "comment": the same pop-up for page comments: an optional per-page rating
+   * (nothing chosen at first), no recommend question, and one Public / Private
+   * toggle instead of the private note.
+   */
+  variant?: 'review' | 'comment';
+  /** Comment variant: the visitor's own comment on this page, opened to edit. */
+  editComment?: { id: string; text: string; rating: number; visibility: 'public' | 'private' } | null;
+  /** Editing: shows Delete (with a confirm step); called once confirmed. */
+  onDelete?: () => Promise<void> | void;
 }
 
 const initialValues: ReviewFormValues = {
@@ -72,6 +88,7 @@ const initialValues: ReviewFormValues = {
   recommend: '',
   recommendReason: '',
   relationship: '',
+  visibility: 'public',
 };
 
 function ReviewModalContent({
@@ -80,11 +97,23 @@ function ReviewModalContent({
   editing = null,
   pass = null,
   privacyPromise = false,
+  variant = 'review',
+  editComment = null,
+  onDelete,
 }: Omit<ReviewModalProps, 'open'>) {
-  // Returning visitors never retype their name or redraw their character;
-  // first-timers start with a fresh random one (the builder is the picker).
+  const isComment = variant === 'comment';
+  // editing your own post (one per person): the review, or this page's comment
+  const isEdit = isComment ? Boolean(editComment) : Boolean(editing);
+  const maxLength = isComment ? MAX_COMMENT_LENGTH : MAX_PUBLIC_REVIEW_LENGTH;
+  const minLength = isComment ? MIN_COMMENT_LENGTH : MIN_PUBLIC_REVIEW_LENGTH;
+  // One profile per guest: name, character and "how you know me" come
+  // prefilled from the pass (first-timers get a fresh random character); the
+  // stars, the text and Public / Private start fresh for a new post and are
+  // loaded when editing.
   const [values, setValues] = useState<ReviewFormValues>(() => ({
     ...initialValues,
+    // A comment's rating is optional: nothing chosen until they tap a star.
+    ...(isComment ? { rating: 0 } : null),
     avatar: pass?.avatar || editing?.avatar || serializeCustomAvatar(randomCustomAvatar()),
     displayName: pass?.displayName ?? editing?.display_name ?? '',
     relationship: pass?.relationship ?? editing?.relationship ?? '',
@@ -95,13 +124,19 @@ function ReviewModalContent({
           recommend: editing.recommendation,
         }
       : null),
+    ...(isComment && editComment
+      ? { rating: editComment.rating, publicReview: editComment.text, visibility: editComment.visibility }
+      : null),
   }));
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const privateHint = privacyPromise ? '· only Reagan sees this' : '· sent to Reagan, not shown in the carousel';
   const [builderOpen, setBuilderOpen] = useState(false);
   const [builderEdited, setBuilderEdited] = useState(false);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [privateOpen, setPrivateOpen] = useState(false);
   const [relationshipOpen, setRelationshipOpen] = useState(false);
   /** The text field being typed in: the character beside the popup looks at it. */
@@ -200,13 +235,13 @@ function ReviewModalContent({
     return {
       displayName: submitted && values.displayName.trim().length === 0,
       publicReview:
-        submitted && values.publicReview.trim().length < MIN_PUBLIC_REVIEW_LENGTH,
+        submitted && values.publicReview.trim().length < minLength,
       recommendReason:
         submitted &&
         values.recommend === 'no' &&
         values.recommendReason.trim().length === 0,
     };
-  }, [submitted, values.displayName, values.publicReview, values.recommend, values.recommendReason]);
+  }, [submitted, values.displayName, values.publicReview, values.recommend, values.recommendReason, minLength]);
 
   const openBuilder = () => {
     setBuilderEdited(false);
@@ -246,10 +281,10 @@ function ReviewModalContent({
     setSubmitted(true);
 
     const reviewValid =
-      values.publicReview.trim().length >= MIN_PUBLIC_REVIEW_LENGTH;
+      values.publicReview.trim().length >= minLength;
     const nameValid = values.displayName.trim().length > 0;
     const reasonValid =
-      values.recommend !== 'no' || values.recommendReason.trim().length > 0;
+      isComment || values.recommend !== 'no' || values.recommendReason.trim().length > 0;
 
     if (!reviewValid) {
       reviewInputRef.current?.focus();
@@ -268,9 +303,25 @@ function ReviewModalContent({
     }
 
     setSubmitting(true);
+    if (isComment) {
+      setSubmitError('');
+      try {
+        await onSubmit(values);
+        onClose();
+      } catch (err) {
+        // Keeps the text so nothing is lost.
+        setSubmitError((err as Error)?.message || "Couldn't post that right now.");
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+    setSubmitError('');
     try {
       await onSubmit(values);
       onClose();
+    } catch (err) {
+      setSubmitError((err as Error)?.message || "Couldn't save that right now.");
     } finally {
       setSubmitting(false);
     }
@@ -295,6 +346,89 @@ function ReviewModalContent({
   }, [displayRating, values.recommend, typingIn]);
   useEffect(() => () => setCharacterCue('review', null), []);
 
+  // 1. Interactive Star Rating
+  const ratingBlock = (
+            <div className="star-rating-bar">
+              <div
+                className="star-rating-bar__stars"
+                role="radiogroup"
+                aria-label={isComment ? 'Rate this page' : 'Rating'}
+                onMouseLeave={() => setHoverRating(null)}
+              >
+                {Array.from({ length: 5 }).map((_, index) => {
+                  const value = index + 1;
+                  const active = value <= displayRating;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={values.rating === value}
+                      aria-label={`${value} star${value > 1 ? 's' : ''}`}
+                      className={`star-btn ${active ? 'star-btn--active' : ''}`}
+                      onMouseEnter={() => setHoverRating(value)}
+                      onClick={() =>
+                        // a comment's rating is optional: tap the chosen star again to clear it
+                        handleChange('rating', isComment && values.rating === value ? 0 : value)
+                      }
+                    >
+                      <Star
+                        size={20}
+                        fill={active ? 'currentColor' : 'none'}
+                        strokeWidth={1.75}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="star-rating-bar__label">
+                {RATING_LABELS[displayRating] ?? 'Rate this (optional)'}
+              </span>
+            </div>
+  );
+
+  // 2. Main Review / Note Textarea
+  const noteBlock = (
+            <div className="review-modal__section">
+              <label className="field-label" htmlFor="review-public-review">
+                {isComment ? 'Your comment' : 'Your note'}{' '}
+                <span className="field-label__hint">
+                  {isComment && values.visibility === 'private'
+                    ? '· only you and Reagan see it'
+                    : '· shown on the site'}
+                </span>
+              </label>
+              <div className="review-textarea-wrap">
+                <textarea
+                  ref={reviewInputRef}
+                  id="review-public-review"
+                  className={`review-textarea ${errors.publicReview ? 'review-textarea--error' : ''}`}
+                  value={values.publicReview}
+                  onChange={(event) =>
+                    handleChange('publicReview', event.target.value)
+                  }
+                  maxLength={maxLength}
+                  placeholder={
+                    isComment
+                      ? 'Say what you think…'
+                      : 'How was your experience here? Your impression of me, my work, or this site…'
+                  }
+                  rows={isComment ? 3 : 2}
+                />
+                <span className="review-count-badge">
+                  {values.publicReview.length}/{maxLength}
+                </span>
+              </div>
+              {errors.publicReview && (
+                <p className="review-error">
+                  {values.publicReview.trim().length === 0
+                    ? 'Write a line or two first.'
+                    : `A few more words, please (at least ${minLength} characters).`}
+                </p>
+              )}
+            </div>
+  );
+
   return (
     <div
       ref={dialogRef}
@@ -317,9 +451,11 @@ function ReviewModalContent({
       >
         <div className="review-modal__header">
           <div>
-            <p className="review-modal__eyebrow">{editing ? 'Your note' : 'Leave a note'}</p>
+            <p className="review-modal__eyebrow">
+              {isComment ? (isEdit ? 'Your comment' : 'Leave a comment') : isEdit ? 'Your note' : 'Leave a note'}
+            </p>
             <h2 id="review-modal-title" className="review-modal__title">
-              {editing ? 'Edit your note' : 'Share your thoughts'}
+              {isEdit ? (isComment ? 'Edit your comment' : 'Edit your review') : 'Share your thoughts'}
             </h2>
           </div>
           <button
@@ -338,80 +474,10 @@ function ReviewModalContent({
             className="review-modal__form"
             onSubmit={handleSubmit}
           >
-            {/* 1. Interactive Star Rating */}
-            <div className="star-rating-bar">
-              <div
-                className="star-rating-bar__stars"
-                role="radiogroup"
-                aria-label="Rating"
-                onMouseLeave={() => setHoverRating(null)}
-              >
-                {Array.from({ length: 5 }).map((_, index) => {
-                  const value = index + 1;
-                  const active = value <= displayRating;
-                  return (
-                    <button
-                      key={value}
-                      type="button"
-                      role="radio"
-                      aria-checked={values.rating === value}
-                      aria-label={`${value} star${value > 1 ? 's' : ''}`}
-                      className={`star-btn ${active ? 'star-btn--active' : ''}`}
-                      onMouseEnter={() => setHoverRating(value)}
-                      onClick={() => handleChange('rating', value)}
-                    >
-                      <Star
-                        size={20}
-                        fill={active ? 'currentColor' : 'none'}
-                        strokeWidth={1.75}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
-              <span className="star-rating-bar__label">
-                {RATING_LABELS[displayRating]}
-              </span>
-            </div>
+            {ratingBlock}
+            {noteBlock}
 
-            {/* 2. Main Review / Note Textarea */}
-            <div className="review-modal__section">
-              <label className="field-label" htmlFor="review-public-review">
-                Your note <span className="field-label__hint">· shown on the site</span>
-              </label>
-              <div className="review-textarea-wrap">
-                <textarea
-                  ref={reviewInputRef}
-                  id="review-public-review"
-                  className={`review-textarea ${errors.publicReview ? 'review-textarea--error' : ''}`}
-                  value={values.publicReview}
-                  onChange={(event) =>
-                    handleChange('publicReview', event.target.value)
-                  }
-                  maxLength={MAX_PUBLIC_REVIEW_LENGTH}
-                  placeholder="How was your experience here? Your impression of me, my work, or this site…"
-                  rows={2}
-                />
-                <span className="review-count-badge">
-                  {values.publicReview.length}/{MAX_PUBLIC_REVIEW_LENGTH}
-                </span>
-              </div>
-              {errors.publicReview && (
-                <p className="review-error">
-                  {values.publicReview.trim().length === 0
-                    ? 'Write a line or two first.'
-                    : `A few more words, please (at least ${MIN_PUBLIC_REVIEW_LENGTH} characters).`}
-                </p>
-              )}
-            </div>
-
-            {pass ? (
-              <div className="review-modal__section">
-                <IdentityChip pass={pass} verb={editing ? 'Editing' : 'Posting'} />
-              </div>
-            ) : (
-              <>
-            {/* 3. Compact Identity Row: Avatar + Name + Role */}
+            {/* 3. Compact Identity Row: Avatar + Name + Role (prefilled for returning guests) */}
             <div className="review-modal__section">
               <label className="field-label" htmlFor="review-display-name">
                 Your name <span className="field-label__hint">· tap the face to edit your character</span>
@@ -530,12 +596,50 @@ function ReviewModalContent({
                     setBuilderEdited(true);
                   }}
                   onDone={saveBuilder}
+                  // Comments: a big live preview tile inside the panel, so the
+                  // changes are easy to see (the 40px face alone is too small).
+                  preview={isComment ? <ReviewAvatar avatarId={values.avatar} size={96} /> : undefined}
                 />
               )}
             </div>
-              </>
-            )}
 
+            {isComment ? (
+              /* Comments: one Public / Private toggle, Public by default. */
+              <div className="review-modal__section">
+                <div className="extras-row__recommend">
+                  <span className="extras-label" id="comment-visibility-label">Who can see it</span>
+                  <div
+                    className="toggle-group toggle-group--neutral"
+                    role="radiogroup"
+                    aria-labelledby="comment-visibility-label"
+                  >
+                    {(['public', 'private'] as const).map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        role="radio"
+                        aria-checked={values.visibility === option}
+                        className={`toggle-chip ${values.visibility === option ? 'toggle-chip--active' : ''}`}
+                        onClick={() => handleChange('visibility', option)}
+                      >
+                        {option === 'public' ? (
+                          <Globe size={13} aria-hidden="true" />
+                        ) : (
+                          <Lock size={13} aria-hidden="true" />
+                        )}
+                        {option === 'public' ? 'Public' : 'Private'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {submitError && (
+                  <p className="review-error" role="alert">
+                    {submitError}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <>
             {/* 4. Recommend. "Not yet" opens its own question right underneath. */}
             <div className="review-modal__section">
               <div className="extras-row__recommend">
@@ -640,26 +744,88 @@ function ReviewModalContent({
                 </div>
               )}
             </div>
+              </>
+            )}
+            {!isComment && submitError && (
+              <p className="review-error" role="alert">
+                {submitError}
+              </p>
+            )}
           </form>
         </div>
 
-        <div className="review-modal__footer">
-          <button
-            type="button"
-            className="review-secondary"
-            onClick={onClose}
-            disabled={submitting}
-          >
-            Not now
-          </button>
-          <button
-            type="submit"
-            form="review-form"
-            className="review-primary"
-            disabled={submitting}
-          >
-            {submitting ? (editing ? 'Saving…' : 'Posting…') : editing ? 'Save changes' : 'Post note'}
-          </button>
+        <div className={`review-modal__footer${confirmDelete ? ' review-modal__footer--confirm' : ''}`}>
+          {confirmDelete ? (
+            <>
+              <p className="review-confirm" role="alert">
+                Delete your {isComment ? 'comment' : 'review'} for good?
+              </p>
+              <button
+                type="button"
+                className="btn btn--secondary btn--md review-secondary"
+                onClick={() => setConfirmDelete(false)}
+                disabled={deleting}
+              >
+                Keep it
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary btn--md review-primary"
+                disabled={deleting}
+                onClick={async () => {
+                  setDeleting(true);
+                  try {
+                    await onDelete?.();
+                    onClose();
+                  } catch (err) {
+                    setSubmitError((err as Error)?.message || "Couldn't delete that right now.");
+                    setConfirmDelete(false);
+                  } finally {
+                    setDeleting(false);
+                  }
+                }}
+              >
+                {deleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </>
+          ) : (
+            <>
+              {isEdit && onDelete && (
+                <button
+                  type="button"
+                  className="btn btn--link btn--md review-delete"
+                  onClick={() => setConfirmDelete(true)}
+                  disabled={submitting}
+                >
+                  <span className="btn__label">Delete</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="btn btn--secondary btn--md review-secondary"
+                onClick={onClose}
+                disabled={submitting}
+              >
+                Not now
+              </button>
+              <button
+                type="submit"
+                form="review-form"
+                className="btn btn--primary btn--md review-primary"
+                disabled={submitting}
+              >
+                {submitting
+                  ? isEdit
+                    ? 'Saving…'
+                    : 'Posting…'
+                  : isEdit
+                    ? 'Save changes'
+                    : isComment
+                      ? 'Post comment'
+                      : 'Post note'}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -673,17 +839,23 @@ export default function ReviewModal({
   editing,
   pass,
   privacyPromise,
+  variant,
+  editComment,
+  onDelete,
 }: ReviewModalProps) {
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
     <ReviewModalContent
-      key={editing?.id ?? 'new'}
+      key={editing?.id ?? editComment?.id ?? 'new'}
       onClose={onClose}
       onSubmit={onSubmit}
       editing={editing}
       pass={pass}
       privacyPromise={privacyPromise}
+      variant={variant}
+      editComment={editComment}
+      onDelete={onDelete}
     />,
     document.body,
   );

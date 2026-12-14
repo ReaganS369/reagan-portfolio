@@ -455,7 +455,7 @@ export function FeaturedWork() {
           transition={{ duration: 0.6, ease: EASE, delay: 0.6 }}
         >
           <Button href="/builds" variant="link" iconEnd={<ArrowRight />}>
-            See all builds
+            See all work
           </Button>
         </motion.div>
       </div>

@@ -2,61 +2,35 @@
 
 'use client';
 
-import type { PointerEvent } from 'react';
-import { ArrowRight, Play } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/src/components/ui/Button';
-import { MagneticCTA } from '@/src/components/effects/MagneticCTA';
 import { SHOWREEL_URL } from '@/src/config/site';
 import '../../styles/buttons.css';
 
-/** Pressing sends a soft light ripple across the face from the press point. */
-function ripple(ev: PointerEvent<HTMLElement>) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const btn = ev.currentTarget;
-  const rect = btn.getBoundingClientRect();
-  const span = document.createElement('span');
-  span.className = 'btn-ripple';
-  span.style.left = `${ev.clientX - rect.left}px`;
-  span.style.top = `${ev.clientY - rect.top}px`;
-  btn.appendChild(span);
-  const cleanup = window.setTimeout(() => span.remove(), 800);
-  span.addEventListener(
-    'animationend',
-    () => {
-      window.clearTimeout(cleanup);
-      span.remove();
-    },
-    { once: true },
-  );
-}
-
+/* The hero's two faces ARE the site's Primary and Secondary (shared Button).
+   buttons.css only sizes them (56px × 280px) and keeps the hero's separate
+   base layer, so its corners stay pixel-identical to the original. */
 export function HeroButtons() {
+  const router = useRouter();
+
   return (
     <div className="hero-buttons">
-      <MagneticCTA>
-        <Button
-          href="/builds"
-          variant="primary"
-          size="lg"
-          lift
-          className="hero-btn"
-          iconEnd={<ArrowRight />}
-          onPointerDown={ripple}
-        >
+      <div className="btn-3d">
+        <span className="btn-3d__base btn-3d__base--primary" aria-hidden="true" />
+        <Button variant="primary" className="hero-btn" onClick={() => router.push('/builds')}>
           Explore Projects
         </Button>
-      </MagneticCTA>
-      <Button
-        href={SHOWREEL_URL}
-        variant="secondary"
-        size="lg"
-        lift
-        className="hero-btn"
-        icon={<Play />}
-        onPointerDown={ripple}
-      >
-        Watch Showreel
-      </Button>
+      </div>
+      <div className="btn-3d">
+        <span className="btn-3d__base btn-3d__base--secondary" aria-hidden="true" />
+        <Button
+          variant="secondary"
+          className="hero-btn"
+          onClick={() => window.open(SHOWREEL_URL, '_blank', 'noopener,noreferrer')}
+        >
+          Watch Showreel
+        </Button>
+      </div>
     </div>
   );
 }

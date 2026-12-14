@@ -38,6 +38,8 @@ export const RESUME_URL = getStorageUrl(RESUME_STORAGE_PATH);
 /**
  * Interactive 3D models hosted in Supabase Storage (`models/`).
  */
-export const HEART_MODEL_PATH = 'models/human-heart.glb';
-export const HEART_MODEL_URL = '/api/models/human-heart';
+export const HEART_MODEL_PATH = 'models/human-heart-opt-v2.glb';
+// ?v= busts the browser's week-long cache when the served file changes
+// (the route ignores the query); bump it with the route's allow-list.
+export const HEART_MODEL_URL = '/api/models/human-heart?v=2';
 export const HEART_MODEL_THUMB_URL = getStorageUrl('models/human-heart-thumb.jpg');

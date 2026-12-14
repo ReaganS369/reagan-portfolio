@@ -15,7 +15,7 @@
   /* Clears the pinned nav — 2rem alone left the intro tucked under the bar.
      The other routes open on their own hero and already stand well clear.
      No bottom padding here: the character stands on the section's lower edge. */
-  padding: calc(var(--nav-h) + 2rem) 0 0;
+  padding: var(--space-9) 0 0;
   overflow: clip;
 
   /* Height of the brain: what the first screen has left under the intro. */
@@ -28,18 +28,18 @@
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: clamp(14px, 2vw, 40px);
+  column-gap: var(--space-5);
 }
 
 .sl__main {
   min-width: 0;
-  padding-bottom: 5rem;
+  padding-bottom: var(--space-8);
 }
 
 /* ------------------------- intro ------------------------- */
 
 .sl__intro {
-  margin: 0 0 1.4rem;
+  margin: 0 0 var(--space-5);
 }
 
 .sl__eyebrow {
@@ -53,13 +53,13 @@
   color: var(--ink-2);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  padding: 0.4rem 1rem;
-  margin-bottom: 0.9rem;
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
 }
 
 .sl__title {
   font-family: var(--font-heading);
-  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  font-size: var(--fs-h1);
   color: var(--light);
   line-height: 1.02;
   text-shadow: 0 0 30px rgba(223, 19, 138, 0.25);
@@ -69,8 +69,8 @@
   font-family: var(--font-body);
   color: var(--text-muted);
   max-width: 58ch;
-  margin-top: 0.6rem;
-  font-size: 0.95rem;
+  margin-top: var(--space-2);
+  font-size: var(--fs-body);
   line-height: 1.55;
 }
 
@@ -83,8 +83,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 1.1rem;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-4);
 }
 
 .sl-search {
@@ -96,8 +96,8 @@
 .sl-search__field {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 0 10px 0 13px;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-3);
   height: 44px;
   border: 1px solid rgba(242, 239, 231, 0.3);
   border-radius: 4px;
@@ -123,7 +123,7 @@
   outline: none;
   background: transparent;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 1px;
   color: var(--light);
@@ -161,7 +161,7 @@
   left: 0;
   right: 0;
   margin: 0;
-  padding: 5px;
+  padding: var(--space-1);
   list-style: none;
   border-radius: 4px;
   background: var(--light);
@@ -173,8 +173,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 2px 10px;
-  padding: 7px 9px;
+  gap: 2px var(--space-2);
+  padding: var(--space-2) var(--space-2);
   border-radius: 3px;
   cursor: pointer;
 }
@@ -188,7 +188,7 @@
   align-self: start;
   min-width: 42px;
   margin-top: 1px;
-  padding: 2px 6px;
+  padding: 2px var(--space-1);
   border-radius: 3px;
   background: #1d1010;
   font-family: var(--font-ui);
@@ -206,7 +206,7 @@
 
 .sl-search__name {
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0.6px;
   overflow: hidden;
@@ -226,9 +226,9 @@
 }
 
 .sl-search__none {
-  padding: 10px 9px;
+  padding: var(--space-2) var(--space-2);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--fs-small);
   color: rgba(29, 16, 16, 0.7);
 }
 
@@ -237,7 +237,7 @@
 .sl__explorer {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: clamp(20px, 2.4vw, 44px);
+  gap: var(--space-6);
   align-items: start;
 }
 
@@ -293,7 +293,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: var(--space-5);
 }
 
 /* ---- what is in focus: a slip of paper ---- */
@@ -301,7 +301,7 @@
 .sl-focus {
   position: relative;
   min-height: 208px;
-  padding: 16px 18px 17px;
+  padding: var(--space-4) var(--space-4) var(--space-4);
   border-radius: 3px;
   background: var(--light);
   box-shadow: 4px 5px 0 rgba(8, 3, 3, 0.55);
@@ -319,7 +319,7 @@
 
 .sl-focus__badge {
   display: inline-block;
-  padding: 3px 8px;
+  padding: var(--space-1) var(--space-2);
   border-radius: 3px;
   background: #1d1010;
   font-family: var(--font-ui);
@@ -337,19 +337,19 @@
 .sl-focus__title {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 9px 0 0;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.3rem, 1.9vw, 1.75rem);
+  font-size: var(--fs-h3);
   line-height: 1.1;
 }
 
 .sl-focus__icon {
-  font-size: 0.9em;
+  font-size: var(--fs-small);
 }
 
 .sl-focus__path {
-  margin: 4px 0 0;
+  margin: var(--space-1) 0 0;
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
   font-weight: 700;
@@ -361,8 +361,8 @@
 .sl-focus__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 26px;
-  margin: 12px 0 0;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-3) 0 0;
 }
 
 .sl-focus__facts dt {
@@ -377,7 +377,7 @@
 .sl-focus__facts dd {
   margin: 2px 0 0;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0.4px;
 }
@@ -395,18 +395,18 @@
 }
 
 .sl-focus__body {
-  margin: 12px 0 0;
+  margin: var(--space-3) 0 0;
   max-width: 62ch;
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.6;
   color: rgba(29, 16, 16, 0.82);
 }
 
 .sl-focus__tools {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: rgba(29, 16, 16, 0.72);
 }
@@ -418,7 +418,7 @@
   letter-spacing: 1.6px;
   text-transform: uppercase;
   color: rgba(29, 16, 16, 0.55);
-  margin-right: 6px;
+  margin-right: var(--space-1);
 }
 
 /* ---- section headings inside the panel ---- */
@@ -426,9 +426,9 @@
 .sl-detail__heading {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  margin: 0 0 8px;
-  padding-bottom: 7px;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding-bottom: var(--space-2);
   border-bottom: 1px solid rgba(242, 239, 231, 0.14);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
@@ -443,9 +443,9 @@
 }
 
 .sl-detail__note {
-  margin: 8px 0 0;
+  margin: var(--space-2) 0 0;
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--text-muted);
   opacity: 0.7;
@@ -467,10 +467,10 @@
   grid-template-columns: minmax(0, 1fr) 112px 62px 70px 14px;
   grid-template-areas: 'name share dots count go';
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   width: 100%;
   min-height: 38px;
-  padding: 6px 10px;
+  padding: var(--space-1) var(--space-2);
   border: none;
   border-left: 2px solid transparent;
   border-radius: 4px;
@@ -505,7 +505,7 @@
 .sl-row__name {
   grid-area: name;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 1.2px;
   overflow: hidden;
@@ -530,7 +530,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 34px;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
   font-weight: 700;
@@ -592,7 +592,7 @@
 @media (max-width: 1399px) {
   .sl-row {
     grid-template-columns: minmax(0, 1fr) 36px 52px 64px 12px;
-    gap: 10px;
+    gap: var(--space-2);
   }
 
   .sl-row__share {
@@ -631,7 +631,7 @@
 
 @media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .sl {
-    padding-top: calc(var(--nav-h) + 1.4rem);
+    padding-top: var(--space-9);
   }
 
   .sl__layout {
@@ -639,15 +639,15 @@
   }
 
   .sl__main {
-    padding-bottom: 4rem;
+    padding-bottom: var(--space-8);
   }
 
   .sl__title {
-    font-size: clamp(1.9rem, 8vw, 2.8rem);
+    font-size: var(--fs-h2);
   }
 
   .sl__sub {
-    font-size: 0.88rem;
+    font-size: var(--fs-small);
   }
 
   .sl__bar {
@@ -663,7 +663,7 @@
   .sl__explorer {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--space-5);
   }
 
   .sl__stage {
@@ -689,7 +689,7 @@
       'count share dots go';
     row-gap: 1px;
     min-height: 48px;
-    column-gap: 9px;
+    column-gap: var(--space-2);
   }
 
   .sl__side {
@@ -700,7 +700,7 @@
 /* ------------------------ Used in (verified project links) ------------------------ */
 .sl-used__list {
   display: grid;
-  gap: 4px;
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -710,15 +710,15 @@
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2);
   min-height: 44px;
-  padding: 0 12px;
+  padding: 0 var(--space-3);
   border-radius: 4px;
   border: 1px solid rgba(242, 239, 231, 0.12);
   color: var(--light);
   text-decoration: none;
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: var(--fs-small);
   font-weight: 700;
   transition: border-color 200ms ease, background-color 200ms ease;
 }

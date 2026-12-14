@@ -8,8 +8,9 @@
  * re-downloads them. Re-encodes should go to a NEW prefix (e.g. intro-hls-v2)
  * rather than overwriting, or returning visitors may see stale chunks.
  *
- * Reads NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY from env
- * (run with `node --env-file=.env.local ...`).
+ * Reads NEXT_PUBLIC_SUPABASE_URL plus SUPABASE_SERVICE_ROLE_KEY from env (run
+ * with `node --env-file=<.env with the key> ...`). The bucket is public-read
+ * only, so the anon key can no longer upload; it is used only as a fallback.
  */
 import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
@@ -24,7 +25,8 @@ if (!localDir || !prefix) {
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  { auth: { persistSession: false } },
 );
 
 function walk(dir) {
@@ -34,7 +36,12 @@ function walk(dir) {
   });
 }
 
-const TYPES = { '.m3u8': 'application/vnd.apple.mpegurl', '.ts': 'video/mp2t' };
+const TYPES = {
+  '.m3u8': 'application/vnd.apple.mpegurl',
+  '.ts': 'video/mp2t',
+  '.mp4': 'video/mp4',
+  '.m4s': 'video/iso.segment',
+};
 
 for (const file of walk(localDir)) {
   const rel = path.relative(localDir, file).replace(/\\/g, '/');
@@ -42,7 +49,8 @@ for (const file of walk(localDir)) {
   const { error } = await supabase.storage.from(BUCKET).upload(key, fs.readFileSync(file), {
     contentType: TYPES[path.extname(file)] ?? 'application/octet-stream',
     cacheControl: '31536000',
-    upsert: true,
+    // Never overwrite: re-encodes go to a new prefix.
+    upsert: false,
   });
   console.log(error ? `FAIL ${key}: ${error.message}` : `ok   ${key}`);
   if (error) process.exitCode = 1;

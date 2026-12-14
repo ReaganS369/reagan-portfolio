@@ -1,0 +1,35 @@
+/* The case-study tab row (CaseTabs): equal columns, one line, no scrolling.
+   Builds on .pj-tabs / .pj-tab in project.css; only the active tab is orange. */
+
+.pj-tabs.pj-tabs--fit {
+  display: grid;
+  gap: 0;
+  overflow: visible;
+}
+
+.pj-tabs--fit .pj-tab.pj-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+
+.pj-tab__icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.pj-tab__label {
+  min-width: 0;
+  text-align: left;
+  line-height: 1.2;
+}
+
+/* too tight for every name: inactive tabs show their icon only; the active
+   tab's column takes its name (two lines if it must), the rest share the row */
+.pj-tabs--fit.is-compact .pj-tab:not([aria-selected='true']) .pj-tab__label {
+  display: none;
+}

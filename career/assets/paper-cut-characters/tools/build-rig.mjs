@@ -26,7 +26,7 @@ const sideOf = (id) => (id.includes('left') ? 'left' : 'right');
 /**
  * @param {object} cfg
  * @param {number} cfg.version       4, 5 ...: names the files and the titles
- * @param {object} cfg.head          head module: EXPRESSIONS, MORPH_PARTS, headArt, headDefs, morphTargets, openHand, curlHand, pupilOffsets,
+ * @param {object} cfg.head          head module: EXPRESSIONS, MORPH_PARTS, headArt, headDefs, morphTargets, openHand, curlHand, relaxedHand, pupilOffsets,
  *                                   and neckArt unless every outfit brings its own `neck`
  * @param {object} cfg.outfits       outfit module: PV, FR, FORMAL_VARS, CASUAL_VARS, formal, casual
  * @param {object} cfg.sharedVars    colours both outfits share (skin, hair, face)
@@ -35,7 +35,7 @@ const sideOf = (id) => (id.includes('left') ? 'left' : 'right');
  * @param {string[]} [cfg.argv]
  */
 export function buildCharacter({ version, head, outfits, sharedVars, posesFrom, sameRigAs, argv = process.argv }) {
-  const { EXPRESSIONS, MORPH_PARTS, curlHand, headArt, headDefs, morphTargets, neckArt, openHand, pupilOffsets } = head;
+  const { EXPRESSIONS, MORPH_PARTS, curlHand, headArt, headDefs, morphTargets, neckArt, openHand, pupilOffsets, relaxedHand } = head;
   const { CASUAL_VARS, FORMAL_VARS, FR, PV, casual, formal } = outfits;
   const V = `V${version}`;
   const tag = `v${version}`;
@@ -70,7 +70,7 @@ export function buildCharacter({ version, head, outfits, sharedVars, posesFrom, 
             PV.elbow[sd],
             o[`forearm_${sd}`],
             o[`sleeveTip_${sd}`],
-            J(`joint-${sd}-wrist`, PV.wrist[sd], o[`pocketHand_${sd}`], openHand(sd, PV.wrist[sd], FR[sd].fo.angle), curlHand(sd, PV.wrist[sd], FR[sd].fo.angle)),
+            J(`joint-${sd}-wrist`, PV.wrist[sd], o[`pocketHand_${sd}`], openHand(sd, PV.wrist[sd], FR[sd].fo.angle), curlHand(sd, PV.wrist[sd], FR[sd].fo.angle), relaxedHand(sd, PV.wrist[sd], FR[sd].fo.angle)),
             o[`cuff_${sd}`],
           ),
         ),
@@ -289,7 +289,7 @@ export function buildCharacter({ version, head, outfits, sharedVars, posesFrom, 
     });
   }
 
-  const POSE_NAMES = ['idle', 'thinking', 'listening', 'presenting', 'wave', 'leaning'];
+  const POSE_NAMES = ['idle', 'thinking', 'listening', 'presenting', 'wave', 'relaxed', 'leaning'];
   const outputs = {
     [`formal/${file('rig.svg')}`]: formalRig.text,
     [`casual/${file('rig.svg')}`]: casualRig.text,

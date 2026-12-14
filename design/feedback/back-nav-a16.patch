@@ -1,0 +1,20 @@
+diff --git a/src/features/featured-work/components/project/project.css b/src/features/featured-work/components/project/project.css
+index 3d6d14f396afe72ed85158f6c10aaab8b9e44ca2..ecc538049de2d0051748ebfc048c0b60fcbf189f 100644
+--- a/src/features/featured-work/components/project/project.css
++++ b/src/features/featured-work/components/project/project.css
+@@ -145,6 +145,15 @@
+   color: var(--ink-3);
+ }
+ 
++/* The breadcrumb starts 16px from the page edge, not at the column
++   (Reagan, Dec 2026). .pj is the centred column with no side padding, so
++   (100vw - 100%) / 2 is its left edge. Phones keep the page padding. */
++@media (min-width: 769px) {
++  .pj-crumbs {
++    margin-left: calc(16px - (100vw - 100%) / 2);
++  }
++}
++
+ .pj-keys {
+   margin-left: auto;
+   color: var(--ink-3);

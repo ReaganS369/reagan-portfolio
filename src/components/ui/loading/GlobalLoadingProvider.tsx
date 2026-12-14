@@ -14,9 +14,41 @@ import {
 import { preconnect } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import KineticTextLoader from '../KineticTextLoader';
-import { getStorageUrl } from '@/src/lib/storage';
 import './global-loading-overlay.css';
 import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
+import {
+  INTRO_AV1_CODEC,
+  INTRO_HLS_URL,
+  INTRO_MAX_HEIGHT,
+  INTRO_MP4_URL,
+  INTRO_SLOW_START_HEIGHT,
+  TEMP_SHOW_EVERY_REFRESH,
+  type IntroStart,
+} from './introStream';
+
+type HlsModule = typeof import('hls.js/light');
+type HlsInstance = import('hls.js/light').default;
+
+/* hls.js never weighs on other routes: the homepage loads it with its own JS
+   (IntroHlsPreload, so the download starts with the first batch of scripts,
+   not after hydration). Anywhere else it is imported on demand. */
+function loadHls(): Promise<HlsModule> {
+  if (window.__introHls) return Promise.resolve({ default: window.__introHls } as HlsModule);
+  return import('hls.js/light');
+}
+
+/** The start pick made by the <head> script (introStream.ts), or a safe
+    default when it did not run: 480p, AV1 only if MSE says it decodes it. */
+function getIntroStart(): Promise<IntroStart> {
+  if (window.__introStart) return window.__introStart;
+  const ms = window.MediaSource;
+  return Promise.resolve({
+    av1: !!ms?.isTypeSupported?.(`video/mp4; codecs="${INTRO_AV1_CODEC}"`),
+    height: INTRO_SLOW_START_HEIGHT,
+    maxHeight: INTRO_MAX_HEIGHT,
+    downlinkMbps: null,
+  });
+}
 
 const HOME_PATH = '/';
 // No fixed time: the loader hides at the end of a loader cycle (the dot back on
@@ -29,29 +61,25 @@ const CYCLE_FALLBACK_MS = MIN_CYCLES * CYCLE_MS + 5000;
 const FADE_OUT_MS = 350;
 
 /* ===== Cinematic intro (first home visit per session) =====
-   The intro streams as adaptive HLS (1s chunks at 1080p / 720p / 480p, see
-   scripts/encode-hls.mjs) via hls.js, instead of downloading one big MP4
-   before anything can play. Chunks are immutable and cached for a year.
-   The loading overlay only lifts once the browser reports canplaythrough;
-   the clip plays exactly once above the already-rendered Hero, then
-   dissolves into it and is removed from the DOM. */
-const INTRO_HLS_URL = getStorageUrl('videos/intro-hls/master.m3u8');
-/** Fallback for browsers with neither MSE nor native HLS. */
-const INTRO_MP4_URL = getStorageUrl('videos/introA.mp4');
-const INTRO_MAX_HEIGHT = 720;
-/** Seconds that must be buffered before the clip may start. */
-const INTRO_START_BUFFER_S = 2;
+   The intro streams as adaptive HLS via hls.js (1s fMP4 chunks, AV1 or H.264;
+   config and the early <head> fetch live in introStream.ts), instead of
+   downloading one big MP4 before anything can play. Chunks are immutable and
+   cached for a year.
+   The loader keeps cycling until the clip can play through, then the clip
+   plays in full, exactly once, above the already-rendered Hero, dissolves
+   into it and is removed from the DOM. It is never skipped for being slow:
+   only a real failure (fatal stream/video error, offline) or the hard cap
+   below gives up, and visitors can tap to skip from INTRO_SKIP_AFTER_MS on. */
+/** Pick the highest quality whose whole clip downloads within the loader's
+    minimum run… */
+const TIER_PICK_MS = MIN_CYCLES * CYCLE_MS;
+/** …and drop to a lower one if the chosen one would take longer than this. */
+const TIER_GIVE_UP_MS = 2 * MIN_CYCLES * CYCLE_MS;
 /** Intro phases during which the opaque splash fully covers the page. */
 const INTRO_COVERING: IntroPhase[] = ['preloading', 'ready', 'playing', 'zooming'];
 const INTRO_WATCHED_KEY = 'reagan-intro-watched';
-// TEMP: show every refresh for review. true = the loader and the intro splash
-// play on every visit to the homepage (the once-per-session flag is ignored).
-// Set to false to go back to once per session.
-const TEMP_SHOW_EVERY_REFRESH = true;
-/** Give up preloading after this long and load the page normally. */
-// The intro is a first-visit treat, never a wait: if it isn't playable this
-// soon, the home page simply appears.
-const INTRO_PRELOAD_TIMEOUT_MS = 4000;
+/** Safety net only, so nobody is stuck: give up preloading after this long. */
+const INTRO_HARD_CAP_MS = 20000;
 const INTRO_FADE_OUT_MS = 1250;
 
 /* Set to true to freeze the splash video on its final frame for layout alignment. */
@@ -167,7 +195,9 @@ export function GlobalLoadingProvider({
   const introAttemptedRef = useRef(false);
   const introAttachedRef = useRef(false);
   const introTimeoutRef = useRef<number | null>(null);
-  const hlsRef = useRef<import('hls.js').default | null>(null);
+  const hlsRef = useRef<HlsInstance | null>(null);
+  /** The visitor tapped "skip": the hint goes. */
+  const [userSkipped, setUserSkipped] = useState(false);
   const handleIntroCanPlayRef = useRef<() => void>(() => {});
   const pendingHideRef = useRef(false);
   // Hide requested but waiting for the loader to finish a cycle (dot on the ı).
@@ -314,14 +344,19 @@ export function GlobalLoadingProvider({
     if (reduced || watched || introSkipped()) return;
 
     setIntro('preloading');
-    introTimeoutRef.current = window.setTimeout(
-      skipIntro,
-      INTRO_PRELOAD_TIMEOUT_MS,
-    );
+    // No give-up for being slow: the loader keeps cycling until the clip can
+    // play. Only a real failure skips — offline here, fatal errors below —
+    // plus a generous hard cap so nobody is stuck.
+    if (!navigator.onLine) {
+      skipIntro();
+      return;
+    }
+    introTimeoutRef.current = window.setTimeout(skipIntro, INTRO_HARD_CAP_MS);
+    window.addEventListener('offline', skipIntro);
+    return () => window.removeEventListener('offline', skipIntro);
   }, [isHome, setIntro, skipIntro]);
 
-  // Once the <video> is mounted, attach the HLS stream to it. hls.js is
-  // loaded on demand so it never weighs on the main bundle.
+  // Once the <video> is mounted, attach the HLS stream to it.
   useEffect(() => {
     if (introPhase !== 'preloading' || introAttachedRef.current) return;
     const video = introVideoRef.current;
@@ -329,27 +364,121 @@ export function GlobalLoadingProvider({
     introAttachedRef.current = true;
 
     let cancelled = false;
-    import('hls.js')
-      .then(({ default: Hls }) => {
+    Promise.all([loadHls(), getIntroStart()])
+      .then(([{ default: Hls }, start]) => {
         if (cancelled) return;
         if (Hls.isSupported()) {
           const hls = new Hls({
-            abrEwmaDefaultEstimate: 4_000_000,
-            maxBufferLength: 10, // the whole ~4s clip
+            // Levels are pruned to one codec family before loading starts.
+            autoStartLoad: false,
             startFragPrefetch: true,
+            // Buffer the whole clip: it only starts once all of it is here.
+            maxBufferLength: 30,
+            maxMaxBufferLength: 30,
+            testBandwidth: false,
           });
           hlsRef.current = hls;
-          hls.on(Hls.Events.MANIFEST_PARSED, (_e, data) => {
-            // Cap the splash at 720p: smaller chunks, faster first frame.
-            let cap = -1;
-            data.levels.forEach((level, i) => {
-              if (level.height <= INTRO_MAX_HEIGHT) cap = i;
-            });
-            if (cap >= 0) {
-              hls.autoLevelCapping = cap;
-              hls.startLevel = cap;
+
+          /* ONE quality, downloaded whole, picked by speed. No switching
+             during playback: the clip starts only once every chunk of the
+             chosen quality is buffered (handleIntroCanPlay).
+             - Start pick: the head script's choice (Network Information API),
+               replaced by the highest quality whose whole clip downloads
+               within TIER_PICK_MS at the early first-chunk fetch's measured
+               throughput, when that is known.
+             - Otherwise decided on the first measured chunk, the same way.
+             - Then, if the chosen quality would not finish within
+               TIER_GIVE_UP_MS of starting it, drop to a lower one and
+               download that whole instead (only when that is faster).
+             Works for any number of tiers (INTRO_MAX_HEIGHT 1080 adds one). */
+          let cap = 0;
+          let decided = false;
+          let tierStart = 0;
+          /** Requests to fetch one level whole: playlist, init and 4 chunks. */
+          const LEVEL_REQUESTS = 6;
+          const clipSeconds = () => {
+            const d = video.duration;
+            if (Number.isFinite(d) && d > 0) return d;
+            return hls.levels[hls.loadLevel]?.details?.totalduration || 4;
+          };
+          const levelBits = (i: number, seconds: number) => {
+            const l = hls.levels[i];
+            return (l.averageBitrate || l.bitrate) * seconds;
+          };
+          type Net = { bw: number; rtt: number };
+          /** Predicted time (ms) to fetch `seconds` of level `i`. */
+          const fetchMs = (net: Net, i: number, seconds: number, requests: number) =>
+            (levelBits(i, seconds) / net.bw) * 1000 + requests * net.rtt;
+          /** Highest level (≤ cap) whose whole clip downloads within `ms`. */
+          const bestWithin = (net: Net, ms: number) => {
+            let best = 0;
+            for (let i = 0; i <= cap; i++) {
+              if (fetchMs(net, i, clipSeconds(), LEVEL_REQUESTS) <= ms) best = i;
             }
+            return best;
+          };
+          const switchLevel = (i: number) => {
+            tierStart = performance.now();
+            // Manual level, no ABR. Before playback this drops whatever was
+            // buffered and downloads the new level from the start.
+            if (i !== hls.loadLevel) hls.currentLevel = i;
+          };
+
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            // hls.js has already dropped renditions this browser can't
+            // decode. Keep one codec family: AV1 when the start pick chose it.
+            const family = start.av1 ? 'av01' : 'avc1';
+            const keep = hls.levels.some((l) => l.videoCodec?.startsWith(family))
+              ? family
+              : 'avc1';
+            for (let i = hls.levels.length - 1; i >= 0; i--) {
+              if (!hls.levels[i].videoCodec?.startsWith(keep)) hls.removeLevel(i);
+            }
+            // Levels are sorted by bitrate, lowest first.
+            const maxHeight = keep === 'av01' ? start.maxHeight : INTRO_MAX_HEIGHT;
+            let first = 0;
+            hls.levels.forEach((level, i) => {
+              if (level.height <= maxHeight) cap = i;
+              if (level.height <= Math.min(start.height, maxHeight)) first = i;
+            });
+            if (window.__introNet) {
+              first = bestWithin(window.__introNet, TIER_PICK_MS);
+              decided = true;
+            }
+            hls.autoLevelCapping = cap;
+            hls.startLevel = first;
+            hls.loadLevel = first;
+            tierStart = performance.now();
+            hls.startLoad(0);
           });
+
+          hls.on(Hls.Events.FRAG_LOADED, (_e, { frag }) => {
+            if (frag.sn === 'initSegment' || introPhaseRef.current !== 'preloading') return;
+            const { loading, loaded } = frag.stats;
+            // A chunk from the HTTP cache (the head script fetched it) says
+            // nothing about the network: use the early fetch's measurement.
+            const net: Net | undefined =
+              loading.end - loading.start < 20
+                ? window.__introNet
+                : {
+                    bw: (loaded * 8000) / Math.max(loading.end - loading.first, 1),
+                    rtt: loading.first - loading.start,
+                  };
+            if (!net) return;
+            const level = hls.loadLevel;
+            if (!decided) {
+              decided = true;
+              switchLevel(bestWithin(net, TIER_PICK_MS));
+              return;
+            }
+            if (level <= 0 || frag.level !== level) return;
+            const left = Math.max(0, clipSeconds() - (frag.start + frag.duration));
+            const restMs = fetchMs(net, level, left, Math.ceil(left));
+            if (performance.now() - tierStart + restMs <= TIER_GIVE_UP_MS) return;
+            const lower = Math.min(level - 1, bestWithin(net, TIER_PICK_MS));
+            if (fetchMs(net, lower, clipSeconds(), LEVEL_REQUESTS) < restMs) switchLevel(lower);
+          });
+
           hls.on(Hls.Events.ERROR, (_e, data) => {
             if (data.fatal) skipIntro();
           });
@@ -359,15 +488,16 @@ export function GlobalLoadingProvider({
           hls.loadSource(INTRO_HLS_URL);
           hls.attachMedia(video);
         } else {
-          // Safari plays HLS natively; anything else gets the MP4. Both
-          // gate on canplaythrough alone.
+          // Safari plays HLS natively (and picks AV1 or H.264 from the
+          // master's CODECS); anything else gets the MP4. Both gate on
+          // canplaythrough alone.
           video.src = video.canPlayType('application/vnd.apple.mpegurl')
             ? INTRO_HLS_URL
             : INTRO_MP4_URL;
         }
       })
       .catch(() => {
-        video.src = INTRO_MP4_URL;
+        if (!cancelled) video.src = INTRO_MP4_URL;
       });
 
     return () => {
@@ -375,20 +505,17 @@ export function GlobalLoadingProvider({
     };
   }, [introPhase, skipIntro]);
 
-  // Enough is buffered to play without stalling — the intro may now start.
+  // The whole clip is here — the intro may now start.
   const handleIntroCanPlay = useCallback(() => {
     if (introPhaseRef.current !== 'preloading') return;
     const video = introVideoRef.current;
     if (!video || video.readyState < 3) return;
-    // HLS: start once ~2s (or the rest of the clip) is buffered rather than
-    // waiting for every chunk; the remainder streams in while it plays.
+    // HLS: only once the chosen quality's WHOLE clip is buffered, so it plays
+    // start to finish without a stall or a quality switch.
     if (hlsRef.current) {
       const b = video.buffered;
-      if (!b.length) return;
-      const duration = Number.isFinite(video.duration) ? video.duration : Infinity;
-      if (b.end(b.length - 1) < Math.min(INTRO_START_BUFFER_S, duration - 0.05)) {
-        return;
-      }
+      if (!b.length || !Number.isFinite(video.duration)) return;
+      if (b.start(0) > 0.1 || b.end(b.length - 1) < video.duration - 0.05) return;
     }
     if (introTimeoutRef.current !== null) {
       window.clearTimeout(introTimeoutRef.current);
@@ -404,6 +531,55 @@ export function GlobalLoadingProvider({
   useEffect(() => {
     handleIntroCanPlayRef.current = handleIntroCanPlay;
   }, [handleIntroCanPlay]);
+
+  // The visitor asked to skip (tap / click / Esc / Enter / Space from
+  // INTRO_SKIP_AFTER_MS on; the head script in introStream.ts listens and
+  // sends 'intro-skip' once React is up). Works while the clip is still
+  // downloading — the loader lifts as soon as the page is ready — and while it
+  // plays, where the clip dissolves into the Hero at once.
+  const skipByUser = useCallback(() => {
+    setUserSkipped(true);
+    markIntroWatched();
+    const phase = introPhaseRef.current;
+    if (phase === 'fading') return;
+    if (phase === 'inactive' || phase === 'preloading' || phase === 'ready') {
+      if (introTimeoutRef.current !== null) {
+        window.clearTimeout(introTimeoutRef.current);
+        introTimeoutRef.current = null;
+      }
+      if (phase !== 'inactive') setIntro('inactive');
+      // The page is ready and was only waiting for the clip (or a loader
+      // cycle): lift the loader now. Otherwise it lifts once the page is ready.
+      if (pendingHideRef.current || hidePendingRef.current) {
+        pendingHideRef.current = false;
+        hidePendingRef.current = false;
+        hide();
+      }
+      return;
+    }
+    // Playing / zooming: stop the clip and dissolve into the Hero.
+    introVideoRef.current?.pause();
+    if (introLastFrameRafRef.current) {
+      cancelAnimationFrame(introLastFrameRafRef.current);
+      introLastFrameRafRef.current = 0;
+    }
+    if (introFadeTimeoutRef.current !== null) {
+      window.clearTimeout(introFadeTimeoutRef.current);
+    }
+    setIntroVideoEnded(true);
+    setIntro('fading');
+    introFadeTimeoutRef.current = window.setTimeout(() => {
+      setIntro('inactive');
+    }, INTRO_FADE_OUT_MS);
+  }, [hide, setIntro]);
+
+  // From here on React handles the skip; the head script only forwards it.
+  useEffect(() => {
+    if (!isHome) return;
+    window.__introReact = true;
+    window.addEventListener('intro-skip', skipByUser);
+    return () => window.removeEventListener('intro-skip', skipByUser);
+  }, [isHome, skipByUser]);
 
   // While the opaque splash covers the viewport, stop painting the page
   // beneath it. Its animations (hero, canvas, marquees) otherwise compete with
@@ -508,6 +684,10 @@ export function GlobalLoadingProvider({
   }, []);
 
   const introOnScreen = introPhase === 'playing';
+  const showSkipHint =
+    isHome &&
+    !userSkipped &&
+    ((visible && !fading) || introPhase === 'playing' || introPhase === 'zooming');
 
   useEffect(() => {
     if (!visible && !introOnScreen) return undefined;
@@ -545,6 +725,7 @@ export function GlobalLoadingProvider({
                 playsInline
                 preload="auto"
                 onCanPlayThrough={handleIntroCanPlay}
+                onError={skipIntro}
                 onEnded={() => setIntroVideoEnded(true)}
               />
               <span className="global-intro-layer__edge-fade" />
@@ -560,6 +741,13 @@ export function GlobalLoadingProvider({
         >
           <KineticTextLoader text="Loading" onCycleEnd={handleCycleEnd} />
         </div>
+      )}
+      {/* In the server HTML with the loader, so it shows (CSS, 5s after the
+          loader paints) and works (head script) even before hydration. */}
+      {showSkipHint && (
+        <button type="button" className="intro-skip-hint" aria-label="Skip intro">
+          Tap to skip
+        </button>
       )}
       {children}
     </LoadingContext.Provider>

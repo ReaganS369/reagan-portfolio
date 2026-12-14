@@ -1,57 +1,40 @@
 /** @format */
 
-/* =========================================================
-   Origin — closing statement + hand-off
-   Full-bleed band that leads into the footer.
-========================================================= */
-
 .about-closing {
-  position: relative;
-  margin-top: calc(var(--op-gap) / 2);
-  padding: clamp(88px, 11vw, 150px) 0 clamp(96px, 12vw, 160px);
-  border-top: 1px solid var(--op-line);
+  width: var(--op-w);
+  margin: calc(var(--op-gap) / 2) auto var(--op-gap);
+  padding: var(--space-7) var(--space-6);
+  border: 1px solid var(--op-line-strong);
+  border-radius: var(--radius-md);
   background:
-    radial-gradient(ellipse 55% 60% at 50% 42%, rgba(223, 19, 138, 0.09), transparent 70%),
-    radial-gradient(ellipse 40% 45% at 50% 100%, color-mix(in srgb, var(--primary) 7%, transparent), transparent 70%);
-  overflow: hidden;
-}
-
-.about-closing__container {
-  position: relative;
-  width: min(1100px, var(--container));
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+    radial-gradient(ellipse at 50% 100%, var(--tint-2), transparent 65%),
+    var(--op-surface);
   text-align: center;
 }
 
-.about-closing__line {
+.about-closing__heading {
   color: var(--op-ink);
   font-family: var(--font-heading);
+  font-size: var(--fs-h1);
   font-weight: 700;
-  font-size: clamp(1.7rem, 4.2vw, 3.4rem);
-  line-height: 1.15;
-  text-wrap: balance;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
 }
 
-.about-closing__line--accent {
-  /* 60:30:10 — magenta is never a fill: the run ends on a coral tint of the
-     accent, keeping only a hint of the magenta (Round 3). */
-  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--secondary)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.about-closing__description {
+  max-width: 52ch;
+  margin: var(--space-4) auto 0;
+  color: var(--op-ink-2);
+  font-family: var(--font-description);
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
-.about-closing .about-closing__buttons {
+.about-closing__buttons {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  margin-top: clamp(36px, 4.4vw, 56px);
-}
-
-@media (max-width: 768px) {
-  .about-closing .about-closing__buttons {
-    width: 100%;
-    max-width: 420px;
-  }
+  gap: var(--space-3);
+  margin-top: var(--space-5);
 }

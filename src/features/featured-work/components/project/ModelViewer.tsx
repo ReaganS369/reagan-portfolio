@@ -25,6 +25,9 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
+import { fetchModelBytes } from './modelFetch';
+import { AppearIn, RSMonogram } from './RSMonogram';
+import { rsShownAt, syncRsStill } from './rsTiming';
 import './model-viewer.css';
 
 /* =========================================================
@@ -43,27 +46,12 @@ async function loadModel(
   signal: AbortSignal,
   onProgress: (p: number | null) => void,
 ): Promise<{ gltf: GLTF; bytes: number }> {
-  const res = await fetch(url, { signal });
-  if (!res.ok) throw new Error(`The model server answered ${res.status}.`);
-  const total = Number(res.headers.get('content-length')) || 0;
-  let buf: Uint8Array;
-  if (res.body && total) {
-    const reader = res.body.getReader();
-    buf = new Uint8Array(total);
-    let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buf.set(value, got);
-      got += value.length;
-      onProgress(got / total);
-    }
-    buf = buf.subarray(0, got);
-  } else {
-    onProgress(null);
-    buf = new Uint8Array(await res.arrayBuffer());
-  }
-  // Unmask in 512 KB slices, yielding between them, so a 9 MB model never
+  // Joins the download the page already started on mount (modelFetch.ts).
+  // The shared bytes stay masked: unmask a copy, so a remount can reuse them.
+  // The file uses EXT_texture_webp + KHR_mesh_quantization, both handled by
+  // GLTFLoader itself (no decoder or WASM to set up).
+  const buf = (await fetchModelBytes(url, signal, onProgress)).slice();
+  // Unmask in 512 KB slices, yielding between them, so a large model never
   // blocks the main thread in one long task.
   const SLICE = 512 * 1024;
   for (let start = 0; start < buf.length; start += SLICE) {
@@ -702,7 +690,8 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const [preset, setPreset] = useState<LightPreset>('studio');
   // null = untouched: plays unless reduced motion is on (Play still resumes it).
   const [playPref, setPlaying] = useState<boolean | null>(null);
-  const [clips, setClips] = useState(0);
+  // the model's animation clips; null until it has mounted and reported them
+  const [clips, setClips] = useState<number | null>(null);
   // Mouse over the stage: the model follows it and idle auto-rotate pauses.
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [hovering, setHovering] = useState(false);
@@ -718,6 +707,16 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const [modal, setModal] = useState(false);
   const [reduced, setReduced] = useState(false);
   const playing = playPref ?? !reduced;
+  // The RS monogram stands in while the model loads; the model comes in once it has left.
+  const [monoGone, setMonoGone] = useState(false);
+  const modelShown = state.phase === 'ready' && monoGone;
+  // The loading card showed the RS still (rsTiming): the live RS takes over in
+  // its pose, and the still stays up until the live one has drawn (rsLive).
+  const [handover] = useState(() => rsShownAt() !== null);
+  const [rsLive, setRsLive] = useState(false);
+  // This stage shows the still until the live RS draws, and the controls come
+  // in during the reveal: put both on the RS clock.
+  const stageRef = useCallback((el: HTMLDivElement | null) => syncRsStill(el), []);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -792,6 +791,9 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const stage = (
       <div
         className={`mv__stage${modal ? ' is-full' : ''}`}
+        data-model-shown={modelShown ? 'true' : undefined}
+        data-rs={monoGone ? undefined : !handover ? 'enter' : rsLive ? 'live' : 'handover'}
+        ref={stageRef}
         role="region"
         aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit, scroll to zoom.`}
         onPointerMove={(e) => {
@@ -812,16 +814,29 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           setHovering(false);
         }}
       >
-        {state.phase === 'ready' && (
+        {state.phase !== 'error' && (
           <Canvas className="mv__canvas" camera={{ position: [0, 0, CAMERA_Z], fov: 40, near: 0.01 }} dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
             <Lights preset={preset} />
-            <Suspense fallback={null}>
-              <PointerFollow pointer={pointer} enabled={!reduced && !modal}>
-                <IdleTurn disabled={reduced || modal} held={hovering || dragging} lastTouch={lastTouch} resetKey={resetKey}>
-                  <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
-                </IdleTurn>
-              </PointerFollow>
-            </Suspense>
+            {/* the "default model" while the real one downloads: the RS monogram, in the same scene */}
+            {!monoGone && (
+              <RSMonogram
+                exiting={state.phase === 'ready'}
+                reduced={reduced}
+                onGone={() => setMonoGone(true)}
+                onLive={() => setRsLive(true)}
+              />
+            )}
+            {modelShown && (
+              <Suspense fallback={null}>
+                <PointerFollow pointer={pointer} enabled={!reduced && !modal}>
+                  <IdleTurn disabled={reduced || modal} held={hovering || dragging} lastTouch={lastTouch} resetKey={resetKey}>
+                    <AppearIn reduced={reduced}>
+                      <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+                    </AppearIn>
+                  </IdleTurn>
+                </PointerFollow>
+              </Suspense>
+            )}
             <OrbitControls
               onStart={() => {
                 setDragging(true);
@@ -847,7 +862,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
             />
             {/* Large viewer only; the page card keeps its plain free drag. */}
             {modal && <SpringBack />}
-            <CameraGuard model={state.gltf.scene} />
+            {state.phase === 'ready' && <CameraGuard model={state.gltf.scene} />}
           </Canvas>
         )}
 
@@ -877,13 +892,15 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           </div>
         )}
 
-        {state.phase === 'ready' && (
+        {state.phase !== 'error' && (
           <>
-            {/* Compact controls in the card's top-left corner. */}
+            {/* Compact controls in the card's top-left corner, coming in one by
+                one during the RS reveal (model-viewer.css, on the RS clock). */}
             <div className="mv-ctls" role="toolbar" aria-label="3D viewer controls" aria-orientation="vertical">
               <CycleControl name="Render mode" value={mode} options={MODES} onChange={setMode} />
               <CycleControl name="Lighting" value={preset} options={PRESETS} onChange={setPreset} />
-              {clips > 0 && (
+              {/* the heartbeat button: kept until the model reports no clips, so the column doesn't jump */}
+              {clips !== 0 && (
                 <button
                   type="button"
                   className="mv-ctl__btn"

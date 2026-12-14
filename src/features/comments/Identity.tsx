@@ -79,13 +79,13 @@ export function IdentityChip({ pass, verb = 'Commenting' }: { pass: GuestPass; v
       </span>
       <button
         type="button"
-        className="cm-link"
+        className="btn btn--link btn--md cm-link"
         aria-haspopup="menu"
         aria-expanded={panel !== null}
         aria-controls={menuId}
         onClick={() => (panel ? setPanel(null) : open('menu'))}
       >
-        Change
+        <span className="btn__label">Change</span>
       </button>
 
       {panel && (
@@ -125,7 +125,7 @@ export function IdentityChip({ pass, verb = 'Commenting' }: { pass: GuestPass; v
               {builder && <AvatarBuilder value={avatar} onChange={setAvatar} onDone={() => setBuilder(false)} />}
               <p className="cm-hint">Your earlier comments and reviews show the new name and character too.</p>
               <div className="cm-row">
-                <button type="button" className="btn btn--ghost btn--md" onClick={() => setPanel(null)}>
+                <button type="button" className="btn btn--secondary btn--md" onClick={() => setPanel(null)}>
                   <span className="btn__label">Cancel</span>
                 </button>
                 <button type="button" className="btn btn--primary btn--md" onClick={saveProfile}>
@@ -168,12 +168,12 @@ export function IdentityChip({ pass, verb = 'Commenting' }: { pass: GuestPass; v
                 saved your recovery code.
               </p>
               <div className="cm-row">
-                <button type="button" className="btn btn--ghost btn--md" onClick={() => setPanel(null)}>
+                <button type="button" className="btn btn--secondary btn--md" onClick={() => setPanel(null)}>
                   <span className="btn__label">Keep it</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn--secondary btn--md cm-danger"
+                  className="btn btn--secondary btn--md"
                   onClick={() => {
                     clearGuestPass();
                     setPanel(null);
@@ -200,8 +200,8 @@ export function ImportCode({ onDone }: { onDone?: () => void }) {
 
   if (!open) {
     return (
-      <button type="button" className="cm-link cm-link--quiet" onClick={() => setOpen(true)}>
-        <KeyRound size={14} aria-hidden="true" /> I have a code
+      <button type="button" className="btn btn--link btn--md cm-link" onClick={() => setOpen(true)}>
+        <KeyRound size={14} aria-hidden="true" /> <span className="btn__label">I have a code</span>
       </button>
     );
   }

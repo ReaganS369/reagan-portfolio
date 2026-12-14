@@ -1,0 +1,102 @@
+HAWAIIAN PAPER-DOLL KIT
+
+Registration status: FAILED. These are raw generated layer candidates, not a drop-in kit.
+The 1070 x 3618 anchor is the unmarked copy of the supplied Hawaiian image.
+It was fit uniformly to 1070 x 2231 with transparent padding at y=693.
+The white background in the source photo is still present in its original rectangle.
+
+Native layers with exact anchor canvas: 0/17.
+The generator returned other raster sizes in repeated calls despite the anchor and explicit size requests.
+All numbered PNGs are unchanged from the generator. No pixels were extracted from the anchor.
+The exported stack maps each full native canvas to the requested canvas for diagnostics.
+The diff is absolute per-channel RGB difference on white. Black indicates identical pixels.
+Approximate visible anchor pixels absent from the projected stack: 91,108.
+Approximate projected layer pixels outside the anchor subject: 37,892.
+Pixels within 3 RGB values per channel in the estimated subject union: 18,253/745,788.
+That RGB statistic is not a 3 px registration test. No layer passed the required pixel-registration gate.
+
+SELECTED LAYERS
+File    Attempt    Native pixels    Approx. furthest projected edge offset    Max alpha    Bytes
+01-top-back.png         3     724 x 2172           163 px       255/255    62,909
+02-bottom-back.png      2     724 x 2172            56 px       255/255    91,493
+03-body-legs.png        2     724 x 2172           138 px       255/255    283,401
+04-body-head.png        3     724 x 2172            62 px       255/255    141,055
+05-hand-l-back.png      2     724 x 2172            74 px       255/255    65,657
+06-hand-r-back.png      2     724 x 2172            33 px       255/255    65,822
+07-arm-l.png            1     724 x 2172            21 px       255/255    92,693
+08-arm-r.png            1     724 x 2172            32 px       255/255    94,289
+09-bottom.png           2     724 x 2172            27 px       255/255    170,726
+10-bottom-shadow.png    3     724 x 2172            35 px       162/255    77,892
+11-shoes.png            1     724 x 2172            88 px       255/255    82,410
+12-top.png              2     724 x 2172            19 px       255/255    316,369
+13-top-shadow.png       3     724 x 2172            31 px       250/255    111,907
+14-beard.png            2     724 x 2172            97 px       254/255    64,603
+15-mustache.png         1     724 x 2172            46 px       251/255    64,810
+16-hair.png             2     724 x 2172            26 px       255/255    144,302
+17-glasses.png          3     724 x 2172            15 px       255/255    73,784
+
+The edge offsets use estimated target bounds in the anchor. They are screening estimates.
+The two requested shadow layers have a maximum permitted alpha of 114/255.
+When a requested component has a visual mismatch, its unaltered generation remains available in the attempts.
+The second generation for the left arm was rejected by the image tool. Its first generation is present.
+
+FILE INVENTORY
+Relative path    Pixels    Bytes
+01-top-back.png                                  724 x 2172       62,909
+02-bottom-back.png                               724 x 2172       91,493
+03-body-legs.png                                 724 x 2172      283,401
+04-body-head.png                                 724 x 2172      141,055
+05-hand-l-back.png                               724 x 2172       65,657
+06-hand-r-back.png                               724 x 2172       65,822
+07-arm-l.png                                     724 x 2172       92,693
+08-arm-r.png                                     724 x 2172       94,289
+09-bottom.png                                    724 x 2172      170,726
+10-bottom-shadow.png                             724 x 2172       77,892
+11-shoes.png                                     724 x 2172       82,410
+12-top.png                                       724 x 2172      316,369
+13-top-shadow.png                                724 x 2172      111,907
+14-beard.png                                     724 x 2172       64,603
+15-mustache.png                                  724 x 2172       64,810
+16-hair.png                                      724 x 2172      144,302
+17-glasses.png                                   724 x 2172       73,784
+anchor.png                                      1070 x 3618    1,169,809
+attempt-1/01-top-back.png                        724 x 2172      104,800
+attempt-1/02-bottom-back.png                     724 x 2172       86,980
+attempt-1/03-body-legs.png                       724 x 2172      275,914
+attempt-1/04-body-head.png                       724 x 2172      170,763
+attempt-1/05-hand-l-back.png                     724 x 2172       63,274
+attempt-1/06-hand-r-back.png                     724 x 2172       65,726
+attempt-1/07-arm-l.png                           724 x 2172       92,693
+attempt-1/08-arm-r.png                           724 x 2172       94,289
+attempt-1/09-bottom.png                          724 x 2172      176,653
+attempt-1/10-bottom-shadow.png                   724 x 2172       82,007
+attempt-1/11-shoes.png                           724 x 2172       82,410
+attempt-1/12-top.png                             724 x 2172      313,362
+attempt-1/13-top-shadow.png                      724 x 2172      100,919
+attempt-1/14-beard.png                           725 x 2168       65,017
+attempt-1/15-mustache.png                        724 x 2172       64,810
+attempt-1/16-hair.png                            727 x 2164      184,245
+attempt-1/17-glasses.png                         724 x 2172       69,878
+attempt-2/01-top-back.png                        724 x 2172      109,726
+attempt-2/02-bottom-back.png                     724 x 2172       91,493
+attempt-2/03-body-legs.png                       724 x 2172      283,401
+attempt-2/04-body-head.png                       724 x 2172      167,031
+attempt-2/05-hand-l-back.png                     724 x 2172       65,657
+attempt-2/06-hand-r-back.png                     724 x 2172       65,822
+attempt-2/08-arm-r.png                           724 x 2172      111,780
+attempt-2/09-bottom.png                          724 x 2172      170,726
+attempt-2/10-bottom-shadow.png                   724 x 2172      103,853
+attempt-2/11-shoes.png                           724 x 2172       82,624
+attempt-2/12-top.png                             724 x 2172      316,369
+attempt-2/13-top-shadow.png                      724 x 2172      132,959
+attempt-2/14-beard.png                           724 x 2172       64,603
+attempt-2/15-mustache.png                        724 x 2172       62,310
+attempt-2/16-hair.png                            724 x 2172      144,302
+attempt-2/17-glasses.png                         725 x 2170       73,164
+attempt-3/01-top-back.png                        724 x 2172       62,909
+attempt-3/04-body-head.png                       724 x 2172      141,055
+attempt-3/10-bottom-shadow.png                   724 x 2172       77,892
+attempt-3/13-top-shadow.png                      724 x 2172      111,907
+attempt-3/17-glasses.png                         724 x 2172       73,784
+diff.png                                        1070 x 3618    1,365,001
+stacked.png                                     1070 x 3618    1,332,075

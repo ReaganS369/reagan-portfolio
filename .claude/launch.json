@@ -7,6 +7,27 @@
       "runtimeArgs": ["run", "dev", "--", "-p", "3000"],
       "port": 3000,
       "autoPort": false
+    },
+    {
+      "name": "portfolio-premerge",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "../reagan-portfolio-premerge", "run", "dev", "--", "-p", "3001"],
+      "port": 3001,
+      "autoPort": false
+    },
+    {
+      "name": "portfolio-3d-branch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", ".claude/worktrees/fervent-varahamihira-ae7bbe", "run", "dev", "--", "-p", "3002"],
+      "port": 3002,
+      "autoPort": false
+    },
+    {
+      "name": "richingness-real",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "E:/ReaganS369/Projects/Apps-Sites/Richingness", "--filter", "web", "dev", "-p", "3004"],
+      "port": 3004,
+      "autoPort": false
     }
   ]
 }

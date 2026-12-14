@@ -412,3 +412,39 @@ export function curlHand(side, wrist, angle) {
     art: true,
   };
 }
+
+// Relaxed hang, seen from the side: the palm faces the thigh, so the view is the back of
+// the hand with the fingers loosely open and gently bent towards the thigh (+y) and the
+// thumb lying forward along the index finger. No finger joints. Same wrist stub as the
+// other hand shapes, so it seats in the cuff / on the bare forearm the same way.
+const RELAXED_FINGERS = [
+  // [base, shadow on the thigh side, highlight]
+  ['M32 4L55 6L66 10Q71 12 71 16Q70 20 65 19L52 15L32 13Z', 'M32 10L53 12L65 16Q68 18 65 19L52 15L32 13Z', 'M36 6L54 8L64 12L52 10L36 9Z'],
+  ['M32 -2L58 -1L71 4Q76 6 75 10Q74 14 69 12L55 8L32 6Z', 'M32 3L56 5L70 9Q73 11 69 12L55 8L32 6Z', 'M36 0L57 1L69 6L56 4L36 3Z'],
+  ['M32 -9L55 -8L68 -4Q73 -2 72 2Q71 6 66 4L53 0L32 -1Z', 'M32 -4L54 -3L67 1Q70 3 66 4L53 0L32 -1Z', 'M36 -7L54 -6L66 -2L53 -4L36 -4.5Z'],
+  ['M32 -15L50 -14L60 -11Q65 -9 64 -5Q63 -2 58 -3L48 -6L32 -7Z', 'M32 -10L49 -9L59 -6Q62 -4 58 -3L48 -6L32 -7Z', 'M36 -13L49 -12L58 -9L48 -10L36 -10.5Z'],
+];
+
+export function relaxedHand(side, wrist, angle) {
+  const flip = side === 'left' ? -1 : 1;
+  return {
+    ...G(
+      `hand-${side}-relaxed`,
+      {
+        display: 'none',
+        'data-joint': `joint-${side}-wrist`,
+        'data-shape': 'relaxed',
+        transform: `translate(${wrist[0]} ${wrist[1]}) rotate(${r1(angle)}) scale(${HAND_SCALE[0]} ${HAND_SCALE[1] * flip})`,
+      },
+      ...RELAXED_FINGERS.flatMap(([base, shade, hi]) => [P(base, 'skin'), P(shade, 'skin-shadow'), P(hi, 'skin-hi')]),
+      // back of the hand, over the finger roots
+      P('M-10 -9L4 -10L20 -14L34 -16L40 -13L42 -4L42 8L38 13L22 12L4 9L-10 9Z', 'skin'),
+      P('M6 -6L20 -10L33 -12L37 -8L25 -5L10 -1Z', 'skin-hi'),
+      P('M38 -14L40 -13L42 -4L42 8L38 13L36 12L39 6L39 -5Z', 'skin-shadow'),
+      // thumb, forward along the index finger
+      P('M4 4L20 8L35 11L44 14Q49 17 48 21Q46 24 41 22L31 19L17 15L4 10Z', 'skin'),
+      P('M10 6.5L21 9.5L35 13L43 16.5L33 14.5L19 11.5Z', 'skin-hi'),
+    ),
+    art: true,
+  };
+}

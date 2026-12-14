@@ -4,11 +4,11 @@
   position: relative;
   width: var(--container);
   margin: 0 auto;
-  padding-top: 150px;
-  padding-bottom: 56px;
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--space-4);
   overflow: visible;
 }
 
@@ -19,7 +19,7 @@
   right: -2%;
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(6rem, 16vw, 15rem);
+  font-size: var(--fs-ghost);
   line-height: 1;
   color: transparent;
   -webkit-text-stroke: 1px rgba(242, 239, 231, 0.06);
@@ -33,11 +33,11 @@
 .page-intro__back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: fit-content;
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--fs-small);
   letter-spacing: 1px;
   text-decoration: none;
   transition: color 200ms ease, gap 200ms ease;
@@ -45,13 +45,13 @@
 
 .page-intro__back:hover {
   color: var(--primary);
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .page-intro__eyebrow-row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .page-intro__rule {
@@ -64,7 +64,7 @@
 .page-intro__eyebrow {
   color: var(--primary);
   font-family: var(--font-subtitle);
-  font-size: 14px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 4px;
   text-transform: uppercase;
@@ -75,7 +75,7 @@
   color: var(--text);
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(2.5rem, 5.5vw, 4.5rem);
+  font-size: var(--fs-h1);
   line-height: 1.02;
   text-shadow: 0 0 40px rgba(223, 19, 138, 0.18);
 }
@@ -84,13 +84,13 @@
   max-width: 620px;
   color: var(--text-muted);
   font-family: var(--font-description);
-  font-size: clamp(1rem, 1vw + 0.5rem, 1.15rem);
+  font-size: var(--fs-lead);
   line-height: 1.65;
 }
 
 @media (max-width: 768px) {
   .page-intro {
-    padding-top: 120px;
+    padding-top: var(--space-10);
   }
 
   .page-intro__ghost {

@@ -13,6 +13,7 @@ import { pageMetadata } from '@/src/config/pageMeta';
 import { getCategoryForDiscipline } from '@/src/features/featured-work/data/workCategories';
 import { buildHref } from '@/src/features/featured-work/lib/buildRoutes';
 import { ProjectView } from '@/src/features/featured-work/components/project/ProjectView';
+import { HeartProjectView } from '@/src/features/featured-work/components/project/HeartProjectView';
 import { getLiveLink } from '@/src/features/featured-work/lib/projectMedia';
 import { checkFrame } from '@/src/features/featured-work/lib/liveFrame';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
@@ -61,7 +62,12 @@ export default async function ProjectPage({ params }: PageProps) {
   return (
     <>
       <main id="main">
-        <ProjectView project={project} prev={prev} next={next} related={related} frame={frame} />
+        {/* The Human Heart has its own page layout (HeartProjectView); every other build uses ProjectView. */}
+        {project.slug === 'human-heart' ? (
+          <HeartProjectView project={project} prev={prev} next={next} related={related} />
+        ) : (
+          <ProjectView project={project} prev={prev} next={next} related={related} frame={frame} />
+        )}
       </main>
       <HomeFooter />
     </>

@@ -11,9 +11,6 @@
 ========================================================= */
 
 .op-page {
-  /* Aliases of the global tokens (src/styles/tokens.css) — kept so the
-     page's selectors read the same; there are no page-only values left. */
-  --op-max: var(--container-max);
   --op-w: var(--container);
   /* Vertical distance between two consecutive sections */
   --op-gap: var(--section-pad-y);
@@ -23,7 +20,6 @@
   --op-well: var(--surface-well);
   --op-line: var(--line);
   --op-line-strong: var(--line-strong);
-  --op-hot: var(--line-hot);
 
   /* Ink */
   --op-ink: var(--ink);
@@ -32,8 +28,7 @@
 
   /* Shape & motion */
   --op-radius-lg: var(--radius-lg);
-  --op-radius: 18px;
-  --op-ease: var(--ease-out-expo);
+  --op-radius: var(--radius-md);
 
   position: relative;
   display: block;
@@ -53,16 +48,16 @@
   padding-block: calc(var(--op-gap) / 2);
   display: flex;
   flex-direction: column;
-  gap: clamp(28px, 3.4vw, 44px);
+  gap: var(--space-6);
   min-width: 0;
-  scroll-margin-top: calc(var(--nav-h, 64px) + 12px);
+  scroll-margin-top: var(--nav-h, 64px);
 }
 
 /* Header left, content right — used by the opening and closing sections */
 .op-split {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: clamp(32px, 5vw, 80px);
+  gap: var(--space-7);
   align-items: start;
 }
 
@@ -71,8 +66,16 @@
   top: calc(var(--nav-h, 64px) + 40px);
 }
 
+/* Two columns: the narrow header column can't hold the ghost index, so it
+   may run on into the gap beside it (section-head.css clips it otherwise). */
+@media (min-width: 900px) {
+  .op-split > .sh--ghost {
+    overflow-x: visible;
+  }
+}
+
 /* =========================================================
-   Atoms — card, icon tile, kicker, badge, tags
+   Atoms — card, badge, tags
 ========================================================= */
 
 .op-card {
@@ -82,53 +85,15 @@
   background: var(--op-surface);
   border: 1px solid var(--op-line);
   list-style: none;
-  /* `translate`, not `transform` — motion owns the inline transform */
-  transition:
-    border-color 300ms ease,
-    box-shadow 350ms ease,
-    translate 350ms var(--op-ease);
-}
-
-.op-card:hover {
-  border-color: var(--op-hot);
-  translate: 0 -4px;
-  box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.55),
-    0 0 32px color-mix(in srgb, var(--primary) 8%, transparent);
-}
-
-.op-icon {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
-  border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
-  color: var(--primary);
-  transition:
-    background 300ms ease,
-    border-color 300ms ease;
-}
-
-.op-kicker {
-  color: var(--primary);
-  font-family: var(--font-ui);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1.4;
-  text-transform: uppercase;
 }
 
 .op-badge {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--space-2);
   max-width: 100%;
   min-width: 0;
-  padding: 5px 11px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 999px;
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
@@ -142,41 +107,10 @@
   border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
-.op-badge--live {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.1);
-  border-color: rgba(16, 185, 129, 0.3);
-}
-
-.op-badge__dot {
-  flex: none;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  box-shadow: 0 0 8px currentColor;
-}
-
-.op-badge--live .op-badge__dot {
-  animation: op-pulse 2s ease-out infinite;
-}
-
-@keyframes op-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55);
-  }
-  70% {
-    box-shadow: 0 0 0 8px rgba(52, 211, 153, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(52, 211, 153, 0);
-  }
-}
-
 .op-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--space-2);
   list-style: none;
 }
 
@@ -187,7 +121,7 @@
   letter-spacing: 0.6px;
   line-height: 1.3;
   text-transform: uppercase;
-  padding: 5px 10px;
+  padding: var(--space-1) var(--space-3);
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--op-line);
@@ -196,7 +130,7 @@
 
 .op-tags--sm .op-tag {
   font-size: var(--fs-micro);
-  padding: 4px 8px;
+  padding: var(--space-1) var(--space-2);
 }
 
 /* =========================================================
@@ -208,27 +142,20 @@
 @media (max-width: 899px) {
   .op-split {
     grid-template-columns: minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 32px);
+    gap: var(--space-5);
   }
 
+  /* relative, not static: it still anchors the ghost index (section-head.css) */
   .op-split > .sh {
-    position: static;
+    position: relative;
+    /* Drop the sticky offset too: on a relative box it would shift the head
+       96px down, over the first lines beside it. */
+    top: auto;
   }
 
   /* Stacked, the bare header gets the same rule as every other section */
   .op-split > .sh--bare {
-    padding-bottom: 24px;
+    padding-bottom: var(--space-5);
     border-bottom: 1px solid var(--op-line);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .op-card,
-  .op-icon {
-    transition: none;
-  }
-
-  .op-badge--live .op-badge__dot {
-    animation: none;
   }
 }

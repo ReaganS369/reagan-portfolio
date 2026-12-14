@@ -32,8 +32,8 @@ function CustomPolyAvatar({ cfg }: { cfg: CustomAvatarConfig }) {
 
   return (
     <>
-      <circle cx="32" cy="32" r="32" fill={bd.base} />
-      <polygon points="0,0 64,0 64,40 0,24" fill={bd.facet} />
+      <rect width="64" height="64" fill={bd.base} className="review-avatar__bg" />
+      <polygon points="0,0 64,0 64,40 0,24" fill={bd.facet} className="review-avatar__bg" />
 
       {/* Back hair for long / bob */}
       {cfg.hair === 'long' && (
@@ -159,6 +159,9 @@ export function ReviewAvatar({
   const id = avatarId || 'neutral-1';
   const customCfg = parseCustomAvatar(id);
   const clipId = useId();
+  // Every profile avatar is a square with 8px corners (the site's --radius-sm)
+  // at whatever size it is drawn: the corner in viewBox units is 8px scaled.
+  const corner = Math.min(32, (8 * 64) / size);
 
   return (
     <span
@@ -175,13 +178,13 @@ export function ReviewAvatar({
       >
         <defs>
           <clipPath id={clipId}>
-            <circle cx="32" cy="32" r="31" />
+            <rect width="64" height="64" rx={corner} ry={corner} />
           </clipPath>
         </defs>
 
         <g clipPath={`url(#${clipId})`}>
           {/* Base background */}
-          <circle cx="32" cy="32" r="32" fill="#231915" />
+          <rect width="64" height="64" fill="#231915" className="review-avatar__bg" />
 
           {customCfg && <CustomPolyAvatar cfg={customCfg} />}
 

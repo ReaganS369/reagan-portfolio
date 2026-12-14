@@ -29,25 +29,20 @@ import './wardrobe.css';
 /**
  * "Change outfit" — a small, optional wardrobe for the hero character.
  *
- * The flattened split paints first; nothing here loads until the panel opens.
- * Opening it warms the layers of the current look, and hovering or focusing
- * an option warms that option's layers, so a pick usually lands decoded.
- * The first pick collapses the casual | formal split into one character;
- * Reset brings the split back. The choice persists (rs-wardrobe-v1).
+ * Opening the picker warms the current outfit's layers. Hovering or focusing
+ * an option warms its layers. Reset returns to the visit's default outfit.
  *
  * On the lite tier only the flattened presets are offered (no layer stack).
  */
 export function Wardrobe() {
-  const { look, config, hydrated } = useCharacterState();
+  const { look, defaultOutfit, config, hydrated } = useCharacterState();
   const { tier } = useMediaQuality();
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  // From the default split, start from its casual half (split-only top swapped
-  // for the regular one, so a saved look stays valid on reload).
-  const base: Look = look ?? pickerLook(presetLook(config.split.casual)!);
+  const base: Look = look ?? defaultOutfit?.look ?? pickerLook(presetLook(config.split.casual)!);
   const lite = tier === 'lite';
 
   const close = useCallback(() => setOpen(false), []);
@@ -74,8 +69,9 @@ export function Wardrobe() {
   if (!config.wardrobe) return null;
 
   const pick = (next: Look) => setLook(next);
-  const outfit = look ? outfitOf(look) : undefined;
-  const activePreset = look ? presetFor(look) : null;
+  const current = look ?? defaultOutfit?.look;
+  const outfit = current ? outfitOf(current) : undefined;
+  const activePreset = current ? presetFor(current) : null;
 
   const panel = (
     <div className="wd-layer">
@@ -120,7 +116,7 @@ export function Wardrobe() {
               <Segmented
                 label="Mustache"
                 options={MUSTACHES}
-                value={look?.mustache ?? null}
+                value={current?.mustache ?? null}
                 onPick={(id) => pick({ ...base, mustache: id })}
                 onWarm={(id) => preloadLayers({ ...base, mustache: id }, '1x')}
               />
@@ -129,7 +125,7 @@ export function Wardrobe() {
               <Segmented
                 label="Beard"
                 options={BEARDS}
-                value={look?.beard ?? null}
+                value={current?.beard ?? null}
                 onPick={(id) => pick({ ...base, beard: id })}
                 onWarm={(id) => preloadLayers({ ...base, beard: id }, '1x')}
               />
@@ -138,7 +134,7 @@ export function Wardrobe() {
               <Segmented
                 label="Eyewear"
                 options={EYEWEAR}
-                value={look?.eyewear ?? null}
+                value={current?.eyewear ?? null}
                 onPick={(id) => pick({ ...base, eyewear: id })}
                 onWarm={(id) => preloadLayers({ ...base, eyewear: id }, '1x')}
               />
@@ -148,9 +144,9 @@ export function Wardrobe() {
 
         <div className="wd-panel__foot">
           <p className="wd-panel__note" aria-live="polite">
-            {look ? 'Saved on this device.' : 'Casual and formal, side by side.'}
+            {look ? 'Just for this visit.' : 'The default outfit changes each visit.'}
           </p>
-          <button type="button" className="wd-reset" onClick={() => setLook(null)} disabled={!look}>
+          <button type="button" className="btn btn--secondary btn--md wd-reset" onClick={() => setLook(null)} disabled={!look}>
             <RotateCcw size={14} aria-hidden="true" /> Reset
           </button>
         </div>

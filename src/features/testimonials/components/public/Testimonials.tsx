@@ -19,6 +19,7 @@ import {
   type Review,
 } from '../../api/reviews';
 import { useGuestPass } from '@/src/lib/useGuestPass';
+import { saveGuestProfile } from '@/src/features/comments/api';
 import { ReviewsCarousel } from './ReviewsCarousel';
 import ReviewReadMoreModal from './ReviewReadMoreModal';
 import '../../styles/testimonials.css';
@@ -168,7 +169,34 @@ export function Testimonials() {
     return [reason ? `Why not recommend: ${reason}` : '', suggestion].filter(Boolean).join('\n\n') || null;
   };
 
+  // One review per guest: theirs (this browser's pass) turns "Leave a Note" into "Edit your review".
+  const myReview = useMemo(
+    () => (pass ? (approvedReviews.find((r) => r.guest_id === pass.guestId) ?? null) : null),
+    [approvedReviews, pass],
+  );
+
+  /** One profile per guest: the form's name, character and "how you know me" go everywhere. */
+  const saveProfile = async (values: ReviewFormValues) => {
+    if (!pass) return;
+    const profile = {
+      displayName: values.displayName.trim(),
+      avatar: values.avatar || pass.avatar,
+      relationship: values.relationship,
+    };
+    const before = `${pass.displayName}|${pass.avatar}|${pass.relationship}`;
+    const next = await saveGuestProfile(pass, profile);
+    if (`${next.displayName}|${next.avatar}|${next.relationship}` === before) return;
+    setApprovedReviews((list) =>
+      list.map((r) =>
+        r.guest_id === next.guestId
+          ? { ...r, display_name: next.displayName, avatar: next.avatar, relationship: next.relationship || r.relationship }
+          : r,
+      ),
+    );
+  };
+
   const handleSubmit = async (values: ReviewFormValues) => {
+    await saveProfile(values);
     if (editing) {
       const target = editing;
       const before = approvedReviews;
@@ -210,6 +238,9 @@ export function Testimonials() {
       private_suggestion: privateNote(values),
       recommendation: values.recommend || 'maybe',
       relationship: values.relationship || null,
+    }).catch((err) => {
+      setSubmittedReview(null);
+      throw err;
     });
     setSubmittedReview({ values, synced: result.synced, syncError: result.syncError });
     setApprovedReviews((prev) => [result.review, ...prev.filter((r) => r.id !== result.review.id)]);
@@ -273,11 +304,11 @@ export function Testimonials() {
             <Button
               variant="primary"
               onClick={() => {
-                setEditing(null);
+                setEditing(myReview);
                 setModalOpen(true);
               }}
             >
-              Leave a Note
+              {myReview ? 'Edit your review' : 'Leave a Note'}
             </Button>
           </motion.div>
         </div>
@@ -319,6 +350,7 @@ export function Testimonials() {
         editing={editing}
         pass={pass}
         privacyPromise={secure}
+        onDelete={editing ? () => handleDelete(editing) : undefined}
       />
 
       {toast && (
@@ -328,7 +360,7 @@ export function Testimonials() {
             {toast.undo && (
               <button
                 type="button"
-                className="cm-toast__action"
+                className="btn btn--secondary btn--md cm-toast__action"
                 onClick={() => {
                   toast.undo?.();
                   setToast(null);

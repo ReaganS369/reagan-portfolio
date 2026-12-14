@@ -4,6 +4,7 @@
 'use client';
 
 import { useEffect, useId, useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import { getStorageUrl } from '@/src/lib/storage';
 import type { HeroRole } from '../../types';
 
@@ -35,6 +36,7 @@ export function HeroMorphRoles({
   morphDuration = 1.2,
   cooldownDuration = 5,
 }: HeroMorphRolesProps) {
+  const reduced = useReducedMotion() ?? false;
   const uid = useId().replace(/:/g, '');
   const filterId = `morph-hero-${uid}`;
 
@@ -75,6 +77,10 @@ export function HeroMorphRoles({
     let cooldown = cooldownDuration;
     let lastTime: number | null = null;
     let animationFrameId = 0;
+    // First reveal on load: the same blur + opacity ramp the role switch uses,
+    // played on layer 2 alone (the role line itself is always in the layout,
+    // so nothing below it moves). Skipped for reduced motion.
+    let intro = reduced ? 1 : 0;
 
     const setStyles = (fraction: number) => {
       const safeFraction = Math.max(fraction, 0.0001);
@@ -121,6 +127,16 @@ export function HeroMorphRoles({
       const dt = (now - lastTime) / 1000;
       lastTime = now;
 
+      if (intro < 1) {
+        intro = Math.min(intro + dt / morphDuration, 1);
+        const safe = Math.max(intro, 0.0001);
+        layer2.container.style.filter = intro >= 1 ? 'none' : `blur(${Math.min(8 / safe - 8, 100)}px)`;
+        layer2.container.style.opacity = `${Math.pow(intro, 0.4) * 100}%`;
+        layer1.container.style.filter = 'none';
+        layer1.container.style.opacity = '0%';
+        return;
+      }
+
       cooldown -= dt;
 
       if (roles.length > 1) {
@@ -133,9 +149,7 @@ export function HeroMorphRoles({
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [roles, morphDuration, cooldownDuration]);
-
-  if (roles.length === 0) return null;
+  }, [roles, morphDuration, cooldownDuration, reduced]);
 
   const layerStyle: React.CSSProperties = {
     position: 'absolute',

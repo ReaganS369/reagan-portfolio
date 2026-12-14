@@ -416,11 +416,11 @@ export function AppHero({ project, frame }: { project: ProjectItem; frame: Frame
             </button>
           )}
           {openPreview ? (
-            <button type="button" className="ah-try" onClick={openPreview}>
+            <button type="button" className="btn btn--secondary btn--md ah-try" onClick={openPreview}>
               <MousePointerClick size={15} aria-hidden="true" /> Try it here
             </button>
           ) : live ? (
-            <a href={live} target="_blank" rel="noopener noreferrer" className="ah-try">
+            <a href={live} target="_blank" rel="noopener noreferrer" className="btn btn--secondary btn--md ah-try">
               Open the live site <ExternalLink size={14} aria-hidden="true" />
             </a>
           ) : null}

@@ -71,7 +71,7 @@ function CategoryBanner({
       <span className="wc-banner__spot" aria-hidden="true" />
       <div className="wc-banner__text">
         <Link href="/builds" className="wc-banner__back">
-          <ArrowLeft size={16} aria-hidden="true" /> All builds
+          <ArrowLeft size={16} aria-hidden="true" /> All work
         </Link>
         <motion.p
           className="sh__eyebrow"

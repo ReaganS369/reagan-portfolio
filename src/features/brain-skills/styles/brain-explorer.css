@@ -249,8 +249,8 @@
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 7px 13px 8px;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3) var(--space-2);
   border-radius: 3px;
   background: var(--light, #f2efe7);
   box-shadow: 3px 4px 0 rgba(8, 3, 3, 0.55);
@@ -272,7 +272,7 @@
 }
 
 .mind-tag__name {
-  font-size: 12px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 1.5px;
   color: #1d1010;
@@ -317,15 +317,15 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   max-width: 80%;
-  padding: 14px 20px;
+  padding: var(--space-3) var(--space-4);
   border-radius: 4px;
   background: rgba(20, 9, 9, 0.9);
   border: 1px solid rgba(242, 239, 231, 0.16);
   box-shadow: 4px 5px 0 rgba(8, 3, 3, 0.5);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--fs-micro);
   font-weight: 700;
   letter-spacing: 2px;
   text-align: center;
@@ -333,26 +333,12 @@
   color: var(--light, #f2efe7);
 }
 
-.mind-retry {
-  padding: 8px 16px;
-  border: 1px solid var(--primary);
-  border-radius: 999px;
-  background: transparent;
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  color: var(--primary);
-  cursor: pointer;
-  transition:
-    background 200ms ease,
-    color 200ms ease;
-}
-
-.mind-retry:hover,
-.mind-retry:focus-visible {
-  background: var(--primary);
-  color: #1d1010;
-  outline: none;
+/* Look = the shared Secondary button (button.css); size only here. */
+.btn.mind-retry {
+  min-height: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: inherit;
+  line-height: inherit;
 }
 
 /* ===================================================
@@ -362,7 +348,7 @@
 .mind-dots {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
   color: var(--primary);
   vertical-align: middle;
 }
@@ -376,7 +362,7 @@
 }
 
 .mind-dots--small {
-  gap: 3px;
+  gap: var(--space-1);
 }
 
 .mind-dots--small .mind-dots__dot {
@@ -400,7 +386,7 @@
 }
 
 .mind-dots__value {
-  margin-left: 6px;
+  margin-left: var(--space-1);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
   font-weight: 700;
@@ -416,7 +402,7 @@
 .mind-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -425,8 +411,8 @@
 .mind-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 12px 4px 4px;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
   border-radius: 999px;
   border: 1px solid rgba(242, 239, 231, 0.16);
   background: rgba(242, 239, 231, 0.05);
@@ -454,7 +440,7 @@
   border-radius: 50%;
   background: var(--mind-paper-0);
   box-shadow: 1px 1.5px 0 var(--mind-edge);
-  font-size: 12px;
+  font-size: var(--fs-micro);
   line-height: 1;
   color: #2a1206;
 }
@@ -479,7 +465,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 14px;
+  gap: var(--space-2) var(--space-3);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
   font-weight: 700;
@@ -490,8 +476,8 @@
 .mind-trail__back {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
   border: 1px solid rgba(242, 239, 231, 0.22);
   border-radius: 999px;
   background: transparent;
@@ -522,7 +508,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 4px;
+  gap: 2px var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -531,7 +517,7 @@
 .mind-trail__crumbs li {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .mind-trail__sep {
@@ -540,7 +526,7 @@
 }
 
 .mind-trail__crumb {
-  padding: 2px 4px;
+  padding: 2px var(--space-1);
   border: none;
   border-radius: 3px;
   background: none;

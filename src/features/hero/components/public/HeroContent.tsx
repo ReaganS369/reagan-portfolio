@@ -3,6 +3,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { useReducedMotion } from 'motion/react';
 import VariableProximity from '@/src/components/effects/VariableProximity';
 import type { HeroRole } from '../../types';
 import type { SocialLink } from '@/src/features/social-links/api/social-links';
@@ -15,8 +16,24 @@ interface HeroContentProps {
   socialLinks: SocialLink[];
 }
 
+const HERO_TITLE_ENTRANCE = {
+  letterDuration: 0.5,
+  staggerDelay: 0.08,
+  wordGap: 0.2,
+} as const;
+
+// Reduced motion: zero duration and delay, final state at once.
+const HERO_TITLE_ENTRANCE_REDUCED = {
+  letterDuration: 0,
+  staggerDelay: 0,
+  wordGap: 0,
+} as const;
+
 export function HeroContent({ roles, socialLinks }: HeroContentProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Reduced motion: same markup, zero duration and delay, so the name lands in
+  // its final state at once.
+  const entrance = useReducedMotion() ? HERO_TITLE_ENTRANCE_REDUCED : HERO_TITLE_ENTRANCE;
 
   return (
     <div className="hero-left">
@@ -25,6 +42,7 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
           label="REAGAN"
           className="hero-first-name"
           containerRef={containerRef}
+          entrance={entrance}
           style={{
             display: 'block',
             lineHeight: 0.9375,
@@ -36,6 +54,7 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
           label="SAGOLSEM"
           className="hero-last-name"
           containerRef={containerRef}
+          entrance={entrance}
           style={{
             display: 'block',
             lineHeight: 0.9375,
@@ -48,7 +67,7 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
       <HeroMorphRoles roles={roles} />
 
       <p className="hero-description">
-        I design and build games, real-time 3D and XR — from the first sketch to the shipped build.
+        Designing and building immersive worlds through games, XR and animation.
       </p>
 
       <HeroButtons />

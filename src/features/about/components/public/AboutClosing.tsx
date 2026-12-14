@@ -1,37 +1,23 @@
 /** @format */
 
-'use client';
-
-import { Button } from '@/src/components/ui/Button';
-import { MagneticCTA } from '@/src/components/effects/MagneticCTA';
-import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { reveal } from './originMotion';
-import '../../styles/origin-page.css';
+import { Button } from '@/src/components/ui/Button';
 import '../../styles/about-closing.css';
-import '../../../hero/styles/buttons.css';
 
 export function AboutClosing() {
   return (
-    <section className="about-closing">
-      <div className="about-closing__container">
-        <motion.p className="about-closing__line" {...reveal()}>
-          I don’t just write code.
-        </motion.p>
-        <motion.p className="about-closing__line about-closing__line--accent" {...reveal(2)}>
-          I build worlds that feel alive.
-        </motion.p>
-
-        <motion.div className="hero-buttons about-closing__buttons" {...reveal(4)}>
-          <MagneticCTA>
-            <Button href="/comms" variant="primary" size="lg" lift className="hero-btn" iconEnd={<ArrowRight />}>
-              Get In Touch
-            </Button>
-          </MagneticCTA>
-          <Button href="/stats" variant="secondary" size="lg" lift className="hero-btn">
-            Explore My Skills
-          </Button>
-        </motion.div>
+    <section className="about-closing" aria-labelledby="origin-closing-title">
+      <h2 id="origin-closing-title" className="about-closing__heading">Have something in mind?</h2>
+      <p className="about-closing__description">
+        Let&apos;s talk about the game, tool or interactive experience you want to build.
+      </p>
+      <div className="about-closing__buttons">
+        <Button href="/comms" variant="primary" iconEnd={<ArrowRight />}>
+          Get In Touch
+        </Button>
+        <Button href="/stats" variant="secondary">
+          Explore My Skills
+        </Button>
       </div>
     </section>
   );

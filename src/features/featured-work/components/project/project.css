@@ -8,11 +8,13 @@
 .pj {
   width: var(--container);
   margin: 0 auto;
+  /* Gap between the page's blocks: 64, then 96 on desktop (below). */
+  --pj-gap: var(--space-8);
   /* Nav (56-64px) plus a short breath, so the breadcrumb sits close under it. */
-  padding: clamp(84px, 5vw, 96px) 0 var(--section-pad-y);
+  padding: var(--space-9) 0 var(--section-pad-y);
   display: flex;
   flex-direction: column;
-  gap: clamp(56px, 7vw, 96px);
+  gap: var(--pj-gap);
   color: var(--ink);
 }
 
@@ -20,10 +22,11 @@
    Sticky under the nav; space reserved so it never shifts the page. */
 .pj-index {
   position: sticky;
-  top: calc(var(--nav-h) + 6px);
+  top: calc(var(--nav-h) + var(--space-2));
   z-index: 8;
   min-height: 48px;
-  margin: calc(clamp(56px, 7vw, 96px) * -1 + var(--space-5)) 0 calc(clamp(56px, 7vw, 96px) * -1 + var(--space-5));
+  /* Gives back all but 32px of the page gap on each side: -64 / -32. */
+  margin: calc(var(--pj-gap) * -1 + var(--space-6)) 0;
 }
 
 .pj-index nav {
@@ -36,7 +39,7 @@
 .pj-index::before {
   content: '';
   position: absolute;
-  inset: -6px 0 -6px;
+  inset: calc(var(--space-2) * -1) 0;
   z-index: -1;
   background: var(--dark);
   box-shadow: 0 0 0 100vmax var(--dark);
@@ -52,10 +55,10 @@
 
 .pj-index__list {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
   max-width: 100%;
   margin: 0;
-  padding: 3px;
+  padding: var(--space-1);
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
@@ -109,7 +112,7 @@
 
 /* Anchored sections land below the nav and the index */
 .pj .pj-block[id] {
-  scroll-margin-top: calc(var(--nav-h) + 72px);
+  scroll-margin-top: calc(var(--nav-h) + var(--space-8));
 }
 
 /* ---------- breadcrumb ---------- */
@@ -151,19 +154,41 @@
    margin pulls the row out from there. The link has no left padding, so the
    arrow is the row's left edge. */
 .pj-crumbs {
-  --pj-crumbs-x: 24px;
+  --pj-crumbs-x: var(--space-5);
   margin-left: calc(var(--pj-crumbs-x) - (100vw - 100%) / 2);
 }
 
 @media (min-width: 769px) {
   .pj-crumbs {
-    --pj-crumbs-x: 32px;
+    --pj-crumbs-x: var(--space-6);
   }
 }
 
 @media (min-width: 1440px) {
   .pj-crumbs {
-    --pj-crumbs-x: 56px;
+    --pj-crumbs-x: 56px; /* off-scale on purpose: Reagan's fixed back-link offset */
+  }
+}
+
+/* Page rhythm steps (tablet 769+, desktop 1440+): block gap, hero gap and
+   the lightbox stage's side room. */
+@media (min-width: 769px) {
+  .pj-lightbox__stage {
+    --pj-stage-x: var(--space-8);
+  }
+}
+
+@media (min-width: 1440px) {
+  .pj {
+    --pj-gap: var(--space-9);
+  }
+
+  .pj-hero {
+    gap: var(--space-8);
+  }
+
+  .pj-lightbox__stage {
+    --pj-stage-x: var(--space-9);
   }
 }
 
@@ -180,8 +205,8 @@
   place-items: center;
   min-width: 22px;
   height: 22px;
-  margin: 0 2px;
-  padding: 0 5px;
+  margin: 0 var(--space-1);
+  padding: 0 var(--space-1);
   border-radius: 5px;
   border: 1px solid var(--line-strong);
   background: var(--surface-well);
@@ -200,7 +225,7 @@
 .pj-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 5vw, 72px);
+  gap: var(--space-7);
   align-items: center;
 }
 
@@ -240,8 +265,8 @@
 .pj-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 6px 12px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--tint-line);
   background: var(--tint-1);
@@ -341,7 +366,7 @@
 .pj-meta__item dt,
 .pj-kv dt,
 .pj-metric dt {
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   color: var(--ink-3);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
@@ -371,7 +396,7 @@
   flex-direction: column;
   gap: var(--space-6);
   min-width: 0;
-  scroll-margin-top: calc(var(--nav-h) + 24px);
+  scroll-margin-top: calc(var(--nav-h) + var(--space-5));
 }
 
 .pj-block__head {
@@ -392,7 +417,7 @@
   margin: 0;
   color: var(--primary);
   font-family: var(--font-subtitle);
-  font-size: var(--fs-micro);
+  font-size: var(--sh-label);
   font-weight: 700;
   letter-spacing: 3px;
   text-transform: uppercase;
@@ -401,10 +426,74 @@
 .pj-block__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-size: var(--sh-title); /* site-wide steps, section-head.css */
   font-weight: 700;
   line-height: 1.1;
   text-wrap: balance;
+}
+
+/* Section heads (BlockHead.tsx) wear Origin's SectionHead look from
+   section-head.css: rule, LABEL, then the title, with a faint "01"
+   watermark tucked behind the end of the title, the same as .sh__ghost on
+   every other page. Numbered in page order by a counter, wherever the
+   section comes from. */
+.pj {
+  counter-reset: pj-section;
+}
+
+.pj-block__head.sh {
+  counter-increment: pj-section;
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip; /* a long last line can't push the number off-screen */
+  flex-direction: row;
+  align-items: flex-end;
+  gap: var(--space-4) var(--space-7);
+}
+
+/* Out of flow and behind the heading, so it never moves anything. With
+   left and right both auto it takes its static x from the zero-size
+   .sh__ghost-anchor after the title's last word, then shifts back 25% of
+   its width so that word covers its left quarter. Sits on the head's
+   bottom edge (box trimmed to the digits' cap height), rising into the calm
+   space above, never into the content below. */
+.pj-block__num {
+  position: absolute;
+  bottom: 0;
+  z-index: -1;
+  translate: -25% 0;
+  color: color-mix(in srgb, var(--text) 8%, transparent);
+  font-family: var(--font-heading);
+  font-size: var(--sh-num); /* site-wide steps, section-head.css */
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pj-block__num::before {
+  content: counter(pj-section, decimal-leading-zero);
+}
+
+/* A long label wraps: keep the rule on its first line. */
+.pj-block__head .sh__eyebrow {
+  align-items: first baseline;
+}
+
+.pj-block__head .sh__rule {
+  translate: 0 -0.35em;
+}
+
+/* The label takes the eyebrow's type; .pj-block__kicker's own look stays
+   for standalone kickers (the 3D hero's Tools / What we did). */
+.sh__eyebrow > .pj-block__kicker {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
 }
 
 /* ---------- cards & grids (equal heights) ---------- */
@@ -518,7 +607,7 @@
 }
 
 .pj-chip {
-  padding: 7px 12px;
+  padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: rgba(242, 239, 231, 0.04);
@@ -533,7 +622,7 @@
   display: grid;
   gap: var(--space-2);
   margin: 0;
-  padding-left: 1.1em;
+  padding-left: var(--space-4);
   color: var(--ink-2);
   font-family: var(--font-description);
   font-size: var(--fs-small);
@@ -669,16 +758,16 @@
 }
 
 .pj-frame--browser {
-  padding-top: 34px;
+  padding-top: var(--space-6);
   background: #1a1111;
 }
 
 .pj-frame__chrome {
   position: absolute;
-  top: 12px;
-  left: 14px;
+  top: var(--space-3);
+  left: var(--space-4);
   display: flex;
-  gap: 7px;
+  gap: var(--space-2);
 }
 
 .pj-frame__chrome i {
@@ -690,7 +779,7 @@
 
 .pj-frame--phone {
   width: min(360px, 80vw);
-  padding: 12px;
+  padding: var(--space-3);
   border-radius: 40px;
   border: 1px solid var(--line-strong);
   background: #0e0707;
@@ -719,8 +808,8 @@
 
 .pj-film__zoom {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  right: var(--space-3);
+  bottom: var(--space-3);
   display: grid;
   place-items: center;
   width: 36px;
@@ -759,7 +848,7 @@
   display: flex;
   gap: var(--space-2);
   overflow-x: auto;
-  padding: 4px 2px 8px;
+  padding: var(--space-1) var(--space-1) var(--space-2);
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
@@ -790,11 +879,11 @@
 
 .pj-thumb__dot {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: var(--space-1);
+  right: var(--space-1);
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
+  padding: 0 var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--primary);
   color: var(--dark);
@@ -876,7 +965,7 @@
   place-items: center;
   min-height: 0;
   margin: 0;
-  padding: 0 clamp(16px, 7vw, 96px) var(--space-6);
+  padding: 0 var(--pj-stage-x, var(--space-5)) var(--space-6);
 }
 
 .pj-lightbox__img {
@@ -1044,7 +1133,7 @@
   content: '';
   position: absolute;
   right: 0;
-  top: -4px;
+  top: calc(var(--space-1) * -1);
   border: 5px solid transparent;
   border-left-color: var(--primary);
   border-right: 0;
@@ -1081,7 +1170,7 @@
   top: var(--space-4);
   right: var(--space-4);
   display: inline-flex;
-  padding: 3px;
+  padding: var(--space-1);
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong);
   background: rgba(20, 10, 10, 0.8);
@@ -1158,7 +1247,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 2px var(--space-4) var(--space-3);
+  padding: var(--space-1) var(--space-4) var(--space-3);
   color: var(--ink-3);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
@@ -1246,7 +1335,7 @@
 .pj-ba__tag {
   position: absolute;
   top: var(--space-3);
-  padding: 5px 10px;
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-pill);
   background: rgba(15, 8, 8, 0.78);
   color: var(--ink);
@@ -1308,12 +1397,12 @@
 }
 
 .pj-ba__grip::before {
-  left: 5px;
+  left: var(--space-1);
   border-right-color: var(--primary);
 }
 
 .pj-ba__grip::after {
-  right: 5px;
+  right: var(--space-1);
   border-left-color: var(--primary);
 }
 
@@ -1362,7 +1451,7 @@
 .pj-mini__body {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-2);
   flex: 1;
   padding: var(--space-4) var(--space-5) var(--space-5);
 }
@@ -1429,7 +1518,7 @@
   .pj-arch__arrow::after {
     top: auto;
     bottom: 0;
-    right: -4px;
+    right: calc(var(--space-1) * -1);
     border: 5px solid transparent;
     border-top-color: var(--primary);
     border-bottom: 0;
@@ -1532,7 +1621,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 6px;
+  padding: var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--line);
   background: var(--surface-well);

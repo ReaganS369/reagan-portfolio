@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import { AnchorCommentButton } from '@/src/features/comments';
 import { DISCIPLINE_LABEL, type Discipline } from '../../data/projectsData';
+import { BlockHead } from './BlockHead';
 import './media.css';
 
 /* =========================================================
@@ -270,12 +271,7 @@ export function Block({
 }) {
   return (
     <section className={['pj-block', className].filter(Boolean).join(' ')} style={style} aria-labelledby={id ? `${id}-t` : undefined} id={id}>
-      <header className="pj-block__head">
-        {kicker && <p className="pj-block__kicker">{kicker}</p>}
-        <h2 className="pj-block__title" id={id ? `${id}-t` : undefined}>
-          {title}
-        </h2>
-      </header>
+      <BlockHead kicker={kicker} title={title} id={id ? `${id}-t` : undefined} />
       {children}
     </section>
   );

@@ -1,72 +1,44 @@
 /** @format */
 
-/* =========================================================
-   Origin — full-bleed quote band
-   A pause between "what I do" and "how I got here".
-========================================================= */
-
 .about-quote {
-  position: relative;
-  margin-block: calc(var(--op-gap) / 2);
-  padding: clamp(84px, 10vw, 140px) 0;
-  border-block: 1px solid var(--op-line);
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 50%, color-mix(in srgb, var(--primary) 7.5%, transparent), transparent 70%),
-    var(--op-well);
-  overflow: hidden;
-}
-
-.about-quote__container {
-  position: relative;
-  width: min(1100px, var(--container));
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(24px, 3vw, 36px);
-  text-align: center;
+  width: var(--op-w);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  margin: calc(var(--op-gap) / 2) auto;
+  padding: var(--space-7);
+  border-block: 1px solid var(--op-line-strong);
+  background: radial-gradient(ellipse at 0 50%, var(--tint-1), transparent 75%);
 }
 
 .about-quote__mark {
-  display: flex;
-  align-items: center;
-  gap: 16px;
   color: var(--primary);
 }
 
-.about-quote__mark-rule {
-  width: clamp(40px, 7vw, 88px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--primary) 60%, transparent));
-}
-
-.about-quote__mark-rule--flip {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 60%, transparent), transparent);
-}
-
 .about-quote__text {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  max-width: 35ch;
   color: var(--op-ink);
   font-family: var(--font-heading);
+  font-size: var(--fs-h2);
   font-weight: 700;
-  font-size: clamp(1.5rem, 3.4vw, 2.9rem);
-  line-height: 1.2;
+  line-height: 1.23;
+  text-wrap: balance;
 }
 
-.about-quote__line {
-  display: block;
+.about-quote__text em {
+  color: var(--primary);
+  font-style: normal;
 }
 
-/* The payoff line picks up the page accent */
-.about-quote__line:last-child {
-  width: fit-content;
-  margin-inline: auto;
-  /* 60:30:10 — magenta is never a fill: the run ends on a coral tint of the
-     accent, keeping only a hint of the magenta (Round 3). */
-  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--secondary)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+@media (max-width: 619px) {
+  .about-quote {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: var(--space-4);
+  }
+
+  .about-quote__mark {
+    width: 22px;
+    height: 22px;
+  }
 }

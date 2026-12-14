@@ -91,7 +91,8 @@ export function StoryTrack({ messages, phase, onSettled }: StoryTrackProps) {
   });
 
   // Measure slot + ribbon width; recount boxes and pick the loop speed.
-  useEffect(() => {
+  // Layout effect so the auto-short check lands before the first paint.
+  useLayoutEffect(() => {
     const el = trackRef.current;
     const ribbon = el?.parentElement;
     if (!el || !ribbon) return;
@@ -116,10 +117,15 @@ export function StoryTrack({ messages, phase, onSettled }: StoryTrackProps) {
       setCount(Math.max(n, Math.ceil(visibleW / slot) + 1));
 
       // Auto-switch to short labels when the widest long label leaves < 4px
-      // horizontal padding on each side of its slot.
-      const heroes = el.querySelectorAll<HTMLElement>('.story-item__label-hero');
+      // horizontal padding on each side of its slot. Measures whichever label
+      // is showing — the hero sentence over the hero, the docked word once the
+      // bar is a nav — so a sentence too wide for the marquee doesn't leave
+      // the docked bar stuck on short labels. A hidden label reads 0.
+      const labels = el.querySelectorAll<HTMLElement>(
+        '.story-item__label-hero, .story-item__label-docked',
+      );
       let maxLabelW = 0;
-      heroes.forEach((h) => {
+      labels.forEach((h) => {
         if (h.offsetWidth > maxLabelW) maxLabelW = h.offsetWidth;
       });
       if (maxLabelW > 0) {
@@ -144,7 +150,9 @@ export function StoryTrack({ messages, phase, onSettled }: StoryTrackProps) {
       ro.disconnect();
       mq.removeEventListener('change', measure);
     };
-  }, [n]);
+    // `phase` re-runs the measure when the bar settles or undocks: the label
+    // on show changes then, while nothing resizes.
+  }, [n, phase]);
 
   // Hero: the conveyor.
   useEffect(() => {

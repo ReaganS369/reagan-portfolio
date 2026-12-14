@@ -92,6 +92,26 @@ export const HIDDEN_LAYERS = [
   'top-turtleneck-blazer',
   'top-hawaiian-hero-v2',
   'top-suit-tie-hero-v2',
+  // Round 8 split-only tops (the picker maps them back via HERO_TOPS)
+  'top-hawaiian-hero-v3',
+  'top-hawaiian-hero-v4',
+  'top-suit-tie-hero-v3',
+  'top-suit-tie-hero-v4',
+  'top-suit-tie-hero-v5',
+  'top-leather-jacket-hero-v2',
+  'top-leather-jacket-hero-v3',
+  'top-hoodie-hero-v2',
+  'top-hoodie-hero-v3',
+  'top-studio-tee-hero-v2',
+  'top-studio-tee-hero-v3',
+  'top-dress-shirt-hero-v2',
+  'top-dress-shirt-hero-v3',
+  'top-suit-open-hero-v2',
+  'top-suit-open-hero-v3',
+  'top-turtleneck-blazer-hero-v2',
+  'top-turtleneck-blazer-hero-v3',
+  'top-blazer-hero-v2',
+  'top-blazer-hero-v3',
   'mustache-medium',
   'mustache-medium-v2',
 ] as const;
@@ -99,11 +119,30 @@ export const HIDDEN_LAYERS = [
 /** Split-fitted tops -> the regular top the picker uses for a whole character. */
 const HERO_TOPS: Record<string, string> = {
   'top-hawaiian-hero-v2': 'top-hawaiian',
-  'top-suit-tie-hero-v2': 'top-suit-tie',
+  'top-suit-tie-hero-v2': 'top-suit-tie-v3',
+  'top-hawaiian-hero-v3': 'top-hawaiian',
+  'top-hawaiian-hero-v4': 'top-hawaiian',
+  'top-suit-tie-hero-v3': 'top-suit-tie-v3',
+  'top-suit-tie-hero-v4': 'top-suit-tie-v3',
+  'top-suit-tie-hero-v5': 'top-suit-tie-v3',
+  'top-leather-jacket-hero-v2': 'top-leather-jacket-v3',
+  'top-leather-jacket-hero-v3': 'top-leather-jacket-v3',
+  'top-hoodie-hero-v2': 'top-hoodie-v3',
+  'top-hoodie-hero-v3': 'top-hoodie-v3',
+  'top-studio-tee-hero-v2': 'top-studio-tee-v3',
+  'top-studio-tee-hero-v3': 'top-studio-tee-v3',
+  'top-dress-shirt-hero-v2': 'top-dress-shirt-v2',
+  'top-dress-shirt-hero-v3': 'top-dress-shirt-v2',
+  'top-suit-open-hero-v2': 'top-suit-open-v3',
+  'top-suit-open-hero-v3': 'top-suit-open-v3',
+  'top-turtleneck-blazer-hero-v2': 'top-turtleneck-blazer-collar-v3',
+  'top-turtleneck-blazer-hero-v3': 'top-turtleneck-blazer-collar-v3',
+  'top-blazer-hero-v2': 'top-blazer-v3',
+  'top-blazer-hero-v3': 'top-blazer-v3',
 };
 
-/** The base every layered look stacks on (the newest one the kit has). */
-const BASE_LAYER = LAYERS.some((l) => l.id === 'base-v2') ? 'base-v2' : 'base';
+/** Registered bare torso with the cleaned head and the original pocket pose. */
+const BASE_LAYER = kit.groups.base.default;
 
 export type Resolution = '1x' | '2x';
 
@@ -220,15 +259,16 @@ export interface OutfitOption {
 
 /** Each top comes with the bottoms and shoes it was fitted for (KIT.md). */
 export const OUTFITS: OutfitOption[] = [
+  // Round 8: the -v3 tops are refitted to cover base-v3's bare torso.
   { id: 'hawaiian', label: 'Hawaiian', top: 'top-hawaiian', bottom: 'bottom-shorts', shoes: 'shoes-sandals' },
-  { id: 'suit-tie', label: 'Suit & tie', top: 'top-suit-tie', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
-  { id: 'suit-open', label: 'Open collar', top: 'top-suit-open', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'formal-suit-open-v2' },
-  { id: 'leather', label: 'Leather', top: 'top-leather-jacket', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
-  { id: 'turtleneck', label: 'Turtleneck', top: 'top-turtleneck-blazer-collar-v2', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', preset: 'creative-director-v2' },
+  { id: 'suit-tie', label: 'Suit & tie', top: 'top-suit-tie-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
+  { id: 'suit-open', label: 'Open collar', top: 'top-suit-open-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
+  { id: 'leather', label: 'Leather', top: 'top-leather-jacket-v3', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
+  { id: 'turtleneck', label: 'Turtleneck', top: 'top-turtleneck-blazer-collar-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal' },
   { id: 'smart-casual', label: 'Smart casual', top: 'top-dress-shirt-v2', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
-  { id: 'blazer', label: 'Blazer', top: 'top-blazer', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
-  { id: 'hoodie', label: 'Hoodie', top: 'top-hoodie', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
-  { id: 'studio-tee', label: 'Studio tee', top: 'top-studio-tee', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
+  { id: 'blazer', label: 'Blazer', top: 'top-blazer-v3', bottom: 'bottom-chinos', shoes: 'shoes-sneakers' },
+  { id: 'hoodie', label: 'Hoodie', top: 'top-hoodie-v3', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
+  { id: 'studio-tee', label: 'Studio tee', top: 'top-studio-tee-v3', bottom: 'bottom-jeans', shoes: 'shoes-sneakers' },
 ];
 
 export interface ChoiceOption {
@@ -304,6 +344,34 @@ export const DEFAULT_CHARACTER: CharacterConfig = {
  * set (same face, base and mustache).
  */
 export const PHONE_PRESET = 'formal-suit-open-v2';
+
+/**
+ * Hero rotation: every visit (refresh, or coming back to the home page) shows
+ * the next casual | formal pair. Both sides share one face (the registered base, medium-v3
+ * mustache, goatee, clear glasses) so the head stays identical across the
+ * seam. Each side rotates through its own fitted tops.
+ */
+const SPLIT_FACE = {
+  hair: 'hair-current',
+  mustache: 'mustache-medium-v3',
+  beard: 'beard-goatee',
+  eyewear: 'eyewear-round-clear',
+} as const;
+
+export const CASUAL_ROTATION: Look[] = [
+  { top: 'top-hawaiian-hero-v4', bottom: 'bottom-shorts', shoes: 'shoes-sandals', ...SPLIT_FACE },
+  { top: 'top-leather-jacket-hero-v3', bottom: 'bottom-jeans', shoes: 'shoes-sneakers', ...SPLIT_FACE },
+  { top: 'top-hoodie-hero-v3', bottom: 'bottom-jeans', shoes: 'shoes-sneakers', ...SPLIT_FACE },
+  { top: 'top-studio-tee-hero-v3', bottom: 'bottom-jeans', shoes: 'shoes-sneakers', ...SPLIT_FACE },
+  { top: 'top-dress-shirt-hero-v3', bottom: 'bottom-chinos', shoes: 'shoes-sneakers', ...SPLIT_FACE },
+];
+
+export const FORMAL_ROTATION: Look[] = [
+  { top: 'top-suit-tie-hero-v5', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', ...SPLIT_FACE },
+  { top: 'top-suit-open-hero-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', ...SPLIT_FACE },
+  { top: 'top-turtleneck-blazer-hero-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', ...SPLIT_FACE },
+  { top: 'top-blazer-hero-v3', bottom: 'bottom-chinos', shoes: 'shoes-sneakers', ...SPLIT_FACE },
+];
 
 /** Merge an admin `character_config` (any JSON) over the defaults. */
 export function resolveCharacterConfig(raw: unknown): CharacterConfig {

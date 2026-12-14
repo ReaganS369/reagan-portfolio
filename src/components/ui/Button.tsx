@@ -10,7 +10,8 @@ import {
 } from 'react';
 import './button.css';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'link';
+/** The site's only three buttons: hero Primary, hero Secondary, orange arrow Link. */
+export type ButtonVariant = 'primary' | 'secondary' | 'link';
 export type ButtonSize = 'md' | 'lg';
 
 interface CommonProps {
@@ -20,8 +21,6 @@ interface CommonProps {
   icon?: ReactNode;
   /** Trailing icon, e.g. an arrow. */
   iconEnd?: ReactNode;
-  /** The hero's layered 3D face: a base layer the face presses down into. */
-  lift?: boolean;
   /** Stretch to the container's width. */
   block?: boolean;
   className?: string;
@@ -42,11 +41,10 @@ export type ButtonProps = AsButton | AsLink;
 export function buttonClass({
   variant = 'primary',
   size = 'md',
-  lift,
   block,
   className,
-}: Pick<CommonProps, 'variant' | 'size' | 'lift' | 'block' | 'className'> = {}) {
-  return ['btn', `btn--${variant}`, `btn--${size}`, lift && 'btn--lift', block && 'btn--block', className]
+}: Pick<CommonProps, 'variant' | 'size' | 'block' | 'className'> = {}) {
+  return ['btn', `btn--${variant}`, `btn--${size}`, block && 'btn--block', className]
     .filter(Boolean)
     .join(' ');
 }
@@ -71,13 +69,14 @@ function Inner({ icon, iconEnd, children }: Pick<CommonProps, 'icon' | 'iconEnd'
 
 /**
  * The site's one button. Renders a `<button>`, an internal `<Link>`, or an
- * external `<a>` depending on `href`. Every variant carries hover, active,
- * focus-visible and disabled states (button.css).
+ * external `<a>` depending on `href`. Primary and Secondary are the homepage
+ * hero's two faces; Link is the orange arrow text link (button.css). The press
+ * ripple comes from ButtonRipple, mounted once in the root layout.
  */
 export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
   function Button(props, ref) {
-    const { variant, size, icon, iconEnd, lift, block, className, children, ...rest } = props;
-    const cls = buttonClass({ variant, size, lift, block, className });
+    const { variant, size, icon, iconEnd, block, className, children, ...rest } = props;
+    const cls = buttonClass({ variant, size, block, className });
 
     if (typeof rest.href === 'string') {
       const { href, external, ...anchor } = rest as AsLink;

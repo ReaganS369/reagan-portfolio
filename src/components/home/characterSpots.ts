@@ -62,15 +62,21 @@ export function listenSpot(vw: number, vh: number, clearY: number): Placement {
 }
 
 /**
- * Beside the review popup: full height on its left, or null when the gap
- * beside the popup is too narrow for him.
+ * Beside the review / comment popup: closer in (Dec 2026), from his hair down
+ * to the upper thighs (the "half" crop's bottom) filling the screen's height,
+ * the rest of him below its bottom edge. Null when the gap beside the popup
+ * is too narrow for him.
  */
 export function popupSpot(popup: { left: number }, vh: number): Placement | null {
   const room = popup.left - 44;
   const width = FIGURE.right - FIGURE.left;
-  const u = Math.min((vh * 0.9) / (FIGURE.soles - FIGURE.hairTop), room / width);
+  const [, cropY, , cropH] = CHARACTER_CROPS.half;
+  const thigh = cropY + cropH;
+  const u = Math.min((vh * 0.92) / (thigh - FIGURE.hairTop), room / width);
   if (u < 0.3) return null;
-  return { x: popup.left - 34 - FIGURE.right * u, y: vh * 0.965 - FIGURE.soles * u, u };
+  // his upper thighs on the screen's bottom edge (lower when the room caps the size)
+  const y = Math.max(vh - thigh * u, vh * 0.06 - FIGURE.hairTop * u);
+  return { x: popup.left - 34 - FIGURE.right * u, y, u };
 }
 
 /**

@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
@@ -10,9 +10,13 @@ import {
   Cpu,
   Database,
   Download,
+  Expand,
   Gamepad2,
+  Lamp,
   Layers,
   Monitor,
+  Pause,
+  RotateCcw,
   Server,
   Sparkles,
   Target,
@@ -29,6 +33,9 @@ import { Block, LiteYouTube } from './media';
 import { getScreenSet } from '../../data/screens';
 import { ScreenGallery } from '../screens/ScreenGallery';
 import { hasAppHero } from './heroes';
+import { prefetchModel } from './modelFetch';
+import { markRsShown, syncRsStill } from './rsTiming';
+import { RS_STILL_CSS } from './rsStill';
 // The hero's loader / "Load the 3D model" placeholder renders before the lazy
 // viewer chunk (and its CSS) loads, so the stylesheet is imported here too
 // (Round 3: on touch the button showed unstyled, with no stage behind it).
@@ -36,13 +43,27 @@ import './model-viewer.css';
 
 /** Stage shown while the viewer chunk or the model itself is on its way. */
 function ModelLoading() {
+  // the RS loader's start (rsTiming): marked as the card renders, before it commits
+  useState(markRsShown);
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => syncRsStill(ref.current), []);
   return (
-    <div className="mv__stage mv__stage--placeholder" role="status" aria-live="polite">
+    <div ref={ref} className="mv__stage mv__stage--placeholder" role="status" aria-live="polite">
       <div className="mv__overlay">
         <span className="mv__msg">Loading model…</span>
         <span className="mv__bar" aria-hidden="true">
           <span className="mv__bar-fill is-indeterminate" style={{ transform: 'scaleX(0.35)' }} />
         </span>
+      </div>
+      {/* the viewer's side controls as they first show (render mode, lighting,
+          heartbeat, reset, large view): they come in one by one during the RS
+          reveal, on the RS clock, and the real ones take their place unseen */}
+      <div className="mv-ctls" aria-hidden="true" inert>
+        {[Box, Lamp, Pause, RotateCcw, Expand].map((Icon, i) => (
+          <span key={i} className="mv-ctl__btn">
+            <Icon size={18} aria-hidden="true" />
+          </span>
+        ))}
       </div>
     </div>
   );
@@ -239,9 +260,13 @@ export function ModelHero({ project }: { project: ProjectItem }) {
   const [gate, setGate] = useState<HeroGate>('pending');
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const next: HeroGate = !hasWebGL() ? 'nogl' : conn?.saveData ? 'ask' : 'load';
+    // Start the model download now, alongside the viewer's own JS chunk,
+    // instead of after it (an effect, so first paint never waits on it).
+    if (next === 'load' && project.modelUrl) prefetchModel(project.modelUrl);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client capability probe
-    setGate(!hasWebGL() ? 'nogl' : conn?.saveData ? 'ask' : 'load');
-  }, []);
+    setGate(next);
+  }, [project.modelUrl]);
   const size = project.model?.specs.find((s) => s.label === 'Size')?.value;
 
   if (gate === 'load') return <ModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" />;
@@ -276,7 +301,7 @@ export function ModelHero({ project }: { project: ProjectItem }) {
     return (
       <div className="mv mv--hero">
         <div className="mv__stage mv__stage--placeholder">
-          <button type="button" className="mv__engage mv__engage--load" onClick={() => setGate('load')}>
+          <button type="button" className="btn btn--primary btn--md mv__engage mv__engage--load" onClick={() => setGate('load')}>
             <Box size={16} aria-hidden="true" /> Load the 3D model{size ? ` · ${size}` : ''}
           </button>
         </div>
@@ -318,6 +343,10 @@ export function ModelBuildHero({ project, links }: { project: ProjectItem; links
         {model?.lede && <p className="pj-lede">{model.lede}</p>}
       </div>
       <div className="pj-hero__media pj-hero__media--model">
+        {/* the RS loader's first-paint still, for every model (rsStill.ts); hoisted to <head> once */}
+        <style href="mv-rs-still" precedence="default">
+          {RS_STILL_CSS}
+        </style>
         <ModelHero project={project} />
       </div>
       {(tools.length > 0 || did.length > 0 || links) && (

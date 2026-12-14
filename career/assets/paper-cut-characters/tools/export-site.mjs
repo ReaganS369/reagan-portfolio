@@ -112,7 +112,7 @@ export const RIG_TURN_MAX = { x: ${attr(features, 'data-turn-max-x')}, y: ${attr
 /** The brain window in his head (#brain-slot, clipped by #brain-window), in character coordinates. */
 export const RIG_BRAIN_WINDOW = { x: ${attr(slot, 'data-x')}, y: ${attr(slot, 'data-y')}, width: ${attr(slot, 'data-width')}, height: ${attr(slot, 'data-height')} };
 
-export type RigHandShape = 'pocket' | 'open' | 'curl';
+export type RigHandShape = 'pocket' | 'open' | 'curl' | 'relaxed';
 
 export interface RigPose {
   /** Per joint id: translate(x y) then rotate(rotate) about the joint's pivot. */

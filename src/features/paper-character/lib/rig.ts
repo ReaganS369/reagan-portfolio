@@ -92,6 +92,7 @@ const HAND_IDS: Record<RigHandShape, (side: string) => string> = {
   pocket: (side) => `pocket-hand-${side}`,
   open: (side) => `hand-${side}`,
   curl: (side) => `hand-${side}-curl`,
+  relaxed: (side) => `hand-${side}-relaxed`,
 };
 
 /** Pupils can travel this far inside the eye before the iris leaves the white. */

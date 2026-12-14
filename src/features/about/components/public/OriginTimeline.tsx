@@ -7,7 +7,6 @@ import { motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react'
 import { ORIGIN_JOURNEY } from '../../constants';
 import { SectionHead } from '@/src/components/site/SectionHead';
 import '../../styles/origin-page.css';
-import { reveal } from './originMotion';
 import '../../styles/origin-timeline.css';
 
 const STEPS = ORIGIN_JOURNEY.length;
@@ -31,8 +30,8 @@ export function OriginTimeline() {
   });
 
   return (
-    <section className="op-section origin-timeline">
-      <SectionHead index="03" eyebrow="Timeline" title="Personal Evolution & Milestones" variant="rule" reveal />
+    <section id="milestones" className="op-section origin-timeline" aria-labelledby="origin-milestones-title">
+      <SectionHead index="03" eyebrow="Timeline" id="origin-milestones-title" title="Milestones" variant="rule" />
 
       <div className="origin-track" ref={trackRef}>
         <div className="origin-track__spine" aria-hidden>
@@ -58,11 +57,11 @@ export function OriginTimeline() {
               .join(' ');
 
             return (
-              <motion.li key={entry.year} className={classes} {...reveal(i)}>
+              <li key={entry.year} className={classes}>
                 <span className="origin-step__dot" aria-hidden />
                 <span className="origin-step__year">{entry.year}</span>
                 <p className="origin-step__desc">{entry.description}</p>
-              </motion.li>
+              </li>
             );
           })}
         </ol>

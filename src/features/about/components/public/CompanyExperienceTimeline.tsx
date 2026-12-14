@@ -8,7 +8,6 @@ import { Briefcase, GraduationCap, MapPin, type LucideIcon } from 'lucide-react'
 import { COMPANY_WORKS } from '@/src/features/featured-work/data/projectsData';
 import { SectionHead } from '@/src/components/site/SectionHead';
 import '../../styles/origin-page.css';
-import { reveal } from './originMotion';
 import '../../styles/experience-timeline.css';
 
 interface ExperienceItem {
@@ -91,14 +90,14 @@ export function CompanyExperienceTimeline() {
   const spineScale = useSpring(scrollYProgress, { stiffness: 100, damping: 26 });
 
   return (
-    <section id="experience" className="op-section experience">
+    <section id="experience" className="op-section experience" aria-labelledby="origin-experience-title">
       <SectionHead
         index="04"
         eyebrow="Professional Track"
-        title="Experience & Company Systems"
-        lead="What I built inside studios and product teams — the pipelines, the numbers and the tools behind them."
+        id="origin-experience-title"
+        title="Work & Education"
+        lead="The tools and pipelines I built with studio teams, and the university work that came before them."
         variant="rule"
-        reveal
       />
 
       <div className="experience-track" ref={trackRef}>
@@ -109,7 +108,7 @@ export function CompanyExperienceTimeline() {
         {ENTRIES.map((entry) => {
           const Icon = entry.icon;
           return (
-            <motion.article key={entry.id} className="experience-entry" {...reveal()}>
+            <article key={entry.id} className="experience-entry">
               <span className="experience-node" aria-hidden="true">
                 <Icon size={15} strokeWidth={1.9} />
               </span>
@@ -182,7 +181,7 @@ export function CompanyExperienceTimeline() {
                   </div>
                 )}
               </div>
-            </motion.article>
+            </article>
           );
         })}
       </div>

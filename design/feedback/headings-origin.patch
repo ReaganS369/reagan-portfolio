@@ -1,0 +1,196 @@
+diff --git a/src/features/comments/index.tsx b/src/features/comments/index.tsx
+index 3008a86569e9d538132b3d6cdc2edb9ce9ec1f2c..dc30e064c6854b329d77a4c4a1aa5cc3d5f612b3 100644
+--- a/src/features/comments/index.tsx
++++ b/src/features/comments/index.tsx
+@@ -47,6 +47,7 @@ import {
+   type Reaction,
+ } from './api';
+ import { IdentityChip } from './Identity';
++import { BlockHead } from '@/src/features/featured-work/components/project/BlockHead';
+ import './comments.css';
+ 
+ const MAX = 2000;
+@@ -944,12 +945,7 @@ export function ProjectComments() {
+   if (!ctx) return null;
+   return (
+     <section className="pj-block cm-section" id="comments" aria-labelledby="cm-title">
+-      <header className="pj-block__head">
+-        <p className="pj-block__kicker">Comments</p>
+-        <h2 className="pj-block__title" id="cm-title">
+-          What do you think?
+-        </h2>
+-      </header>
++      <BlockHead kicker="Comments" title="What do you think?" id="cm-title" />
+       <CommentThread anchor={null} />
+     </section>
+   );
+diff --git a/src/features/featured-work/components/project/BlockHead.tsx b/src/features/featured-work/components/project/BlockHead.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..b45895371d6dace9a3c0bd7e01551990fe39f202
+--- /dev/null
++++ b/src/features/featured-work/components/project/BlockHead.tsx
+@@ -0,0 +1,36 @@
++/** @format */
++
++import type { ReactNode } from 'react';
++import '@/src/components/site/section-head.css';
++
++/**
++ * Section header on project pages, in Origin's SectionHead style (rule,
++ * index / label, title) using the shared section-head.css. The index is a
++ * CSS counter (project.css), so sections are numbered in page order whichever
++ * template, the shell or the comments drew them. The pj-block__* classes stay
++ * for the "On this page" index and existing hooks.
++ */
++export function BlockHead({ kicker, title, id, aside }: { kicker?: string; title: ReactNode; id?: string; aside?: ReactNode }) {
++  return (
++    <header className={['pj-block__head', 'sh', 'sh--bare', aside ? 'pj-block__head--row' : null].filter(Boolean).join(' ')}>
++      <div className="sh__text">
++        <p className="sh__eyebrow">
++          <span className="sh__rule" aria-hidden="true" />
++          <span className="sh__num pj-block__num" aria-hidden="true" />
++          {kicker && (
++            <>
++              <span className="sh__slash" aria-hidden="true">
++                /
++              </span>
++              <span className="sh__label pj-block__kicker">{kicker}</span>
++            </>
++          )}
++        </p>
++        <h2 className="sh__title pj-block__title" id={id}>
++          {title}
++        </h2>
++      </div>
++      {aside && <div className="sh__aside">{aside}</div>}
++    </header>
++  );
++}
+diff --git a/src/features/featured-work/components/project/ProjectShell.tsx b/src/features/featured-work/components/project/ProjectShell.tsx
+index cd8633ed1369578b4e2be7de1c287c5fbc705120..2b7b7c11519e862a8ef968ed7de3efeecda0dcab 100644
+--- a/src/features/featured-work/components/project/ProjectShell.tsx
++++ b/src/features/featured-work/components/project/ProjectShell.tsx
+@@ -16,6 +16,7 @@ import { getCategoryForDiscipline } from '../../data/workCategories';
+ import { getCardImage, getCover } from '../../lib/projectMedia';
+ import { buildHref, categoryHref } from '../../lib/buildRoutes';
+ import { FadeImage, TypographicCover } from './media';
++import { BlockHead } from './BlockHead';
+ import { ModelBuildHero, ModelCredits } from './templates';
+ import { useTiltHandlers } from '@/src/components/effects/Tilt';
+ import './project.css';
+@@ -92,12 +93,7 @@ function CaseStudy({ project }: { project: ProjectItem }) {
+ 
+   return (
+     <section className="pj-block pj-case" aria-labelledby={`${base}-h`}>
+-      <header className="pj-block__head">
+-        <p className="pj-block__kicker">Case study</p>
+-        <h2 className="pj-block__title" id={`${base}-h`}>
+-          How it was built
+-        </h2>
+-      </header>
++      <BlockHead kicker="Case study" title="How it was built" id={`${base}-h`} />
+       <div className="pj-tabs" role="tablist" aria-label="Case study chapters" onKeyDown={onKey}>
+         {tabs.map((t, i) => (
+           <button
+@@ -320,17 +316,16 @@ export function ProjectShell({
+             discipline the grid used to repeat the same two cards (Round 3). */}
+         {/* Always ends on a clear way on: the rest of the category, and all builds. */}
+         <section className="pj-block pj-related" aria-labelledby="pj-related-h">
+-            <header className="pj-block__head pj-block__head--row">
+-              <div>
+-                <p className="pj-block__kicker">Keep exploring</p>
+-                <h2 className="pj-block__title" id="pj-related-h">
+-                  More {label}
+-                </h2>
+-              </div>
+-              <Button href={categoryHref(category.slug)} variant="link" iconEnd={<ArrowRight />}>
+-                All {label}
+-              </Button>
+-            </header>
++            <BlockHead
++              kicker="Keep exploring"
++              title={`More ${label}`}
++              id="pj-related-h"
++              aside={
++                <Button href={categoryHref(category.slug)} variant="link" iconEnd={<ArrowRight />}>
++                  All {label}
++                </Button>
++              }
++            />
+             {moreRelated.length > 0 && (
+               <div className="pj-grid pj-grid--3">
+                 {moreRelated.map((p) => (
+diff --git a/src/features/featured-work/components/project/media.tsx b/src/features/featured-work/components/project/media.tsx
+index 3eca8705a7076f6fa11d5b21b8fefcc614d1c513..a313db8d0107ef1352b3e4f7f0858c02e57ec74a 100644
+--- a/src/features/featured-work/components/project/media.tsx
++++ b/src/features/featured-work/components/project/media.tsx
+@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
+ import { useFocusTrap } from '@/src/hooks/useFocusTrap';
+ import { AnchorCommentButton } from '@/src/features/comments';
+ import { DISCIPLINE_LABEL, type Discipline } from '../../data/projectsData';
++import { BlockHead } from './BlockHead';
+ import './media.css';
+ 
+ /* =========================================================
+@@ -270,12 +271,7 @@ export function Block({
+ }) {
+   return (
+     <section className={['pj-block', className].filter(Boolean).join(' ')} style={style} aria-labelledby={id ? `${id}-t` : undefined} id={id}>
+-      <header className="pj-block__head">
+-        {kicker && <p className="pj-block__kicker">{kicker}</p>}
+-        <h2 className="pj-block__title" id={id ? `${id}-t` : undefined}>
+-          {title}
+-        </h2>
+-      </header>
++      <BlockHead kicker={kicker} title={title} id={id ? `${id}-t` : undefined} />
+       {children}
+     </section>
+   );
+diff --git a/src/features/featured-work/components/project/project.css b/src/features/featured-work/components/project/project.css
+index 30903949717f2e2f05970c93e37404c50ae563d9..38f3f1060cade8fc552b655692684c3e1c98d358 100644
+--- a/src/features/featured-work/components/project/project.css
++++ b/src/features/featured-work/components/project/project.css
+@@ -407,6 +407,43 @@
+   text-wrap: balance;
+ }
+ 
++/* Section heads (BlockHead.tsx) wear Origin's SectionHead look from
++   section-head.css: rule, "01 / LABEL", then the title. Numbered in page
++   order by a counter, wherever the section comes from. */
++.pj {
++  counter-reset: pj-section;
++}
++
++.pj-block__head.sh {
++  counter-increment: pj-section;
++  flex-direction: row;
++  align-items: flex-end;
++  gap: var(--space-4) var(--space-7);
++}
++
++.pj-block__num::before {
++  content: counter(pj-section, decimal-leading-zero);
++}
++
++/* A long label wraps: keep the rule and index on its first line. */
++.pj-block__head .sh__eyebrow {
++  align-items: first baseline;
++}
++
++.pj-block__head .sh__rule {
++  translate: 0 -0.35em;
++}
++
++/* The label takes the eyebrow's type; .pj-block__kicker's own look stays
++   for standalone kickers (the 3D hero's Tools / What we did). */
++.sh__eyebrow > .pj-block__kicker {
++  margin: 0;
++  color: inherit;
++  font: inherit;
++  letter-spacing: inherit;
++  text-transform: inherit;
++}
++
+ /* ---------- cards & grids (equal heights) ---------- */
+ .pj-grid {
+   display: grid;

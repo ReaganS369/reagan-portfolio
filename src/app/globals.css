@@ -151,7 +151,7 @@ body {
 .story-track > .story-item,
 .cv-ribbon__track > span {
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: var(--fs-lead);
   letter-spacing: 5px;
 }
 

@@ -7,6 +7,7 @@ import { motion, useAnimationFrame, useMotionValue, useReducedMotion, useScroll 
 import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 import { useMediaQuery } from '@/src/hooks/useMediaQuery';
 import {
+  CHARACTER_CROPS,
   PaperCharacter,
   type CharacterExpression,
   type CharacterOutfit,
@@ -419,7 +420,10 @@ function Stage() {
             : settled
               ? 'leaning'
               : 'idle'
-          : 'idle';
+          : scene === 'popup'
+            ? // beside the review / comment popups: both hands out of the pockets
+              'relaxed'
+            : 'idle';
 
   // the popup's cue only counts while he is standing beside it
   const popup = scene === 'popup' ? review : null;
@@ -474,11 +478,73 @@ function Stage() {
 }
 
 /**
- * Mount once on the homepage. Phones and upright tablets get no fixed
- * character (the 3D image is hidden there too); Contact shows a small still
- * one of its own on those screens.
+ * Phones and upright tablets: no fixed figure on the page (the 3D image is
+ * hidden there too), but while a review / comment pop-up is open he peeks
+ * over its bottom sheet: head and upper chest (the "bust" crop), standing on
+ * the sheet's top edge, centred, reacting to the rating like on desktop.
+ * Hidden when the sheet leaves too little room above it.
+ */
+const COMPACT_MAX_H = 240;
+const COMPACT_MIN_H = 96;
+const [, , BUST_W, BUST_H] = CHARACTER_CROPS.bust;
+
+function CompactPopupCharacter() {
+  const review = useCharacterCue('review');
+  const open = !!review;
+  const [top, setTop] = useState<number | null>(null);
+
+  // follow the sheet's top edge (it slides in, and grows with the form)
+  useEffect(() => {
+    if (!open) return;
+    let raf = 0;
+    let last = -1;
+    const tick = () => {
+      const modal = document.querySelector('.review-modal');
+      const t = modal ? Math.round(modal.getBoundingClientRect().top) : -1;
+      if (t !== last) {
+        last = t;
+        setTop(t < 0 ? null : t);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      setTop(null);
+    };
+  }, [open]);
+
+  if (!review || top === null) return null;
+  const height = Math.min(COMPACT_MAX_H, top - 8);
+  if (height < COMPACT_MIN_H) return null;
+  const width = (height * BUST_W) / BUST_H;
+  return (
+    <div
+      className="home-character-compact"
+      aria-hidden="true"
+      style={{ top: top - height, left: `calc(50% - ${width / 2}px)`, width, height }}
+    >
+      <PaperCharacter
+        idPrefix="home-compact-"
+        crop="bust"
+        pose="relaxed"
+        expression={MOOD[review.rating] ?? null}
+        warmth={review.recommend === 'yes' ? 1 : 0}
+        tilt={review.recommend === 'yes' ? 5 : review.recommend === 'no' ? 0.5 : 2.2}
+        glance={review.recommend === 'no' ? 1 : 0}
+        lookAt={review.field}
+        restGaze={{ x: 0, y: 0.2 }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Mount once on the homepage (and on pages with the comment pop-up). Phones
+ * and upright tablets get only the small one over the pop-up's sheet; Contact
+ * shows a small still one of its own on those screens.
  */
 export function HomeCharacter() {
   const compact = useMediaQuery(COMPACT_LAYOUT_QUERY, true);
-  return compact ? null : <Stage />;
+  return compact ? <CompactPopupCharacter /> : <Stage />;
 }

@@ -1,0 +1,22 @@
+PASS anchor size (1070, 3618) mode RGBA
+PASS anchor background transparent (opaque border pixels: 0)
+FAIL 01-top-hawaiian-back.png missing
+FAIL 02-bottom-shorts-yellow-back.png missing
+FAIL 03-body-legs.png missing
+FAIL 04-body-head.png missing
+FAIL 05-body-hand-l-back.png missing
+FAIL 06-body-hand-r-back.png missing
+FAIL 07-body-arm-l.png missing
+FAIL 08-body-arm-r.png missing
+FAIL 09-shoes-sandals-yellow.png missing
+FAIL 10-bottom-shorts-yellow.png missing
+FAIL 11-bottom-shorts-yellow-shadow.png missing
+FAIL 12-top-hawaiian.png missing
+FAIL 13-top-hawaiian-shadow.png missing
+FAIL 14-hair-wild.png missing
+FAIL 15-mustache-curled.png missing
+FAIL 16-beard-goatee.png missing
+FAIL 17-eyewear-round.png missing
+FAIL stack/diff skipped: not every layer passed the size check
+
+RESULT: FAIL (18 failing checks)

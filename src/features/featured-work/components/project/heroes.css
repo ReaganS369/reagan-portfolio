@@ -35,8 +35,7 @@
   border-color: var(--line-hot);
 }
 
-.ah-icon:focus-visible,
-.ah-try:focus-visible {
+.ah-icon:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-offset);
 }
@@ -81,7 +80,7 @@
 
 .ah-dots {
   display: flex;
-  gap: 6px;
+  gap: var(--space-2);
   flex: none;
 }
 
@@ -95,10 +94,10 @@
 .ah-url {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-width: 0;
   margin: 0 auto;
-  padding: 3px 14px;
+  padding: var(--space-1) var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--surface-well);
   color: var(--ink-3);
@@ -174,7 +173,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 9px 16px;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
   border: 1px solid var(--line-strong);
   background: color-mix(in srgb, var(--dark) 84%, transparent);
@@ -340,27 +339,11 @@
   flex: none;
 }
 
-.ah-try {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-strong);
-  background: transparent;
-  color: var(--ink);
-  font-family: var(--font-ui);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color var(--dur-fast) ease, background-color var(--dur-fast) ease;
-}
-
-.ah-try:hover {
-  border-color: var(--line-hot);
-  background: var(--tint-1);
+/* Look = the shared Secondary button (button.css); size only here. */
+.btn.ah-try {
+  --btn-h: 40px;
+  --btn-pad: var(--space-4);
+  --btn-fs: var(--fs-small);
 }
 
 /* ---------- interactive preview dialog ---------- */
@@ -386,7 +369,7 @@
 .ah-url--lg {
   justify-self: start;
   margin: 0;
-  padding: 6px 14px;
+  padding: var(--space-2) var(--space-4);
   font-size: var(--fs-small);
 }
 
@@ -397,7 +380,7 @@
 .ah-dialog__seg .pj-seg__btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
 }
 
 .ah-dialog__tools {
@@ -472,7 +455,7 @@
     'stage stack'
     'stage .'
     'bar   .';
-  column-gap: clamp(32px, 4vw, 56px);
+  column-gap: var(--space-7);
   row-gap: 0;
   align-items: start;
 }
@@ -492,8 +475,8 @@
 }
 
 .pj-hero:has(> .ah) .pj-pill {
-  padding: 4px 10px;
-  font-size: 0.6875rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--fs-micro);
 }
 
 .pj-hero:has(> .ah) .pj-pitch,
@@ -599,7 +582,7 @@
 .hx-stack__rest {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 0;
+  gap: var(--space-1) 0;
   margin: var(--space-2) 0 0;
   padding: 0;
   list-style: none;
@@ -610,7 +593,7 @@
 
 .hx-stack__rest li:not(:last-child)::after {
   content: '·';
-  margin: 0 8px;
+  margin: 0 var(--space-2);
   color: var(--ink-3);
 }
 
@@ -703,4 +686,8 @@
   .ah-shield__pill {
     transition: none;
   }
+}
+
+@media (max-width: 1439px) {
+  .pj-hero:has(> .ah) { column-gap: var(--space-6); }
 }

@@ -159,6 +159,7 @@ export async function createReview(input: ReviewInput): Promise<CreateReviewResu
     relationship: input.relationship ?? null,
     status: 'approved' as ReviewStatus,
     featured: false,
+    guest_id: pass.guestId,
   };
 
   try {
@@ -177,7 +178,7 @@ export async function createReview(input: ReviewInput): Promise<CreateReviewResu
       if (error) throw error;
       const d = data as { id: string; created_at: string };
       return {
-        review: { ...base, id: d.id, created_at: d.created_at, updated_at: d.created_at, guest_id: pass.guestId },
+        review: { ...base, id: d.id, created_at: d.created_at, updated_at: d.created_at },
         synced: true,
       };
     }
@@ -192,6 +193,8 @@ export async function createReview(input: ReviewInput): Promise<CreateReviewResu
     return { review: { ...base, ...(data as { id: string; created_at: string; updated_at: string }) }, synced: true };
   } catch (err) {
     const message = err instanceof Error ? err.message : (err as { message?: string })?.message ?? 'Network error';
+    // one review per guest: the server already has theirs (edit that instead)
+    if (message.includes('already_posted')) throw new Error("You've already left a review. Edit yours instead.");
     return {
       review: saveLocalReview({ ...base, private_suggestion: input.private_suggestion ?? null }),
       synced: false,

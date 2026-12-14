@@ -1,0 +1,71 @@
+HAWAIIAN PAPER-DOLL KIT — BRIEF AUDIT
+
+Status
+Blocked at native layer size. The brief requires stopping if ImageGen keeps
+returning other sizes. No rejected images were installed, resized, cropped,
+padded, translated, or presented as deliverable layers.
+
+Original kit
+- The original anchor was 1070 × 3618 RGBA but had 4,462 opaque border pixels.
+- 15 filenames differed from the brief. The two matching files and the other
+  15 selected layers all had the wrong native size, 724 × 2172 RGBA.
+- The previous diagnostic projection estimated edge offsets of 15–163 px.
+  The stack showed wrist gaps, feet disconnected from the flip-flops, and
+  visibly drifted face accessories and hair. It was not a valid registered stack.
+- The old shorts shadow peaked at 162/255 and the shirt shadow at 250/255.
+  The new brief allows 114/255.
+- The checker, original anchor source, and checker-generated proof were missing.
+  See old-attempt-1/check_report.txt for the baseline run.
+
+Fixed
+- Archived the previous files and attempt directories in old-attempt-1.
+- Preserved the original padded reference as anchor-source.png.
+- Rebuilt only the anchor matte. The original 1070 × 2231 reference at y=693
+  stayed in place, all RGB samples are byte-identical, and the border alpha is 0.
+- Extracted the unmodified kit_check.py from the brief and ran it.
+
+Regeneration
+Used built-in ImageGen with the transparent 1070 × 3618 reference and the
+shared header from CHARACTER_LAYER_PROMPTS.md, one layer per call.
+09-shoes-sandals-yellow.png: 1 call, returned 724 × 2172 RGBA, rejected.
+14-hair-wild.png: 1 call, returned 998 × 1576 RGBA, rejected.
+All other layers: 0 new calls. Stopped under section 2 after repeated wrong sizes.
+
+Prompt additions
+09: The original yellow flip-flops only, generated in place beneath and
+across the feet. Transparent toe and foot openings. Preserve full margins.
+14: The exact original wild black curls only, including the original shape
+over the forehead and ears. Preserve full margins.
+
+Active files
+anchor.png
+anchor-source.png
+BRIEF_CODEX.md
+kit_check.py
+check/report.txt
+FILES.txt
+
+FINAL SELF-CHECK OUTPUT
+
+PASS anchor size (1070, 3618) mode RGBA
+PASS anchor background transparent (opaque border pixels: 0)
+FAIL 01-top-hawaiian-back.png missing
+FAIL 02-bottom-shorts-yellow-back.png missing
+FAIL 03-body-legs.png missing
+FAIL 04-body-head.png missing
+FAIL 05-body-hand-l-back.png missing
+FAIL 06-body-hand-r-back.png missing
+FAIL 07-body-arm-l.png missing
+FAIL 08-body-arm-r.png missing
+FAIL 09-shoes-sandals-yellow.png missing
+FAIL 10-bottom-shorts-yellow.png missing
+FAIL 11-bottom-shorts-yellow-shadow.png missing
+FAIL 12-top-hawaiian.png missing
+FAIL 13-top-hawaiian-shadow.png missing
+FAIL 14-hair-wild.png missing
+FAIL 15-mustache-curled.png missing
+FAIL 16-beard-goatee.png missing
+FAIL 17-eyewear-round.png missing
+FAIL stack/diff skipped: not every layer passed the size check
+
+RESULT: FAIL (18 failing checks)

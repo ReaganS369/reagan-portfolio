@@ -9,7 +9,9 @@
 .experience-track {
   position: relative;
   --node: 34px;
-  padding-left: calc(var(--node) + clamp(18px, 2.4vw, 32px));
+  /* the node column + its gap, one token: 64px desktop, 48px phone */
+  --track-pad: var(--space-8);
+  padding-left: var(--track-pad);
 }
 
 /* ------------------------- spine ------------------------- */
@@ -37,14 +39,14 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.6fr);
-  gap: clamp(28px, 4vw, 64px);
+  gap: var(--space-7);
   align-items: start;
-  padding-block: clamp(36px, 4.4vw, 56px);
+  padding-block: var(--space-7);
   border-top: 1px solid var(--op-line);
 }
 
 .experience-entry:first-of-type {
-  padding-top: 4px;
+  padding-top: var(--space-1);
   border-top: 0;
 }
 
@@ -55,8 +57,10 @@
 /* Node on the spine, level with the entry's first line */
 .experience-node {
   position: absolute;
-  left: calc((var(--node) + clamp(18px, 2.4vw, 32px)) * -1);
-  top: clamp(36px, 4.4vw, 56px);
+  /* the node's left edge on the track's left edge, so its centre is on the spine */
+  left: calc(var(--track-pad) * -1);
+  /* level with the entry's first line (its top padding) */
+  top: var(--space-7);
   width: var(--node);
   height: var(--node);
   display: grid;
@@ -66,22 +70,10 @@
   border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
   color: var(--primary);
   box-shadow: 0 0 0 5px var(--dark);
-  transition:
-    background 300ms ease,
-    color 300ms ease,
-    box-shadow 300ms ease;
 }
 
 .experience-entry:first-of-type .experience-node {
   top: 0;
-}
-
-.experience-entry:hover .experience-node {
-  background: var(--primary);
-  color: var(--dark);
-  box-shadow:
-    0 0 0 5px var(--dark),
-    0 0 20px color-mix(in srgb, var(--primary) 50%, transparent);
 }
 
 /* ------------------------- aside ------------------------- */
@@ -91,7 +83,7 @@
   top: calc(var(--nav-h, 64px) + 32px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -99,14 +91,14 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-bottom: 6px;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .experience-entry__period {
   color: var(--op-ink-2);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--fs-micro);
   font-weight: 600;
   letter-spacing: 0.4px;
   white-space: nowrap;
@@ -115,7 +107,7 @@
 .experience-entry__title {
   color: var(--op-ink);
   font-family: var(--font-heading);
-  font-size: clamp(1.3rem, 1.9vw, 1.6rem);
+  font-size: var(--fs-h3);
   font-weight: 700;
   line-height: 1.15;
   text-wrap: balance;
@@ -124,7 +116,7 @@
 .experience-entry__role {
   color: var(--primary);
   font-family: var(--font-ui);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   font-weight: 600;
   line-height: 1.45;
 }
@@ -132,10 +124,10 @@
 .experience-entry__place {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--op-ink-3);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: var(--fs-micro);
   line-height: 1.5;
 }
 
@@ -145,10 +137,10 @@
 }
 
 .experience-entry__summary {
-  margin-top: 8px;
+  margin-top: var(--space-2);
   color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: 0.98rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
   text-wrap: pretty;
 }
@@ -156,10 +148,10 @@
 .experience-entry__stat {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-  padding: 2px 0 2px 16px;
-  border-left: 2px solid var(--primary);
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--tint-line);
 }
 
 .experience-entry__stat-label {
@@ -175,7 +167,7 @@
 .experience-entry__stat-value {
   color: var(--op-ink);
   font-family: var(--font-heading);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 700;
   line-height: 1.3;
 }
@@ -185,22 +177,22 @@
 .experience-entry__main {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-5);
   min-width: 0;
 }
 
 .experience-items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: var(--space-4);
   list-style: none;
 }
 
 .experience-item {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 20px;
+  gap: var(--space-2);
+  padding: var(--space-5);
 }
 
 /* An odd one out takes the full row instead of leaving a hole beside it */
@@ -211,7 +203,7 @@
 .experience-item__title {
   color: var(--op-ink);
   font-family: var(--font-heading);
-  font-size: 1.02rem;
+  font-size: var(--fs-body);
   font-weight: 700;
   line-height: 1.25;
 }
@@ -219,7 +211,7 @@
 .experience-item__sub {
   color: var(--primary);
   font-family: var(--font-ui);
-  font-size: 0.78rem;
+  font-size: var(--fs-micro);
   font-weight: 600;
   line-height: 1.4;
 }
@@ -227,24 +219,29 @@
 .experience-item__desc {
   color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: 0.92rem;
+  font-size: var(--fs-small);
   line-height: 1.55;
 }
 
 .experience-item__tags {
-  margin-top: 6px;
-  margin-bottom: 8px;
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
-/* `margin-top: auto` pins the foot to the card's base so a row lines up */
+/* The foot sits on the card's base so a row lines up: the block just above
+   it takes the spare height (no auto margin), the foot keeps a token gap. */
+.experience-item > :nth-last-child(2) {
+  flex-grow: 1;
+}
+
 .experience-item__foot {
-  margin-top: auto;
-  padding-top: 14px;
+  margin-top: var(--space-2);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--op-line);
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .experience-item__foot-label {
@@ -269,12 +266,12 @@
 .experience-stack {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
+  gap: var(--space-4);
 }
 
 .experience-stack__label {
   flex: none;
-  padding-top: 6px;
+  padding-top: var(--space-2);
   color: var(--op-ink-3);
   font-family: var(--font-ui);
   font-size: var(--fs-micro);
@@ -291,7 +288,7 @@
 @media (max-width: 1099px) {
   .experience-entry {
     grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
+    gap: var(--space-5);
   }
 
   .experience-entry__aside {
@@ -306,11 +303,7 @@
 @media (max-width: 619px) {
   .experience-track {
     --node: 28px;
-    padding-left: calc(var(--node) + 14px);
-  }
-
-  .experience-node {
-    left: calc((var(--node) + 14px) * -1);
+    --track-pad: var(--space-7);
   }
 
   .experience-node svg {
@@ -320,16 +313,16 @@
 
   .experience-items {
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--space-3);
   }
 
   .experience-item {
-    padding: 18px;
+    padding: var(--space-4);
   }
 
   .experience-stack {
     flex-direction: column;
-    gap: 10px;
+    gap: var(--space-3);
   }
 
   .experience-stack__label {
@@ -338,7 +331,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .experience-node {
-    transition: none;
+  .experience-spine__fill {
+    display: none;
   }
 }

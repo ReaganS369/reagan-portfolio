@@ -161,7 +161,7 @@ export function buildPoses(tree) {
     set(p, 'joint-left-shoulder', { rotate: 16 });
     set(p, 'joint-left-elbow', { rotate: 36 });
     set(p, 'joint-left-wrist', { rotate: -18 });
-    set(p, 'joint-left-thumb', { rotate: -14 });
+    set(p, 'joint-left-thumb', { rotate: 14 });
     set(p, 'joint-left-index', { rotate: -5 });
     set(p, 'joint-left-ring', { rotate: 4 });
     set(p, 'joint-left-little', { rotate: 9 });
@@ -177,6 +177,17 @@ export function buildPoses(tree) {
     set(p, 'joint-right-index', { rotate: -7 });
     set(p, 'joint-right-ring', { rotate: 6 });
     set(p, 'joint-right-little', { rotate: 13 });
+  });
+
+  define('relaxed', { left: 'relaxed', right: 'relaxed' }, 'Calm, friendly stand: both arms hang loosely beside the thighs, clear of the pockets, with the elbows softly bent. Both hands use the relaxed side-view shape: palms towards the thighs, thumbs forward, fingers loosely open. No hand in a pocket.', (p) => {
+    set(p, 'joint-torso', { rotate: 0.5 });
+    set(p, 'joint-neck', { rotate: 1 });
+    set(p, 'joint-head', { rotate: 2 });
+    // upper arms eased a touch out, forearms hanging straight down from a soft bend at the elbow
+    aimArm(p, 'left', [87, 741], [82, 912]);
+    set(p, 'joint-left-wrist', { rotate: 3 });
+    aimArm(p, 'right', [452, 742], [457, 912]);
+    set(p, 'joint-right-wrist', { rotate: -3 });
   });
 
   define(
@@ -210,7 +221,7 @@ export function buildPoses(tree) {
     format: {
       joints: 'Keyed by joint id. For each: transform = translate(x, y) then rotate(rotate) about the joint\'s data-pivot-x / data-pivot-y. Degrees, positive is clockwise on screen. x / y are rig px in the parent joint\'s space; unlisted joints stay at 0. Finger joint pivots are in hand-local units.',
       segments: 'Foreshortening for a sleeve leaf: scale its y by scaleY about its own data-pivot-y (the shoulder), in the shoulder joint\'s space. The matching slide is already in the child elbow joint\'s y.',
-      hands: 'Hand shape per screen side: "pocket" shows #pocket-hand-{side}, "open" shows #hand-{side} (finger joints), "curl" shows #hand-{side}-curl. Hide the other two with display="none".',
+      hands: 'Hand shape per screen side: "pocket" shows #pocket-hand-{side}, "open" shows #hand-{side} (finger joints), "curl" shows #hand-{side}-curl, "relaxed" shows #hand-{side}-relaxed (side view, palm to the thigh). Hide the others with display="none".',
       sides: 'left / right are screen sides, as in the rig ids.',
       feet: 'Turn feet with joint-{side}-foot (the real ankle). joint-{side}-ankle is the v3 boot-top joint, kept for compatibility: leave it at 0.',
       anchors: 'Optional points in rig viewBox units to line a pose up with the page, e.g. leaning.anchors.ledge is where the top of the ledge touches the underside of the elbow.',

@@ -6,7 +6,7 @@
 
 .custom-scroll-track-container {
   position: fixed;
-  right: 20px;
+  right: var(--space-5);
   top: 0;
   bottom: 0;
   width: 28px;
@@ -29,8 +29,8 @@
 /* 1px Thread Line Track */
 .custom-scroll-thread {
   position: absolute;
-  top: calc(var(--nav-h, 64px) + 24px);
-  bottom: 32px;
+  top: calc(var(--nav-h, 64px) + var(--space-5));
+  bottom: var(--space-6);
   width: 1px;
   background: rgba(255, 255, 255, 0.2);
   cursor: pointer;

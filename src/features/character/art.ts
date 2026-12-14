@@ -40,8 +40,11 @@ export function presetArt(presetId: string, res: Resolution): LookArt | null {
 }
 
 /** The art for any look: immediate for presets, async for custom stacks. */
-export function artFor(look: Look, res: Resolution): LookArt | Promise<LookArt> {
-  const preset = presetFor(look);
+export function artFor(look: Look, res: Resolution, stacked = false): LookArt | Promise<LookArt> {
+  // `stacked`: always build from the layers, never the preset file. The two
+  // halves of the split use it so their heads are drawn from the same pixels
+  // (a preset file and a layer stack differ slightly, which shows at the seam).
+  const preset = stacked ? null : presetFor(look);
   if (preset) {
     const f = presetFiles(preset, res);
     if (f) return f;

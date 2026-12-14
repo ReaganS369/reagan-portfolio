@@ -2,6 +2,7 @@
 
 import type { Metadata } from 'next';
 import { HomePage } from '@/src/components/home/HomePage';
+import { IntroHlsPreload } from '@/src/components/ui/loading/IntroHlsPreload';
 import { pageMetadata } from '@/src/config/pageMeta';
 import { SEO_CONFIG } from '@/src/config/seo';
 
@@ -14,5 +15,10 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function Page() {
-  return <HomePage />;
+  return (
+    <>
+      <IntroHlsPreload />
+      <HomePage />
+    </>
+  );
 }

@@ -48,9 +48,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
   min-width: 0;
-  padding: 40px clamp(16px, 2vw, 28px) 0 0;
+  padding: var(--space-7) var(--space-5) 0 0;
 }
 
 .origin-step__dot {
@@ -83,7 +83,7 @@
 .origin-step__year {
   color: var(--op-ink-3);
   font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-size: var(--fs-h2);
   font-weight: 700;
   line-height: 1;
   transition: color 400ms ease;
@@ -100,7 +100,7 @@
 .origin-step__desc {
   color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
   text-wrap: pretty;
 }
@@ -127,15 +127,15 @@
 
   .origin-track__list {
     grid-template-columns: minmax(0, 1fr);
-    gap: 30px;
+    gap: var(--space-6);
   }
 
   .origin-step {
     display: grid;
     grid-template-columns: 124px minmax(0, 1fr);
     align-items: baseline;
-    gap: 20px;
-    padding: 0 0 0 34px;
+    gap: var(--space-5);
+    padding: 0 0 0 var(--space-6);
   }
 
   /* centre the dot on the year's cap height */
@@ -144,33 +144,51 @@
   }
 
   .origin-step__year {
-    font-size: 1.6rem;
+    font-size: var(--fs-h2);
   }
 
   .origin-step__desc {
-    font-size: 1rem;
+    font-size: var(--fs-body);
   }
 }
 
 @media (max-width: 619px) {
   .origin-track__list {
-    gap: 26px;
+    gap: var(--space-5);
   }
 
   .origin-step {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding-left: 30px;
+    gap: var(--space-2);
+    padding-left: var(--space-6);
   }
 
   .origin-step__year {
-    font-size: 1.4rem;
+    font-size: var(--fs-h2);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .origin-step__dot,
-  .origin-step__year {
+  .origin-track__fill {
+    display: none;
+  }
+
+  .origin-track .origin-step .origin-step__dot {
+    border-color: var(--primary);
+    box-shadow: none;
     transition: none;
+  }
+
+  .origin-track .origin-step--now .origin-step__dot {
+    background: var(--primary);
+  }
+
+  .origin-track .origin-step__year {
+    color: var(--op-ink);
+    transition: none;
+  }
+
+  .origin-track .origin-step--now .origin-step__year {
+    color: var(--primary);
   }
 }

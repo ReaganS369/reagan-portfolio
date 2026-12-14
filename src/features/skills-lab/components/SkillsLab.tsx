@@ -120,7 +120,7 @@ export function SkillsLab() {
                   ) : status === 'error' ? (
                     <>
                       The skill map did not load.
-                      <button type="button" className="mind-retry" onClick={retry}>
+                      <button type="button" className="btn btn--secondary btn--md mind-retry" onClick={retry}>
                         Try again
                       </button>
                     </>

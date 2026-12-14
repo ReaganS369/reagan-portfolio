@@ -5,7 +5,7 @@
 //   v4: silver wire glasses with tint and glint, the five expressions (with teeth), the hands
 import { A, G, P, el, mapPts, mirror, norm, r1 } from './lib.mjs';
 
-export { HAND_SCALE, curlHand, openHand } from './head.mjs';
+export { HAND_SCALE, curlHand, openHand, relaxedHand } from './head.mjs';
 
 export const CX = 267; // v3's face centre line
 const M2 = CX * 2;

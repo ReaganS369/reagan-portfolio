@@ -8,17 +8,18 @@
 .about-story__body {
   display: flex;
   flex-direction: column;
-  gap: clamp(28px, 3.2vw, 40px);
+  gap: var(--space-6);
   min-width: 0;
 }
 
 /* Opening paragraph carries the section: larger, full-strength ink */
 .about-story__lead {
+  max-width: 42ch;
   color: var(--op-ink);
   font-family: var(--font-description);
-  font-size: clamp(1.2rem, 1.75vw, 1.6rem);
+  font-size: var(--fs-lead);
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.5;
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
@@ -26,15 +27,16 @@
 .about-story__columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 3.4vw, 48px);
-  padding-top: clamp(24px, 3vw, 36px);
+  gap: var(--space-6);
+  padding-top: var(--space-6);
   border-top: 1px solid var(--op-line);
 }
 
 .about-story__paragraph {
+  max-width: 48ch;
   color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: 1.02rem;
+  font-size: var(--fs-body);
   line-height: 1.75;
   text-wrap: pretty;
 }
@@ -42,6 +44,6 @@
 @media (max-width: 619px) {
   .about-story__columns {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: var(--space-4);
   }
 }

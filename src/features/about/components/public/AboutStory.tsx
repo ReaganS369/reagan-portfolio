@@ -1,37 +1,31 @@
 /** @format */
 
-'use client';
-
-import { motion } from 'motion/react';
 import { SectionHead } from '@/src/components/site/SectionHead';
 import '../../styles/origin-page.css';
-import { reveal } from './originMotion';
 import '../../styles/about-story.css';
 
 const LEAD =
-  'My background is rooted in curiosity rather than specialization. Instead of sticking to one discipline, I wanted to understand how a digital experience is made end to end — from the first line of code to the final visual polish.';
+  'My first Unity prototypes made me curious about every part of making a game, from writing the gameplay code to building the world it ran in.';
 
 const PARAGRAPHS = [
-  "Today I work across game development, technical art, web engineering and design. The work I'm proudest of happens where solid engineering meets a clear creative direction.",
-  "Right now I'm building interactive web experiences, putting AI to work in real production pipelines, and laying the groundwork for NNGTW Studio.",
+  'Learning to model in 3D and work with real-time engines drew me toward technical art. At Manipur Technical University, I brought those interests together in KingSummon, a multiplayer strategy game I built for my final-year project.',
+  'That same curiosity now takes me from game systems to interactive websites and production tools. Each project is a chance to see how the way something is built changes how it feels to use.',
 ];
 
 export function AboutStory() {
   return (
-    <section className="op-section about-story">
+    <section id="story" className="op-section about-story" aria-labelledby="origin-story-title">
       <div className="op-split">
-        <SectionHead index="01" eyebrow="Background" title="My Story" variant="bare" reveal />
+        <SectionHead index="01" eyebrow="Background" id="origin-story-title" title="My Story" variant="bare" />
 
         <div className="about-story__body">
-          <motion.p className="about-story__lead" {...reveal(1)}>
-            {LEAD}
-          </motion.p>
+          <p className="about-story__lead">{LEAD}</p>
 
           <div className="about-story__columns">
-            {PARAGRAPHS.map((paragraph, i) => (
-              <motion.p key={i} className="about-story__paragraph" {...reveal(2 + i)}>
+            {PARAGRAPHS.map((paragraph) => (
+              <p key={paragraph} className="about-story__paragraph">
                 {paragraph}
-              </motion.p>
+              </p>
             ))}
           </div>
         </div>

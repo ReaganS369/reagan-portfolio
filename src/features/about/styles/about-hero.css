@@ -1,419 +1,245 @@
 /** @format */
 
-/* =========================================================
-   Origin — Hero
-   Tokens (--op-*) come from origin-page.css.
-========================================================= */
-
 .about-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(32px, 4vw, 56px);
-  min-height: min(100svh, 940px);
-  padding: calc(var(--nav-h, 64px) + clamp(32px, 4.5vw, 64px)) 0 clamp(32px, 4vw, 56px);
-  /* Both washes reach full transparency inside the box — a gradient still
-     tinted at the bottom edge shows as a hard seam against the next section */
-  background:
-    radial-gradient(ellipse 55% 45% at 84% 16%, rgba(223, 19, 138, 0.07), transparent),
-    radial-gradient(ellipse 42% 34% at 4% 62%, color-mix(in srgb, var(--primary) 5.5%, transparent), transparent);
-  overflow: hidden;
+  padding-top: var(--space-9); /* under the 56–64px nav, one token at every width */
+  padding-bottom: var(--space-5);
 }
 
 .about-hero__container {
-  position: relative;
-  z-index: 1;
   width: var(--op-w);
-  margin: 0 auto;
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-  gap: clamp(40px, 5vw, 80px);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-7);
   align-items: center;
+  padding: var(--space-6) var(--space-6) 0;
+  border: 1px solid var(--op-line-strong);
+  border-radius: var(--op-radius-lg);
+  background:
+    radial-gradient(ellipse at 95% 0%, var(--tint-2), transparent 57%),
+    var(--op-surface);
 }
-
-/* -------------------------- content --------------------------- */
 
 .about-hero__content {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
   min-width: 0;
-}
-
-.about-hero__title {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  min-width: 0;
-}
-
-.about-hero__eyebrow-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.about-hero__rule {
-  flex: none;
-  width: 44px;
-  height: 1px;
-  background: linear-gradient(90deg, var(--primary), transparent);
-  transform-origin: left center;
 }
 
 .about-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   color: var(--primary);
   font-family: var(--font-subtitle);
-  font-size: 14px;
+  font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: 4px;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
+}
+
+.about-hero__eyebrow::before {
+  content: '';
+  width: var(--space-6);
+  height: 1px;
+  background: var(--line-hot);
 }
 
 .about-hero__heading {
   color: var(--op-ink);
   font-family: var(--font-heading);
+  font-size: var(--fs-h1);
   font-weight: 700;
-  font-size: clamp(2.1rem, 3.5vw, 3.15rem);
-  line-height: 1.06;
+  line-height: 0.99;
+  letter-spacing: -0.032em;
   text-wrap: balance;
-  text-shadow: 0 0 40px rgba(223, 19, 138, 0.14);
 }
 
-/* Same orange → pink run the Comms headline uses */
-.about-hero__accent {
+.about-hero__heading em {
+  display: block;
+  color: var(--primary);
   font-style: normal;
-  /* 60:30:10 — magenta is never a fill: the run ends on a coral tint of the
-     accent, keeping only a hint of the magenta (Round 3). */
-  background: linear-gradient(100deg, var(--primary), color-mix(in srgb, var(--primary) 62%, var(--secondary)));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
 }
 
 .about-hero__description {
-  max-width: 580px;
+  max-width: 51ch;
   color: var(--op-ink-2);
   font-family: var(--font-description);
-  font-size: clamp(1rem, 1vw + 0.5rem, 1.15rem);
-  line-height: 1.7;
+  font-size: var(--fs-lead);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
-/* .hero-buttons brings its own top margin; the column gap already spaces it */
-.about-hero .about-hero__buttons {
-  margin-top: 10px;
-}
-
-/* ------------------------- portrait ------------------------- */
-
-.about-hero__portrait-col {
+.about-hero__buttons {
   display: flex;
-  justify-content: flex-end;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+
+.about-hero__buttons .btn {
+  min-height: 44px;
 }
 
 .about-hero__portrait-frame {
-  position: relative;
-  /* Height-aware so the at-a-glance strip stays on the first screen */
-  width: min(100%, 420px, 50svh);
-  min-width: 240px;
-}
-
-.about-hero__portrait-glow {
-  position: absolute;
-  inset: -14%;
-  z-index: 0;
-  border-radius: 45%;
-  background: radial-gradient(
-    ellipse at 50% 45%,
-    color-mix(in srgb, var(--primary) 26%, transparent) 0%,
-    rgba(223, 19, 138, 0.1) 45%,
-    transparent 72%
-  );
-  filter: blur(56px);
-  animation: about-glow-breathe 5s ease-in-out infinite;
-  pointer-events: none;
-}
-
-/* Offset keyline — a second frame sitting behind the photo */
-.about-hero__portrait-outline {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  translate: 14px 14px;
-  border-radius: var(--op-radius-lg);
-  border: 1px solid color-mix(in srgb, var(--primary) 32%, transparent);
-  pointer-events: none;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--op-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--op-well);
 }
 
 .about-hero__portrait {
-  position: relative;
-  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 1.08;
   object-fit: cover;
-  border-radius: var(--op-radius-lg);
-  border: 1px solid var(--op-line-strong);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  object-position: center 35%;
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
 }
 
-/* Doubled up with .op-badge--live: the extra class keeps this rule on top
-   whichever stylesheet the bundler happens to emit first */
-.about-hero .about-hero__status {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 2;
-  background: rgba(14, 7, 7, 0.82);
-  backdrop-filter: blur(8px);
-}
-
-.about-hero__id {
-  position: absolute;
-  left: -18px;
-  bottom: 22px;
-  z-index: 2;
+.about-hero__caption {
   display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 12px 16px 12px 14px;
-  border-radius: 12px;
-  border: 1px solid var(--op-line-strong);
-  border-left: 2px solid var(--primary);
-  background: rgba(14, 7, 7, 0.82);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45);
-}
-
-.about-hero__id-name {
-  color: var(--op-ink);
-  font-family: var(--font-heading);
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.about-hero__id-role {
-  color: var(--op-ink-3);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-2) var(--space-1);
+  color: var(--op-ink-2);
   font-family: var(--font-ui);
-  font-size: var(--fs-micro);
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  line-height: 1.3;
-  text-transform: uppercase;
-  white-space: nowrap;
+  font-size: var(--fs-small);
+  line-height: 1.45;
 }
 
-@keyframes about-glow-breathe {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 1;
-  }
+.about-hero__location,
+.about-hero__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
-/* ---------------------- at-a-glance strip ---------------------- */
+.about-hero__location svg {
+  flex: none;
+  color: var(--primary);
+}
 
-.about-hero__facts {
-  position: relative;
-  z-index: 1;
-  width: var(--op-w);
-  margin: 0 auto;
-  padding-top: clamp(20px, 2.4vw, 28px);
-  border-top: 1px solid var(--op-line);
+.about-hero__status {
+  color: #65d9ab;
+}
+
+.about-hero__status span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.about-hero__chapters {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--op-line-strong);
+}
+
+.about-hero__chapters ul {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   list-style: none;
 }
 
-.about-hero__fact {
+.about-hero__chapters li + li {
+  border-inline-start: 1px solid var(--op-line);
+}
+
+.about-hero__chapters a {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-  padding-inline: clamp(16px, 2.4vw, 32px);
-  border-left: 1px solid var(--op-line);
-}
-
-.about-hero__fact:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.about-hero__fact-value {
-  color: var(--op-ink);
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 2.2vw, 1.9rem);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.about-hero__fact-label {
-  color: var(--op-ink-3);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 54px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--op-ink-2);
   font-family: var(--font-ui);
-  font-size: var(--fs-micro);
+  font-size: var(--fs-small);
   font-weight: 700;
-  letter-spacing: 2px;
-  line-height: 1.4;
-  text-transform: uppercase;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease;
 }
 
-/* ------------------------- responsive -------------------------- */
+.about-hero__chapters a svg {
+  flex: none;
+  color: var(--primary);
+}
 
-/* Tablet: title beside the photo, then the copy runs full width beneath.
-   `display: contents` lifts the content column's children into the grid. */
-@media (max-width: 899px) {
-  .about-hero {
-    min-height: 0;
-    justify-content: flex-start;
-    gap: 40px;
-    padding-top: calc(var(--nav-h, 56px) + 44px);
-    padding-bottom: 8px;
-  }
+.about-hero__chapters a:hover,
+.about-hero__chapters a:focus-visible {
+  color: var(--op-ink);
+  background-color: var(--tint-1);
+}
 
+.about-hero__chapters a:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 839px) {
   .about-hero__container {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'title portrait'
-      'copy copy'
-      'cta cta';
-    gap: 26px clamp(28px, 5vw, 44px);
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: var(--space-5);
   }
 
-  .about-hero__content {
-    display: contents;
+  .about-hero__buttons {
+    gap: var(--space-2);
   }
 
-  .about-hero__title {
-    grid-area: title;
-    gap: 18px;
-  }
-
-  .about-hero__description {
-    grid-area: copy;
-    max-width: 640px;
-  }
-
-  .about-hero .about-hero__buttons {
-    grid-area: cta;
-    margin-top: 2px;
-  }
-
-  .about-hero__portrait-col {
-    grid-area: portrait;
-  }
-
-  .about-hero__portrait-frame {
-    width: clamp(220px, 34vw, 290px);
-    min-width: 0;
-  }
-
-  /* Smaller frame, smaller caption — it should tuck into the photo, not span it */
-  .about-hero__id {
-    left: -14px;
-    bottom: 16px;
-    gap: 4px;
-    padding: 9px 12px 9px 11px;
-    border-radius: 10px;
-  }
-
-  .about-hero__id-name {
-    font-size: 0.8rem;
-  }
-
-  .about-hero__id-role {
-    font-size: var(--fs-micro);
-    letter-spacing: 1px;
-    /* the role line ran past the card and the screen edge at 390 (Round 3) */
-    white-space: normal;
-    max-width: 24ch;
-  }
-
-  .about-hero .about-hero__status {
-    top: 10px;
-    right: 10px;
-    padding: 4px 9px;
-    font-size: var(--fs-micro);
-  }
-
-  .about-hero__heading {
-    font-size: clamp(1.7rem, 4.3vw, 2.3rem);
+  .about-hero__buttons .btn {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
   }
 }
 
-/* Phone: one column, photo leads */
 @media (max-width: 619px) {
   .about-hero__container {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      'portrait'
-      'title'
-      'copy'
-      'cta';
-    gap: 22px;
-  }
-
-  .about-hero__portrait-col {
-    justify-content: flex-start;
-    /* room for the id card's left overhang, and air before the title */
-    padding: 0 0 18px 18px;
-  }
-
-  .about-hero__portrait-frame {
-    width: min(100%, 290px);
+    border-radius: var(--radius-md);
   }
 
   .about-hero__heading {
-    font-size: clamp(1.8rem, 7.4vw, 2.5rem);
+    font-size: var(--fs-h1);
   }
 
-  .about-hero__facts {
+  .about-hero__description {
+    font-size: var(--fs-body);
+  }
+
+  .about-hero__portrait {
+    aspect-ratio: 1.38;
+    object-position: center top;
+  }
+
+  .about-hero__chapters ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    row-gap: 24px;
   }
 
-  .about-hero__fact {
-    padding-inline: 18px;
+  .about-hero__chapters li:nth-child(odd) {
+    border-inline-start: 0;
   }
 
-  .about-hero__fact:nth-child(odd) {
-    padding-left: 0;
-    border-left: 0;
-  }
-}
-
-@media (max-width: 479px) {
-  .about-hero__portrait-col {
-    padding-left: 12px;
+  .about-hero__chapters li:nth-child(n + 3) {
+    border-top: 1px solid var(--op-line);
   }
 
-  .about-hero__portrait-frame {
-    width: min(100%, 250px);
-  }
-
-  .about-hero__portrait-outline {
-    translate: 10px 10px;
-  }
-
-  .about-hero__id {
-    left: -12px;
-  }
-
-  .about-hero__eyebrow {
-    font-size: 12px;
-    letter-spacing: 3px;
+  .about-hero__chapters a {
+    min-height: 44px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-hero__portrait-glow {
-    animation: none;
+  .about-hero__chapters a {
+    transition: none;
   }
 }
