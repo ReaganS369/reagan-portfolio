@@ -40,7 +40,7 @@ export const RIG_VARS: Record<string, string> = {
   '--lip': '#D99469',
   '--mouth': '#08090D',
   '--teeth': '#F3EDE3',
-  '--wire': '#9AA0A6',
+  '--wire': '#4A3326',
   '--lens': '#C9CDD2',
   '--glint': '#FFFFFF'
 };

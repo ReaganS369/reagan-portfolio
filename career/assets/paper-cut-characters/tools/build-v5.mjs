@@ -10,7 +10,9 @@ import { buildCharacter } from './build-rig.mjs';
 import * as head from './head-v5.mjs';
 import * as outfits from './outfits-v5.mjs';
 
-// v3's colours. The glasses are v4's.
+// v3's colours. The glasses are v4's shape; since v3 (2026-12-15) their wire is
+// the hero avatar's dark bronze (sampled from eyewear-round-clear) instead of
+// v4's silver, so the paper-cut figure and the hero wear the same glasses.
 const SHARED_VARS = {
   skin: '#D99469',
   'skin-hi': '#F0B487',
@@ -22,7 +24,7 @@ const SHARED_VARS = {
   lip: '#D99469',
   mouth: '#08090D',
   teeth: '#F3EDE3',
-  wire: '#9AA0A6',
+  wire: '#4A3326',
   lens: '#C9CDD2',
   glint: '#FFFFFF',
 };
