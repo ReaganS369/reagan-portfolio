@@ -1,0 +1,575 @@
+/** @format */
+
+/* =========================================================
+   Company case studies (cs-): drawn hero, numbers, pipeline,
+   image frames. Theme tokens only; magenta only as a thin rim.
+========================================================= */
+
+/* ---------- hero drawing ---------- */
+
+.cs-hero {
+  display: flex;
+  background: var(--surface-well);
+}
+
+.cs-ill {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cs-ill > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-ill__note {
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: var(--space-3);
+  margin: 0;
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cs-legend {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.cs-legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cs-key {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.cs-key--built {
+  background: color-mix(in srgb, var(--primary) 70%, transparent);
+}
+
+.cs-key--home {
+  border: 1.5px solid var(--secondary);
+}
+
+.cs-key--decal {
+  border: 1.5px dashed var(--primary);
+}
+
+/* skyline */
+.cs-moon {
+  fill: var(--text);
+  opacity: 0.25;
+}
+
+.cs-bldg--back {
+  fill: var(--surface-raised);
+  opacity: 0.6;
+}
+
+.cs-bldg--mid {
+  fill: var(--surface-raised);
+}
+
+.cs-bldg--built {
+  fill: color-mix(in srgb, var(--primary) 22%, var(--surface-raised));
+}
+
+.cs-bldg--home {
+  fill: var(--surface-well);
+  stroke: var(--secondary);
+  stroke-width: 1.5;
+}
+
+.cs-win {
+  fill: var(--primary);
+  opacity: 0.85;
+}
+
+/* metro */
+.cs-line {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cs-line--a {
+  stroke: var(--primary);
+}
+
+.cs-line--b {
+  stroke: var(--ink-3);
+}
+
+.cs-line--c {
+  stroke: color-mix(in srgb, var(--primary) 45%, var(--surface-raised));
+}
+
+.cs-line--d {
+  stroke: var(--line-strong);
+}
+
+.cs-ill--metro .cs-ill__note {
+  top: var(--space-3);
+  bottom: auto;
+  text-align: right;
+}
+
+.cs-stop {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  transform: translate(-8px, -8px);
+}
+
+.cs-stop--end {
+  align-items: flex-end;
+  transform: translate(calc(-100% + 8px), -8px);
+}
+
+.cs-stop__dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--text);
+  background: var(--surface-well);
+}
+
+.cs-stop--hub .cs-stop__dot {
+  width: 24px;
+  height: 24px;
+  margin: -4px;
+  border-color: var(--primary);
+}
+
+.cs-stop__label {
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cs-stop--hub .cs-stop__label {
+  margin-top: var(--space-1);
+  color: var(--primary);
+}
+
+/* fleet */
+.cs-ground {
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.cs-truck {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+
+.cs-glass {
+  fill: var(--surface-well);
+}
+
+.cs-decal {
+  fill: var(--tint-1);
+  stroke: var(--primary);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.cs-wheel {
+  fill: var(--surface-well);
+  stroke: var(--line-strong);
+  stroke-width: 4;
+}
+
+.cs-hub {
+  fill: var(--ink-3);
+}
+
+/* towers */
+.cs-ill--towers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+}
+
+.cs-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--space-7);
+}
+
+.cs-col__row {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  min-height: 0;
+}
+
+.cs-col__label {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.cs-tower {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the sky behind the towers, per time of day */
+.cs-sky--noon {
+  background:
+    radial-gradient(circle at 82% 14%, color-mix(in srgb, var(--text) 28%, transparent) 0 6px, transparent 7px),
+    color-mix(in srgb, var(--text) 6%, var(--surface-well));
+}
+
+.cs-sky--dawn {
+  background: linear-gradient(to top, color-mix(in srgb, var(--primary) 20%, var(--surface-well)), var(--surface-well) 60%);
+}
+
+.cs-sky--night {
+  background: var(--surface-well);
+}
+
+.cs-tower__body {
+  fill: var(--surface-raised);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.cs-tower--noon .cs-tower__body {
+  fill: color-mix(in srgb, var(--text) 22%, var(--surface-raised));
+}
+
+.cs-tower--dawn .cs-tower__body {
+  fill: color-mix(in srgb, var(--primary) 26%, var(--surface-raised));
+}
+
+.cs-tower__band {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+/* ---------- numbers ---------- */
+
+.cs-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-5);
+  margin: 0;
+}
+
+.cs-stat {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--surface-well);
+}
+
+.cs-stat dd {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.cs-stat:first-child dd {
+  color: var(--primary);
+}
+
+.cs-stat dt {
+  color: var(--ink-2);
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+/* ---------- pipeline ---------- */
+
+.cs-pipe {
+  --cols: var(--cols-wide, 4);
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+
+.cs-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--surface-well);
+}
+
+/* the connecting line to the next step */
+.cs-step:not(:last-child, .cs-step--row-end)::after {
+  content: '';
+  position: absolute;
+  top: 36px;
+  right: calc(-1 * var(--space-4));
+  width: var(--space-4);
+  height: 2px;
+  background: var(--tint-line);
+}
+
+.cs-step--next {
+  background: transparent;
+  outline: 1px dashed var(--line-strong);
+  outline-offset: -1px;
+}
+
+.cs-step__num {
+  color: var(--primary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.cs-step__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.cs-step__detail {
+  flex: 1;
+  margin: 0;
+  font-family: var(--font-description);
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.cs-step__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  align-self: flex-start;
+  min-height: 20px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+}
+
+.cs-step--next .cs-step__state {
+  background: var(--tint-2);
+  color: var(--primary);
+}
+
+/* ---------- image frames ---------- */
+
+.cs-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+
+.cs-gallery--towers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cs-gallery__note {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-description);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.cs-ph {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  min-width: 0;
+}
+
+.cs-ph__frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  background:
+    repeating-linear-gradient(135deg, transparent 0 12px, rgba(242, 239, 231, 0.03) 12px 13px),
+    var(--surface-well);
+  overflow: hidden;
+}
+
+.cs-ph--9x16 .cs-ph__frame {
+  aspect-ratio: 3 / 4;
+}
+
+
+.cs-ph__frame--art .cs-tower {
+  position: absolute;
+  inset: 0;
+}
+
+.cs-ph__icon {
+  color: var(--ink-3);
+}
+
+.cs-ph__dev {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-2);
+  color: var(--primary);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.cs-ph__cap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.cs-ph__label {
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.cs-ph__sub {
+  color: var(--ink-3);
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .cs-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cs-pipe {
+    --cols: 2;
+  }
+
+  /* rows change length here, so the side connectors go */
+  .cs-step:not(:last-child, .cs-step--row-end)::after {
+    content: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .cs-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .cs-gallery--towers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .cs-pipe {
+    --cols: 1;
+    gap: var(--space-3);
+  }
+
+  /* vertical line between stacked steps */
+  .cs-step:not(:last-child)::after,
+  .cs-step:not(:last-child, .cs-step--row-end)::after {
+    content: '';
+    top: auto;
+    bottom: calc(-1 * var(--space-3));
+    left: var(--space-6);
+    right: auto;
+    width: 2px;
+    height: var(--space-3);
+  }
+
+  .cs-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .cs-stat {
+    padding: var(--space-4);
+  }
+
+  .cs-stat dd {
+    font-size: var(--fs-h3);
+  }
+
+  .cs-ill--metro .cs-ill__note {
+    display: none;
+  }
+
+  .cs-legend {
+    top: var(--space-3);
+    left: var(--space-3);
+  }
+}

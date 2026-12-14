@@ -51,8 +51,8 @@ export default async function ProjectPage({ params }: PageProps) {
   if (!project) {
     notFound();
   }
-  // A build reached under the wrong category goes to its one canonical URL.
-  if (getCategoryForDiscipline(project.discipline).slug !== category) permanentRedirect(buildHref(project));
+  // A build reached under the wrong category, or by a retired slug, goes to its one canonical URL.
+  if (project.slug !== slug || getCategoryForDiscipline(project.discipline).slug !== category) permanentRedirect(buildHref(project));
 
   const { next, prev } = getNextPrevProjects(slug);
   const related = getRelatedProjects(slug);
