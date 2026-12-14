@@ -24,7 +24,7 @@ export const SYSTEMSTAR_PROJECTS: ProjectItem[] = [
     id: 'S1',
     discipline: '3d',
     slug: 'manhattan-3d',
-    title: 'Manhattan 3D: Every Building as Its Own Model',
+    title: 'Manhattan 3D: every building as its own model',
     shortTitle: 'Manhattan 3D',
     category: '3D CITY PIPELINE · 46,357 MODELS',
     filterCategory: '3d',
@@ -131,7 +131,7 @@ export const SYSTEMSTAR_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: 'implementation',
-        label: '03 — Tools & next steps',
+        label: '03 — Tools and next steps',
         content: {
           sections: [
             {
@@ -155,7 +155,7 @@ export const SYSTEMSTAR_PROJECTS: ProjectItem[] = [
     id: 'S2',
     discipline: '3d',
     slug: 'heat-fleet-render',
-    title: 'Heat Fleet Render: A Studio App for 900+ Fleets',
+    title: 'Heat Fleet Render: a studio app for 900+ fleets',
     shortTitle: 'Heat Fleet Render',
     category: 'RENDER AUTOMATION · BLENDER',
     filterCategory: '3d',
@@ -270,7 +270,7 @@ export const SYSTEMSTAR_PROJECTS: ProjectItem[] = [
     id: 'S3',
     discipline: 'app',
     slug: 'qa-toolkit',
-    title: 'QA Toolkit: Bug Tracker, Screenshots & Auto Checks',
+    title: 'QA Toolkit: bug tracker, screenshots and auto checks',
     shortTitle: 'QA Toolkit',
     category: 'QA TOOLING · WEB',
     filterCategory: 'products',
@@ -382,7 +382,7 @@ export const SYSTEMSTAR_PROJECTS: ProjectItem[] = [
     id: 'S4',
     discipline: '3d',
     slug: 'nyc-tower-renders',
-    title: 'NYC Towers: Noon, Dawn and Night',
+    title: 'NYC towers: noon, dawn and night',
     shortTitle: 'NYC Tower Renders',
     category: 'ARCHITECTURAL RENDERING · LIGHTING',
     filterCategory: '3d',

@@ -395,7 +395,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Gameplay Loop",
+        label: "01 — Gameplay loop",
         content: {
           sections: [
             {
@@ -403,7 +403,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
               body: "KingSummon turns 'king-shwa', a childhood run-and-chase street game, into a 2D top-down game for Android. Two teams share an open field: the Runners start in a safe zone on one side and have to get their King to the castle on the other, and the Chasers spread across the field to stop him."
             },
             {
-              title: "Core Match Flow",
+              title: "Core match flow",
               codeBlock: [
                 "MAIN MENU -> PICK MODE (3v3 / 5v5 / 7v7 / MISSIONARY) -> PICK TEAM & ROLE -> COUNTDOWN -> RUNNERS LEAVE THE START ZONE -> CHASERS HUNT -> KING REACHES THE CASTLE (VICTORY) / KING IS CAUGHT (GAME OVER)"
               ]
@@ -413,7 +413,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Team Rules",
+        label: "02 — Team rules",
         content: {
           sections: [
             {
@@ -540,11 +540,11 @@ export const SELECTED_WORKS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Model Overview",
+        label: "01 — Model overview",
         content: {
           sections: [
             {
-              title: "Real-Time Animated Anatomical Asset",
+              title: "A real-time animated anatomical asset",
               body: "Built in Blender 5.0 and baked on Cycles GPU so the procedural surface detail transfers cleanly into any WebGL, Unreal Engine, Unity, or 3D marketplace viewer."
             }
           ]
@@ -552,11 +552,11 @@ export const SELECTED_WORKS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Materials & Baking",
+        label: "02 — Materials and baking",
         content: {
           sections: [
             {
-              title: "Procedural-to-PBR Pipeline",
+              title: "Procedural-to-PBR pipeline",
               bullets: [
                 "Adapted two free BlenderKit materials (Relastic Skin V1, Bloody Organ) as the starting point, then reworked them across 9,416 faces",
                 "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
@@ -568,11 +568,11 @@ export const SELECTED_WORKS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Animation & Export",
+        label: "03 — Animation and export",
         content: {
           sections: [
             {
-              title: "Shape-Key Heartbeat",
+              title: "Shape-key heartbeat",
               bullets: [
                 "Keyframed Basis → Key 1 / Key 2 shape-key morphs across frames 1–193 (KeyAction)",
                 "Exported as glTF 2.0 Binary (.glb) with morph targets and normals intact",
@@ -815,7 +815,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
               ]
             },
             {
-              title: "Smart Recovery and internal borrowing",
+              title: "Smart recovery and internal borrowing",
               bullets: [
                 "An overspent category gets a one-tap Fix. The sheet lists categories with money spare, with their priority.",
                 "Repayable borrows choose a plan. Automatic is repaid from the next income before anything else. Flexible is repaid at the start of a month if the borrower has money spare. Manual waits for Repay now.",
@@ -940,7 +940,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "Built 11 timed levels with the team's two level designers, shipped as an Android APK.",
       "Later moved the project to Unity 6 and added five character skins."
     ],
-    technologies: ["Unity", "C#", "Unity Tilemap", "TextMesh Pro", "Android", "Photoshop", "Sketchbook"],
+    technologies: ["Unity", "C#", "Unity Tilemap", "TextMesh Pro", "Android", "Photoshop", "SketchBook Pro"],
     highlights: [
       "Calculator movement: add, subtract, multiply or divide numbers up to four digits; the answer, rounded up, is your step count",
       "Two axes: positive answers move right or up, negative ones left or down, and an empty = switches between X and Y",
@@ -956,7 +956,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       platforms: ["Android"],
       tools: [
         { name: "Unity · C#", techniques: ["Calculator input and tile movement", "Tilemap board", "Traps, timer and menus", "TextMesh Pro"] },
-        { name: "Sketchbook", techniques: ["Characters and animation"] },
+        { name: "SketchBook Pro", techniques: ["Characters and animation"] },
         { name: "Photoshop", techniques: ["UI and art"] },
       ],
       credits: [
@@ -987,7 +987,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Team & credits",
+        label: "02 — Team and credits",
         content: {
           sections: [
             {
@@ -1054,7 +1054,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "Specified the product before writing code: 113 documents on identity, principles, personas, AI behaviour, privacy and system design, ending in a frozen v1.0 architecture (ADR-0001).",
       "Set up a Turborepo + pnpm monorepo: a Next.js 15 app on nine shared packages (auth, config, database, server, storage, AI, UI, types, utils), with Zod-validated env vars and typed server actions.",
       "Built the first user modules: Supabase sign-in, a Today dashboard generated from routines, a Routines planner, organisations and projects, and an AI assistant chat.",
-      "Designed the AI Control Center: providers and models, a seven-worker pipeline with priority and fallback routing, 124 domain specialists in 10 groups, versioned prompts, and a test center that shows every stage's model, prompt, time and output.",
+      "Designed the AI Control Center: providers and models, a seven-worker pipeline with priority and fallback routing, 124 domain specialists in 10 groups, versioned prompts, and a test centre that shows every stage's model, prompt, time and output.",
       "Wrote adapters for ten AI providers (Groq, Cerebras, Google, Mistral, Cohere, OpenRouter, Cloudflare Workers AI, Hugging Face, SambaNova and any OpenAI-compatible API) and an admin console with users, audit log, feature flags and maintenance mode.",
     ],
     links: [
@@ -1189,8 +1189,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusBadge: "READY TO TEST (~90% COMPLETE)",
     statusType: "dev",
     tags: ["UTILITY", "MOBILE TESTING", "DEVELOPER TOOLS", "ANDROID"],
-    description: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations.",
-    longDescription: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations.",
+    summary: "Test a website's desktop and tablet layouts from an Android phone.",
+    description: "An Android app for testing websites away from the desk: open a site at desktop or tablet widths on the phone, with preset viewports, a custom user agent and orientation lock.",
     links: [
       { label: "Download APK", href: projectAssetUrl("NT/NngTest.apk"), primary: true, download: true }
     ],
@@ -1207,12 +1207,12 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Tooling Vision",
+        label: "01 — The idea",
         content: {
           sections: [
             {
-              title: "On-the-Go Responsive Testing",
-              body: "A mobile browser-testing utility allowing developers to test responsive layouts, desktop viewport widths, and site behavior directly on Android phones when away from desktop workstations."
+              title: "Responsive testing on the go",
+              body: "Checking a responsive site usually means a desktop browser. NngTest puts that check on the phone: a site opens at a chosen desktop or tablet width, so layout problems can be caught away from the desk."
             }
           ]
         }
@@ -1223,7 +1223,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
         content: {
           sections: [
             {
-              title: "Testing Utilities",
+              title: "Testing tools",
               bullets: [
                 "Preset viewport resolutions (1920x1080, 1440x900, 1280x720, Tablet)",
                 "Hardware orientation lock and touch event debugging"
@@ -1234,14 +1234,14 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Native Android Architecture",
+        label: "03 — How it is built",
         content: {
           sections: [
             {
-              title: "Custom WebView Stack",
+              title: "Custom WebView stack",
               bullets: [
-                "Dynamically injected viewport meta tag overrides",
-                "Low memory footprint on Android OS"
+                "A WebView with the page's viewport meta tag overridden on load, so the site lays out at the chosen width",
+                "A custom user agent, so sites serve their desktop version"
               ]
             }
           ]
@@ -1253,7 +1253,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "07",
     discipline: "app",
     slug: "witheye-vision-break",
-    title: "WithEye (20/20/20 Reminder)",
+    title: "WithEye (20/20/20 reminder)",
     shortTitle: "WithEye",
     category: "COMPUTER VISION & ACCESSIBILITY",
     filterCategory: "ai",
@@ -1261,8 +1261,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusBadge: "EARLY CONCEPT",
     statusType: "dev",
     tags: ["COMPUTER VISION", "ACCESSIBILITY", "EXPERIMENTAL", "ERGONOMICS"],
-    description: "A context-aware 20/20/20 eye break utility using on-device computer vision/cameras to verify whether the user is actively staring at the display, pausing unnecessary countdowns and verifying genuine distant gaze before completing breaks.",
-    longDescription: "A context-aware 20/20/20 eye break utility using on-device computer vision/cameras to verify whether the user is actively staring at the display, pausing unnecessary countdowns and verifying genuine distant gaze before completing breaks.",
+    summary: "A 20/20/20 eye-break reminder that checks you really looked away.",
+    description: "A concept for a 20/20/20 eye-break reminder that uses the camera, on the device, to see whether you are looking at the screen: it pauses the countdown when you leave and only counts a break when you look into the distance.",
     links: [],
     metrics: {
       label: "STATUS",
@@ -1281,19 +1281,19 @@ export const OTHER_PROJECTS: ProjectItem[] = [
         content: {
           sections: [
             {
-              title: "Context-Aware Eye Wellness",
-              body: "A context-aware 20/20/20 eye break utility using on-device computer vision/cameras to verify whether the user is actively staring at the display, pausing unnecessary countdowns and verifying genuine distant gaze before completing breaks."
+              title: "Eye breaks that know where you look",
+              body: "The 20/20/20 rule says: every 20 minutes, look 20 feet away for 20 seconds. Timers can't tell if you did. WithEye is planned to watch for that with the camera, pausing when you leave the desk and counting the break only when your gaze is really off the screen. It is an early concept, not a released app."
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Privacy-First Design",
+        label: "02 — Privacy first",
         content: {
           sections: [
             {
-              title: "Local Edge Processing",
+              title: "Processing stays on the device",
               bullets: [
                 "Zero cloud transmission of camera frames",
                 "Non-intrusive ambient desktop indicator"
@@ -1304,13 +1304,14 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Vision Engine",
+        label: "03 — How it would work",
         content: {
           sections: [
             {
-              title: "Edge AI Architecture",
+              title: "On-device vision",
               bullets: [
-                "Lightweight facial landmark and iris coordinate tracking",
+                "Lightweight face-landmark and iris tracking to tell where you are looking",
+                "Planned on MediaPipe and TensorFlow Lite, running on the device"
               ]
             }
           ]
@@ -1322,17 +1323,17 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "08",
     discipline: "3d",
     slug: "3d-showreel",
-    title: "Technical 3D Artist Showreel",
+    title: "Technical 3D artist showreel",
     shortTitle: "3D Showreel",
     category: "3D ART & REAL-TIME SHADING",
     filterCategory: "3d",
-    meta: { role: "3D art, shading & lighting", year: "2024–2026", platform: "YouTube · 4K" },
+    meta: { role: "3D art, shading & lighting", year: "2024 – 2026", platform: "YouTube · 4K" },
     youtubeId: "wMPfjgD2la8",
     statusBadge: "SHOWREEL VIDEO",
     statusType: "live",
-    tags: ["3D MODELING", "BLENDER", "UNREAL ENGINE", "SHADING", "SHOWREEL"],
-    description: "Technical 3D modeling, PBR procedural texturing, real-time lighting, and asset optimization showreel showcasing high-fidelity environmental and hard-surface 3D assets.",
-    longDescription: "Reagan's comprehensive Technical 3D Artist Showreel (2024–2026), highlighting hard-surface 3D modeling in Blender, procedural material graphs, real-time Unreal Engine 5 rendering, and performance-optimized topology for interactive games and XR.",
+    tags: ["3D MODELLING", "BLENDER", "UNREAL ENGINE", "SHADING", "SHOWREEL"],
+    summary: "Two years of 3D work in one reel: modelling, shading and lighting.",
+    description: "A showreel of 3D work from 2024 to 2026: hard-surface and environment models, procedural materials, lighting and optimised topology for games and XR.",
     thumbnail: projectAssetUrl("sr_thumbnail.jpg"),
     links: [
       { label: "Watch on YouTube", href: "https://www.youtube.com/watch?v=wMPfjgD2la8", primary: true }
@@ -1341,36 +1342,36 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       label: "FORMAT",
       value: "4K 60FPS SHOWREEL · YOUTUBE"
     },
-    technologies: ["Blender 3D", "Unreal Engine 5", "Substance 3D Painter", "Geometry Nodes", "PBR Shading"],
+    technologies: ["Blender", "Unreal Engine 5", "Substance 3D Painter", "Geometry Nodes", "PBR Shading"],
     highlights: [
-      "Hard-surface mechanical and architectural 3D modeling",
+      "Hard-surface mechanical and architectural 3D modelling",
       "Real-time cinematic lighting and Lumen rendering in UE5",
-      "Procedural shader creation and texture optimization workflows"
+      "Procedural shader creation and texture optimisation workflows"
     ],
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Showreel Overview",
+        label: "01 — The reel",
         content: {
           sections: [
             {
-              title: "Technical 3D Art & Shading",
-              body: "A curated reel of real-time 3D assets, procedural shaders, lighting setups, and game-ready environment props built with Blender, Substance Painter, and Unreal Engine 5."
+              title: "3D art and shading",
+              body: "Real-time 3D assets, procedural shaders, lighting set-ups and game-ready environment props, made in Blender, Substance Painter and Unreal Engine 5."
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Asset Disciplines",
+        label: "02 — Disciplines",
         content: {
           sections: [
             {
-              title: "Core Showreel Disciplines",
+              title: "What the reel covers",
               bullets: [
                 "High-to-Low Poly baking workflows with clean normal map projections",
                 "Procedural edge wear, grime, and grunge mask generation in Substance Painter",
-                "Optimized draw-call budgets and LOD hierarchy generation"
+                "Optimised draw-call budgets and LOD hierarchy generation"
               ]
             }
           ]
@@ -1378,13 +1379,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Engine & Video Deliverables",
+        label: "03 — Pipeline",
         content: {
           sections: [
             {
-              title: "Production Pipeline",
+              title: "Production pipeline",
               bullets: [
-                "Blender 3D modeling & UV layout",
+                "Blender modelling & UV layout",
                 "Substance Painter 4K PBR texturing",
                 "Unreal Engine 5 Sequencer camera tracks and cinematic renders"
               ]
@@ -1398,7 +1399,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "09",
     discipline: "app",
     slug: "flyku-ai-automation",
-    title: "Flyku: AI Town Generation & Club Automation",
+    title: "Flyku: AI town generation and club automation",
     shortTitle: "Flyku AI Pipelines",
     category: "AI BATCH AUTOMATION",
     filterCategory: "ai",
@@ -1423,15 +1424,15 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Scope & Deliverables",
+        label: "01 — Scope and deliverables",
         content: {
           sections: [
             {
-              title: "3,000+ AI Town Generation",
+              title: "3,000+ AI town backgrounds",
               body: "Location data -> Structured location prompts -> OpenAI Batch API -> Asset post-processing & Quality Control."
             },
             {
-              title: "3,000+ Automated Club Asset Production",
+              title: "3,000+ automated club assets",
               body: "Created 20 master background templates in Photoshop; built automated scripts via Antigravity to inject club logos, decals, and variations automatically."
             }
           ]
@@ -1439,14 +1440,14 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Scripting & Templates",
+        label: "02 — Scripting and templates",
         content: {
           sections: [
             {
-              title: "Automated Variation System",
+              title: "Automated variation system",
               bullets: [
                 "20 Master background compositions with dynamic decal anchors",
-                "Automated color grading and contrast normalization",
+                "Automated colour grading and contrast normalisation",
                 "High-throughput batch export for mobile production builds"
               ]
             }
@@ -1455,11 +1456,11 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Batch Architecture",
+        label: "03 — Batch architecture",
         content: {
           sections: [
             {
-              title: "OpenAI Batch Execution",
+              title: "OpenAI Batch execution",
               codeBlock: [
                 "01 [Input JSONL]      -> 3,000+ geographic prompts with architectural tags",
                 "02 [Batch API Job]    -> Dispatched to OpenAI Batch API",
@@ -1477,14 +1478,14 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "09B",
     discipline: "app",
     slug: "hunter-proptech-facades",
-    title: "Hunter: AI Building Facade Generation Pipeline",
+    title: "Hunter: AI building facade generation pipeline",
     shortTitle: "Hunter AI Facades",
     category: "PROPTECH 3D PIPELINE",
     filterCategory: "ai",
     meta: { role: "AI workflow specialist", year: "2025 – present", platform: "SystemStar Infotech" },
     statusBadge: "PRODUCTION PIPELINE",
     statusType: "scale",
-    tags: ["OPENAI BATCH API", "CITYENGINE", "FACADEWIZARD", "3D MODELING", "PROPTECH"],
+    tags: ["OPENAI BATCH API", "CITYENGINE", "FACADEWIZARD", "3D MODELLING", "PROPTECH"],
     description: "Built automated pipeline taking multi-angle reference photos into OpenAI Batch API prompts and exporting structured assets into FacadeWizard and CityEngine for ~19,000 residential building facades.",
     longDescription: "At SystemStar Infotech India Pvt. Ltd., built an automated pipeline for Hunter real estate and 3D urban simulation. Processed multi-angle reference photos into structured OpenAI Batch API prompts and exported textured assets into FacadeWizard and Esri CityEngine for ~19,000 residential building facades.",
     links: [],
@@ -1492,9 +1493,9 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       label: "SCALE DELIVERED",
       value: "~19,000 RESIDENTIAL FACADES"
     },
-    technologies: ["OpenAI Batch API", "Esri CityEngine", "FacadeWizard", "Blender 3D", "Python"],
+    technologies: ["OpenAI Batch API", "Esri CityEngine", "FacadeWizard", "Blender", "Python"],
     highlights: [
-      "Generated ~19,000 residential building facade textures for 3D procedural urban modeling",
+      "Generated ~19,000 residential building facade textures for 3D procedural urban modelling",
       "Integrated directly into Esri CityEngine and FacadeWizard",
       "Automated perspective correction and architectural segmentation"
     ],
@@ -1502,11 +1503,11 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Pipeline Overview",
+        label: "01 — Pipeline overview",
         content: {
           sections: [
             {
-              title: "PropTech 3D Facades at Scale",
+              title: "PropTech 3D facades at scale",
               body: "Multi-angle reference photos -> Prompt generation -> OpenAI Batch API -> FacadeWizard & CityEngine 3D building generation."
             }
           ]
@@ -1514,11 +1515,11 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Facade Structuring",
+        label: "02 — Facade structuring",
         content: {
           sections: [
             {
-              title: "Architectural Segmentation",
+              title: "Architectural segmentation",
               bullets: [
                 "Ground floor commercial and entryway segmentation",
                 "Repeating floor window grids and architectural cornices",
@@ -1530,11 +1531,11 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — 3D Procedural Integration",
+        label: "03 — 3D procedural integration",
         content: {
           sections: [
             {
-              title: "CityEngine Pipeline",
+              title: "CityEngine pipeline",
               bullets: [
                 "CGA shape grammar generation for automated 3D wall extrusions",
                 "FacadeWizard UV unwrapping and texture alignment"
@@ -1549,7 +1550,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "09C",
     discipline: "3d",
     slug: "heatfleet-3d-qa",
-    title: "HeatFleet: 3D Product Rendering & Visual QA",
+    title: "Heat Fleet: 3D product rendering and visual QA",
     shortTitle: "HeatFleet 3D & QA",
     category: "3D RENDERING & UI/UX QA",
     filterCategory: "3d",
@@ -1558,15 +1559,15 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusType: "live",
     tags: ["BLENDER 3D", "3D RENDERING", "MARKETING GRAPHICS", "UI/UX QA"],
     description: "Produced photorealistic 3D truck renderings, seasonal marketing assets, and served as primary UI/UX design tester for web and mobile interfaces.",
-    longDescription: "At SystemStar Infotech India Pvt. Ltd., produced photorealistic 3D truck renderings in Blender 3D, created seasonal marketing graphics, and served as primary UI/UX design tester across web and mobile product releases.",
+    longDescription: "At SystemStar Infotech India Pvt. Ltd., produced photorealistic 3D truck renderings in Blender, created seasonal marketing graphics, and served as primary UI/UX design tester across web and mobile product releases.",
     links: [],
     metrics: {
       label: "CADENCE",
       value: "WEEKLY RELEASES"
     },
-    technologies: ["Blender 3D", "PBR Lighting", "Marketing Graphics", "UI/UX QA"],
+    technologies: ["Blender", "PBR Lighting", "Marketing Graphics", "UI/UX QA"],
     highlights: [
-      "Produced photorealistic 3D truck renderings and seasonal campaign visuals in Blender 3D",
+      "Produced photorealistic 3D truck renderings and seasonal campaign visuals in Blender",
       "Executed primary UI/UX design QA across web and mobile releases",
       "Maintained visual consistency across weekly production drops"
     ],
@@ -1574,15 +1575,15 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Role & Deliverables",
+        label: "01 — Role and deliverables",
         content: {
           sections: [
             {
-              title: "3D Product Visualization",
-              body: "Created photorealistic 3D truck renders and seasonal marketing visuals in Blender 3D for product and campaign releases."
+              title: "3D product visualisation",
+              body: "Created photorealistic 3D truck renders and seasonal marketing visuals in Blender for product and campaign releases."
             },
             {
-              title: "Web & Mobile UI/UX QA",
+              title: "Web and mobile UI/UX QA",
               body: "Reviewed weekly web and mobile builds as primary UI/UX design tester to catch layout, spacing, and visual polish issues before shipping."
             }
           ]
@@ -1590,11 +1591,11 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       design: {
         id: "design",
-        label: "02 — Visual Standards",
+        label: "02 — Visual standards",
         content: {
           sections: [
             {
-              title: "Rendering & Review Focus",
+              title: "Rendering and review",
               bullets: [
                 "Photorealistic lighting and material fidelity for fleet product assets",
                 "Seasonal marketing compositions ready for web and social distribution",
@@ -1606,13 +1607,13 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Release QA Workflow",
+        label: "03 — Release QA workflow",
         content: {
           sections: [
             {
-              title: "Weekly Production Cycle",
+              title: "Weekly production cycle",
               bullets: [
-                "Blender 3D asset rendering and look-dev sign-off",
+                "Blender asset rendering and look-dev sign-off",
                 "Web & mobile UI/UX inspection prior to weekly release deployments"
               ]
             }
@@ -1625,7 +1626,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "10",
     discipline: "game",
     slug: "arkham-unreal-systems",
-    title: "Arkham Archives: Unreal Engine 5 Systems",
+    title: "Arkham Archives: Unreal Engine 5 systems",
     shortTitle: "Arkham UE5 Systems",
     category: "GAMEPLAY SYSTEMS & REAL-TIME 3D",
     filterCategory: "games",
@@ -1633,8 +1634,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusBadge: "PROFESSIONAL WORK",
     statusType: "live",
     tags: ["UNREAL ENGINE 5", "METAHUMAN", "GAMEPLAY SYSTEMS", "BLUEPRINTS", "MULTIPLAYER"],
-    description: "Prototyped gameplay systems, currency loops, level layouts, MetaHuman character customization (body modifications & clothing swapping), and multiplayer replication testing in Unreal Engine 5.",
-    longDescription: "At Arkham Archives (Game Design & Development Intern, Aug 2024 – Apr 2025), prototyped gameplay systems, currency loops, level layouts, MetaHuman character customization (body feature modifications and dynamic clothing swapping), and assisted with multiplayer replication testing in Unreal Engine 5.",
+    description: "Prototyped gameplay systems, currency loops, level layouts, MetaHuman character customisation (body modifications & clothing swapping), and multiplayer replication testing in Unreal Engine 5.",
+    longDescription: "At Arkham Archives (Game Design & Development Intern, Aug 2024 – Apr 2025), prototyped gameplay systems, currency loops, level layouts, MetaHuman character customisation (body feature modifications and dynamic clothing swapping), and assisted with multiplayer replication testing in Unreal Engine 5.",
     links: [],
     metrics: {
       label: "ROLE",
@@ -1642,7 +1643,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     },
     technologies: ["Unreal Engine 5", "MetaHuman Creator", "Blueprints", "GitLab", "Multiplayer Replication"],
     highlights: [
-      "Constructed MetaHuman character customization pipeline with real-time body morphing and clothing swapping",
+      "Constructed MetaHuman character customisation pipeline with real-time body morphing and clothing swapping",
       "Prototyped core gameplay loops, transaction/currency systems, and level layouts",
       "Assisted with multiplayer replication testing and collaborative GitLab workflows"
     ],
@@ -1650,23 +1651,23 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — Project Scope",
+        label: "01 — Project scope",
         content: {
           sections: [
             {
-              title: "Unreal Engine 5 Contributions",
-              body: "Prototyped gameplay systems, currency loops, level layouts, MetaHuman character customization (body modifications & clothing swapping), and multiplayer replication testing."
+              title: "Unreal Engine 5 contributions",
+              body: "Prototyped gameplay systems, currency loops, level layouts, MetaHuman character customisation (body modifications & clothing swapping), and multiplayer replication testing."
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Character Systems",
+        label: "02 — Character systems",
         content: {
           sections: [
             {
-              title: "MetaHuman Customization",
+              title: "MetaHuman customisation",
               bullets: [
                 "Dynamic skeletal mesh blending for body morph targets",
                 "Modular clothing attachment sockets with material tinting",
@@ -1678,11 +1679,11 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       },
       implementation: {
         id: "implementation",
-        label: "03 — Blueprints & Networking",
+        label: "03 — Blueprints and networking",
         content: {
           sections: [
             {
-              title: "Gameplay & Replication",
+              title: "Gameplay and replication",
               bullets: [
                 "Networked currency transaction verification via RPCs",
                 "GitLab version control workflows across collaborative branches"
@@ -1697,24 +1698,24 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "11",
     discipline: "3d",
     slug: "lamzing-3d-xr",
-    title: "Lamzing Technologies: 200+ 3D Assets & XR",
+    title: "Lamzing Technologies: 200+ 3D assets and XR",
     shortTitle: "Lamzing 3D & XR",
-    category: "3D MODELING & INTERACTIVE XR",
+    category: "3D MODELLING & INTERACTIVE XR",
     filterCategory: "3d",
     meta: { role: "3D designer", year: "Nov 2022 – Aug 2024", platform: "Lamzing Technologies" },
     statusBadge: "PROFESSIONAL WORK",
     statusType: "live",
-    tags: ["3D MODELING", "BLENDER", "UNITY", "AR/VR", "EDPOLY MARKETPLACE"],
-    description: "Created 200+ optimized 3D assets in Blender for AR/VR and the EdPoly educational marketplace; developed Unity VR experiences including the G20 Kerala Red Panda interactive showcase.",
-    longDescription: "At Lamzing Technologies Pvt. Ltd. (3D Designer / Creative & Technical Associate, Nov 2022 – Aug 2024), created 200+ optimized 3D assets in Blender for AR/VR applications and the EdPoly educational marketplace, and developed interactive Unity VR showcases including the G20 Kerala Red Panda wildlife experience.",
+    tags: ["3D MODELLING", "BLENDER", "UNITY", "AR/VR", "EDPOLY MARKETPLACE"],
+    description: "Created 200+ optimised 3D assets in Blender for AR/VR and the EdPoly educational marketplace; developed Unity VR experiences including the G20 Kerala Red Panda interactive showcase.",
+    longDescription: "At Lamzing Technologies Pvt. Ltd. (3D Designer / Creative & Technical Associate, Nov 2022 – Aug 2024), created 200+ optimised 3D assets in Blender for AR/VR applications and the EdPoly educational marketplace, and developed interactive Unity VR showcases including the G20 Kerala Red Panda wildlife experience.",
     links: [],
     metrics: {
       label: "ASSET VOLUME",
       value: "200+ 3D ASSETS DELIVERED"
     },
-    technologies: ["Blender 3D", "Unity", "Substance 3D", "EdPoly Marketplace", "VR / AR"],
+    technologies: ["Blender", "Unity", "Substance 3D", "EdPoly Marketplace", "VR / AR"],
     highlights: [
-      "Created 200+ optimized 3D assets in Blender for educational AR/VR and the EdPoly marketplace",
+      "Created 200+ optimised 3D assets in Blender for educational AR/VR and the EdPoly marketplace",
       "Developed interactive Unity VR wildlife showcase for the G20 event in Kerala",
       "Produced commercial 3D product rendering animations and promotional media"
     ],
@@ -1722,25 +1723,25 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     caseStudy: {
       overview: {
         id: "overview",
-        label: "01 — 3D Production Scope",
+        label: "01 — 3D production scope",
         content: {
           sections: [
             {
-              title: "EdPoly 3D Marketplace & G20 VR",
-              body: "Created 200+ optimized 3D assets in Blender for AR/VR and the EdPoly educational marketplace; developed Unity VR experiences including the G20 Kerala Red Panda interactive showcase."
+              title: "EdPoly 3D marketplace and G20 VR",
+              body: "Created 200+ optimised 3D assets in Blender for AR/VR and the EdPoly educational marketplace; developed Unity VR experiences including the G20 Kerala Red Panda interactive showcase."
             }
           ]
         }
       },
       design: {
         id: "design",
-        label: "02 — Optimization",
+        label: "02 — Optimisation",
         content: {
           sections: [
             {
-              title: "Topology & Performance",
+              title: "Topology and performance",
               bullets: [
-                "Clean quad-dominant topology optimized for mobile AR/VR draw calls",
+                "Clean quad-dominant topology optimised for mobile AR/VR draw calls",
                 "Packed UV texture coordinates and calibrated PBR material maps"
               ]
             }
@@ -1753,9 +1754,9 @@ export const OTHER_PROJECTS: ProjectItem[] = [
         content: {
           sections: [
             {
-              title: "G20 Kerala Unity VR Showcase",
+              title: "G20 Kerala Unity VR showcase",
               bullets: [
-                "Spatial audio and interactive wildlife behavior trees",
+                "Spatial audio and interactive wildlife behaviour trees",
                 "Smooth VR locomotion and direct physics grabbing"
               ]
             }
@@ -1778,7 +1779,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "mp-01",
     discipline: "game",
     slug: "multiplayer-trial",
-    title: "MultiplayerTrial: UE5 Online Lobby",
+    title: "MultiplayerTrial: UE5 online lobby",
     shortTitle: "MultiplayerTrial",
     category: "MULTIPLAYER NETWORKING · LEARNING PROJECT",
     filterCategory: "games",
@@ -1850,7 +1851,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     id: "12",
     discipline: "3d",
     slug: "kangla-sha",
-    title: "Kangla Sha: Heritage Guardian in 3D",
+    title: "Kangla Sha: heritage guardian in 3D",
     shortTitle: "Kangla Sha",
     category: "HERITAGE 3D MODEL",
     filterCategory: "3d",
@@ -1909,7 +1910,7 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
     id: "G1",
     discipline: "graphic",
     slug: "kingsummon-identity",
-    title: "KingSummon — Identity",
+    title: "KingSummon: identity",
     shortTitle: "KingSummon ID",
     category: "GAME BRANDING & UI",
     filterCategory: "games",
@@ -1951,7 +1952,7 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
     id: "G2",
     discipline: "graphic",
     slug: "aeimate-identity",
-    title: "AeiMate — Identity",
+    title: "AeiMate: identity",
     shortTitle: "AeiMate ID",
     category: "PRODUCT BRANDING & UI",
     filterCategory: "products",
@@ -1989,7 +1990,7 @@ export const GRAPHIC_PROJECTS: ProjectItem[] = [
     id: "G3",
     discipline: "graphic",
     slug: "sanaease-identity",
-    title: "SanaEase — Identity",
+    title: "SanaEase: identity",
     shortTitle: "SanaEase ID",
     category: "PRODUCT BRANDING & UI",
     filterCategory: "products",
@@ -2076,32 +2077,32 @@ export const COMPANY_WORKS: CompanyWorkItem[] = [
     ],
     deliverables: [
       {
-        title: "Flyku: AI Town & Location Generation",
+        title: "Flyku: AI town and location generation",
         subtitle: "3,000+ Unique Geographic Environments",
         description: "Engineered automated prompt pipelines and OpenAI Batch API jobs generating over 3,000 unique, location-aware background environments for a global running and fitness app.",
         metrics: "3,000+ Location Images",
         tags: ["OpenAI Batch API", "Prompt Engineering", "Quality Control"]
       },
       {
-        title: "Flyku: Automated Club Asset Production",
+        title: "Flyku: automated club asset production",
         subtitle: "Automated Variation Pipeline across 3,000+ Clubs",
         description: "Developed automated scripting in Photoshop and Antigravity to inject club logos, decals, and variations across 20 master background templates for over 3,000 fitness clubs.",
         metrics: "3,000+ Clubs Automated",
         tags: ["Photoshop Scripting", "Batch Processing", "Branding"]
       },
       {
-        title: "Hunter: AI Building Facade Generation",
+        title: "Hunter: AI building facade generation",
         subtitle: "PropTech Facade Pipeline (~19,000 Facades)",
         description: "Built automated pipeline taking multi-angle reference photos into OpenAI Batch API prompts and exporting structured assets into FacadeWizard and CityEngine for 3D building generation.",
         metrics: "~19,000 Residential Facades",
         tags: ["CityEngine", "FacadeWizard", "AI Batch Generation"]
       },
       {
-        title: "HeatFleet: 3D Product Rendering & QA",
+        title: "Heat Fleet: 3D product rendering and QA",
         subtitle: "Commercial Vehicle Visuals & Design Validation",
         description: "Produced photorealistic 3D truck renderings, seasonal marketing assets, weekly news graphics, and served as primary UI/UX design tester validating web and mobile interfaces.",
         metrics: "Weekly Marketing Graphics & QA",
-        tags: ["Blender 3D", "Marketing Design", "UI/UX QA"]
+        tags: ["Blender", "Marketing Design", "UI/UX QA"]
       }
     ]
   },
@@ -2114,7 +2115,7 @@ export const COMPANY_WORKS: CompanyWorkItem[] = [
     location: "Remote",
     employmentType: "Internship (8 Months)",
     badge: "UNREAL ENGINE 5",
-    description: "Developed gameplay systems, currency economies, and constructed MetaHuman character customization pipelines with body feature modifications and dynamic clothing swapping in Unreal Engine 5.",
+    description: "Developed gameplay systems, currency economies, and constructed MetaHuman character customisation pipelines with body feature modifications and dynamic clothing swapping in Unreal Engine 5.",
     scaleMetric: {
       label: "ENGINE SYSTEMS",
       value: "METAHUMAN & UE5 GAMEPLAY"
@@ -2128,19 +2129,19 @@ export const COMPANY_WORKS: CompanyWorkItem[] = [
     ],
     deliverables: [
       {
-        title: "Unreal Engine 5 Core Gameplay Loops",
+        title: "Unreal Engine 5 core gameplay loops",
         subtitle: "Economy, Currency & Level Mechanics",
         description: "Designed and implemented interactive gameplay systems, transaction/currency systems, and level layouts using Unreal Engine 5 visual scripting.",
         tags: ["Blueprints", "Gameplay Systems", "Level Design"]
       },
       {
-        title: "MetaHuman Customization Pipeline",
+        title: "MetaHuman customisation pipeline",
         subtitle: "Dynamic Morphing & Clothing Swapping",
-        description: "Constructed character customization pipelines allowing players to morph body features, facial structures, and dynamically swap clothing and accessories in real time.",
+        description: "Constructed character customisation pipelines allowing players to morph body features, facial structures, and dynamically swap clothing and accessories in real time.",
         tags: ["MetaHuman Creator", "Character Tech", "Modular Meshes"]
       },
       {
-        title: "Multiplayer Systems & Git Collaboration",
+        title: "Multiplayer systems and Git collaboration",
         subtitle: "Replication Testing & Production Workflow",
         description: "Assisted with network replication testing for multiplayer mechanics and maintained version control workflows across collaborative GitLab branches.",
         tags: ["Multiplayer Replication", "GitLab", "Production Pipeline"]
@@ -2156,13 +2157,13 @@ export const COMPANY_WORKS: CompanyWorkItem[] = [
     location: "Imphal, Manipur, India",
     employmentType: "Part-time → Hybrid → Full-time",
     badge: "3D ASSETS & XR",
-    description: "Created 200+ optimized 3D models in Blender for AR/VR applications and the EdPoly educational marketplace, and developed interactive Unity VR showcases including the G20 Kerala Red Panda experience.",
+    description: "Created 200+ optimised 3D models in Blender for AR/VR applications and the EdPoly educational marketplace, and developed interactive Unity VR showcases including the G20 Kerala Red Panda experience.",
     scaleMetric: {
       label: "ASSET VOLUME",
       value: "200+ 3D MODELS DELIVERED"
     },
     technologies: [
-      "Blender 3D",
+      "Blender",
       "Unity",
       "Substance 3D",
       "EdPoly Marketplace",
@@ -2170,21 +2171,21 @@ export const COMPANY_WORKS: CompanyWorkItem[] = [
     ],
     deliverables: [
       {
-        title: "EdPoly Educational 3D Marketplace",
+        title: "EdPoly educational 3D marketplace",
         subtitle: "200+ Production-Ready 3D Models",
-        description: "Modeled, sculpted, unwrapped, and textured 200+ high-quality 3D assets optimized with clean topology and efficient draw calls for educational AR/VR experiences.",
+        description: "Modelled, sculpted, unwrapped, and textured 200+ high-quality 3D assets optimised with clean topology and efficient draw calls for educational AR/VR experiences.",
         metrics: "200+ 3D Assets",
-        tags: ["Blender", "Topology Optimization", "Texturing"]
+        tags: ["Blender", "Topology Optimisation", "Texturing"]
       },
       {
-        title: "G20 Kerala Red Panda VR Showcase",
+        title: "G20 Kerala red panda VR showcase",
         subtitle: "Interactive VR Experience Demonstration",
         description: "Developed interactive Unity VR environment demonstrating real-time wildlife interactions, spatial audio, and user navigation for the G20 event in Kerala.",
         metrics: "G20 Event VR Showcase",
         tags: ["Unity VR", "Interactive Simulation", "Environment Design"]
       },
       {
-        title: "Product Animations & Asset Pipelines",
+        title: "Product animations and asset pipelines",
         subtitle: "High-Fidelity Commercial 3D Visuals",
         description: "Rendered high-detail 3D product animations, lighting setups, and promotional media for company software and educational hardware.",
         tags: ["Product Rendering", "Lighting & Shading", "Keyframe Animation"]
@@ -2217,7 +2218,7 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
     slug: "flyku-ai-automation",
     company: "SystemStar Infotech",
     shortCompany: "SystemStar",
-    projectTitle: "Flyku: AI Town & Location Backgrounds",
+    projectTitle: "Flyku: AI town and location backgrounds",
     category: "AI BATCH GENERATION",
     role: "Creative Technologist · AI Automation",
     period: "2025 – Present",
@@ -2230,7 +2231,7 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
     slug: "hunter-proptech-facades",
     company: "SystemStar Infotech",
     shortCompany: "SystemStar",
-    projectTitle: "Hunter: AI Building Facade Generation",
+    projectTitle: "Hunter: AI building facade generation",
     category: "PROPTECH 3D PIPELINE",
     role: "AI Workflow Specialist",
     period: "2025 – Present",
@@ -2243,7 +2244,7 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
     slug: "flyku-ai-automation",
     company: "SystemStar Infotech",
     shortCompany: "SystemStar",
-    projectTitle: "Flyku: Automated Club Asset Production",
+    projectTitle: "Flyku: automated club asset production",
     category: "BATCH AUTOMATION",
     role: "Automation Specialist",
     period: "2025 – Present",
@@ -2256,25 +2257,25 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
     slug: "heat-fleet-render",
     company: "SystemStar Infotech",
     shortCompany: "SystemStar",
-    projectTitle: "HeatFleet: 3D Product Rendering & QA",
+    projectTitle: "Heat Fleet Render: a studio app for 900+ fleets",
     category: "3D RENDERING & QA",
     role: "3D Artist & Visual QA",
     period: "2025 – Present",
     scaleMetric: "WEEKLY RELEASES",
     description: "Produced photorealistic 3D truck renderings, seasonal marketing assets, and served as primary UI/UX design tester for web and mobile interfaces.",
-    tags: ["Blender 3D", "Marketing Graphics", "UI/UX QA"]
+    tags: ["Blender", "Marketing Graphics", "UI/UX QA"]
   },
   {
     id: "cp-05",
     slug: "arkham-unreal-systems",
     company: "Arkham Archives",
     shortCompany: "Arkham",
-    projectTitle: "Arkham: MetaHuman Character Customization",
+    projectTitle: "Arkham: MetaHuman character customisation",
     category: "CHARACTER SYSTEMS",
     role: "Game Design & Dev Intern",
     period: "2024 – 2025",
     scaleMetric: "METAHUMAN PIPELINE",
-    description: "Constructed character customization pipelines allowing players to morph body features and dynamically swap clothing and accessories in real time.",
+    description: "Constructed character customisation pipelines allowing players to morph body features and dynamically swap clothing and accessories in real time.",
     tags: ["Unreal Engine 5", "MetaHuman Creator", "Modular Meshes"]
   },
   {
@@ -2282,7 +2283,7 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
     slug: "arkham-unreal-systems",
     company: "Arkham Archives",
     shortCompany: "Arkham",
-    projectTitle: "Arkham: Unreal Engine 5 Gameplay Systems",
+    projectTitle: "Arkham: Unreal Engine 5 gameplay systems",
     category: "GAMEPLAY & NETWORKING",
     role: "Game Design & Dev Intern",
     period: "2024 – 2025",
@@ -2295,20 +2296,20 @@ export const COMPANY_PROJECT_CARDS: CompanyProjectCard[] = [
     slug: "lamzing-3d-xr",
     company: "Lamzing Technologies",
     shortCompany: "Lamzing",
-    projectTitle: "EdPoly: 200+ Educational 3D Assets",
-    category: "3D MODELING & MARKETPLACE",
+    projectTitle: "EdPoly: 200+ educational 3D assets",
+    category: "3D MODELLING & MARKETPLACE",
     role: "3D Designer",
     period: "2022 – 2024",
     scaleMetric: "200+ 3D ASSETS",
-    description: "Modeled, sculpted, and textured 200+ high-quality 3D assets in Blender optimized with clean topology for the EdPoly educational marketplace.",
-    tags: ["Blender 3D", "Topology Optimization", "Texturing"]
+    description: "Modelled, sculpted, and textured 200+ high-quality 3D assets in Blender optimised with clean topology for the EdPoly educational marketplace.",
+    tags: ["Blender", "Topology Optimisation", "Texturing"]
   },
   {
     id: "cp-08",
     slug: "lamzing-3d-xr",
     company: "Lamzing Technologies",
     shortCompany: "Lamzing",
-    projectTitle: "G20 Kerala Red Panda VR Showcase",
+    projectTitle: "G20 Kerala red panda VR showcase",
     category: "INTERACTIVE XR / VR",
     role: "Interactive 3D / XR Dev",
     period: "2022 – 2024",
