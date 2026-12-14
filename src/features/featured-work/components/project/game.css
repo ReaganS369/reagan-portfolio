@@ -1,0 +1,583 @@
+/** @format */
+
+/* =========================================================
+   Game pages (gameHero.tsx, `gm-`). Same layout language as the 3D
+   ("C.2") hero: desktop = tags, title and info on the left, gameplay on
+   the right (sticky); ≤900px = title, gameplay full width, then info.
+   Accent: the one primary CTA, the reel's progress and tiny markers only.
+   Tokens only: --space-* for spacing, --fs-* for type.
+========================================================= */
+
+.pj-hero.pj-hero--game {
+  grid-template-columns: minmax(0, 1fr) min(46vw, 760px);
+  grid-template-areas:
+    'head  media'
+    'about media';
+  grid-template-rows: auto 1fr;
+  gap: var(--space-5) var(--space-8);
+  align-items: start;
+}
+
+/* Phone-shaped games take a narrower column, like the 3D model card. */
+.pj-hero.pj-hero--game-portrait {
+  grid-template-columns: minmax(0, 1fr) min(40vw, 560px);
+}
+
+.pj-hero--game .pj-hero__head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.pj-hero--game .pj-hero__media--game {
+  grid-area: media;
+  position: sticky;
+  top: calc(var(--nav-h) + var(--space-5));
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  box-shadow: none;
+}
+
+.pj-hero--game .pj-hero__about {
+  grid-area: about;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.gm-summary {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--ink-2);
+  font-family: var(--font-description);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+}
+
+/* ---------- quick facts ---------- */
+.gm-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.gm-fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3) 0;
+}
+
+.gm-fact + .gm-fact {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--line);
+}
+
+.gm-fact dt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.gm-fact dd {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* ---------- the one action ---------- */
+.gm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.gm-actions .pj-links {
+  margin: 0;
+}
+
+.gm-actions__note {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+}
+
+/* ---------- gameplay slot ---------- */
+.gm-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-deep);
+  overflow: hidden;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.75);
+}
+
+/* Portrait games fill the first view, like the 3D model card. */
+.gm-screen--portrait {
+  aspect-ratio: auto;
+  height: min(760px, max(440px, calc(100vh - 240px)));
+}
+
+/* A portrait loop is the phone screen itself: no letterbox. */
+.gm-screen--portrait.gm-screen--loop,
+.gm-screen--portrait.gm-screen--gif {
+  aspect-ratio: 9 / 16;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.gm-screen--video .pj-video {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Viewfinder corners: the frame reads as a game screen, not a photo. */
+.gm-corner {
+  position: absolute;
+  z-index: 3;
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  pointer-events: none;
+}
+
+.gm-corner--tl {
+  top: var(--space-3);
+  left: var(--space-3);
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.gm-corner--tr {
+  top: var(--space-3);
+  right: var(--space-3);
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.gm-tag {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-7);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--dark) 76%, transparent);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.gm-tag__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
+/* ---------- loop ---------- */
+.gm-loop {
+  position: absolute;
+  inset: 0;
+}
+
+.gm-loop__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--surface-deep);
+}
+
+.gm-loop__toggle {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 3;
+}
+
+.gm-loop__caption {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-4);
+  z-index: 3;
+  max-width: calc(100% - 72px);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--dark) 76%, transparent);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- attract-mode reel ---------- */
+.gm-reel {
+  position: absolute;
+  inset: 0;
+}
+
+.gm-reel__shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 800ms ease;
+}
+
+.gm-reel__shot.is-on {
+  opacity: 1;
+}
+
+.gm-reel__img {
+  position: absolute;
+  inset: 0;
+}
+
+.gm-reel__shot.is-on .gm-reel__img {
+  animation: gm-drift 3800ms linear both;
+}
+
+.gm-reel.is-paused .gm-reel__img {
+  animation-play-state: paused;
+}
+
+@keyframes gm-drift {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.035;
+  }
+}
+
+/* Portrait games: the phone screen centred over a blurred copy of itself. */
+.gm-screen--portrait .gm-reel__img {
+  inset: auto;
+  top: 6%;
+  left: 50%;
+  height: 76%;
+  aspect-ratio: 9 / 16;
+  translate: -50% 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  overflow: hidden;
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9);
+}
+
+.gm-reel__backdrop {
+  position: absolute;
+  inset: -12%;
+  filter: blur(26px) brightness(0.42) saturate(1.1);
+}
+
+.gm-hud {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-3) var(--space-3) var(--space-4);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent);
+}
+
+.gm-hud__label {
+  flex: 0 1 auto;
+  max-width: 38%;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gm-hud__track {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gm-hud__track li {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  overflow: hidden;
+}
+
+.gm-hud__track li.is-done {
+  background: color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+.gm-hud__track li.is-on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--primary);
+  transform-origin: left;
+  animation: gm-fill 3800ms linear both;
+}
+
+.gm-reel.is-paused .gm-hud__track li.is-on::after {
+  animation-play-state: paused;
+}
+
+@keyframes gm-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.gm-hud__tools {
+  display: inline-flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+/* ---------- no footage yet: reads as a placeholder frame ---------- */
+.gm-empty {
+  position: absolute;
+  inset: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  text-align: center;
+  background:
+    radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--light) 4%, transparent), transparent 70%),
+    repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in srgb, var(--light) 2.5%, transparent) 14px 15px);
+}
+
+.gm-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-2);
+}
+
+.gm-empty__title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.gm-empty__body {
+  max-width: 34ch;
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.gm-empty__dev {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  color: var(--ink-3);
+}
+
+.gm-empty__dev code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+/* ---------- "How it plays" (GameTemplate body) ---------- */
+.gm-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  gap: var(--space-5) var(--space-7);
+  align-items: start;
+}
+
+.gm-controls__input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.gm-controls__input svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.gm-controls__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 0 var(--space-5);
+  margin: 0;
+}
+
+.gm-controls__list > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.gm-controls__list dt {
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.gm-controls__list dd {
+  margin: 0;
+  font-family: var(--font-description);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 1439px) {
+  .pj-hero.pj-hero--game {
+    column-gap: var(--space-6);
+  }
+}
+
+/* ---------- phones and small tablets: stack ---------- */
+@media (max-width: 900px) {
+  .pj-hero.pj-hero--game,
+  .pj-hero.pj-hero--game-portrait {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'head'
+      'media'
+      'about';
+    grid-template-rows: auto;
+  }
+
+  .pj-hero--game .pj-hero__media--game {
+    position: static;
+    order: 0;
+  }
+
+  /* A phone screen on a phone-shaped stage, held to the first view. */
+  .gm-screen--portrait {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .gm-screen--portrait.gm-screen--loop,
+  .gm-screen--portrait.gm-screen--gif {
+    aspect-ratio: 9 / 16;
+    width: min(100%, 360px);
+  }
+
+  .gm-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .gm-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gm-fact,
+  .gm-fact + .gm-fact {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-left: 0;
+  }
+
+  .gm-fact:nth-child(even) {
+    padding-left: var(--space-3);
+    border-left: 1px solid var(--line);
+  }
+
+  .gm-fact:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+
+  .gm-actions .pj-links > * {
+    flex: 1 1 100%;
+  }
+
+  .gm-screen {
+    border-radius: var(--radius-md);
+  }
+
+  .gm-hud__label {
+    display: none;
+  }
+
+  .gm-tag {
+    left: var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-reel__shot {
+    transition: none;
+  }
+
+  .gm-reel__shot.is-on .gm-reel__img,
+  .gm-hud__track li.is-on::after {
+    animation: none;
+  }
+
+  .gm-hud__track li.is-on {
+    background: var(--primary);
+  }
+}

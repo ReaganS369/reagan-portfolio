@@ -9,7 +9,6 @@ import {
   Box,
   Cpu,
   Database,
-  Download,
   Expand,
   Gamepad2,
   Lamp,
@@ -40,6 +39,8 @@ import { RS_STILL_CSS } from './rsStill';
 // viewer chunk (and its CSS) loads, so the stylesheet is imported here too
 // (Round 3: on touch the button showed unstyled, with no stage behind it).
 import './model-viewer.css';
+// Game pages: "How it plays" styles (the hero imports it too).
+import './game.css';
 
 /** Stage shown while the viewer chunk or the model itself is on its way. */
 function ModelLoading() {
@@ -142,66 +143,26 @@ function Stack({ items }: { items?: string[] }) {
 
 export function GameTemplate({ project }: { project: ProjectItem }) {
   const gallery = getGallery(project);
-  const github = project.links.find((l) => l.href.includes('github.com'));
+  // The CTA, platform and tools live in the hero (GameBuildHero, gameHero.tsx);
+  // credits sit in their own block above the comments (GameCredits).
   return (
     <>
-      {project.youtubeId && (
-        <Block title="Gameplay" kicker="Watch" id="pj-trailer">
-          <LiteYouTube id={project.youtubeId} title={`${project.title} gameplay`} anchor="video" />
+      <WhatWeDid project={project} />
+
+      {/* The hero plays the loop; the trailer then gets its own block. */}
+      {project.youtubeId && project.gameplayLoop && (
+        <Block title="Trailer" kicker="Watch" id="pj-trailer">
+          <LiteYouTube id={project.youtubeId} title={`${project.title} trailer`} poster={project.gameplayLoop.poster} anchor="video" />
         </Block>
       )}
 
-      <div className="pj-split">
-        <section className="pj-card pj-play" aria-labelledby="pj-play-h">
-          <p className="pj-block__kicker">Play it</p>
-          <h2 className="pj-card__title pj-card__title--lg" id="pj-play-h">
-            {project.build ? `Get the ${project.build.platform.split(' ')[0]} build` : 'Build status'}
-          </h2>
-          <dl className="pj-kv">
-            <div>
-              <dt>Platform</dt>
-              <dd>{project.build?.platform ?? project.meta?.platform ?? '—'}</dd>
-            </div>
-            {project.build?.size && (
-              <div>
-                <dt>Download</dt>
-                <dd>{project.build.size}</dd>
-              </div>
-            )}
-            {project.build?.version && (
-              <div>
-                <dt>Version</dt>
-                <dd>{project.build.version}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Status</dt>
-              <dd>{project.statusBadge}</dd>
-            </div>
-          </dl>
-          {project.build ? (
-            <Button href={project.build.href} external={false} download variant="primary" size="lg" icon={<Download />} block>
-              Download APK{project.build.size ? ` · ${project.build.size}` : ''}
-            </Button>
-          ) : github ? (
-            <>
-              <p className="pj-card__body">No public build yet — the source is open.</p>
-              <Button href={github.href} variant="secondary" block>
-                Read the source
-              </Button>
-            </>
-          ) : (
-            <p className="pj-card__body">Studio project — there&apos;s no public build.</p>
-          )}
-        </section>
-
-        {project.controls && (
-          <section className="pj-card pj-controls" aria-labelledby="pj-controls-h">
-            <p className="pj-block__kicker">How it plays</p>
-            <h2 className="pj-card__title pj-card__title--lg" id="pj-controls-h">
-              <Gamepad2 size={20} aria-hidden="true" /> {project.controls.input}
-            </h2>
-            <dl className="pj-kv">
+      {project.controls && (
+        <Block title="How it plays" kicker="Controls & rules" id="pj-controls">
+          <div className="gm-controls">
+            <p className="gm-controls__input">
+              <Gamepad2 size={24} aria-hidden="true" /> {project.controls.input}
+            </p>
+            <dl className="gm-controls__list">
               {project.controls.notes.map((n) => (
                 <div key={n.label}>
                   <dt>{n.label}</dt>
@@ -209,9 +170,9 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
                 </div>
               ))}
             </dl>
-          </section>
-        )}
-      </div>
+          </div>
+        </Block>
+      )}
 
       <FeatureBeats items={project.highlights} title="Mechanics" kicker="Feature beats" />
 
@@ -220,12 +181,6 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
           <Filmstrip items={gallery} title={project.title} frame={project.aspectRatio === '9/16' ? 'phone' : 'none'} />
         </Block>
       )}
-
-      {project.technologies?.length ? (
-        <Block title="Built with" kicker="Stack" id="pj-stack">
-          <Stack items={project.technologies} />
-        </Block>
-      ) : null}
     </>
   );
 }
