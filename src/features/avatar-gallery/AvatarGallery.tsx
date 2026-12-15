@@ -6,7 +6,7 @@
  * size with pinch zoom) and a read-only mixer that stacks the current kit
  * layers. Nothing here writes anywhere.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { GalleryGroup, GalleryItem, MixerGroupId, MixerLayer } from './manifest';
 import './avatar-gallery.css';
 
@@ -71,6 +71,59 @@ function Segmented<T extends string>({
   );
 }
 
+/* ----------------------------------------------------------- selection -- */
+
+/** Selected image ids, kept in this browser's localStorage (dev page only). */
+const SEL_KEY = 'avatar-gallery:selected';
+let selMemory = '[]';
+const selListeners = new Set<() => void>();
+function readSel(): string {
+  try {
+    return localStorage.getItem(SEL_KEY) ?? selMemory;
+  } catch {
+    return selMemory;
+  }
+}
+function writeSel(ids: string[]) {
+  selMemory = JSON.stringify(ids);
+  try {
+    localStorage.setItem(SEL_KEY, selMemory);
+  } catch {
+    /* private mode: keep it in memory */
+  }
+  selListeners.forEach((l) => l());
+}
+function subscribeSel(l: () => void) {
+  selListeners.add(l);
+  const onStorage = (e: StorageEvent) => e.key === SEL_KEY && l();
+  window.addEventListener('storage', onStorage);
+  return () => {
+    selListeners.delete(l);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+function useSelection(): [Set<string>, (ids: string[]) => void] {
+  const raw = useSyncExternalStore(subscribeSel, readSel, () => '[]');
+  const set = useMemo(() => {
+    try {
+      const v: unknown = JSON.parse(raw);
+      return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+    } catch {
+      return new Set<string>();
+    }
+  }, [raw]);
+  return [set, writeSel];
+}
+
+function Tick({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill={on ? 'var(--primary)' : 'rgba(29,16,16,0.55)'} stroke="var(--light)" strokeWidth="1.5" />
+      {on && <path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="var(--dark)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+    </svg>
+  );
+}
+
 /* ------------------------------------------------------------ lightbox -- */
 
 interface View {
@@ -82,19 +135,28 @@ const MAX_SCALE = 15;
 const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(1, s));
 
 function Lightbox({
-  items,
-  index,
+  item,
+  preload,
+  position,
   bg,
-  onIndex,
+  selected,
+  onToggle,
+  onPrev,
+  onNext,
   onClose,
 }: {
-  items: GalleryItem[];
-  index: number;
+  item: GalleryItem;
+  /** full-size URLs of the previous / next image, newline-separated */
+  preload: string;
+  /** e.g. "3 / 12" among the images shown, or null */
+  position: string | null;
   bg: Bg;
-  onIndex: (i: number) => void;
+  selected: boolean;
+  onToggle: () => void;
+  onPrev: () => void;
+  onNext: () => void;
   onClose: () => void;
 }) {
-  const item = items[index];
   const stageRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
   const viewRef = useRef(view);
@@ -111,14 +173,11 @@ function Lightbox({
 
   // warm the neighbours' full-size files so Next / Prev swap without a wait
   useEffect(() => {
-    for (const i of [index - 1, index + 1]) {
-      const it = items[(i + items.length) % items.length];
-      if (it) new Image().src = src(it);
-    }
-  }, [index, items]);
+    for (const url of preload.split('\n')) if (url) new Image().src = url;
+  }, [preload]);
 
-  const prev = useCallback(() => onIndex((index - 1 + items.length) % items.length), [index, items.length, onIndex]);
-  const next = useCallback(() => onIndex((index + 1) % items.length), [index, items.length, onIndex]);
+  const prev = onPrev;
+  const next = onNext;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -263,7 +322,17 @@ function Lightbox({
         <p className="ag-lb__title">
           <span className="ag-num">{pad(item.n)}</span>
           <span className="ag-lb__name">{item.name}</span>
+          {position && <span className="ag-lb__pos">{position}</span>}
         </p>
+        <button
+          type="button"
+          className="ag-btn ag-lb__select"
+          aria-pressed={selected}
+          onClick={onToggle}
+        >
+          <Tick on={selected} />
+          {selected ? 'Selected' : 'Select'}
+        </button>
         <button type="button" className="ag-icon-btn" onClick={onClose} aria-label="Close">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -334,42 +403,150 @@ function Lightbox({
 
 /* ------------------------------------------------------------- gallery -- */
 
+type Filter = 'all' | 'casual' | 'formal';
+
 function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
   const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
-  const [open, setOpen] = useState<number | null>(null);
-  const close = useCallback(() => setOpen(null), []);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [selectedOnly, setSelectedOnly] = useState(false);
+  const [selected, setSelected] = useSelection();
+  const [undo, setUndo] = useState<string[] | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const close = useCallback(() => setOpenId(null), []);
+
+  const shows = useCallback(
+    (it: GalleryItem) => (filter === 'all' || it.tag === filter) && (!selectedOnly || selected.has(it.id)),
+    [filter, selectedOnly, selected],
+  );
+  const visibleGroups = useMemo(
+    () => groups.map((g) => ({ ...g, shown: g.items.filter(shows) })).filter((g) => g.shown.length > 0),
+    [groups, shows],
+  );
+  const visible = useMemo(() => visibleGroups.flatMap((g) => g.shown), [visibleGroups]);
+
+  const toggle = useCallback(
+    (id: string) => {
+      const next = new Set(selected);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      setSelected([...next]);
+    },
+    [selected, setSelected],
+  );
+
+  // "Clear selection" offers an undo for a few seconds
+  useEffect(() => {
+    if (!undo) return;
+    const t = window.setTimeout(() => setUndo(null), 6000);
+    return () => window.clearTimeout(t);
+  }, [undo]);
+  const clear = () => {
+    setUndo([...selected]);
+    setSelected([]);
+  };
+
+  /** step through the images currently shown, from the open one (which may
+      itself have just dropped out of view, e.g. unticked in Selected only) */
+  const step = useCallback(
+    (from: string, dir: 1 | -1): GalleryItem | null => {
+      if (visible.length === 0) return null;
+      const start = all.findIndex((x) => x.id === from);
+      for (let k = 1; k <= all.length; k++) {
+        const it = all[(start + dir * k + all.length * k) % all.length];
+        if (shows(it) && it.id !== from) return it;
+      }
+      return null;
+    },
+    [all, visible.length, shows],
+  );
+
+  const openItem = openId ? all.find((x) => x.id === openId) : undefined;
+  const openIndex = openItem ? visible.findIndex((x) => x.id === openItem.id) : -1;
+  const prevItem = openItem ? step(openItem.id, -1) : null;
+  const nextItem = openItem ? step(openItem.id, 1) : null;
+  const preload = [prevItem, nextItem]
+    .filter((x): x is GalleryItem => !!x)
+    .map((x) => src(x))
+    .join('\n');
+
+  const count = (f: Filter) => all.filter((it) => f === 'all' || it.tag === f).length;
+  const nSel = all.filter((it) => selected.has(it.id)).length;
 
   return (
     <div className="ag-gallery">
+      <div className="ag-filters">
+        <Segmented
+          label="Filter"
+          value={filter}
+          options={[
+            { id: 'all', label: `All ${count('all')}` },
+            { id: 'casual', label: `Casual ${count('casual')}` },
+            { id: 'formal', label: `Formal ${count('formal')}` },
+          ]}
+          onChange={setFilter}
+        />
+        <label className="ag-check ag-check--switch">
+          <input type="checkbox" checked={selectedOnly} onChange={(e) => setSelectedOnly(e.target.checked)} />
+          <span>Selected only</span>
+        </label>
+        <p className="ag-selcount" aria-live="polite">
+          {nSel} selected
+        </p>
+        {undo ? (
+          <button
+            type="button"
+            className="ag-btn"
+            onClick={() => {
+              setSelected(undo);
+              setUndo(null);
+            }}
+          >
+            Undo clear
+          </button>
+        ) : (
+          <button type="button" className="ag-btn" onClick={clear} disabled={nSel === 0}>
+            Clear selection
+          </button>
+        )}
+      </div>
       <nav className="ag-jump" aria-label="Groups">
-        {groups.map((g) => (
+        {visibleGroups.map((g) => (
           <a key={g.id} href={`#g-${g.id}`} className="ag-jump__link">
-            {g.title} <span className="ag-jump__count">{g.items.length}</span>
+            {g.title} <span className="ag-jump__count">{g.shown.length}</span>
           </a>
         ))}
       </nav>
-      {groups.map((g) => (
+      {visibleGroups.length === 0 && (
+        <div className="ag-none">
+          <p className="ag-empty">
+            {selectedOnly && nSel === 0
+              ? 'Nothing is selected yet. Tick the circle on any image to select it.'
+              : 'No images match this filter.'}
+          </p>
+          {selectedOnly && (
+            <button type="button" className="ag-btn" onClick={() => setSelectedOnly(false)}>
+              Show all images
+            </button>
+          )}
+        </div>
+      )}
+      {visibleGroups.map((g) => (
         <section key={g.id} id={`g-${g.id}`} className="ag-group" aria-labelledby={`g-${g.id}-h`}>
           <header className="ag-group__head">
             <h2 id={`g-${g.id}-h`} className="ag-group__title">
-              {g.title} <span className="ag-group__count">{g.items.length}</span>
+              {g.title} <span className="ag-group__count">{g.shown.length}</span>
             </h2>
             <p className="ag-group__note">
               {g.note}
               {g.hidden > 0 && ` ${g.hidden} exact duplicate${g.hidden === 1 ? '' : 's'} of earlier images hidden.`}
             </p>
           </header>
-          {g.items.length === 0 ? (
-            <p className="ag-empty">No files found in this folder.</p>
-          ) : (
-            <ul className="ag-grid">
-              {g.items.map((it) => (
-                <li key={it.id}>
-                  <button
-                    type="button"
-                    className="ag-tile"
-                    onClick={() => setOpen(all.findIndex((x) => x.id === it.id))}
-                  >
+          <ul className="ag-grid">
+            {g.shown.map((it) => {
+              const on = selected.has(it.id);
+              return (
+                <li key={it.id} className={`ag-cell${on ? ' is-selected' : ''}`}>
+                  <button type="button" className="ag-tile" onClick={() => setOpenId(it.id)}>
                     <span className={`ag-tile__img ag-bg--${bg}`}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -393,14 +570,33 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
                       </span>
                     )}
                   </button>
+                  <button
+                    type="button"
+                    className="ag-tick"
+                    aria-pressed={on}
+                    aria-label={`Select ${pad(it.n)} ${it.name}`}
+                    onClick={() => toggle(it.id)}
+                  >
+                    <Tick on={on} />
+                  </button>
                 </li>
-              ))}
-            </ul>
-          )}
+              );
+            })}
+          </ul>
         </section>
       ))}
-      {open !== null && all[open] && (
-        <Lightbox items={all} index={open} bg={bg} onIndex={setOpen} onClose={close} />
+      {openItem && (
+        <Lightbox
+          item={openItem}
+          preload={preload}
+          position={openIndex >= 0 ? `${openIndex + 1} / ${visible.length}` : null}
+          bg={bg}
+          selected={selected.has(openItem.id)}
+          onToggle={() => toggle(openItem.id)}
+          onPrev={() => prevItem && setOpenId(prevItem.id)}
+          onNext={() => nextItem && setOpenId(nextItem.id)}
+          onClose={close}
+        />
       )}
     </div>
   );

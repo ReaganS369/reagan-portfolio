@@ -96,6 +96,68 @@
 }
 
 /* gallery */
+.ag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.ag-selcount {
+  margin: 0;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.ag-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ag-none {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  margin-bottom: var(--space-7);
+}
+.ag-cell {
+  position: relative;
+}
+.ag-cell.is-selected .ag-tile__img {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.ag-tick {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ag-tick:focus-visible,
+.ag-lb__select:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+.ag-lb__select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.ag-lb__select[aria-pressed='true'] {
+  color: var(--primary);
+}
+.ag-lb__pos {
+  flex: none;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
 .ag-jump {
   position: sticky;
   top: var(--nav-h);

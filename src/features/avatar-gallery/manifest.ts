@@ -130,6 +130,33 @@ export interface GalleryItem {
   bytes: number;
   /** byte-identical copies hidden from the gallery, as `<folder>/<file>` */
   also: string[];
+  /** what the figure wears; null = bases, hair and face pieces (All only) */
+  tag: Tag;
+}
+
+export type Tag = 'casual' | 'formal' | null;
+
+/**
+ * Casual / formal by what is worn (file names checked against the images,
+ * 2026-12-15). Formal: leather jacket or coat, suits, blazers, turtleneck
+ * blazer, dress shirt, suit trousers, formal shoes, and the looks built on
+ * them (creative-director = turtleneck blazer + suit trousers; cool = leather
+ * jacket). Casual: Hawaiian, hoodie, studio tee, shorts, jeans, chinos,
+ * sandals, sneakers, smart-casual (chinos + sneakers) and the failed
+ * Hawaiian kit's clothing. Untagged: bare bases and turnarounds, hair, facial
+ * hair, eyewear, blink, body / hand / arm parts.
+ */
+function tagFor(sourceKey: string, name: string): Tag {
+  const n = name.toLowerCase();
+  if (sourceKey === 'assests-base') return null;
+  if (/^(base|hair|mustache|beard|eyewear|eyes|reference-face)/.test(n)) return null;
+  if (/^\d\d-(body|hand|arm|beard|mustache|hair|glasses)/.test(n)) return null;
+  if (n.includes('smart-casual')) return 'casual';
+  if (/leather|jacket|coat|suit|blazer|turtleneck|dress-shirt|creative-director|formal|^cool/.test(n)) return 'formal';
+  if (/hawaiian|hoodie|studio-tee|shorts|sandals|sneakers|jeans|chinos|casual/.test(n)) return 'casual';
+  if (sourceKey === 'hawaiian-old' && /^(\d\d-(top|bottom|shoes)|stacked|anchor)/.test(n)) return 'casual';
+  if (sourceKey === 'hawaiian' && n.startsWith('anchor')) return 'casual';
+  return null;
 }
 
 export interface GalleryGroup {
@@ -214,7 +241,15 @@ export function buildGallery(): { groups: GalleryGroup[]; files: Map<string, str
         }
         files.set(id, f.abs);
         n += 1;
-        const item: GalleryItem = { id, n, name: f.name, v: f.v, bytes: f.bytes, also: [] };
+        const item: GalleryItem = {
+          id,
+          n,
+          name: f.name,
+          v: f.v,
+          bytes: f.bytes,
+          also: [],
+          tag: tagFor(src.key, f.name),
+        };
         firstByHash.set(hash, item);
         items.push(item);
       }
