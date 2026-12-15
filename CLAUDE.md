@@ -35,3 +35,7 @@ Every font size must follow [docs/TYPE_SCALE.md](docs/TYPE_SCALE.md) (Reagan, De
 - Allowed sizes only: **12 · 14 · 16 · 18 · 20 · 24 · 32 · 40 · 48 · 64 · 96 · 128 px**. Never anything else, and never below 12px.
 - Fixed size per breakpoint (phone ≤768 · tablet 769–1439 · desktop ≥1440). No fluid `clamp()`/`vw` font sizes.
 - Use the `--fs-*` tokens, not raw px/rem. The role table (display, h1, h2, h3, lead, body, small, micro, button, ghost numbers) is in that file.
+
+## SEO
+
+Every route, title, description, heading, image alt and JSON-LD change follows [docs/SEO_RULES.md](docs/SEO_RULES.md); run `node scripts/seo-check.mjs` before finishing.
