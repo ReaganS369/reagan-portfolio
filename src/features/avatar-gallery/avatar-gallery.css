@@ -251,8 +251,6 @@
 }
 .ag-lb__layer {
   position: absolute;
-  inset: 0;
-  transform-origin: 0 0;
 }
 .ag-lb__img {
   position: absolute;

@@ -78,7 +78,7 @@ interface View {
   x: number;
   y: number;
 }
-const MAX_SCALE = 8;
+const MAX_SCALE = 15;
 const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(1, s));
 
 function Lightbox({
@@ -108,6 +108,14 @@ function Lightbox({
     viewRef.current = next;
     setView(next);
   }, []);
+
+  // warm the neighbours' full-size files so Next / Prev swap without a wait
+  useEffect(() => {
+    for (const i of [index - 1, index + 1]) {
+      const it = items[(i + items.length) % items.length];
+      if (it) new Image().src = src(it);
+    }
+  }, [index, items]);
 
   const prev = useCallback(() => onIndex((index - 1 + items.length) % items.length), [index, items.length, onIndex]);
   const next = useCallback(() => onIndex((index + 1) % items.length), [index, items.length, onIndex]);
@@ -270,9 +278,18 @@ function Lightbox({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
+        {/* Zoom by layout size, not a CSS scale transform: the browser then
+            draws the full-res source at the real on-screen size, so it stays
+            sharp up to 1500%. The view (zoom + pan) is kept when you move to
+            the next / previous image; only Fit resets it. */}
         <div
           className="ag-lb__layer"
-          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+          style={{
+            left: `${view.x}px`,
+            top: `${view.y}px`,
+            width: `${view.s * 100}%`,
+            height: `${view.s * 100}%`,
+          }}
         >
           {/* thumb first (already cached) so the wait never shows an empty box */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -383,7 +400,7 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
         </section>
       ))}
       {open !== null && all[open] && (
-        <Lightbox key={open} items={all} index={open} bg={bg} onIndex={setOpen} onClose={close} />
+        <Lightbox items={all} index={open} bg={bg} onIndex={setOpen} onClose={close} />
       )}
     </div>
   );
