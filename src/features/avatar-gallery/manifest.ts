@@ -1,0 +1,251 @@
+/** @format */
+
+/**
+ * Dev-only avatar review (/avatar-gallery). Server-side file lists.
+ *
+ * Every image the gallery shows comes from this explicit allow-list: a fixed
+ * set of folders, each with a filename filter. The image route
+ * (/api/avatar-gallery) only serves a file whose id appears in the list built
+ * here, so no request path ever reaches the file system. Nothing is copied,
+ * written or uploaded; the folder outside the repo (Assests) is only read.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const CHAR = path.join(ROOT, 'design', 'v2-lab', 'character');
+const KIT_LAB = path.join(CHAR, 'kit');
+const KIT_PUBLIC = path.join(ROOT, 'public', 'v2-assets', 'character', 'kit');
+const HAWAIIAN = path.join(ROOT, 'design', 'v2-lab', 'kit-hawaiian');
+const ASSESTS_BASE = path.join(ROOT, '..', 'Assests', '3D', 'avatar', 'base');
+
+type Filter = (name: string) => boolean;
+
+interface Source {
+  /** short folder key, part of every image id */
+  key: string;
+  dir: string;
+  filter: Filter;
+}
+
+interface GroupDef {
+  id: string;
+  title: string;
+  note: string;
+  sources: Source[];
+}
+
+const isPng: Filter = (n) => n.toLowerCase().endsWith('.png');
+const only = (names: string[]): Filter => {
+  const set = new Set(names);
+  return (n) => set.has(n);
+};
+
+const FULL_LOOKS = [
+  'casual-original',
+  'casual-signature',
+  'casual-signature-v2',
+  'cool',
+  'cool-v2',
+  'creative-director',
+  'creative-director-v2',
+  'smart-casual',
+  'formal-suit-open',
+  'formal-suit-open-v2',
+  'formal-suit-tie',
+  'formal-suit-tie-v2',
+].map((n) => `${n}.png`);
+
+const GROUPS: GroupDef[] = [
+  {
+    id: 'originals',
+    title: 'Originals',
+    note: 'Turnaround sheets from Assests/3D/avatar/base, the face reference and the anchor source.',
+    sources: [
+      { key: 'assests-base', dir: ASSESTS_BASE, filter: isPng },
+      { key: 'char', dir: CHAR, filter: only(['reference-face.png']) },
+      { key: 'hawaiian', dir: HAWAIIAN, filter: only(['anchor-source.png']) },
+    ],
+  },
+  {
+    id: 'hero-masters',
+    title: 'Hero masters',
+    note: 'design/v2-lab/character: clean masters and the face variants.',
+    sources: [
+      { key: 'char', dir: CHAR, filter: (n) => /^hero-.*-clean-master.*\.png$/i.test(n) },
+      { key: 'char-variants', dir: path.join(CHAR, 'variants'), filter: isPng },
+    ],
+  },
+  {
+    id: 'bald-bases',
+    title: 'Bald bases',
+    note: 'design/v2-lab/character/kit: base-* (proofs skipped) and the small-ears casual.',
+    sources: [
+      {
+        key: 'kit-lab',
+        dir: KIT_LAB,
+        filter: (n) =>
+          (/^base-.*\.png$/i.test(n) && !n.includes('-proof')) || n === 'casual-original-small-ears-generated.png',
+      },
+    ],
+  },
+  {
+    id: 'full-looks',
+    title: 'Full outfit looks',
+    note: 'Kit presets (flattened) and the older layer composites.',
+    sources: [
+      { key: 'kit-lab', dir: KIT_LAB, filter: only(FULL_LOOKS) },
+      { key: 'char-layers', dir: path.join(CHAR, 'layers'), filter: (n) => /^composite-.*\.png$/i.test(n) },
+    ],
+  },
+  {
+    id: 'site-layers',
+    title: 'Current site layers',
+    note: 'public/v2-assets/character/kit: every layer and preset PNG the site ships.',
+    sources: [{ key: 'kit-public', dir: KIT_PUBLIC, filter: isPng }],
+  },
+  {
+    id: 'failed-kit',
+    title: 'Failed 9 Dec kit',
+    note: 'design/v2-lab/kit-hawaiian/old-attempt-1: the 17-layer attempt, its anchor and the stacked result.',
+    sources: [
+      {
+        key: 'hawaiian-old',
+        dir: path.join(HAWAIIAN, 'old-attempt-1'),
+        filter: (n) => n === 'anchor.png' || n === 'stacked.png' || /^\d\d-.*\.png$/.test(n),
+      },
+    ],
+  },
+];
+
+export interface GalleryItem {
+  /** stable id: `<source key>/<file name>` */
+  id: string;
+  /** 1-based number across the whole gallery */
+  n: number;
+  name: string;
+  /** modified time, used to bust the browser cache */
+  v: number;
+  bytes: number;
+}
+
+export interface GalleryGroup {
+  id: string;
+  title: string;
+  note: string;
+  items: GalleryItem[];
+}
+
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+function listDir(src: Source): { name: string; abs: string; v: number; bytes: number }[] {
+  let names: string[];
+  try {
+    names = fs.readdirSync(src.dir);
+  } catch {
+    return [];
+  }
+  return names
+    .filter((n) => src.filter(n))
+    .sort(collator.compare)
+    .flatMap((name) => {
+      const abs = path.join(src.dir, name);
+      try {
+        const st = fs.statSync(abs);
+        if (!st.isFile()) return [];
+        return [{ name, abs, v: Math.round(st.mtimeMs), bytes: st.size }];
+      } catch {
+        return [];
+      }
+    });
+}
+
+/** The gallery, plus the id -> absolute path allow-list the image route uses. */
+export function buildGallery(): { groups: GalleryGroup[]; files: Map<string, string> } {
+  const files = new Map<string, string>();
+  let n = 0;
+  const groups = GROUPS.map((g) => ({
+    id: g.id,
+    title: g.title,
+    note: g.note,
+    items: g.sources.flatMap((src) =>
+      listDir(src).map((f) => {
+        const id = `${src.key}/${f.name}`;
+        files.set(id, f.abs);
+        n += 1;
+        return { id, n, name: f.name, v: f.v, bytes: f.bytes };
+      }),
+    ),
+  }));
+  return { groups, files };
+}
+
+/** Absolute path for an allowed id, or null. */
+export function resolveGalleryFile(id: string): string | null {
+  return buildGallery().files.get(id) ?? null;
+}
+
+/* ---------------------------------------------------------------- mixer -- */
+
+/** Group order and z-index, from public/v2-assets/character/kit/index.json. */
+export const MIXER_GROUPS = [
+  { id: 'base', label: 'Base', z: 10, allowEmpty: false },
+  { id: 'shoes', label: 'Shoes', z: 12, allowEmpty: false },
+  { id: 'bottom', label: 'Bottom', z: 14, allowEmpty: false },
+  { id: 'top', label: 'Top', z: 16, allowEmpty: false },
+  { id: 'hair', label: 'Hair', z: 20, allowEmpty: true },
+  { id: 'mustache', label: 'Mustache', z: 24, allowEmpty: false },
+  { id: 'beard', label: 'Beard', z: 25, allowEmpty: false },
+  { id: 'eyewear', label: 'Eyewear', z: 30, allowEmpty: false },
+] as const;
+
+export type MixerGroupId = (typeof MIXER_GROUPS)[number]['id'];
+
+export interface MixerLayer {
+  id: string;
+  /** 535 x 1809 */
+  x1: string;
+  /** 1070 x 3618 */
+  x2: string;
+}
+
+const KIT_URL = '/v2-assets/character/kit/';
+const MIXER_BASES = ['base-v5-bare', 'base-v5-hero', 'base-v7-bare', 'base-v7-hero'];
+
+/** Kit layers in public/, grouped by file-name prefix. Read-only. */
+export function buildMixer(presetIds: string[]): {
+  layers: Record<MixerGroupId, MixerLayer[]>;
+  blink: MixerLayer | null;
+} {
+  let names: string[] = [];
+  try {
+    names = fs.readdirSync(KIT_PUBLIC);
+  } catch {
+    /* empty */
+  }
+  const have = new Set(names);
+  const presets = new Set(presetIds);
+  const layer = (id: string): MixerLayer => {
+    const png = `${KIT_URL}${id}.png`;
+    const x1 = have.has(`${id}-1x.webp`) ? `${KIT_URL}${id}-1x.webp` : png;
+    const x2 = have.has(`${id}-2x.webp`) ? `${KIT_URL}${id}-2x.webp` : png;
+    return { id, x1, x2 };
+  };
+  const ids = names
+    .filter((n) => n.endsWith('.png'))
+    .map((n) => n.slice(0, -4))
+    .filter((id) => !presets.has(id))
+    .sort(collator.compare);
+
+  const layers = Object.fromEntries(MIXER_GROUPS.map((g) => [g.id, [] as MixerLayer[]])) as Record<
+    MixerGroupId,
+    MixerLayer[]
+  >;
+  for (const id of ids) {
+    const g = MIXER_GROUPS.find((x) => id.startsWith(`${x.id}-`));
+    if (!g) continue;
+    if (g.id === 'base' && !MIXER_BASES.includes(id)) continue;
+    layers[g.id].push(layer(id));
+  }
+  return { layers, blink: have.has('eyes-closed.png') ? layer('eyes-closed') : null };
+}

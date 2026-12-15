@@ -1,0 +1,572 @@
+/** @format */
+'use client';
+
+/**
+ * Dev-only avatar review: a numbered gallery of every variant (tap for full
+ * size with pinch zoom) and a read-only mixer that stacks the current kit
+ * layers. Nothing here writes anywhere.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { GalleryGroup, GalleryItem, MixerGroupId, MixerLayer } from './manifest';
+import './avatar-gallery.css';
+
+type Bg = 'checker' | 'grey' | 'dark';
+type Tab = 'gallery' | 'mixer';
+
+interface MixerGroupInfo {
+  id: MixerGroupId;
+  label: string;
+  z: number;
+  allowEmpty: boolean;
+}
+
+type Defaults = Record<MixerGroupId | 'topB', string>;
+
+interface Props {
+  groups: GalleryGroup[];
+  mixerGroups: MixerGroupInfo[];
+  mixerLayers: Record<MixerGroupId, MixerLayer[]>;
+  blink: MixerLayer | null;
+  labels: Record<string, string>;
+  defaults: Defaults;
+}
+
+const BGS: { id: Bg; label: string }[] = [
+  { id: 'checker', label: 'Checker' },
+  { id: 'grey', label: 'Grey' },
+  { id: 'dark', label: 'Site dark' },
+];
+
+const src = (it: GalleryItem, w?: number) =>
+  `/api/avatar-gallery?f=${encodeURIComponent(it.id)}${w ? `&w=${w}` : ''}&v=${it.v}`;
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: { id: T; label: string }[];
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div className="ag-seg" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={value === o.id}
+          className="ag-seg__btn"
+          onClick={() => onChange(o.id)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ lightbox -- */
+
+interface View {
+  s: number;
+  x: number;
+  y: number;
+}
+const MAX_SCALE = 8;
+const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(1, s));
+
+function Lightbox({
+  items,
+  index,
+  bg,
+  onIndex,
+  onClose,
+}: {
+  items: GalleryItem[];
+  index: number;
+  bg: Bg;
+  onIndex: (i: number) => void;
+  onClose: () => void;
+}) {
+  const item = items[index];
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
+  const viewRef = useRef(view);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef<{ s: number; x: number; y: number; d: number; mx: number; my: number } | null>(null);
+  const lastTap = useRef({ t: 0, x: 0, y: 0 });
+  const moved = useRef(false);
+
+  const apply = useCallback((v: View) => {
+    const next = v.s <= 1.001 ? { s: 1, x: 0, y: 0 } : v;
+    viewRef.current = next;
+    setView(next);
+  }, []);
+
+  const prev = useCallback(() => onIndex((index - 1 + items.length) % items.length), [index, items.length, onIndex]);
+  const next = useCallback(() => onIndex((index + 1) % items.length), [index, items.length, onIndex]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') prev();
+      else if (e.key === 'ArrowRight') next();
+    };
+    window.addEventListener('keydown', onKey);
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      html.style.overflow = before;
+    };
+  }, [onClose, prev, next]);
+
+  const local = (e: { clientX: number; clientY: number }) => {
+    const r = stageRef.current?.getBoundingClientRect();
+    return { x: e.clientX - (r?.left ?? 0), y: e.clientY - (r?.top ?? 0) };
+  };
+
+  /** zoom to scale `s`, keeping stage point (px, py) still */
+  const zoomAt = (s: number, px: number, py: number, from: View = viewRef.current) => {
+    const ns = clampScale(s);
+    const lx = (px - from.x) / from.s;
+    const ly = (py - from.y) / from.s;
+    apply({ s: ns, x: px - lx * ns, y: py - ly * ns });
+  };
+
+  const startGesture = () => {
+    const pts = [...pointers.current.values()];
+    const v = viewRef.current;
+    if (pts.length >= 2) {
+      const [a, b] = pts;
+      gesture.current = {
+        s: v.s,
+        x: v.x,
+        y: v.y,
+        d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+        mx: (a.x + b.x) / 2,
+        my: (a.y + b.y) / 2,
+      };
+    } else if (pts.length === 1) {
+      gesture.current = { s: v.s, x: v.x, y: v.y, d: 1, mx: pts[0].x, my: pts[0].y };
+    } else {
+      gesture.current = null;
+    }
+  };
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    pointers.current.set(e.pointerId, local(e));
+    if (pointers.current.size === 1) moved.current = false;
+    startGesture();
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, local(e));
+    const g = gesture.current;
+    if (!g) return;
+    const pts = [...pointers.current.values()];
+    if (pts.length >= 2) {
+      const [a, b] = pts;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const ns = clampScale((g.s * d) / g.d);
+      const lx = (g.mx - g.x) / g.s;
+      const ly = (g.my - g.y) / g.s;
+      moved.current = true;
+      apply({ s: ns, x: mx - lx * ns, y: my - ly * ns });
+    } else if (pts.length === 1) {
+      const dx = pts[0].x - g.mx;
+      const dy = pts[0].y - g.my;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved.current = true;
+      if (g.s > 1) apply({ s: g.s, x: g.x + dx, y: g.y + dy });
+    }
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const p = local(e);
+    const wasSingle = pointers.current.size === 1;
+    const g = gesture.current;
+    pointers.current.delete(e.pointerId);
+    startGesture();
+    if (!wasSingle) return;
+    // swipe left / right to change image when not zoomed
+    if (g && viewRef.current.s === 1 && moved.current) {
+      const dx = p.x - g.mx;
+      const dy = p.y - g.my;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) next();
+        else prev();
+      }
+      return;
+    }
+    if (moved.current) return;
+    // double tap toggles 1x <-> 3x at the tap point
+    const now = performance.now();
+    const lt = lastTap.current;
+    if (now - lt.t < 320 && Math.hypot(p.x - lt.x, p.y - lt.y) < 30) {
+      if (viewRef.current.s > 1) apply({ s: 1, x: 0, y: 0 });
+      else zoomAt(3, p.x, p.y);
+      lastTap.current = { t: 0, x: 0, y: 0 };
+    } else {
+      lastTap.current = { t: now, x: p.x, y: p.y };
+    }
+  };
+
+  // wheel / trackpad zoom (non-passive so the page doesn't scroll)
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const v = viewRef.current;
+      const ns = clampScale(v.s * Math.exp(-e.deltaY * 0.0015));
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      const lx = (px - v.x) / v.s;
+      const ly = (py - v.y) / v.s;
+      apply({ s: ns, x: px - lx * ns, y: py - ly * ns });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [apply]);
+
+  const zoomButton = (factor: number) => {
+    const r = stageRef.current?.getBoundingClientRect();
+    zoomAt(viewRef.current.s * factor, (r?.width ?? 0) / 2, (r?.height ?? 0) / 2);
+  };
+
+  return (
+    <div className="ag-lb" role="dialog" aria-modal="true" aria-label={`${pad(item.n)} ${item.name}`}>
+      <div className="ag-lb__bar">
+        <p className="ag-lb__title">
+          <span className="ag-num">{pad(item.n)}</span>
+          <span className="ag-lb__name">{item.name}</span>
+        </p>
+        <button type="button" className="ag-icon-btn" onClick={onClose} aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+      <div
+        ref={stageRef}
+        className={`ag-lb__stage ag-bg--${bg}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        <div
+          className="ag-lb__layer"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+        >
+          {/* thumb first (already cached) so the wait never shows an empty box */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="ag-lb__img ag-lb__img--thumb" src={src(item, 640)} alt="" draggable={false} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={item.id}
+            className="ag-lb__img"
+            src={src(item)}
+            alt={item.name}
+            draggable={false}
+            decoding="async"
+          />
+        </div>
+      </div>
+      <div className="ag-lb__controls">
+        <button type="button" className="ag-btn" onClick={prev} aria-label="Previous image">
+          Prev
+        </button>
+        <button type="button" className="ag-btn" onClick={() => zoomButton(1 / 1.6)} aria-label="Zoom out">
+          −
+        </button>
+        <span className="ag-lb__zoom" aria-live="polite">
+          {Math.round(view.s * 100)}%
+        </span>
+        <button type="button" className="ag-btn" onClick={() => zoomButton(1.6)} aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" className="ag-btn" onClick={next} aria-label="Next image">
+          Next
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------- gallery -- */
+
+function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
+  const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const [open, setOpen] = useState<number | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+
+  return (
+    <div className="ag-gallery">
+      <nav className="ag-jump" aria-label="Groups">
+        {groups.map((g) => (
+          <a key={g.id} href={`#g-${g.id}`} className="ag-jump__link">
+            {g.title} <span className="ag-jump__count">{g.items.length}</span>
+          </a>
+        ))}
+      </nav>
+      {groups.map((g) => (
+        <section key={g.id} id={`g-${g.id}`} className="ag-group" aria-labelledby={`g-${g.id}-h`}>
+          <header className="ag-group__head">
+            <h2 id={`g-${g.id}-h`} className="ag-group__title">
+              {g.title} <span className="ag-group__count">{g.items.length}</span>
+            </h2>
+            <p className="ag-group__note">{g.note}</p>
+          </header>
+          {g.items.length === 0 ? (
+            <p className="ag-empty">No files found in this folder.</p>
+          ) : (
+            <ul className="ag-grid">
+              {g.items.map((it) => (
+                <li key={it.id}>
+                  <button
+                    type="button"
+                    className="ag-tile"
+                    onClick={() => setOpen(all.findIndex((x) => x.id === it.id))}
+                  >
+                    <span className={`ag-tile__img ag-bg--${bg}`}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={src(it, 320)}
+                        srcSet={`${src(it, 320)} 320w, ${src(it, 640)} 640w`}
+                        sizes="(max-width: 768px) 45vw, 220px"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="ag-tile__cap">
+                      <span className="ag-num">{pad(it.n)}</span>
+                      <span className="ag-tile__name" title={it.name}>
+                        {it.name}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+      {open !== null && all[open] && (
+        <Lightbox key={open} items={all} index={open} bg={bg} onIndex={setOpen} onClose={close} />
+      )}
+    </div>
+  );
+}
+
+/* --------------------------------------------------------------- mixer -- */
+
+const NONE = '';
+const ZOOMS = [1, 2, 3, 4];
+const SEAM = 46.7;
+
+function Mixer({
+  mixerGroups,
+  mixerLayers,
+  blink,
+  labels,
+  defaults,
+  bg,
+}: Omit<Props, 'groups'> & { bg: Bg }) {
+  const firstOr = (g: MixerGroupId, want: string) => {
+    const list = mixerLayers[g];
+    return list.some((l) => l.id === want) ? want : (list[0]?.id ?? NONE);
+  };
+  const [pick, setPick] = useState<Record<MixerGroupId, string>>(() => {
+    const out = {} as Record<MixerGroupId, string>;
+    for (const g of mixerGroups) out[g.id] = firstOr(g.id, defaults[g.id]);
+    return out;
+  });
+  const [topB, setTopB] = useState(() => firstOr('top', defaults.topB));
+  const [split, setSplit] = useState(false);
+  const [seamLine, setSeamLine] = useState(false);
+  const [eyesClosed, setEyesClosed] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  // keep the face in view when zooming: centre horizontally, head at the top
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    el.scrollTop = zoom === 1 ? 0 : el.scrollHeight * 0.06;
+  }, [zoom]);
+
+  const byId = useMemo(() => {
+    const m = new Map<string, MixerLayer>();
+    for (const list of Object.values(mixerLayers)) for (const l of list) m.set(l.id, l);
+    return m;
+  }, [mixerLayers]);
+
+  const res: 'x1' | 'x2' = zoom > 1 ? 'x2' : 'x1';
+
+  const stack: { key: string; layer: MixerLayer; z: number; clip?: string }[] = [];
+  for (const g of mixerGroups) {
+    const id = pick[g.id];
+    const layer = id ? byId.get(id) : undefined;
+    if (g.id === 'top' && split) {
+      const b = byId.get(topB);
+      if (layer) stack.push({ key: 'top-a', layer, z: g.z, clip: `inset(0 ${100 - SEAM}% 0 0)` });
+      if (b) stack.push({ key: 'top-b', layer: b, z: g.z, clip: `inset(0 0 0 ${SEAM}%)` });
+      continue;
+    }
+    if (layer) stack.push({ key: g.id, layer, z: g.z });
+  }
+  if (eyesClosed && blink) stack.push({ key: 'blink', layer: blink, z: 22 });
+  stack.sort((a, b) => a.z - b.z);
+
+  const optLabel = (id: string) => (labels[id] ? `${id} · ${labels[id]}` : id);
+
+  const select = (
+    key: string,
+    label: string,
+    value: string,
+    onChange: (v: string) => void,
+    options: MixerLayer[],
+    allowEmpty: boolean,
+  ) => (
+    <div className="ag-field" key={key}>
+      <label className="ag-field__label" htmlFor={`ag-${key}`}>
+        {label}
+      </label>
+      <select id={`ag-${key}`} className="ag-select" value={value} onChange={(e) => onChange(e.target.value)}>
+        {allowEmpty && <option value={NONE}>None</option>}
+        {options.map((o) => (
+          <option key={o.id} value={o.id}>
+            {optLabel(o.id)}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+
+  return (
+    <div className="ag-mixer">
+      <div className="ag-mixer__figure">
+        <div ref={stageRef} className={`ag-mixer__stage ag-bg--${bg}`} data-zoom={zoom}>
+          <div className="ag-mixer__canvas" style={{ height: `${zoom * 100}%` }}>
+            {stack.map((s) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={s.key}
+                className="ag-mixer__layer"
+                src={s.layer[res]}
+                alt=""
+                draggable={false}
+                style={{ zIndex: s.z, clipPath: s.clip }}
+              />
+            ))}
+            {split && seamLine && <span className="ag-mixer__seam" style={{ left: `${SEAM}%` }} aria-hidden="true" />}
+          </div>
+        </div>
+        <p className="ag-mixer__stack">
+          {stack.map((s) => s.layer.id).join(' + ')}
+        </p>
+      </div>
+
+      <div className="ag-mixer__controls">
+        <div className="ag-field">
+          <span className="ag-field__label" id="ag-zoom-l">
+            Zoom
+          </span>
+          <Segmented
+            label="Zoom"
+            value={String(zoom)}
+            options={ZOOMS.map((z) => ({ id: String(z), label: `${z}×` }))}
+            onChange={(v) => setZoom(Number(v))}
+          />
+        </div>
+
+        <div className="ag-toggles">
+          <label className="ag-check">
+            <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} />
+            <span>Split view (seam at {SEAM}%)</span>
+          </label>
+          {split && (
+            <label className="ag-check">
+              <input type="checkbox" checked={seamLine} onChange={(e) => setSeamLine(e.target.checked)} />
+              <span>Show seam line</span>
+            </label>
+          )}
+          <label className="ag-check">
+            <input
+              type="checkbox"
+              checked={eyesClosed}
+              disabled={!blink}
+              onChange={(e) => setEyesClosed(e.target.checked)}
+            />
+            <span>Eyes closed</span>
+          </label>
+        </div>
+
+        <div className="ag-fields">
+          {mixerGroups.map((g) => {
+            const field = select(
+              g.id,
+              g.id === 'top' && split ? 'Top A (left)' : g.label,
+              pick[g.id],
+              (v) => setPick((p) => ({ ...p, [g.id]: v })),
+              mixerLayers[g.id],
+              g.allowEmpty,
+            );
+            if (g.id === 'top' && split) {
+              return [field, select('top-b', 'Top B (right)', topB, setTopB, mixerLayers.top, false)];
+            }
+            return field;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- page -- */
+
+export function AvatarGallery(props: Props) {
+  const [tab, setTab] = useState<Tab>('gallery');
+  const [bg, setBg] = useState<Bg>('checker');
+  const total = props.groups.reduce((n, g) => n + g.items.length, 0);
+
+  return (
+    <div className="ag">
+      <header className="ag-head">
+        <p className="ag-head__eyebrow">Dev only · not on the live site</p>
+        <h1 className="ag-head__title">Avatar gallery</h1>
+        <p className="ag-head__lead">
+          {total} images in {props.groups.length} groups, and a mixer for the current kit layers.
+        </p>
+        <div className="ag-head__controls">
+          <Segmented
+            label="View"
+            value={tab}
+            options={[
+              { id: 'gallery', label: 'Gallery' },
+              { id: 'mixer', label: 'Layer mixer' },
+            ]}
+            onChange={setTab}
+          />
+          <Segmented label="Background" value={bg} options={BGS} onChange={setBg} />
+        </div>
+      </header>
+      {tab === 'gallery' ? <Gallery groups={props.groups} bg={bg} /> : <Mixer {...props} bg={bg} />}
+    </div>
+  );
+}
