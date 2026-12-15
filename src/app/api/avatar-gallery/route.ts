@@ -5,6 +5,8 @@
  *
  *   GET /api/avatar-gallery?f=<id>          the original file, streamed
  *   GET /api/avatar-gallery?f=<id>&w=320    a WebP thumbnail (320 or 640 wide)
+ *   GET /api/avatar-gallery?f=<id>&box=1    JSON: canvas size + the figure's
+ *                                           bounding box (reference overlay)
  *
  * `f` must be an id from the gallery's allow-list (src/features/avatar-gallery
  * /manifest.ts); anything else, and every request in production, is a 404.
@@ -12,7 +14,7 @@
  */
 import fs from 'node:fs';
 import { Readable } from 'node:stream';
-import { resolveGalleryFile } from '@/src/features/avatar-gallery/manifest';
+import { figureBox, resolveGalleryFile } from '@/src/features/avatar-gallery/manifest';
 
 const THUMB_WIDTHS = new Set([320, 640]);
 const thumbCache = new Map<string, Buffer>();
@@ -38,6 +40,10 @@ export async function GET(request: Request) {
   }
   const cache = 'private, max-age=3600';
   const w = Number(url.searchParams.get('w'));
+
+  if (url.searchParams.get('box') === '1') {
+    return Response.json(await figureBox(abs), { headers: { 'Cache-Control': cache } });
+  }
 
   if (THUMB_WIDTHS.has(w)) {
     const key = `${abs}|${stat.mtimeMs}|${w}`;

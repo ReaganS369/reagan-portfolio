@@ -379,7 +379,11 @@
   cursor: pointer;
 }
 .ag-lb__ref {
+  position: absolute;
+  max-width: none;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 .ag-lb__controls {
   justify-content: center;

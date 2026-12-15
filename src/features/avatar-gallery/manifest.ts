@@ -338,6 +338,129 @@ export function buildGallery(): {
   return { groups, files, refs };
 }
 
+/* ---------------------------------------------------------- figure box -- */
+
+/** The person's bounding box in an image, in its own pixels. */
+export interface FigureBox {
+  /** canvas size */
+  w: number;
+  h: number;
+  /** figure box */
+  x: number;
+  y: number;
+  bw: number;
+  bh: number;
+  /** how the box was found */
+  by: 'alpha' | 'white' | 'canvas';
+}
+
+const boxCache = new Map<string, FigureBox>();
+const BOX_MAX_H = 4000; // measure at full size (every image here is shorter)
+
+/**
+ * Figure bounding box. Transparent images: trim alpha <= 10. Images with no
+ * real transparency (an opaque white sheet, alpha that covers the whole
+ * canvas, or an opaque white box padded with transparency, like
+ * anchor-source.png): trim near-white (all channels >= 240) instead. A row / column only counts
+ * when it holds a few figure pixels, so stray specks at the border are
+ * ignored. Cached by path + mtime + size.
+ */
+export async function figureBox(abs: string): Promise<FigureBox> {
+  const st = fs.statSync(abs);
+  const key = `${abs}|${st.mtimeMs}|${st.size}`;
+  const hit = boxCache.get(key);
+  if (hit) return hit;
+
+  const sharp = (await import('sharp')).default;
+  const meta = await sharp(abs).metadata();
+  const W = meta.width ?? 1;
+  const H = meta.height ?? 1;
+  const f = H > BOX_MAX_H ? BOX_MAX_H / H : 1;
+  const { data, info } = await sharp(abs)
+    .resize(f < 1 ? { height: Math.round(H * f) } : undefined)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const w = info.width;
+  const h = info.height;
+
+  const colA = new Uint32Array(w);
+  const rowA = new Uint32Array(h);
+  const colW = new Uint32Array(w);
+  const rowW = new Uint32Array(h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      const a = data[i + 3];
+      if (a > 10) {
+        colA[x]++;
+        rowA[y]++;
+        if (!(data[i] >= 240 && data[i + 1] >= 240 && data[i + 2] >= 240)) {
+          colW[x]++;
+          rowW[y]++;
+        }
+      }
+    }
+  }
+  const span = (counts: Uint32Array, min: number): [number, number] | null => {
+    let lo = -1;
+    let hi = -1;
+    for (let i = 0; i < counts.length; i++) {
+      if (counts[i] >= min) {
+        if (lo < 0) lo = i;
+        hi = i;
+      }
+    }
+    return lo < 0 ? null : [lo, hi];
+  };
+  const box = (col: Uint32Array, row: Uint32Array) => {
+    const sx = span(col, Math.max(2, Math.round(h * 0.002)));
+    const sy = span(row, Math.max(2, Math.round(w * 0.004)));
+    return sx && sy ? { x0: sx[0], x1: sx[1], y0: sy[0], y1: sy[1] } : null;
+  };
+  const alphaBox = box(colA, rowA);
+  const fullCanvas = (b: { x0: number; x1: number; y0: number; y1: number }) =>
+    (b.x1 - b.x0 + 1) * (b.y1 - b.y0 + 1) > w * h * 0.97;
+  /** the alpha box's edge is mostly opaque near-white: a white sheet */
+  const whiteEdge = (b: { x0: number; x1: number; y0: number; y1: number }) => {
+    let white = 0;
+    let n = 0;
+    const at = (x: number, y: number) => {
+      const i = (y * w + x) * 4;
+      n++;
+      if (data[i + 3] > 10 && data[i] >= 240 && data[i + 1] >= 240 && data[i + 2] >= 240) white++;
+    };
+    for (let x = b.x0; x <= b.x1; x++) {
+      at(x, b.y0);
+      at(x, b.y1);
+    }
+    for (let y = b.y0; y <= b.y1; y++) {
+      at(b.x0, y);
+      at(b.x1, y);
+    }
+    return white > n * 0.8;
+  };
+  let pick = alphaBox;
+  let by: FigureBox['by'] = 'alpha';
+  if (!alphaBox || fullCanvas(alphaBox) || whiteEdge(alphaBox)) {
+    pick = box(colW, rowW);
+    by = 'white';
+  }
+  const out: FigureBox = pick
+    ? {
+        w: W,
+        h: H,
+        x: Math.round(pick.x0 / f),
+        y: Math.round(pick.y0 / f),
+        bw: Math.round((pick.x1 - pick.x0 + 1) / f),
+        bh: Math.round((pick.y1 - pick.y0 + 1) / f),
+        by,
+      }
+    : { w: W, h: H, x: 0, y: 0, bw: W, bh: H, by: 'canvas' };
+  boxCache.set(key, out);
+  return out;
+}
+
 /** Absolute path for an allowed id, or null. */
 export function resolveGalleryFile(id: string): string | null {
   return buildGallery().files.get(id) ?? null;

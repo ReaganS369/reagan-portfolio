@@ -7,7 +7,7 @@
  * layers. Nothing here writes anywhere.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { GalleryGroup, GalleryItem, MixerGroupId, MixerLayer } from './manifest';
+import type { FigureBox, GalleryGroup, GalleryItem, MixerGroupId, MixerLayer } from './manifest';
 import './avatar-gallery.css';
 
 type Bg = 'checker' | 'grey' | 'dark';
@@ -127,6 +127,60 @@ function Tick({ on }: { on: boolean }) {
 
 /* ------------------------------------------------------------ lightbox -- */
 
+/** Figure boxes from the image route, fetched once per image. */
+const boxCache = new Map<string, FigureBox>();
+const boxUrl = (it: GalleryItem) => `/api/avatar-gallery?f=${encodeURIComponent(it.id)}&box=1&v=${it.v}`;
+
+function useFigureBoxes(items: (GalleryItem | null)[], enabled: boolean) {
+  const [, bump] = useState(0);
+  const key = items.map((it) => (it ? `${it.id}|${it.v}` : '')).join('\n');
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    for (const it of items) {
+      if (!it || boxCache.has(boxUrl(it))) continue;
+      const url = boxUrl(it);
+      fetch(url)
+        .then((r) => (r.ok ? (r.json() as Promise<FigureBox>) : null))
+        .then((b) => {
+          if (b) boxCache.set(url, b);
+          if (alive) bump((n) => n + 1);
+        })
+        .catch(() => {});
+    }
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` covers `items`
+  }, [key, enabled]);
+  return items.map((it) => (it ? (boxCache.get(boxUrl(it)) ?? null) : null));
+}
+
+/**
+ * Place the reference so its PERSON matches the current image's person:
+ * same figure height, top edges level, centred on the figure's centre line.
+ * Both images are first fitted to the stage the way the viewer shows them
+ * (object-fit: contain), so this works for any canvas size. The result is in
+ * % of the zoom layer, so it scales and pans with the image.
+ */
+function refPlacement(main: FigureBox, ref: FigureBox, sw: number, sh: number) {
+  const km = Math.min(sw / main.w, sh / main.h);
+  const ox = (sw - main.w * km) / 2;
+  const oy = (sh - main.h * km) / 2;
+  const top = oy + main.y * km;
+  const height = main.bh * km;
+  const cx = ox + (main.x + main.bw / 2) * km;
+  const kr = height / Math.max(1, ref.bh);
+  const left = cx - (ref.x + ref.bw / 2) * kr;
+  const rtop = top - ref.y * kr;
+  return {
+    left: `${(left / sw) * 100}%`,
+    top: `${(rtop / sh) * 100}%`,
+    width: `${((ref.w * kr) / sw) * 100}%`,
+    height: `${((ref.h * kr) / sh) * 100}%`,
+  };
+}
+
 interface OverlayProps {
   ref: GalleryItem | null;
   show: boolean;
@@ -172,6 +226,19 @@ function Lightbox({
   onClose: () => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setStage({ w: e.contentRect.width, h: e.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const [mainBox, refBox] = useFigureBoxes([item, overlay.ref], overlay.show);
+  const refStyle =
+    overlay.show && overlay.ref && mainBox && refBox && stage.w > 0
+      ? refPlacement(mainBox, refBox, stage.w, stage.h)
+      : null;
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
   const viewRef = useRef(view);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -388,14 +455,14 @@ function Lightbox({
             draggable={false}
             decoding="async"
           />
-          {overlay.show && overlay.ref && (
+          {overlay.ref && refStyle && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              className="ag-lb__img ag-lb__ref"
+              className="ag-lb__ref"
               src={src(overlay.ref)}
               alt=""
               draggable={false}
-              style={{ opacity: overlay.opacity }}
+              style={{ ...refStyle, opacity: overlay.opacity }}
             />
           )}
         </div>
@@ -710,7 +777,11 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
             manual: !!manualRef,
             onShow: setShowRef,
             onOpacity: setRefOpacity,
-            onSetCurrent: () => setManualRefId(openItem.id),
+            // the transparent copy whenever anchor-source would be picked
+            onSetCurrent: () =>
+              setManualRefId(
+                openItem.id === 'hawaiian/anchor-source.png' && refs.casual ? refs.casual.id : openItem.id,
+              ),
             onAuto: () => setManualRefId(null),
           }}
         />
