@@ -1,6 +1,6 @@
 /** @format */
 
-import { supabase } from '@/src/lib/supabase/client';
+import { getSupabase } from '@/src/lib/supabase/client';
 
 /**
  * Read-only. The create/update/delete/reorder functions that used to live
@@ -19,7 +19,7 @@ export type HeroRole = {
 
 /** Public portfolio — active roles only. */
 export async function getHeroRoles(): Promise<HeroRole[]> {
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('hero_roles')
     .select('*')
     .eq('is_active', true)

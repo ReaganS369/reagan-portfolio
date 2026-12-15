@@ -1,6 +1,6 @@
 /** @format */
 
-import { supabase } from '@/src/lib/supabase/client';
+import { getSupabase } from '@/src/lib/supabase/client';
 
 /**
  * The portfolio owner's profile row.
@@ -17,7 +17,7 @@ import { supabase } from '@/src/lib/supabase/client';
  * table from throwing.
  */
 export async function getProfile() {
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('profiles')
     .select('*')
     .order('created_at', { ascending: true })

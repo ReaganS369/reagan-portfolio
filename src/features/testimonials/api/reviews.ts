@@ -1,6 +1,6 @@
 /** @format */
 
-import { supabase } from '@/src/lib/supabase/client';
+import { getSupabase } from '@/src/lib/supabase/client';
 import { ensureGuestPass, getGuestPass, type GuestPass } from '@/src/lib/guestPass';
 import { isMissingBackend, syncGuest } from '@/src/features/comments/api';
 
@@ -106,7 +106,7 @@ export async function getApprovedReviews(): Promise<ReviewsResult> {
     return { ...r, local: true };
   });
 
-  const view = await supabase
+  const view = await (await getSupabase())
     .from('public_reviews')
     .select('*')
     .order('featured', { ascending: false })
@@ -118,7 +118,7 @@ export async function getApprovedReviews(): Promise<ReviewsResult> {
   if (!isMissingBackend(view.error)) throw view.error;
 
   // Pre-migration fallback: explicit columns, never the private note.
-  const table = await supabase
+  const table = await (await getSupabase())
     .from('reviews')
     .select(PUBLIC_COLUMNS)
     .eq('status', 'approved')
@@ -165,7 +165,7 @@ export async function createReview(input: ReviewInput): Promise<CreateReviewResu
   try {
     const { live } = await syncGuest(pass);
     if (live) {
-      const { data, error } = await supabase.rpc('create_review', {
+      const { data, error } = await (await getSupabase()).rpc('create_review', {
         p_guest_id: pass.guestId,
         p_secret: pass.secret,
         p_rating: input.rating,
@@ -184,7 +184,7 @@ export async function createReview(input: ReviewInput): Promise<CreateReviewResu
     }
 
     // Pre-migration: the old direct insert (no read-back of the row).
-    const { data, error } = await supabase
+    const { data, error } = await (await getSupabase())
       .from('reviews')
       .insert({ ...base, private_suggestion: input.private_suggestion ?? null })
       .select('id, created_at, updated_at')
@@ -219,7 +219,7 @@ export async function editReview(
     return at;
   }
   const pass = requirePass();
-  const { data, error } = await supabase.rpc('edit_review', {
+  const { data, error } = await (await getSupabase()).rpc('edit_review', {
     p_guest_id: pass.guestId,
     p_secret: pass.secret,
     p_review_id: review.id,
@@ -238,7 +238,7 @@ export async function deleteReview(review: Review): Promise<void> {
     return;
   }
   const pass = requirePass();
-  const { error } = await supabase.rpc('delete_review', { p_guest_id: pass.guestId, p_secret: pass.secret, p_review_id: review.id });
+  const { error } = await (await getSupabase()).rpc('delete_review', { p_guest_id: pass.guestId, p_secret: pass.secret, p_review_id: review.id });
   if (error) throw error;
 }
 
@@ -248,7 +248,7 @@ export async function restoreReview(review: Review): Promise<void> {
     return;
   }
   const pass = requirePass();
-  const { error } = await supabase.rpc('restore_review', { p_guest_id: pass.guestId, p_secret: pass.secret, p_review_id: review.id });
+  const { error } = await (await getSupabase()).rpc('restore_review', { p_guest_id: pass.guestId, p_secret: pass.secret, p_review_id: review.id });
   if (error) throw error;
 }
 
@@ -280,7 +280,7 @@ export async function migrateLocalReviews(): Promise<number> {
   if (!live) return 0;
   let moved = 0;
   for (const r of [...pending].reverse()) {
-    const { error } = await supabase.rpc('create_review', {
+    const { error } = await (await getSupabase()).rpc('create_review', {
       p_guest_id: pass.guestId,
       p_secret: pass.secret,
       p_rating: r.rating,
@@ -310,16 +310,25 @@ export async function migrateLocalReviews(): Promise<number> {
  * it, the table's postgres_changes feed is the only signal there is.
  */
 export function subscribeToReviews(onChange: () => void): () => void {
-  try {
-    const channel = supabase
-      .channel('reviews')
-      .on('broadcast', { event: 'changed' }, () => onChange())
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, () => onChange())
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  } catch {
-    return () => {};
-  }
+  let stopped = false;
+  let unsubscribe = () => {};
+  getSupabase()
+    .then((supabase) => {
+      if (stopped) return;
+      const channel = supabase
+        .channel('reviews')
+        .on('broadcast', { event: 'changed' }, () => onChange())
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'reviews' }, () => onChange())
+        .subscribe();
+      unsubscribe = () => {
+        void supabase.removeChannel(channel);
+      };
+    })
+    .catch(() => {
+      /* no live updates; the list still loads */
+    });
+  return () => {
+    stopped = true;
+    unsubscribe();
+  };
 }

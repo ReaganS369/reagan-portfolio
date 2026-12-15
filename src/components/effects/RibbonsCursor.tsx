@@ -3,7 +3,13 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import Ribbons from './Ribbons';
+import dynamic from 'next/dynamic';
+// The overlay's styles stay in the main CSS; only the WebGL trail (ogl,
+// ~150 KB) is a separate chunk, fetched when a mouse is present, so phones
+// and reduced-motion visitors never download it.
+import './Ribbons.css';
+
+const Ribbons = dynamic(() => import('./Ribbons'), { ssr: false });
 
 const QUERY = '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 

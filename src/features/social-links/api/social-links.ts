@@ -1,6 +1,6 @@
 /** @format */
 
-import { supabase } from '@/src/lib/supabase/client';
+import { getSupabase } from '@/src/lib/supabase/client';
 
 /**
  * Read-only — writes live in the nngtw-admin app. See the note in
@@ -17,7 +17,7 @@ export type SocialLink = {
 };
 
 export async function getSocialLinks(): Promise<SocialLink[]> {
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('social_links')
     .select('*')
     .order('sort_order', { ascending: true });

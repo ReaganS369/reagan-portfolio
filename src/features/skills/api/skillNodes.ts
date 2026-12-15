@@ -1,6 +1,6 @@
 /** @format */
 
-import { supabase } from '@/src/lib/supabase/client';
+import { getSupabase } from '@/src/lib/supabase/client';
 
 /**
  * Read-only — writes (including the tree-move that recalculates `level`)
@@ -32,7 +32,7 @@ const NODE_COLUMNS = 'id,parent_id,level,name,description,icon,color,rating,sort
 
 /** Fetches the entire tree flat — callers build hierarchy client-side. */
 export async function getAllSkillNodes(): Promise<SkillNodeRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('skill_nodes')
     .select(NODE_COLUMNS)
     .order('sort_order');

@@ -9,7 +9,7 @@
  * device, shown only to their author, and pushed to the server automatically
  * on a later visit once the functions answer.
  */
-import { supabase } from '@/src/lib/supabase/client';
+import { getSupabase } from '@/src/lib/supabase/client';
 import { updateGuestPass, type GuestPass, type GuestProfile } from '@/src/lib/guestPass';
 
 export const REACTIONS = ['👍', '❤️', '🔥', '👏'] as const;
@@ -155,7 +155,7 @@ function setMyReaction(commentId: string, emoji: Reaction, on: boolean) {
 /* ---------------- reads ---------------- */
 
 export async function fetchPublicComments(targetId: string): Promise<{ rows: CommentRow[]; live: boolean }> {
-  const { data, error } = await supabase
+  const { data, error } = await (await getSupabase())
     .from('public_comments')
     .select('*')
     .eq('target_id', targetId)
@@ -169,7 +169,7 @@ export async function fetchPublicComments(targetId: string): Promise<{ rows: Com
 }
 
 export async function fetchMyPrivateComments(pass: GuestPass, targetId: string): Promise<CommentRow[]> {
-  const { data, error } = await supabase.rpc('get_my_private_comments', {
+  const { data, error } = await (await getSupabase()).rpc('get_my_private_comments', {
     p_guest_id: pass.guestId,
     p_secret: pass.secret,
     p_target_id: targetId,
@@ -202,7 +202,7 @@ export async function syncGuest(pass: GuestPass, force = false): Promise<{ live:
       /* ignore */
     }
   }
-  const { error } = await supabase.rpc('upsert_guest', {
+  const { error } = await (await getSupabase()).rpc('upsert_guest', {
     p_guest_id: pass.guestId,
     p_secret: pass.secret,
     p_display_name: pass.displayName,
@@ -223,7 +223,7 @@ export async function syncGuest(pass: GuestPass, force = false): Promise<{ live:
 
 /** For "I have a code": the profile the server holds for that pass. */
 export async function fetchGuestProfile(pass: GuestPass) {
-  const { data, error } = await supabase.rpc('get_guest_profile', { p_guest_id: pass.guestId, p_secret: pass.secret });
+  const { data, error } = await (await getSupabase()).rpc('get_guest_profile', { p_guest_id: pass.guestId, p_secret: pass.secret });
   if (error || !data?.[0]) return null;
   return data[0] as { display_name: string; avatar: string | null; relationship: string | null };
 }
@@ -239,10 +239,10 @@ export async function fetchGuestProfile(pass: GuestPass) {
 async function rpcCreateComment(args: Record<string, unknown>, rating: number | null | undefined) {
   const valid = typeof rating === 'number' && rating >= 1 && rating <= 5 ? Math.round(rating) : null;
   if (valid !== null && !args.p_parent_id) {
-    const res = await supabase.rpc('create_comment', { ...args, p_rating: valid });
+    const res = await (await getSupabase()).rpc('create_comment', { ...args, p_rating: valid });
     if (!res.error || res.error.code !== 'PGRST202') return { ...res, rating: res.error ? null : valid };
   }
-  const res = await supabase.rpc('create_comment', args);
+  const res = await (await getSupabase()).rpc('create_comment', args);
   return { ...res, rating: null };
 }
 
@@ -308,7 +308,7 @@ export async function editComment(pass: GuestPass, row: CommentRow, body: string
     writeLocal(readLocal().map((c) => (c.id === row.id ? { ...c, body: body.trim(), edited_at: at } : c)));
     return at;
   }
-  const { data, error } = await supabase.rpc('edit_comment', {
+  const { data, error } = await (await getSupabase()).rpc('edit_comment', {
     p_guest_id: pass.guestId,
     p_secret: pass.secret,
     p_comment_id: row.id,
@@ -337,7 +337,7 @@ export async function editCommentFull(
     return { edited_at: at, rating: null, visibility: input.visibility, full: true };
   }
   const rating = typeof input.rating === 'number' && input.rating >= 1 && input.rating <= 5 ? Math.round(input.rating) : null;
-  const { data, error } = await supabase.rpc('edit_comment_full', {
+  const { data, error } = await (await getSupabase()).rpc('edit_comment_full', {
     p_guest_id: pass.guestId,
     p_secret: pass.secret,
     p_comment_id: row.id,
@@ -368,7 +368,7 @@ export async function saveGuestProfile(pass: GuestPass, profile: GuestProfile): 
     pass.relationship === profile.relationship.trim();
   const next = same ? pass : (updateGuestPass(profile) ?? pass);
   if (same) return next;
-  const { error } = await supabase.rpc('update_guest_profile', {
+  const { error } = await (await getSupabase()).rpc('update_guest_profile', {
     p_guest_id: next.guestId,
     p_secret: next.secret,
     p_display_name: next.displayName,
@@ -393,7 +393,7 @@ export async function deleteComment(pass: GuestPass, row: CommentRow): Promise<v
     writeLocal(readLocal().map((c) => (c.id === row.id ? { ...c, deleted_at: new Date().toISOString() } : c)));
     return;
   }
-  const { error } = await supabase.rpc('delete_comment', { p_guest_id: pass.guestId, p_secret: pass.secret, p_comment_id: row.id });
+  const { error } = await (await getSupabase()).rpc('delete_comment', { p_guest_id: pass.guestId, p_secret: pass.secret, p_comment_id: row.id });
   if (error) throw error;
 }
 
@@ -402,13 +402,13 @@ export async function restoreComment(pass: GuestPass, row: CommentRow): Promise<
     writeLocal(readLocal().map((c) => (c.id === row.id ? { ...c, deleted_at: null } : c)));
     return;
   }
-  const { error } = await supabase.rpc('restore_comment', { p_guest_id: pass.guestId, p_secret: pass.secret, p_comment_id: row.id });
+  const { error } = await (await getSupabase()).rpc('restore_comment', { p_guest_id: pass.guestId, p_secret: pass.secret, p_comment_id: row.id });
   if (error) throw error;
 }
 
 export async function toggleReaction(pass: GuestPass, row: CommentRow, emoji: Reaction): Promise<boolean> {
   await syncGuest(pass);
-  const { data, error } = await supabase.rpc('toggle_reaction', {
+  const { data, error } = await (await getSupabase()).rpc('toggle_reaction', {
     p_guest_id: pass.guestId,
     p_secret: pass.secret,
     p_comment_id: row.id,
@@ -428,7 +428,7 @@ export async function syncLocalComments(pass: GuestPass): Promise<number> {
   let done = 0;
   // oldest first, so replies follow their parents; local parents can't be mapped, so they post as top-level
   for (const c of [...pending].reverse()) {
-    const { error } = await supabase.rpc('create_comment', {
+    const { error } = await (await getSupabase()).rpc('create_comment', {
       p_guest_id: pass.guestId,
       p_secret: pass.secret,
       p_target_type: c.target_type,
@@ -448,15 +448,24 @@ export async function syncLocalComments(pass: GuestPass): Promise<number> {
 
 /** Realtime: the server broadcasts only ids; re-read the view on any change. */
 export function subscribeComments(targetId: string, onChange: () => void): () => void {
-  try {
-    const channel = supabase
-      .channel(`comments:${targetId}`)
-      .on('broadcast', { event: 'changed' }, () => onChange())
-      .subscribe();
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  } catch {
-    return () => {};
-  }
+  let stopped = false;
+  let unsubscribe = () => {};
+  getSupabase()
+    .then((supabase) => {
+      if (stopped) return;
+      const channel = supabase
+        .channel(`comments:${targetId}`)
+        .on('broadcast', { event: 'changed' }, () => onChange())
+        .subscribe();
+      unsubscribe = () => {
+        void supabase.removeChannel(channel);
+      };
+    })
+    .catch(() => {
+      /* no live updates; the thread still loads */
+    });
+  return () => {
+    stopped = true;
+    unsubscribe();
+  };
 }
