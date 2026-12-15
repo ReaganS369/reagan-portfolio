@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { Box as BoxIcon, Brain, List, ZoomOut } from 'lucide-react';
@@ -109,6 +109,57 @@ const HEADING_ID = 'bx-panel-title';
  * the previous brain explorer.
  */
 export function BodyExplorer() {
+  return (
+    <Suspense fallback={<BodyExplorerFallback />}>
+      <BodyExplorerInner />
+    </Suspense>
+  );
+}
+
+/**
+ * The static first paint (the page prerenders without the address, so the
+ * explorer itself renders on the client). Same header, bar and stage boxes as
+ * the loaded explorer, so the title paints at once (LCP) and nothing below
+ * it, the footer included, moves when the explorer arrives (CLS).
+ */
+function BodyExplorerFallback() {
+  return (
+    <section className="bx mind-theme" aria-labelledby="bx-title" aria-busy="true">
+      <BodyIntro />
+      <div className="bx-bar bx-bar--placeholder" aria-hidden="true" />
+      <div className="bx-layout">
+        <div className="bx-stage">
+          <Skeleton label="Loading skills…" />
+        </div>
+        <aside className="bx-panel" aria-hidden="true">
+          <div className="bx-panel__body">
+            <span className="bx-line bx-line--short" />
+            <span className="bx-line" />
+            <span className="bx-line" />
+            <span className="bx-line bx-line--mid" />
+          </div>
+        </aside>
+      </div>
+    </section>
+  );
+}
+
+function BodyIntro() {
+  return (
+    <header className="bx__intro">
+      <span className="bx__eyebrow">What I&apos;m made of</span>
+      <h1 id="bx-title" className="bx__title">
+        Explore the body
+      </h1>
+      <p className="bx__sub">
+        Every part of me holds one group of skills. Turn me around, zoom into my head to open the brain, or into my
+        chest to find the heart.
+      </p>
+    </header>
+  );
+}
+
+function BodyExplorerInner() {
   const params = useSearchParams();
   const view = params.get('view');
   const { status, index, retry } = useSkillMind();
@@ -301,16 +352,7 @@ export function BodyExplorer() {
 
   return (
     <section ref={root} className={`bx mind-theme${mode === 'list' ? ' bx--list' : ''}`} aria-labelledby="bx-title">
-      <header className="bx__intro">
-        <span className="bx__eyebrow">What I&apos;m made of</span>
-        <h1 id="bx-title" className="bx__title">
-          Explore the body
-        </h1>
-        <p className="bx__sub">
-          Every part of me holds one group of skills. Turn me around, zoom into my head to open the brain, or into my
-          chest to find the heart.
-        </p>
-      </header>
+      <BodyIntro />
 
       <div className="bx-bar">
         <nav className="bx-crumbs" aria-label="Where you are">

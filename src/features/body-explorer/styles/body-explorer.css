@@ -71,6 +71,12 @@
   margin-bottom: var(--space-4);
 }
 
+/* The first paint's stand-in for the bar (BodyExplorerFallback): the bar's
+   height, so the stage below it does not move when the explorer arrives. */
+.bx-bar--placeholder {
+  min-height: 44px;
+}
+
 .bx-bar__end {
   display: flex;
   flex-wrap: wrap;
