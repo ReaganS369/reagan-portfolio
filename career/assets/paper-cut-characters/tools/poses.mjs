@@ -190,6 +190,16 @@ export function buildPoses(tree) {
     set(p, 'joint-right-wrist', { rotate: -3 });
   });
 
+  define('t-pose', { left: 'open', right: 'open' }, 'T-pose for the /stats body explorer: both arms straight out to the sides at shoulder height, open hands, fingers pointing away from the body, palms forward. Head and legs as in idle.', (p) => {
+    // straight arms: elbow and wrist on one horizontal line through the shoulder
+    const [lx, ly] = PV.shoulder.left;
+    const [rx, ry] = PV.shoulder.right;
+    const up = { left: dist(PV.shoulder.left, PV.elbow.left), right: dist(PV.shoulder.right, PV.elbow.right) };
+    const fo = { left: dist(PV.elbow.left, PV.wrist.left), right: dist(PV.elbow.right, PV.wrist.right) };
+    aimArm(p, 'left', [lx - up.left, ly], [lx - up.left - fo.left, ly]);
+    aimArm(p, 'right', [rx + up.right, ry], [rx + up.right + fo.right, ry]);
+  });
+
   define(
     'leaning',
     { left: 'curl', right: 'pocket' },

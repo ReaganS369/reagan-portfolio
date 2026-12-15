@@ -206,6 +206,28 @@
         "right": "relaxed"
       }
     },
+    "t-pose": {
+      "note": "T-pose for the /stats body explorer: both arms straight out to the sides at shoulder height, open hands, fingers pointing away from the body, palms forward. Head and legs as in idle.",
+      "joints": {
+        "joint-left-shoulder": {
+          "rotate": 83.2
+        },
+        "joint-left-elbow": {
+          "rotate": 9.2
+        },
+        "joint-right-shoulder": {
+          "rotate": -80.7
+        },
+        "joint-right-elbow": {
+          "rotate": -16.8
+        }
+      },
+      "segments": {},
+      "hands": {
+        "left": "open",
+        "right": "open"
+      }
+    },
     "leaning": {
       "note": "Leaning to the screen-left: weight on the screen-left leg, screen-left elbow out at chest height on a ledge (the ledge top is at the underside of that elbow), forearm lying along it, screen-right leg crossed in front with the toe down.",
       "joints": {

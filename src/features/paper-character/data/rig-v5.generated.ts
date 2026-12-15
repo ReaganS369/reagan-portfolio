@@ -68,7 +68,7 @@ export interface RigPose {
   anchors?: Record<string, { x: number; y: number }>;
 }
 
-export type RigPoseName = 'idle' | 'thinking' | 'listening' | 'presenting' | 'wave' | 'relaxed' | 'leaning';
+export type RigPoseName = 'idle' | 'thinking' | 'listening' | 'presenting' | 'wave' | 'relaxed' | 't-pose' | 'leaning';
 
 export const RIG_POSES: Record<RigPoseName, RigPose> = {
   'idle': {
@@ -256,6 +256,27 @@ export const RIG_POSES: Record<RigPoseName, RigPose> = {
     'hands': {
       'left': 'relaxed',
       'right': 'relaxed'
+    }
+  },
+  't-pose': {
+    'joints': {
+      'joint-left-shoulder': {
+        'rotate': 83.2
+      },
+      'joint-left-elbow': {
+        'rotate': 9.2
+      },
+      'joint-right-shoulder': {
+        'rotate': -80.7
+      },
+      'joint-right-elbow': {
+        'rotate': -16.8
+      }
+    },
+    'segments': {},
+    'hands': {
+      'left': 'open',
+      'right': 'open'
     }
   },
   'leaning': {
