@@ -3,12 +3,12 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/src/config/pageMeta';
 import { Suspense } from 'react';
-import { SkillsLab } from '@/src/features/skills-lab/components/SkillsLab';
+import { BodyExplorer } from '@/src/features/body-explorer/components/BodyExplorer';
 import { HomeFooter } from '@/src/components/home/HomeFooter';
 
 export const metadata: Metadata = pageMetadata({
   title: "Stats — what I'm made of",
-  description: "Explore the mind: an interactive map of Reagan Sagolsem's skills across art, engineering and design.",
+  description: "Explore the body: an interactive 3D paper-cut map of Reagan Sagolsem's skills, from the brain to the hands.",
   path: '/stats',
   ogSlot: 'og-stats',
 });
@@ -16,11 +16,12 @@ export const metadata: Metadata = pageMetadata({
 export default function StatsPage() {
   return (
     <>
-      {/* SkillsLab reads ?node= with useSearchParams, which needs a Suspense
+      {/* The body explorer (and the classic brain explorer behind its switch)
+          read the address with useSearchParams, which needs a Suspense
           boundary for the page to prerender. */}
       <main id="main">
-        <Suspense fallback={<section className="sl" aria-busy="true" />}>
-          <SkillsLab />
+        <Suspense fallback={<section className="bx" aria-busy="true" />}>
+          <BodyExplorer />
         </Suspense>
       </main>
       <HomeFooter />
