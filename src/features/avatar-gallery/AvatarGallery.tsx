@@ -337,7 +337,10 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
             <h2 id={`g-${g.id}-h`} className="ag-group__title">
               {g.title} <span className="ag-group__count">{g.items.length}</span>
             </h2>
-            <p className="ag-group__note">{g.note}</p>
+            <p className="ag-group__note">
+              {g.note}
+              {g.hidden > 0 && ` ${g.hidden} exact duplicate${g.hidden === 1 ? '' : 's'} of earlier images hidden.`}
+            </p>
           </header>
           {g.items.length === 0 ? (
             <p className="ag-empty">No files found in this folder.</p>
@@ -367,6 +370,11 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
                         {it.name}
                       </span>
                     </span>
+                    {it.also.length > 0 && (
+                      <span className="ag-tile__also" title={it.also.join('\n')}>
+                        Also at: {it.also.join(', ')}
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
@@ -553,6 +561,7 @@ export function AvatarGallery(props: Props) {
   const [tab, setTab] = useState<Tab>('gallery');
   const [bg, setBg] = useState<Bg>('dark');
   const total = props.groups.reduce((n, g) => n + g.items.length, 0);
+  const hidden = props.groups.reduce((n, g) => n + g.hidden, 0);
 
   return (
     <div className="ag">
@@ -560,7 +569,8 @@ export function AvatarGallery(props: Props) {
         <p className="ag-head__eyebrow">Dev only · not on the live site</p>
         <h1 className="ag-head__title">Avatar gallery</h1>
         <p className="ag-head__lead">
-          {total} images in {props.groups.length} groups, and a mixer for the current kit layers.
+          {total} images in {props.groups.length} groups ({hidden} exact duplicates hidden), and a mixer for the
+          current kit layers.
         </p>
         <div className="ag-head__controls">
           <Segmented

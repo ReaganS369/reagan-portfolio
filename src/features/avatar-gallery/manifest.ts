@@ -9,6 +9,7 @@
  * here, so no request path ever reaches the file system. Nothing is copied,
  * written or uploaded; the folder outside the repo (Assests) is only read.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -127,6 +128,8 @@ export interface GalleryItem {
   /** modified time, used to bust the browser cache */
   v: number;
   bytes: number;
+  /** byte-identical copies hidden from the gallery, as `<folder>/<file>` */
+  also: string[];
 }
 
 export interface GalleryGroup {
@@ -134,6 +137,32 @@ export interface GalleryGroup {
   title: string;
   note: string;
   items: GalleryItem[];
+  /** exact duplicates of an image shown earlier, hidden in this group */
+  hidden: number;
+}
+
+/** Folder labels for the "also at" note. */
+const SOURCE_LABEL: Record<string, string> = {
+  'assests-base': 'Assests/3D/avatar/base',
+  char: 'design/v2-lab/character',
+  'char-variants': 'design/v2-lab/character/variants',
+  'char-layers': 'design/v2-lab/character/layers',
+  'kit-lab': 'design/v2-lab/character/kit',
+  'kit-public': 'public/v2-assets/character/kit',
+  hawaiian: 'design/v2-lab/kit-hawaiian',
+  'hawaiian-old': 'design/v2-lab/kit-hawaiian/old-attempt-1',
+};
+
+/** sha1 of the file bytes, cached by path + mtime + size. */
+const hashCache = new Map<string, string>();
+function fileHash(abs: string, v: number, bytes: number): string {
+  const key = `${abs}|${v}|${bytes}`;
+  let h = hashCache.get(key);
+  if (!h) {
+    h = crypto.createHash('sha1').update(fs.readFileSync(abs)).digest('hex');
+    hashCache.set(key, h);
+  }
+  return h;
 }
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -160,23 +189,38 @@ function listDir(src: Source): { name: string; abs: string; v: number; bytes: nu
     });
 }
 
-/** The gallery, plus the id -> absolute path allow-list the image route uses. */
+/**
+ * The gallery, plus the id -> absolute path allow-list the image route uses.
+ * A file whose bytes match one already listed (any name, folder or group) is
+ * shown once, at its first occurrence; the copies go in that tile's `also`.
+ * Distinct versions (v1/v2/v3...) differ in bytes, so they all stay.
+ */
 export function buildGallery(): { groups: GalleryGroup[]; files: Map<string, string> } {
   const files = new Map<string, string>();
+  const firstByHash = new Map<string, GalleryItem>();
   let n = 0;
-  const groups = GROUPS.map((g) => ({
-    id: g.id,
-    title: g.title,
-    note: g.note,
-    items: g.sources.flatMap((src) =>
-      listDir(src).map((f) => {
+  const groups = GROUPS.map((g) => {
+    const items: GalleryItem[] = [];
+    let hidden = 0;
+    for (const src of g.sources) {
+      for (const f of listDir(src)) {
         const id = `${src.key}/${f.name}`;
+        const hash = fileHash(f.abs, f.v, f.bytes);
+        const first = firstByHash.get(hash);
+        if (first) {
+          first.also.push(`${SOURCE_LABEL[src.key] ?? src.key}/${f.name}`);
+          hidden += 1;
+          continue;
+        }
         files.set(id, f.abs);
         n += 1;
-        return { id, n, name: f.name, v: f.v, bytes: f.bytes };
-      }),
-    ),
-  }));
+        const item: GalleryItem = { id, n, name: f.name, v: f.v, bytes: f.bytes, also: [] };
+        firstByHash.set(hash, item);
+        items.push(item);
+      }
+    }
+    return { id: g.id, title: g.title, note: g.note, items, hidden };
+  });
   return { groups, files };
 }
 
