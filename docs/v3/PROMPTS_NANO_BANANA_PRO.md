@@ -12,24 +12,22 @@ Rules that still apply: [../v2/CHARACTER_ASSET_RULES.md](../v2/CHARACTER_ASSET_R
 
 ## 0. Before you start
 
-### Put these on your phone (Drive or Photos)
+### The files (from the zip, on your phone)
 
-| Tag | File |
+| File | What it's for |
 |---|---|
-| **R1** | `Assests/3D/avatar/base/front.png` |
-| **R2** | `Assests/3D/avatar/base/side .png` |
-| **R3** | `Assests/3D/avatar/base/side  1.png` |
-| **R4** | `Assests/3D/avatar/base/back.png` |
-| **R5** | `Assests/3D/avatar/base/ChatGPT Image Aug 19, 2026, 02_04_43 AM.png` (sheet) |
-| **R6** | `Assests/3D/avatar/base/ChatGPT Image Aug 19, 2026, 02_41_50 AM.png` (sheet) |
-| **F** | `reagan-portfolio/design/v2-lab/character/reference-face.png` (face close-up) |
-| **H** | `reagan-portfolio/design/v2-lab/kit-hawaiian/anchor-source.png` (Hawaiian look) |
-| **S** | `reagan-portfolio/design/v2-lab/character/kit/formal-suit-open-v2.png` (open suit) |
+| `4-hawaiian-original` | **the face and the look** (main identity reference) |
+| `5-face` | **the face** close-up |
+| `1-front`, `2-side`, `2b-side-alt`, `3-back` | August turnaround: **body only** (proportions, curves, stance). Never its face. |
+| `6`, `7` | August turnaround sheets: **body only** |
+| `8-formal-suit-open` | open-collar suit, outfit idea |
+| `9-formal-suit-tie`, `10-leather-coat-original` | not used in this round (later outfits) |
 
 Notes on the references:
-- **F** has light grey outline strokes round the hair curls. Use it for the **face only**.
-- **S** has the faults we are fixing (grey block at the neck, dark smears on the sleeves). Use it for the **outfit idea only**.
-- **H** has black bars top and bottom. Ignore them.
+- The August turnaround's face is **not** his face. Gemini takes only the body from it.
+- `5-face` has light grey outline strokes round the hair curls. Use it for the **face only**.
+- `8-formal-suit-open` has the faults we are fixing (grey block at the neck, dark smears on the sleeves). Use it for the **outfit idea only**.
+- `4-hawaiian-original` has black bars top and bottom. Ignore them.
 
 ### Gemini settings
 - Pick the **Thinking / Pro** model and the **Create images** tool (that is Nano Banana Pro).
@@ -44,23 +42,26 @@ Notes on the references:
 
 ## The identity lock (paste as the FIRST message of each chat)
 
-Attach **R1, R2, R3, R4, R5, R6, F** in this order, then paste:
+Attach in this exact order: **4-hawaiian-original, 5-face, 1-front, 2-side, 2b-side-alt, 3-back, 6, 7**. Then paste:
 
 ```
-These 7 images are ONE character, called REAGAN. Image 7 is his face close-up.
-For this whole chat, keep his identity locked:
-- exact face from the images: heavy-lidded sleepy eyes, grey-brown irises, thick dark arched brows, long straight nose, full lips, small ears, warm light-brown skin
+These 8 images show ONE character, called REAGAN, but they have two different jobs.
+
+FACE AND LOOK = images 1 and 2 ONLY (image 2 is his face close-up). Lock these for this whole chat:
+- his exact face: heavy-lidded sleepy eyes, grey-brown irises, thick dark arched brows, long straight nose, full lips, small ears, warm light-brown skin
 - wild, big, black curly hair with volume on top and sides
-- long black mustache with curled-up tips, JOINED at both mouth corners to a pointed black goatee: one continuous shape, no gap of bare skin between them
+- a black mustache with POINTED, slightly curled tips, a little smaller and neater than in image 1, JOINED at both mouth corners to a pointed black goatee: one continuous shape, no gap of bare skin
 - thin round glasses with dark bronze wire frames
 - stylised 3D animated-film look, soft studio light from the front-left
+
+BODY = images 3 to 8 ONLY: take his proportions, body curves and stance from them. NEVER copy the face, hair or facial hair from images 3 to 8.
 
 Fix these things in every image you make:
 - younger, about 25
 - natural proportions: head about 1/7.5 of his height, normal neck length and thickness, slim but healthy build
 - healthy warm skin, never grey or sallow
 - natural hairline with fine baby hairs at the forehead and temples, hair growing from the scalp, never a wig edge
-Ignore the grey outline strokes round the hair in image 7.
+Ignore the grey outline strokes round the hair in image 2, and the black bars in image 1.
 Reply "locked" and wait.
 ```
 
@@ -68,36 +69,36 @@ Reply "locked" and wait.
 
 ## 1. Base body turnaround (Chat A → Meshy)
 
-For Meshy: same scale in every view, A-pose, plain background, no shadow. **No glasses** here: thin wire frames rebuild badly in 3D (add them in 3D later).
+This is the **base body**: **bald, clean-shaven, no glasses**. Hair, mustache + goatee and glasses only ever come as separate layers (section 3). For Meshy: same scale in every view, A-pose, plain background, no shadow.
 
 ### 1a. Front (A-pose)
 
 Attach: nothing new (the lock images are already in the chat).
 
 ```
-Make REAGAN full body, FRONT view, A-pose: arms straight, 30° away from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands.
-Barefoot, standing straight, feet hip-width apart, weight even.
-Wearing only plain dark charcoal shorts (like the references). No glasses.
-Same face, hair, mustache and goatee as the lock (mustache joined to the goatee).
+Make REAGAN's BASE BODY, full body, FRONT view, A-pose: arms straight, 30° away from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands.
+Barefoot, standing straight, feet hip-width apart, weight even. Body shape and stance from images 3 to 8.
+Wearing only plain dark charcoal shorts.
+His face from images 1 and 2, but: completely BALD (smooth scalp, no hair at all), clean-shaven (NO mustache, NO goatee, no stubble), NO glasses. Both ears fully visible.
 Natural proportions: head about 1/7.5 of his height, normal neck, healthy warm skin, about 25.
 Plain flat light grey background (#D9D9D9), no floor, no shadow, no text.
 Portrait 9:16. Whole body visible, head to toes, centred, with 8% empty margin on every side.
 ```
 
-Check before going on: face still him? mustache joined? neck normal? skin warm? If not, say what's wrong in one line ("the neck is still too long, shorten it, change nothing else").
+Check before going on: face from the Hawaiian original (not the August face)? bald and clean-shaven? neck normal? skin warm? If not, say what's wrong in one line ("the neck is still too long, shorten it, change nothing else").
 
 ### 1b. Side
 
 ```
 Same REAGAN, same A-pose, same scale, same framing and same background as your last image, but turned 90° so we see his LEFT side in profile (he faces the left edge of the image).
-Arms still 30° from the body. Nothing else changes: same height in the frame, same feet line, same hair volume, mustache joined to the goatee.
+Arms still 30° from the body. Nothing else changes: same height in the frame, same feet line, still bald, clean-shaven, no glasses.
 ```
 
 ### 1c. Back
 
 ```
 Same REAGAN, same A-pose, same scale, same framing and same background as the front image, seen from directly BEHIND.
-Show the back of the curly hair, the back of the neck, shoulders, the shorts from behind, the heels. Nothing else changes.
+Show the back of the bald head, the back of the neck, shoulders, the shorts from behind, the heels. Nothing else changes.
 ```
 
 ### 1d. Optional: right side
@@ -112,17 +113,17 @@ Save as `turnaround-front.png`, `-left.png`, `-back.png`, `-right.png`.
 
 ## 2. Hero anchor + formal front (Chat B)
 
-Start Chat B with the identity lock (same 7 images). Then make the **anchor**: the pose every layer is drawn on.
+Start Chat B with the identity lock (same 8 images). Then make the **anchor**: the pose every layer is drawn on. The anchor wears his hair, mustache + goatee and glasses so the layers have something to copy; it is a reference only and never ships. The shipped base body (3.1) is bald and clean-shaven.
 
-### 2a. The anchor (bare, hero pose)
+### 2a. The anchor (hero pose)
 
-Attach: **H** (for the pose).
+Attach: nothing new (`4-hawaiian-original` is already image 1).
 
 ```
-Image 8 shows the hero POSE only (ignore its clothes and its face).
+Use image 1 for the hero POSE.
 Make REAGAN, full body, FRONT view, in exactly that pose: standing relaxed, both hands pushed into the front pockets of his shorts, arms relaxed, feet slightly apart.
 He wears only plain dark charcoal shorts with front pockets. Barefoot. Thin round dark-bronze glasses on.
-Same face, hair, mustache joined to goatee, as locked. About 25, natural proportions, normal neck, healthy warm skin.
+Face, hair, and the smaller pointed mustache joined to the goatee, as locked from images 1 and 2. Body from images 3 to 8. About 25, natural proportions, normal neck, healthy warm skin.
 Plain flat light grey background (#D9D9D9), no floor shadow, no text.
 Portrait 9:16. Head to toes, centred, 8% empty margin on every side.
 ```
@@ -131,7 +132,7 @@ This is **THE ANCHOR**. Don't continue until it's right; every layer depends on 
 
 ### 2b. Formal front (open-collar suit)
 
-Attach: **S**.
+Attach: **8-formal-suit-open** (it becomes image 9).
 
 ```
 Edit the ANCHOR (your last approved image). Keep REAGAN's face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Only dress him, using image 9 as the outfit idea:
@@ -147,10 +148,10 @@ Save as `formal-front.png`. Boss asked for this one; it is also the reference fo
 
 ### 2c. Casual front (Hawaiian), reference for its layers
 
-Attach: **H**.
+Attach: nothing new (`4-hawaiian-original` is image 1).
 
 ```
-Edit the ANCHOR again (not the formal image). Keep face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Dress him like image 8:
+Edit the ANCHOR again (not the formal image). Keep face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Dress him like image 1:
 - pink hibiscus Hawaiian shirt, short sleeves, camp collar lying open and complete round the neck (collar band visible behind the neck), untucked, with a clean straight hem over the waistband
 - pale yellow drawstring shorts, hands in the pockets
 - yellow flip-flops ON his feet, straps between the toes, soles under the feet
@@ -189,7 +190,7 @@ Attach: nothing new. Generate in Chat B after the anchor.
 
 ```
 Edit the ANCHOR into the BASE BODY layer:
-- same REAGAN, same pose, but NO hair: scalp cropped to a very short dark buzz (dark shadow of hair, no volume), hairline in the same place as now
+- same REAGAN, same pose, but completely BALD: smooth scalp, no hair at all
 - clean-shaven: NO mustache, NO goatee, no stubble
 - NO glasses, no nose-pad marks
 - keep the plain dark charcoal shorts with his hands in their pockets
@@ -199,7 +200,7 @@ Background: flat solid green #00B140, no shadow, no gradient.
 Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
 ```
 
-The dark buzz is on purpose: if any hair gap shows, it reads as hair, not a bald patch.
+Bald and clean-shaven on purpose: hair, mustache + goatee and glasses only come as their own layers. Its face should match the 1a turnaround, so the 2D hero and the 3D body are one person.
 
 ### 3.2 Hair
 
@@ -221,8 +222,9 @@ Same image, change ONLY the green to flat solid blue #0047FF. The hair must stay
 
 ```
 Edit the ANCHOR into the FACIAL HAIR layer: ONLY the mustache and goatee, as ONE merged shape.
-- Long black mustache with curled-up tips, exactly the anchor's size and curl.
+- Black mustache with POINTED, slightly curled tips, a little smaller and neater than the anchor's (not much smaller).
 - At both corners of the mouth the mustache runs down and joins the pointed goatee under the lower lip, so the two are one continuous piece of hair. No gap, no floating parts.
+- The goatee ends in a clear point, also a little smaller than the anchor's.
 - Soft natural hair edges, opaque dark black.
 Everything else (skin, lips, face, glasses, body, background) is flat solid green #00B140.
 Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
@@ -312,9 +314,9 @@ Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab
 
 1. **Same references every time.** Same files, same order, same tags. Never swap in a "nicer" one mid-way.
 2. **One chat per job, edit in place.** Every layer is an *edit* of the anchor. A fresh prompt gives a new person.
-3. **Lock the face.** Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
+3. **Lock the face.** The face comes only from `4-hawaiian-original` and `5-face`; the August turnaround is body only. Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
 4. **One fix per message.** Short and specific: "shorten the neck a little, change nothing else."
-5. **Drift after many turns?** Start a fresh chat: identity lock + the 7 images + your approved `anchor.png`, then say "This is the ANCHOR".
+5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images in the same order + your approved `anchor.png`, then say "This is the ANCHOR".
 6. **Never change the frame line** or the aspect ratio. Never crop or zoom on the phone.
 7. **Download, don't screenshot.**
 
