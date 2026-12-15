@@ -39,3 +39,7 @@ Every font size must follow [docs/TYPE_SCALE.md](docs/TYPE_SCALE.md) (Reagan, De
 ## SEO
 
 Every route, title, description, heading, image alt and JSON-LD change follows [docs/SEO_RULES.md](docs/SEO_RULES.md); run `node scripts/seo-check.mjs` before finishing.
+
+## Performance
+
+Every change to loading, media, 3D, games, bundles, fonts or caching follows [docs/PERFORMANCE_RULES.md](docs/PERFORMANCE_RULES.md) (budgets, heavy-content rules, how to check).
