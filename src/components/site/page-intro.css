@@ -97,3 +97,56 @@
     display: none;
   }
 }
+
+/* ---------- entrance (was motion/react; same timings, curve 0.22,1,0.36,1) ----------
+   CSS, so it starts at first paint instead of after hydration. `backwards` keeps
+   each part hidden through its delay. Reduced motion keeps the fades only,
+   as MotionConfig reducedMotion="user" did. */
+.page-intro__ghost {
+  animation: page-intro-ghost 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+
+.page-intro__reveal {
+  animation: page-intro-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) calc(0.1s + var(--pi-i, 0) * 0.12s) backwards;
+}
+
+.page-intro__rule {
+  animation: page-intro-rule 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards;
+}
+
+@keyframes page-intro-ghost {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes page-intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes page-intro-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes page-intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-intro__ghost,
+  .page-intro__reveal {
+    animation-name: page-intro-fade;
+  }
+
+  .page-intro__rule {
+    animation: none;
+  }
+}

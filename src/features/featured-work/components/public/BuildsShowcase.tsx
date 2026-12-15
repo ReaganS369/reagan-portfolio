@@ -46,6 +46,7 @@ import { getEnhancedShots } from '@/src/config/v2Assets';
 import { getCardImage, getGallery, projectSlot } from '../../lib/projectMedia';
 import { buildHref, buildHrefFromSlug } from '../../lib/buildRoutes';
 import { FadeImage, Lightbox, TypographicCover } from '../project/media';
+import { optimizedSrcSet } from '@/src/lib/optimizedImage';
 import { Tilt } from '@/src/components/effects/Tilt';
 
 const ROTATE_INTERVAL_MS = 6000;
@@ -133,13 +134,9 @@ export function BuildsJumpNav() {
   }
 
   return (
-    <motion.nav
-      className="bp-jump"
-      aria-label="On this page"
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
-    >
+    // Entrance in CSS (bp-enter, builds-showcase.css): it runs from the first
+    // paint instead of waiting for hydration.
+    <nav className="bp-jump bp-enter" aria-label="On this page" style={{ '--bp-enter-y': '16px', '--bp-enter-dur': '0.8s', '--bp-enter-delay': '0.5s' } as CSSProperties}>
       {JUMP_ITEMS.map((item) => (
         <a
           key={item.href}
@@ -151,7 +148,7 @@ export function BuildsJumpNav() {
           <span className="bp-jump__label">{item.label}</span>
         </a>
       ))}
-    </motion.nav>
+    </nav>
   );
 }
 
@@ -216,7 +213,9 @@ function FeatureSlide({
         ]
           .filter(Boolean)
           .join(', ')
-      : undefined;
+      : // No delivered copies (a screenshot, a raw PNG cover): resized
+        // optimiser copies instead of the full file.
+        optimizedSrcSet(mediaSrc);
 
   function onPointerEnter(e: PointerEvent) {
     if (e.pointerType === 'mouse') onPreviewChange(true);
@@ -309,7 +308,8 @@ function FeatureSlide({
                 key={mediaSrc}
                 src={mediaSrc}
                 srcSet={coverSrcSet}
-                sizes={coverSrcSet ? '(max-width: 900px) 92vw, 58vw' : undefined}
+                // Measured: the widest card is ~78vw on phones, ~560px at 1440.
+                sizes={coverSrcSet ? '(max-width: 900px) 80vw, 40vw' : undefined}
                 decoding="async"
                 alt={showingShot ? `${work.title} screenshot ${(shot % shots.length) + 1}` : work.title}
                 className={`bp-media__img${!showingShot && thumbnailIsLogo ? ' bp-media__img--logo' : ''}`}
@@ -388,14 +388,14 @@ function FeaturedShowcase() {
   const slideMotion: SlideMotion = { dir, shift: reduceMotion ? 0 : 28 };
 
   return (
-    <motion.section
+    // Entrance in CSS (bp-enter): the first cover is the page's LCP, so it
+    // must not wait for the JS bundle to make it visible.
+    <section
       id="featured"
-      className="bp-feature"
+      className="bp-feature bp-enter"
       aria-roledescription="carousel"
       aria-label="Selected work"
-      initial={{ opacity: 0, y: 32 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.9, delay: 0.45, ease: EASE }}
+      style={{ '--bp-enter-y': '32px', '--bp-enter-dur': '0.9s', '--bp-enter-delay': '0.45s' } as CSSProperties}
     >
       <div
         className="bp-feature__card"
@@ -468,7 +468,7 @@ function FeaturedShowcase() {
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }
 

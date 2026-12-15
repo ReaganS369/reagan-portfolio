@@ -1,11 +1,6 @@
 /** @format */
 
-'use client';
-
-import { motion } from 'motion/react';
 import './page-intro.css';
-import { EASE } from '@/src/lib/motion';
-
 
 interface PageIntroProps {
   eyebrow: string;
@@ -15,66 +10,35 @@ interface PageIntroProps {
   ghost?: string;
 }
 
-const reveal = {
-  hidden: { opacity: 0, y: 28 },
-  show: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.85, delay: 0.1 + i * 0.12, ease: EASE },
-  }),
-};
-
+/**
+ * The opening of an inner page (eyebrow, title, description, ghost word).
+ * The entrance (fade + rise, staggered) is plain CSS (page-intro.css), with
+ * the same timings and curve the motion/react version had: CSS runs from the
+ * first paint, so the title (the page's LCP) never waits for the JS bundle
+ * to download and hydrate (docs/PERFORMANCE_RULES.md).
+ */
 export function PageIntro({ eyebrow, title, description, ghost }: PageIntroProps) {
   return (
     <header className="page-intro">
-      <motion.span
-        className="page-intro__ghost"
-        aria-hidden
-        initial={{ opacity: 0, x: 40 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 1.4, delay: 0.2, ease: EASE }}
-      >
+      <span className="page-intro__ghost" aria-hidden>
         {(ghost ?? title).split(' ')[0]}
-      </motion.span>
+      </span>
 
       {/* The pinned nav's RS monogram is the way home now. */}
 
-      <motion.div
-        className="page-intro__eyebrow-row"
-        custom={1}
-        variants={reveal}
-        initial="hidden"
-        animate="show"
-      >
-        <motion.span
-          className="page-intro__rule"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 0.9, delay: 0.5, ease: EASE }}
-        />
+      <div className="page-intro__eyebrow-row page-intro__reveal" style={{ '--pi-i': 1 } as React.CSSProperties}>
+        <span className="page-intro__rule" />
         <span className="page-intro__eyebrow">{eyebrow}</span>
-      </motion.div>
+      </div>
 
-      <motion.h1
-        className="page-intro__title"
-        custom={2}
-        variants={reveal}
-        initial="hidden"
-        animate="show"
-      >
+      <h1 className="page-intro__title page-intro__reveal" style={{ '--pi-i': 2 } as React.CSSProperties}>
         {title}
-      </motion.h1>
+      </h1>
 
       {description && (
-        <motion.p
-          className="page-intro__description"
-          custom={3}
-          variants={reveal}
-          initial="hidden"
-          animate="show"
-        >
+        <p className="page-intro__description page-intro__reveal" style={{ '--pi-i': 3 } as React.CSSProperties}>
           {description}
-        </motion.p>
+        </p>
       )}
     </header>
   );

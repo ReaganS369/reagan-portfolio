@@ -4,7 +4,10 @@ import { ArrowDownRight, ArrowRight, Download, MapPin } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { AVAILABILITY } from '@/src/config/site';
 import { getStorageUrl } from '@/src/lib/storage';
+import { optimizedSrc, optimizedSrcSet } from '@/src/lib/optimizedImage';
 import { PORTRAIT_STORAGE_PATH, RESUME_STORAGE_PATH } from '../../constants';
+
+const PORTRAIT_SRC = getStorageUrl(PORTRAIT_STORAGE_PATH);
 import '../../styles/origin-page.css';
 import '../../styles/about-hero.css';
 
@@ -41,10 +44,14 @@ export function AboutHero() {
         </div>
 
         <figure className="about-hero__portrait-frame">
-          {/* Storage-hosted portrait. */}
+          {/* Storage-hosted portrait, as resized AVIF/WebP copies from the
+              optimiser, not the 300 KB PNG (measured: ~274px wide on a
+              phone, ~443px at 1440). */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={getStorageUrl(PORTRAIT_STORAGE_PATH)}
+            src={optimizedSrc(PORTRAIT_SRC, 828)}
+            srcSet={optimizedSrcSet(PORTRAIT_SRC)}
+            sizes="(max-width: 768px) 80vw, 450px"
             alt="Reagan Sagolsem"
             className="about-hero__portrait"
             width={600}

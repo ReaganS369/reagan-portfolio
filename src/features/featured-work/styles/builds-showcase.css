@@ -1447,3 +1447,30 @@
   .bp-slide__info { padding: var(--space-6); }
   .bp-tab { padding-inline: var(--space-4); }
 }
+
+/* ---------- entrance in CSS (was motion/react, same values) ----------
+   Fade + rise from the first paint, not after hydration (the featured
+   cover is /builds' LCP). Reduced motion keeps the fade only, as
+   MotionConfig reducedMotion="user" did. */
+.bp-enter {
+  animation: bp-enter var(--bp-enter-dur, 0.9s) cubic-bezier(0.22, 1, 0.36, 1) var(--bp-enter-delay, 0s) backwards;
+}
+
+@keyframes bp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--bp-enter-y, 24px));
+  }
+}
+
+@keyframes bp-enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-enter {
+    animation-name: bp-enter-fade;
+  }
+}
