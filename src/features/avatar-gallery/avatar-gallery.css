@@ -256,7 +256,7 @@
 .ag-lb__img--thumb {
   filter: blur(2px);
 }
-.ag-lb__zoom {
+.ag-lb__controls .ag-lb__zoom {
   min-width: 56px;
   text-align: center;
   font-size: var(--fs-small);

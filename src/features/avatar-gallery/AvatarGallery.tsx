@@ -32,9 +32,9 @@ interface Props {
 }
 
 const BGS: { id: Bg; label: string }[] = [
+  { id: 'dark', label: 'Site dark' },
   { id: 'checker', label: 'Checker' },
   { id: 'grey', label: 'Grey' },
-  { id: 'dark', label: 'Site dark' },
 ];
 
 const src = (it: GalleryItem, w?: number) =>
@@ -222,12 +222,15 @@ function Lightbox({
     }
   };
 
-  // wheel / trackpad zoom (non-passive so the page doesn't scroll)
+  // Ctrl + wheel / trackpad pinch zooms; a plain wheel scroll does nothing,
+  // so the viewer always opens (and stays) fitted until you ask to zoom.
+  // Non-passive so the page behind never scrolls.
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      if (!e.ctrlKey) return;
       const r = el.getBoundingClientRect();
       const v = viewRef.current;
       const ns = clampScale(v.s * Math.exp(-e.deltaY * 0.0015));
@@ -292,9 +295,15 @@ function Lightbox({
         <button type="button" className="ag-btn" onClick={() => zoomButton(1 / 1.6)} aria-label="Zoom out">
           −
         </button>
-        <span className="ag-lb__zoom" aria-live="polite">
-          {Math.round(view.s * 100)}%
-        </span>
+        <button
+          type="button"
+          className="ag-btn ag-lb__zoom"
+          onClick={() => apply({ s: 1, x: 0, y: 0 })}
+          aria-label="Fit to screen"
+          title="Fit to screen"
+        >
+          {view.s === 1 ? 'Fit' : `${Math.round(view.s * 100)}%`}
+        </button>
         <button type="button" className="ag-btn" onClick={() => zoomButton(1.6)} aria-label="Zoom in">
           +
         </button>
@@ -542,7 +551,7 @@ function Mixer({
 
 export function AvatarGallery(props: Props) {
   const [tab, setTab] = useState<Tab>('gallery');
-  const [bg, setBg] = useState<Bg>('checker');
+  const [bg, setBg] = useState<Bg>('dark');
   const total = props.groups.reduce((n, g) => n + g.items.length, 0);
 
   return (
