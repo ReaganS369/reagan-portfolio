@@ -130,33 +130,12 @@ export interface GalleryItem {
   bytes: number;
   /** byte-identical copies hidden from the gallery, as `<folder>/<file>` */
   also: string[];
-  /** what the figure wears; null = bases, hair and face pieces (All only) */
+  /** filter tag; null = shown under All only (turnarounds, hair, face pieces) */
   tag: Tag;
-}
-
-export type Tag = 'casual' | 'formal' | null;
-
-/**
- * Casual / formal by what is worn (file names checked against the images,
- * 2026-12-15). Formal: leather jacket or coat, suits, blazers, turtleneck
- * blazer, dress shirt, suit trousers, formal shoes, and the looks built on
- * them (creative-director = turtleneck blazer + suit trousers; cool = leather
- * jacket). Casual: Hawaiian, hoodie, studio tee, shorts, jeans, chinos,
- * sandals, sneakers, smart-casual (chinos + sneakers) and the failed
- * Hawaiian kit's clothing. Untagged: bare bases and turnarounds, hair, facial
- * hair, eyewear, blink, body / hand / arm parts.
- */
-function tagFor(sourceKey: string, name: string): Tag {
-  const n = name.toLowerCase();
-  if (sourceKey === 'assests-base') return null;
-  if (/^(base|hair|mustache|beard|eyewear|eyes|reference-face)/.test(n)) return null;
-  if (/^\d\d-(body|hand|arm|beard|mustache|hair|glasses)/.test(n)) return null;
-  if (n.includes('smart-casual')) return 'casual';
-  if (/leather|jacket|coat|suit|blazer|turtleneck|dress-shirt|creative-director|formal|^cool/.test(n)) return 'formal';
-  if (/hawaiian|hoodie|studio-tee|shorts|sandals|sneakers|jeans|chinos|casual/.test(n)) return 'casual';
-  if (sourceKey === 'hawaiian-old' && /^(\d\d-(top|bottom|shoes)|stacked|anchor)/.test(n)) return 'casual';
-  if (sourceKey === 'hawaiian' && n.startsWith('anchor')) return 'casual';
-  return null;
+  /** a separate piece (one layer of a kit), not a whole figure */
+  part: boolean;
+  /** same outfit as the filter's reference (Casual / Formal only) */
+  match: boolean;
 }
 
 export interface GalleryGroup {
@@ -167,6 +146,77 @@ export interface GalleryGroup {
   /** exact duplicates of an image shown earlier, hidden in this group */
   hidden: number;
 }
+
+export type Tag = 'casual' | 'formal' | 'bald' | null;
+
+/*
+ * TAG MAP (checked against the images on 2026-12-15).
+ *
+ * Bald (truly bald, no hair): every bald base, design/v2-lab/character/kit
+ *   base-*.png and public kit base-v5/v7-bare/-hero. NOT base-lineup-v7 (that
+ *   sheet includes a head with hair) -> untagged.
+ *
+ * Casual, MATCHING the casual reference (pink Hawaiian shirt + yellow shorts):
+ *   anchor-source, hero-hawaiian-* masters and variants, casual-original,
+ *   casual-original-small-ears-generated (has hair, so it is not Bald),
+ *   casual-signature(-v2), composite-hawaiian, the failed 9 Dec kit's
+ *   stacked.png and its clothing pieces (01/02/09/10/11/12/13), and the kit
+ *   parts top-hawaiian*, bottom-shorts, shoes-sandals.
+ * Casual, NOT matching: smart-casual(-v2) (cream shirt + chinos + sneakers),
+ *   composite-hoodie, composite-studio-tee, top-hoodie*, top-studio-tee*,
+ *   bottom-jeans, bottom-chinos, shoes-sneakers.
+ *
+ * Formal, MATCHING the formal reference (long black leather coat):
+ *   hero-jacket-* masters and variants.
+ * Formal, NOT matching: cool(-v2) (short leather jacket + jeans),
+ *   creative-director(-v2) (turtleneck blazer + suit trousers),
+ *   formal-suit-open/-tie(-v2), composite-blazer (brown blazer),
+ *   composite-jacket (short leather jacket over shorts), top-leather-jacket*,
+ *   top-suit-*, top-blazer*, top-turtleneck-blazer*, top-dress-shirt*,
+ *   bottom-suit-trousers, shoes-formal.
+ *
+ * Untagged (All only): the Assests turnarounds, reference-face,
+ *   base-lineup-v7, hair, mustache, beard, eyewear, eyes-closed, and the
+ *   failed kit's body / hand / arm / face pieces.
+ *
+ * Parts (hidden by "Hide separate parts"): every public kit layer except the
+ *   bases (top-, bottom-, shoes-, hair-, mustache-, beard-, eyewear-,
+ *   eyes-closed) and the failed kit's NN-*.png pieces. Whole figures (bases,
+ *   presets, composites, masters, stacked.png, anchors) are never parts.
+ */
+const PART_RE = /^(top|bottom|shoes|hair|mustache|beard|eyewear|eyes)-/;
+const CASUAL_MATCH_RE =
+  /^(anchor|hero-hawaiian|casual-original|casual-signature|composite-hawaiian|stacked|top-hawaiian|bottom-shorts|shoes-sandals|\d\d-(top|bottom|shoes))/;
+const CASUAL_OTHER_RE = /^(smart-casual|composite-hoodie|composite-studio-tee|top-hoodie|top-studio-tee|bottom-jeans|bottom-chinos|shoes-sneakers)/;
+const FORMAL_MATCH_RE = /^hero-jacket/;
+const FORMAL_OTHER_RE =
+  /^(cool|creative-director|formal-suit|composite-blazer|composite-jacket|top-leather-jacket|top-suit|top-blazer|top-turtleneck-blazer|top-dress-shirt|bottom-suit-trousers|shoes-formal)/;
+
+function classify(sourceKey: string, name: string): { tag: Tag; part: boolean; match: boolean } {
+  const n = name.toLowerCase();
+  const part =
+    (sourceKey === 'kit-public' && PART_RE.test(n)) || (sourceKey === 'hawaiian-old' && /^\d\d-/.test(n));
+  if (sourceKey === 'assests-base') return { tag: null, part, match: false };
+  if (n.startsWith('base-')) return { tag: n.startsWith('base-lineup') ? null : 'bald', part, match: false };
+  if (sourceKey === 'hawaiian-old' && /^\d\d-(body|hand|arm|beard|mustache|hair|glasses)/.test(n)) {
+    return { tag: null, part, match: false };
+  }
+  if (CASUAL_MATCH_RE.test(n)) return { tag: 'casual', part, match: true };
+  if (CASUAL_OTHER_RE.test(n)) return { tag: 'casual', part, match: false };
+  if (FORMAL_MATCH_RE.test(n)) return { tag: 'formal', part, match: true };
+  if (FORMAL_OTHER_RE.test(n)) return { tag: 'formal', part, match: false };
+  return { tag: null, part, match: false };
+}
+
+/** The overlay's default references (transparent, 1070 x 3618 canvas). */
+export const REFERENCE_IDS = {
+  // kit-hawaiian/anchor.png is anchor-source.png with its matte rebuilt
+  // transparent (FILES.txt), same canvas and pixels; reference-only, it is
+  // not a gallery tile.
+  casual: 'hawaiian/anchor.png',
+  // the black leather coat original
+  formal: 'char/hero-jacket-clean-master-v3.png',
+} as const;
 
 /** Folder labels for the "also at" note. */
 const SOURCE_LABEL: Record<string, string> = {
@@ -222,7 +272,11 @@ function listDir(src: Source): { name: string; abs: string; v: number; bytes: nu
  * shown once, at its first occurrence; the copies go in that tile's `also`.
  * Distinct versions (v1/v2/v3...) differ in bytes, so they all stay.
  */
-export function buildGallery(): { groups: GalleryGroup[]; files: Map<string, string> } {
+export function buildGallery(): {
+  groups: GalleryGroup[];
+  files: Map<string, string>;
+  refs: { casual: GalleryItem | null; formal: GalleryItem | null };
+} {
   const files = new Map<string, string>();
   const firstByHash = new Map<string, GalleryItem>();
   let n = 0;
@@ -248,7 +302,7 @@ export function buildGallery(): { groups: GalleryGroup[]; files: Map<string, str
           v: f.v,
           bytes: f.bytes,
           also: [],
-          tag: tagFor(src.key, f.name),
+          ...classify(src.key, f.name),
         };
         firstByHash.set(hash, item);
         items.push(item);
@@ -256,7 +310,32 @@ export function buildGallery(): { groups: GalleryGroup[]; files: Map<string, str
     }
     return { id: g.id, title: g.title, note: g.note, items, hidden };
   });
-  return { groups, files };
+
+  // reference-only file (allowed for the overlay, never a tile)
+  const refItem = (id: string): GalleryItem | null => {
+    for (const g of groups) for (const it of g.items) if (it.id === id) return it;
+    const abs = path.join(HAWAIIAN, id.split('/')[1] ?? '');
+    if (id !== REFERENCE_IDS.casual) return null;
+    try {
+      const st = fs.statSync(abs);
+      files.set(id, abs);
+      return {
+        id,
+        n: 0,
+        name: 'anchor.png (transparent anchor-source)',
+        v: Math.round(st.mtimeMs),
+        bytes: st.size,
+        also: [],
+        tag: 'casual',
+        part: false,
+        match: true,
+      };
+    } catch {
+      return null;
+    }
+  };
+  const refs = { casual: refItem(REFERENCE_IDS.casual), formal: refItem(REFERENCE_IDS.formal) };
+  return { groups, files, refs };
 }
 
 /** Absolute path for an allowed id, or null. */

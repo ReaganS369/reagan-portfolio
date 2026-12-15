@@ -24,6 +24,7 @@ type Defaults = Record<MixerGroupId | 'topB', string>;
 
 interface Props {
   groups: GalleryGroup[];
+  refs: { casual: GalleryItem | null; formal: GalleryItem | null };
   mixerGroups: MixerGroupInfo[];
   mixerLayers: Record<MixerGroupId, MixerLayer[]>;
   blink: MixerLayer | null;
@@ -126,6 +127,17 @@ function Tick({ on }: { on: boolean }) {
 
 /* ------------------------------------------------------------ lightbox -- */
 
+interface OverlayProps {
+  ref: GalleryItem | null;
+  show: boolean;
+  opacity: number;
+  manual: boolean;
+  onShow: (v: boolean) => void;
+  onOpacity: (v: number) => void;
+  onSetCurrent: () => void;
+  onAuto: () => void;
+}
+
 interface View {
   s: number;
   x: number;
@@ -144,7 +156,9 @@ function Lightbox({
   onPrev,
   onNext,
   onClose,
+  overlay,
 }: {
+  overlay: OverlayProps;
   item: GalleryItem;
   /** full-size URLs of the previous / next image, newline-separated */
   preload: string;
@@ -289,18 +303,20 @@ function Lightbox({
     }
   };
 
-  // Ctrl + wheel / trackpad pinch zooms; a plain wheel scroll does nothing,
-  // so the viewer always opens (and stays) fitted until you ask to zoom.
-  // Non-passive so the page behind never scrolls.
+  // The wheel (and trackpad pinch) zooms smoothly at the cursor in small
+  // steps. The viewer still opens fitted. Non-passive so the page behind
+  // never scrolls. The reference overlay sits in the same layer, so it zooms
+  // and pans with the image.
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      if (!e.ctrlKey) return;
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1;
+      const dy = Math.max(-120, Math.min(120, e.deltaY * unit));
       const r = el.getBoundingClientRect();
       const v = viewRef.current;
-      const ns = clampScale(v.s * Math.exp(-e.deltaY * 0.0015));
+      const ns = clampScale(v.s * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)));
       const px = e.clientX - r.left;
       const py = e.clientY - r.top;
       const lx = (px - v.x) / v.s;
@@ -331,7 +347,7 @@ function Lightbox({
           onClick={onToggle}
         >
           <Tick on={selected} />
-          {selected ? 'Selected' : 'Select'}
+          <span className="ag-lb__select-text">{selected ? 'Selected' : 'Select'}</span>
         </button>
         <button type="button" className="ag-icon-btn" onClick={onClose} aria-label="Close">
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -372,7 +388,59 @@ function Lightbox({
             draggable={false}
             decoding="async"
           />
+          {overlay.show && overlay.ref && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className="ag-lb__img ag-lb__ref"
+              src={src(overlay.ref)}
+              alt=""
+              draggable={false}
+              style={{ opacity: overlay.opacity }}
+            />
+          )}
         </div>
+      </div>
+      <div className="ag-lb__refbar">
+        <button
+          type="button"
+          className="ag-btn"
+          aria-pressed={overlay.show}
+          onClick={() => overlay.onShow(!overlay.show)}
+          disabled={!overlay.ref}
+        >
+          {overlay.show ? 'Hide reference' : 'Show reference'}
+        </button>
+        {overlay.show && (
+          <label className="ag-lb__opacity">
+            <span>Opacity</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(overlay.opacity * 100)}
+              onChange={(e) => overlay.onOpacity(Number(e.target.value) / 100)}
+              aria-valuetext={`${Math.round(overlay.opacity * 100)}%`}
+            />
+            <span className="ag-lb__opacity-val">{Math.round(overlay.opacity * 100)}%</span>
+          </label>
+        )}
+        <button
+          type="button"
+          className="ag-btn"
+          onClick={overlay.onSetCurrent}
+          disabled={overlay.manual && overlay.ref?.id === item.id}
+        >
+          Set as reference
+        </button>
+        <p className="ag-lb__refname">
+          Ref: {overlay.ref ? `${overlay.ref.n ? `${pad(overlay.ref.n)} ` : ''}${overlay.ref.name}` : 'none'}
+          {overlay.manual ? ' (set by hand)' : ' (auto)'}
+          {overlay.manual && (
+            <button type="button" className="ag-linkbtn" onClick={overlay.onAuto}>
+              Use auto
+            </button>
+          )}
+        </p>
       </div>
       <div className="ag-lb__controls">
         <button type="button" className="ag-btn" onClick={prev} aria-label="Previous image">
@@ -403,26 +471,43 @@ function Lightbox({
 
 /* ------------------------------------------------------------- gallery -- */
 
-type Filter = 'all' | 'casual' | 'formal';
+type Filter = 'all' | 'casual' | 'formal' | 'bald';
+type Match = 'all' | 'match' | 'other';
+type Parts = 'all' | 'hide' | 'only';
 
-function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
+const FILTER_LABEL: Record<Filter, string> = { all: 'All', casual: 'Casual', formal: 'Formal', bald: 'Bald' };
+
+function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['refs']; bg: Bg }) {
+  // one grid, numbered in the original order; no section headings
   const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const [filter, setFilter] = useState<Filter>('all');
+  const [match, setMatch] = useState<Match>('all');
+  const [parts, setParts] = useState<Parts>('all');
   const [selectedOnly, setSelectedOnly] = useState(false);
   const [selected, setSelected] = useSelection();
   const [undo, setUndo] = useState<string[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [showRef, setShowRef] = useState(false);
+  const [refOpacity, setRefOpacity] = useState(0.5);
+  const [manualRefId, setManualRefId] = useState<string | null>(null);
   const close = useCallback(() => setOpenId(null), []);
 
+  const base = useCallback(
+    (it: GalleryItem) =>
+      (parts === 'all' || (parts === 'hide' ? !it.part : it.part)) && (!selectedOnly || selected.has(it.id)),
+    [parts, selectedOnly, selected],
+  );
   const shows = useCallback(
-    (it: GalleryItem) => (filter === 'all' || it.tag === filter) && (!selectedOnly || selected.has(it.id)),
-    [filter, selectedOnly, selected],
+    (it: GalleryItem) => {
+      if (!base(it)) return false;
+      if (filter === 'all') return true;
+      if (it.tag !== filter) return false;
+      if ((filter === 'casual' || filter === 'formal') && match !== 'all') return match === 'match' ? it.match : !it.match;
+      return true;
+    },
+    [base, filter, match],
   );
-  const visibleGroups = useMemo(
-    () => groups.map((g) => ({ ...g, shown: g.items.filter(shows) })).filter((g) => g.shown.length > 0),
-    [groups, shows],
-  );
-  const visible = useMemo(() => visibleGroups.flatMap((g) => g.shown), [visibleGroups]);
+  const visible = useMemo(() => all.filter(shows), [all, shows]);
 
   const toggle = useCallback(
     (id: string) => {
@@ -469,28 +554,68 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
     .map((x) => src(x))
     .join('\n');
 
-  const count = (f: Filter) => all.filter((it) => f === 'all' || it.tag === f).length;
+  /* Reference: set by hand wins; otherwise Casual -> the Hawaiian original,
+     Formal and Bald -> the black leather coat original, and All -> by the
+     open image's own tag (casual -> Hawaiian, anything else -> the coat). */
+  const autoRef =
+    filter === 'casual' || (filter === 'all' && openItem?.tag === 'casual') ? refs.casual : refs.formal;
+  const manualRef = manualRefId
+    ? (all.find((x) => x.id === manualRefId) ?? [refs.casual, refs.formal].find((x) => x?.id === manualRefId) ?? null)
+    : null;
+  const refItem = manualRef ?? autoRef;
+
+  const counts = useMemo(() => {
+    const c: Record<Filter, number> = { all: 0, casual: 0, formal: 0, bald: 0 };
+    for (const it of all) {
+      if (!base(it)) continue;
+      c.all += 1;
+      if (it.tag) c[it.tag] += 1;
+    }
+    return c;
+  }, [all, base]);
   const nSel = all.filter((it) => selected.has(it.id)).length;
+  const hasMatch = filter === 'casual' || filter === 'formal';
 
   return (
     <div className="ag-gallery">
-      <div className="ag-filters">
+      <div className="ag-filters" role="toolbar" aria-label="Filters">
         <Segmented
           label="Filter"
           value={filter}
-          options={[
-            { id: 'all', label: `All ${count('all')}` },
-            { id: 'casual', label: `Casual ${count('casual')}` },
-            { id: 'formal', label: `Formal ${count('formal')}` },
-          ]}
+          options={(['all', 'casual', 'formal', 'bald'] as Filter[]).map((f) => ({
+            id: f,
+            label: `${FILTER_LABEL[f]} ${counts[f]}`,
+          }))}
           onChange={setFilter}
         />
-        <label className="ag-check ag-check--switch">
+        {hasMatch && (
+          <Segmented
+            label={`${FILTER_LABEL[filter]} outfit`}
+            value={match}
+            options={[
+              { id: 'all', label: 'All' },
+              { id: 'match', label: 'Matching' },
+              { id: 'other', label: 'Not matching' },
+            ]}
+            onChange={setMatch}
+          />
+        )}
+        <Segmented
+          label="Separate parts"
+          value={parts}
+          options={[
+            { id: 'all', label: 'Show everything' },
+            { id: 'hide', label: 'Hide separate parts' },
+            { id: 'only', label: 'Show only separate parts' },
+          ]}
+          onChange={setParts}
+        />
+        <label className="ag-check">
           <input type="checkbox" checked={selectedOnly} onChange={(e) => setSelectedOnly(e.target.checked)} />
           <span>Selected only</span>
         </label>
         <p className="ag-selcount" aria-live="polite">
-          {nSel} selected
+          {visible.length} shown · {nSel} selected
         </p>
         {undo ? (
           <button
@@ -509,19 +634,13 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
           </button>
         )}
       </div>
-      <nav className="ag-jump" aria-label="Groups">
-        {visibleGroups.map((g) => (
-          <a key={g.id} href={`#g-${g.id}`} className="ag-jump__link">
-            {g.title} <span className="ag-jump__count">{g.shown.length}</span>
-          </a>
-        ))}
-      </nav>
-      {visibleGroups.length === 0 && (
+
+      {visible.length === 0 ? (
         <div className="ag-none">
           <p className="ag-empty">
             {selectedOnly && nSel === 0
               ? 'Nothing is selected yet. Tick the circle on any image to select it.'
-              : 'No images match this filter.'}
+              : 'No images match these filters.'}
           </p>
           {selectedOnly && (
             <button type="button" className="ag-btn" onClick={() => setSelectedOnly(false)}>
@@ -529,62 +648,50 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
             </button>
           )}
         </div>
+      ) : (
+        <ul className="ag-grid">
+          {visible.map((it) => {
+            const on = selected.has(it.id);
+            return (
+              <li key={it.id} className={`ag-cell${on ? ' is-selected' : ''}`}>
+                <button type="button" className="ag-tile" onClick={() => setOpenId(it.id)}>
+                  <span className={`ag-tile__img ag-bg--${bg}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={src(it, 320)}
+                      srcSet={`${src(it, 320)} 320w, ${src(it, 640)} 640w`}
+                      sizes="(max-width: 768px) 45vw, 220px"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </span>
+                  <span className="ag-tile__cap">
+                    <span className="ag-num">{pad(it.n)}</span>
+                    <span className="ag-tile__name" title={it.name}>
+                      {it.name}
+                    </span>
+                  </span>
+                  {it.also.length > 0 && (
+                    <span className="ag-tile__also" title={it.also.join('\n')}>
+                      Also at: {it.also.join(', ')}
+                    </span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  className="ag-tick"
+                  aria-pressed={on}
+                  aria-label={`Select ${pad(it.n)} ${it.name}`}
+                  onClick={() => toggle(it.id)}
+                >
+                  <Tick on={on} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       )}
-      {visibleGroups.map((g) => (
-        <section key={g.id} id={`g-${g.id}`} className="ag-group" aria-labelledby={`g-${g.id}-h`}>
-          <header className="ag-group__head">
-            <h2 id={`g-${g.id}-h`} className="ag-group__title">
-              {g.title} <span className="ag-group__count">{g.shown.length}</span>
-            </h2>
-            <p className="ag-group__note">
-              {g.note}
-              {g.hidden > 0 && ` ${g.hidden} exact duplicate${g.hidden === 1 ? '' : 's'} of earlier images hidden.`}
-            </p>
-          </header>
-          <ul className="ag-grid">
-            {g.shown.map((it) => {
-              const on = selected.has(it.id);
-              return (
-                <li key={it.id} className={`ag-cell${on ? ' is-selected' : ''}`}>
-                  <button type="button" className="ag-tile" onClick={() => setOpenId(it.id)}>
-                    <span className={`ag-tile__img ag-bg--${bg}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={src(it, 320)}
-                        srcSet={`${src(it, 320)} 320w, ${src(it, 640)} 640w`}
-                        sizes="(max-width: 768px) 45vw, 220px"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </span>
-                    <span className="ag-tile__cap">
-                      <span className="ag-num">{pad(it.n)}</span>
-                      <span className="ag-tile__name" title={it.name}>
-                        {it.name}
-                      </span>
-                    </span>
-                    {it.also.length > 0 && (
-                      <span className="ag-tile__also" title={it.also.join('\n')}>
-                        Also at: {it.also.join(', ')}
-                      </span>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    className="ag-tick"
-                    aria-pressed={on}
-                    aria-label={`Select ${pad(it.n)} ${it.name}`}
-                    onClick={() => toggle(it.id)}
-                  >
-                    <Tick on={on} />
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
       {openItem && (
         <Lightbox
           item={openItem}
@@ -596,6 +703,16 @@ function Gallery({ groups, bg }: { groups: GalleryGroup[]; bg: Bg }) {
           onPrev={() => prevItem && setOpenId(prevItem.id)}
           onNext={() => nextItem && setOpenId(nextItem.id)}
           onClose={close}
+          overlay={{
+            ref: refItem,
+            show: showRef,
+            opacity: refOpacity,
+            manual: !!manualRef,
+            onShow: setShowRef,
+            onOpacity: setRefOpacity,
+            onSetCurrent: () => setManualRefId(openItem.id),
+            onAuto: () => setManualRefId(null),
+          }}
         />
       )}
     </div>
@@ -615,7 +732,7 @@ function Mixer({
   labels,
   defaults,
   bg,
-}: Omit<Props, 'groups'> & { bg: Bg }) {
+}: Omit<Props, 'groups' | 'refs'> & { bg: Bg }) {
   const firstOr = (g: MixerGroupId, want: string) => {
     const list = mixerLayers[g];
     return list.some((l) => l.id === want) ? want : (list[0]?.id ?? NONE);
@@ -782,7 +899,7 @@ export function AvatarGallery(props: Props) {
         <p className="ag-head__eyebrow">Dev only · not on the live site</p>
         <h1 className="ag-head__title">Avatar gallery</h1>
         <p className="ag-head__lead">
-          {total} images in {props.groups.length} groups ({hidden} exact duplicates hidden), and a mixer for the
+          {total} images ({hidden} exact duplicates hidden), and a mixer for the
           current kit layers.
         </p>
         <div className="ag-head__controls">
@@ -798,7 +915,7 @@ export function AvatarGallery(props: Props) {
           <Segmented label="Background" value={bg} options={BGS} onChange={setBg} />
         </div>
       </header>
-      {tab === 'gallery' ? <Gallery groups={props.groups} bg={bg} /> : <Mixer {...props} bg={bg} />}
+      {tab === 'gallery' ? <Gallery groups={props.groups} refs={props.refs} bg={bg} /> : <Mixer {...props} bg={bg} />}
     </div>
   );
 }

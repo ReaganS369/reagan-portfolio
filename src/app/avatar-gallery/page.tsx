@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default function AvatarGalleryPage() {
   if (process.env.NODE_ENV === 'production') notFound();
 
-  const { groups } = buildGallery();
+  const { groups, refs } = buildGallery();
   const presetIds = (kit as { presets: { id: string }[] }).presets.map((p) => p.id);
   const mixer = buildMixer(presetIds);
   const labels = Object.fromEntries(
@@ -35,6 +35,7 @@ export default function AvatarGalleryPage() {
     <main id="main">
       <AvatarGallery
         groups={groups}
+        refs={refs}
         mixerGroups={MIXER_GROUPS.map((g) => ({ ...g }))}
         mixerLayers={mixer.layers}
         blink={mixer.blink}
