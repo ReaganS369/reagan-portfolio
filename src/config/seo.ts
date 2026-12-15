@@ -1,10 +1,19 @@
+import { SOCIAL } from './site';
+
+/**
+ * Site-wide SEO facts. Every rule for using them is in docs/SEO_RULES.md.
+ */
 export const SEO_CONFIG = {
   baseUrl: 'https://reagan.nngtw.com',
-  title: 'Reagan Sagolsem — Technical Artist · Game Developer · XR Creator',
+  // ≤ 60 characters, name first (docs/SEO_RULES.md §1).
+  title: 'Reagan Sagolsem — 3D Generalist & Game Developer',
+  // 120–160 characters.
   description:
-    'Reagan Sagolsem designs and builds games, real-time 3D and XR — from the first sketch to the shipped build. Technical artist and game developer from Manipur, India; founder of NNGTW Studio.',
+    'Reagan Sagolsem is a 3D generalist, technical artist and game developer from Manipur, India, building games, real-time 3D and XR from sketch to shipped build.',
   keywords: [
     'Reagan Sagolsem',
+    'Reagan Sagolsem 3D generalist',
+    'Reagan Sagolsem game developer',
     'Reagan designer',
     'Reagan technical artist',
     'Reagan technical 3D artist',
@@ -25,35 +34,49 @@ export const SEO_CONFIG = {
   },
 };
 
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
 export const PERSON_SCHEMA = {
   '@type': 'Person',
   '@id': `${SEO_CONFIG.baseUrl}/#person`,
   name: 'Reagan Sagolsem',
-  jobTitle: ['Technical Artist', 'Game Developer', 'XR Creator'],
+  givenName: 'Reagan',
+  familyName: 'Sagolsem',
+  jobTitle: ['3D Generalist', 'Game Developer', 'Technical Artist', 'XR Creator'],
+  description: SEO_CONFIG.description,
   url: SEO_CONFIG.baseUrl,
-  // A real photo (the /origin portrait in Storage), not the favicon.
-  image: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/nngtw-assets/profile/reagan_profile.png`,
+  // A real photo (the /origin portrait in Storage), not the favicon. Left
+  // out, not broken, when the Storage URL isn't configured.
+  ...(SUPABASE_URL
+    ? { image: `${SUPABASE_URL}/storage/v1/object/public/nngtw-assets/profile/reagan_profile.png` }
+    : {}),
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Manipur',
     addressCountry: 'IN',
   },
+  knowsAbout: [
+    '3D modelling',
+    'Real-time 3D',
+    'Game development',
+    'Unreal Engine',
+    'Unity',
+    'Technical art',
+    'XR',
+    'Web and app development',
+  ],
   worksFor: {
     '@id': `${SEO_CONFIG.baseUrl}/#organization`,
   },
-  sameAs: [
-    'https://nngtw.com',
-    'https://www.linkedin.com/in/reagans369',
-    'https://github.com/ReaganS369',
-    'https://www.youtube.com/@reagans369',
-  ],
+  // From the site's own links (src/config/site.ts), so they never drift.
+  sameAs: [SOCIAL.studio, SOCIAL.linkedin, SOCIAL.github, SOCIAL.youtube],
 };
 
 export const ORGANIZATION_SCHEMA = {
   '@type': 'Organization',
   '@id': `${SEO_CONFIG.baseUrl}/#organization`,
   name: 'NNGTW Studio',
-  url: 'https://nngtw.com',
+  url: SOCIAL.studio,
   founder: {
     '@id': `${SEO_CONFIG.baseUrl}/#person`,
   },

@@ -50,7 +50,9 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
             letterSpacing: 0,
           }}
         />
-
+        {/* A real space between the two block lines, so the h1's text is
+            "REAGAN SAGOLSEM", not one word, in raw HTML (docs/SEO_RULES.md §6). */}
+        {' '}
         <VariableProximity
           label="SAGOLSEM"
           className="hero-last-name"

@@ -110,7 +110,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: INTRO_START_SCRIPT }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
         />
       </head>
       <body

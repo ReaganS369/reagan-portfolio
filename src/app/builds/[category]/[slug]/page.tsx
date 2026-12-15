@@ -8,10 +8,13 @@ import {
   getNextPrevProjects,
   getRelatedProjects,
   DISCIPLINE_LABEL,
+  type ProjectItem,
 } from '@/src/features/featured-work/data/projectsData';
-import { pageMetadata } from '@/src/config/pageMeta';
+import { fitTitle, ogImage, pageMetadata } from '@/src/config/pageMeta';
 import { getCategoryForDiscipline } from '@/src/features/featured-work/data/workCategories';
-import { buildHref } from '@/src/features/featured-work/lib/buildRoutes';
+import { buildHref, categoryHref } from '@/src/features/featured-work/lib/buildRoutes';
+import { JsonLd } from '@/src/components/seo/JsonLd';
+import { absUrl, breadcrumbList, projectWork, webPage } from '@/src/config/structuredData';
 import { ProjectView } from '@/src/features/featured-work/components/project/ProjectView';
 import { HeartProjectView } from '@/src/features/featured-work/components/project/HeartProjectView';
 import { getLiveLink } from '@/src/features/featured-work/lib/projectMedia';
@@ -35,13 +38,53 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) return { title: 'Project not found', robots: { index: false } };
 
   return pageMetadata({
-    title: `${project.title} — ${DISCIPLINE_LABEL[project.discipline]}`,
+    title: projectTitle(project),
     description: project.description,
     path: buildHref(project),
-    // realMediaOnly builds skip their generated cover; the share card is the real thumbnail.
+    ...projectShareSlot(project),
+  });
+}
+
+/** "<Title> — <Discipline>", shortened to fit 60 characters with the name suffix. */
+function projectTitle(project: ProjectItem): string {
+  const label = DISCIPLINE_LABEL[project.discipline];
+  const short = project.shortTitle ?? project.title.split(/:\s| \(/)[0];
+  return fitTitle(`${project.title} — ${label}`, `${short} — ${label}`, project.title, short);
+}
+
+/** realMediaOnly builds skip their generated cover; the share card is the real thumbnail. */
+function projectShareSlot(project: ProjectItem) {
+  return {
     ogSlot: project.brand && !project.realMediaOnly ? project.brand.boardSlot : project.realMediaOnly ? 'none' : `proj-${project.slug}-cover`,
     ogFallback: project.thumbnail && project.thumbnail !== project.logo ? project.thumbnail : undefined,
-  });
+  };
+}
+
+function projectJsonLd(project: ProjectItem) {
+  const path = buildHref(project);
+  const category = getCategoryForDiscipline(project.discipline);
+  const { ogSlot, ogFallback } = projectShareSlot(project);
+  const image = ogImage(ogSlot, ogFallback).url;
+  const crumbs = [
+    { name: 'Builds', path: '/builds' },
+    { name: category.label, path: categoryHref(category.slug) },
+    { name: project.title, path },
+  ];
+  return [
+    webPage({ path, name: project.title, description: project.description, image, crumbs, extra: { mainEntity: { '@id': `${absUrl(path)}#work` } } }),
+    projectWork({
+      discipline: project.discipline,
+      path,
+      title: project.title,
+      description: project.description,
+      image,
+      keywords: project.technologies ?? project.tags,
+      year: project.meta?.year,
+      platforms: project.game?.platforms,
+      genre: category.label,
+    }),
+    breadcrumbList(crumbs),
+  ];
 }
 
 export default async function ProjectPage({ params }: PageProps) {
@@ -61,6 +104,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
   return (
     <>
+      <JsonLd nodes={projectJsonLd(project)} />
       <main id="main">
         {/* The Human Heart has its own page layout (HeartProjectView); every other build uses ProjectView. */}
         {project.slug === 'human-heart' ? (
