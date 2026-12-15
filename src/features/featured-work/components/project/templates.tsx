@@ -205,6 +205,24 @@ function hasWebGL() {
 
 type HeroGate = 'pending' | 'load' | 'ask' | 'nogl';
 
+/** Runs `fn` after the load event, at the next idle moment (at most 1.5s
+    later). Returns a cancel function for effect cleanup. */
+function whenIdleAfterLoad(fn: () => void): () => void {
+  let idle = 0;
+  let timer = 0;
+  const schedule = () => {
+    if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(fn, { timeout: 1500 });
+    else timer = window.setTimeout(fn, 200);
+  };
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
+  return () => {
+    window.removeEventListener('load', schedule);
+    if (idle) window.cancelIdleCallback(idle);
+    if (timer) window.clearTimeout(timer);
+  };
+}
+
 /**
  * The 3D page's hero visual: the real model, the first thing a visitor sees.
  * It is the page's ONLY viewer (one WebGL context per model). The model loads
@@ -219,8 +237,16 @@ export function ModelHero({ project }: { project: ProjectItem }) {
     // Start the model download now, alongside the viewer's own JS chunk,
     // instead of after it (an effect, so first paint never waits on it).
     if (next === 'load' && project.modelUrl) prefetchModel(project.modelUrl);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client capability probe
-    setGate(next);
+    if (next !== 'load') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client capability probe
+      setGate(next);
+      return;
+    }
+    // The viewer's JS (three.js, ~1 MB) parses and compiles in one long task.
+    // Mount it once the page has loaded and the main thread is idle, so the
+    // title and text paint first and the page answers taps straight away;
+    // the model keeps downloading meanwhile (same loading state as before).
+    return whenIdleAfterLoad(() => setGate('load'));
   }, [project.modelUrl]);
   const size = project.model?.specs.find((s) => s.label === 'Size')?.value;
 

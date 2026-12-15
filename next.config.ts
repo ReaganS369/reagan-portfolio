@@ -39,6 +39,13 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   reactStrictMode: true,
+  experimental: {
+    // CSS ships inside the HTML as <style> instead of ~16 render-blocking
+    // <link> requests (Lighthouse: ~1.5s of mobile FCP/LCP). Most visitors
+    // are first-time (recruiters), who gain the most. See
+    // docs/PERFORMANCE_RULES.md before turning it off.
+    inlineCss: true,
+  },
   // Development only: lets a cloudflared quick tunnel or LAN phone testing load
   // the dev server's scripts and live reload. Ignored by production builds.
   allowedDevOrigins: ['*.trycloudflare.com', '10.246.28.9', '10.232.106.9'],

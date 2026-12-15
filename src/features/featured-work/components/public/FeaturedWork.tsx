@@ -6,6 +6,7 @@ import { useRef, useState, useEffect, type PointerEvent } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import NextLink from 'next/link';
 import { SlotImage as Image } from '@/src/components/media/SlotImage';
+import { InViewLoop } from '@/src/components/media/InViewLoop';
 import { loopSourceFor, useMediaQuality } from '@/src/lib/media/quality';
 import { SectionHead } from '@/src/components/site/SectionHead';
 import { Button } from '@/src/components/ui/Button';
@@ -223,16 +224,7 @@ function CardMedia({
           >
             <Image src={activeThumb.src} alt="" fill sizes={sizes} className="bento-media__img" />
             {loop && loopSrc && !reducedLoop && !activeShot && (
-              <video
-                className="bento-media__loop"
-                src={loopSrc}
-                poster={loop.poster ?? activeThumb.src}
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="none"
-              />
+              <InViewLoop className="bento-media__loop" src={loopSrc} poster={loop.poster ?? activeThumb.src} />
             )}
           </motion.div>
         </AnimatePresence>
