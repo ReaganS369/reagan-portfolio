@@ -12,6 +12,7 @@ import {
 } from '@/src/fonts';
 import { GlobalLoadingProvider } from '@/src/components/ui/loading/GlobalLoadingProvider';
 import { SiteNav } from '@/src/components/site/SiteNav';
+import { SiteChrome } from '@/src/components/site/SiteChrome';
 import { CustomScrollTrack } from '@/src/components/ui/CustomScrollTrack';
 import { RibbonsCursor } from '@/src/components/effects/RibbonsCursor';
 import { FilmGrain } from '@/src/components/effects/FilmGrain';
@@ -119,12 +120,17 @@ export default function RootLayout({
       >
         <MotionProvider>
         <GlobalLoadingProvider>
-          <SiteNav />
-          <CustomScrollTrack />
+          {/* SiteChrome drops these on bare routes (dev-only /avatar-gallery). */}
+          <SiteChrome>
+            <SiteNav />
+            <CustomScrollTrack />
+          </SiteChrome>
           {children}
-          <RibbonsCursor />
-          <FilmGrain />
-          <ButtonRipple />
+          <SiteChrome>
+            <RibbonsCursor />
+            <FilmGrain />
+            <ButtonRipple />
+          </SiteChrome>
         </GlobalLoadingProvider>
         </MotionProvider>
       </body>

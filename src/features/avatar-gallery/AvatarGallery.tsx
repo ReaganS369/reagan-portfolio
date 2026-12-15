@@ -370,7 +370,7 @@ function Lightbox({
     }
   };
 
-  // The wheel (and trackpad pinch) zooms smoothly at the cursor in small
+  // The wheel (and trackpad pinch) zooms smoothly toward the stage CENTRE in small
   // steps. The viewer still opens fitted. Non-passive so the page behind
   // never scrolls. The reference overlay sits in the same layer, so it zooms
   // and pans with the image.
@@ -384,8 +384,8 @@ function Lightbox({
       const r = el.getBoundingClientRect();
       const v = viewRef.current;
       const ns = clampScale(v.s * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)));
-      const px = e.clientX - r.left;
-      const py = e.clientY - r.top;
+      const px = r.width / 2;
+      const py = r.height / 2;
       const lx = (px - v.x) / v.s;
       const ly = (py - v.y) / v.s;
       apply({ s: ns, x: px - lx * ns, y: py - ly * ns });

@@ -1,4 +1,6 @@
-/* /avatar-gallery (dev only). Page-scoped `ag-` classes, theme tokens only. */
+/* /avatar-gallery (dev only). Page-scoped `ag-` classes, theme tokens only.
+   The route renders bare (src/components/site/SiteChrome.tsx): no nav, so
+   nothing here offsets for --nav-h. */
 
 .ag {
   --ag-grey: color-mix(in srgb, var(--light) 50%, var(--dark));
@@ -7,7 +9,7 @@
   --ag-field-line: var(--ink-3);
   width: var(--container);
   margin: 0 auto;
-  padding: calc(var(--nav-h) + var(--space-6)) 0 var(--space-8);
+  padding: var(--space-6) 0 var(--space-8);
   color: var(--text);
   font-family: var(--font-description), system-ui, sans-serif;
 }
@@ -99,7 +101,7 @@
 /* sticky filter bar: one scrolling row on phones, wraps on desktop */
 .ag-filters {
   position: sticky;
-  top: var(--nav-h);
+  top: 0;
   z-index: 5;
   display: flex;
   flex-wrap: nowrap;
@@ -197,7 +199,7 @@
 }
 .ag-jump {
   position: sticky;
-  top: var(--nav-h);
+  top: 0;
   z-index: 5;
   display: flex;
   gap: var(--space-2);
@@ -223,7 +225,7 @@
   font-weight: 400;
 }
 .ag-group {
-  scroll-margin-top: calc(var(--nav-h) + var(--space-8));
+  scroll-margin-top: var(--space-8);
   margin-bottom: var(--space-7);
 }
 .ag-group__head {
@@ -309,7 +311,8 @@
 .ag-lb {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  /* above everything: the page has no site chrome, but stay on top anyway */
+  z-index: 2147483000;
   display: grid;
   grid-template-rows: auto 1fr auto;
   background: var(--surface-deep);
@@ -561,10 +564,10 @@
   }
   .ag-mixer__figure {
     position: sticky;
-    top: calc(var(--nav-h) + var(--space-4));
+    top: var(--space-4);
   }
   .ag-mixer__stage {
-    height: calc(100svh - var(--nav-h) - var(--space-9));
+    height: calc(100svh - var(--space-9));
   }
 }
 
