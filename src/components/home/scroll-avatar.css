@@ -50,6 +50,7 @@
 /* ---------- the casual | formal seam (see ScrollAvatar.tsx) ----------
    Casual is clipped left of the seam, formal right of it (JS writes both
    polygons while the hero is on screen). These are the first-paint values. */
+.sa-live,
 .sa-clip,
 .sa-clip__art {
   position: absolute;

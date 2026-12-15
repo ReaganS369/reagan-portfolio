@@ -17,6 +17,7 @@ import { CHAR_RATIO } from '@/src/config/character';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { CharacterArt } from '@/src/features/character/CharacterArt';
 import { useCharacterState } from '@/src/features/character/store';
+import { useLiveCharacter } from '@/src/features/character/live';
 import { useMediaQuality } from '@/src/lib/media/quality';
 import './scroll-avatar.css';
 
@@ -575,6 +576,10 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     };
   }, [prefersReducedMotion, targetTiltX, targetTiltY, targetPanX, targetPanY, targetHoverScale]);
 
+  // Hero only: he turns toward the pointer, breathes, and starts when clicked.
+  const liveRef = useRef<HTMLDivElement>(null);
+  useLiveCharacter(liveRef, heroRef);
+
   const wholeLook = look ?? defaultOutfit?.look;
   const primaryLook = wholeLook ?? rotation?.formal;
   const fallbackSide = defaultOutfit?.side ?? 'formal';
@@ -604,35 +609,37 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
           }}
         >
           <div className="sa-reveal">
-            <div className="sa-clip" ref={clipRef}>
-              <div className="sa-clip__art" ref={clipArtRef}>
-                {/* Primary outfit, also used for the formal half when the split is enabled. */}
-                <div className="sa-layer sa-layer--formal" ref={formalRef}>
-                  {primaryLook && <CharacterArt
-                    look={primaryLook}
-                    stacked={!look}
-                    hiRes={hiRes}
-                    blink={blink}
-                    priority
-                    lazy
-                    fallbackSrc={look ? null : optimizedSrc(fallback[fallbackSide] ?? '', 1080)}
-                  />}
-                </div>
-                {/* Casual: clipped by the seam polygon (left of the seam). One
-                    picked look shows whole, so no casual layer then. */}
-                {!wholeLook && rotation && (
-                  <div className="sa-layer sa-layer--casual" ref={casualRef}>
-                    <CharacterArt
-                      look={rotation.casual}
-                      stacked
+            <div className="sa-live ch-live" ref={liveRef}>
+              <div className="sa-clip" ref={clipRef}>
+                <div className="sa-clip__art" ref={clipArtRef}>
+                  {/* Primary outfit, also used for the formal half when the split is enabled. */}
+                  <div className="sa-layer sa-layer--formal" ref={formalRef}>
+                    {primaryLook && <CharacterArt
+                      look={primaryLook}
+                      stacked={!look}
                       hiRes={hiRes}
                       blink={blink}
                       priority
                       lazy
-                      fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)}
-                    />
+                      fallbackSrc={look ? null : optimizedSrc(fallback[fallbackSide] ?? '', 1080)}
+                    />}
                   </div>
-                )}
+                  {/* Casual: clipped by the seam polygon (left of the seam). One
+                      picked look shows whole, so no casual layer then. */}
+                  {!wholeLook && rotation && (
+                    <div className="sa-layer sa-layer--casual" ref={casualRef}>
+                      <CharacterArt
+                        look={rotation.casual}
+                        stacked
+                        hiRes={hiRes}
+                        blink={blink}
+                        priority
+                        lazy
+                        fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)}
+                      />
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

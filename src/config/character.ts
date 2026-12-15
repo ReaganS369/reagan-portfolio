@@ -353,29 +353,33 @@ export const PHONE_PRESET = 'formal-suit-open-v2';
  */
 const SPLIT_FACE = {
   hair: 'hair-current',
-  // v3 (2026-12-15): the original curled mustache, the one the paper-cut
-  // character (drawn from the old 3d-casual / 3d-formal avatars) and the
-  // intro clip wear, so the hero and the paper-cut figure read as one person.
-  mustache: 'mustache-current',
+  // v3 (2026-12-15, Reagan's phone review): the clean Round 7 mustache. The
+  // curled `mustache-current` read as pasted on (hard tips past the cheeks).
+  mustache: 'mustache-medium-v3',
   beard: 'beard-goatee',
   eyewear: 'eyewear-round-clear',
 } as const;
 
 /**
- * The signature split (v3, 2026-12-15): Hawaiian shirt | black leather over a
- * black tee, the same two outfits as the old hero (3d-casual | 3d-formal) and
- * the paper-cut character further down the page (casual rig | formal rig).
- * Built from the kit layers, whose hair has no light fringe (the old whole
- * avatars carry grey outline strokes round the curls).
+ * The signature split (v3, 2026-12-15): Hawaiian shirt | open-collar suit.
  *
- * The kit has no long leather coat, so the formal half uses the leather
- * jacket over suit trousers: the hero frames head to waist, where the two
- * read alike. docs/v2/PROMPT_CHATGPT_R9_SIGNATURE.md asks for a clean coat.
+ * Reagan's phone review: the leather half (`top-leather-jacket-v3`) read as a
+ * flat black block, and its black tee started in a hard step right at the
+ * seam. The plain Hawaiian | open-collar suit pair meets cleanly: the neck
+ * runs through unbroken and the white shirt opens just right of the seam.
+ * The paper-cut figure still wears the long leather coat; the R9 prompts
+ * (docs/v2/PROMPT_CHATGPT_R9_SIGNATURE.md) ask for a clean coat that would
+ * bring the leather back.
  */
 export const SIGNATURE_SPLIT: { casual: Look; formal: Look } = {
   casual: { top: 'top-hawaiian', bottom: 'bottom-shorts', shoes: 'shoes-sandals', ...SPLIT_FACE },
-  formal: { top: 'top-leather-jacket-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-sneakers', ...SPLIT_FACE },
+  formal: { top: 'top-suit-open-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', ...SPLIT_FACE },
 };
+
+/** The hero's "Change outfit" picker. Off since v3 (Reagan: the hero is the
+    signature split, not a dressing room). The component and the admin
+    `character_config.wardrobe` flag stay; flip this to bring it back. */
+export const HERO_WARDROBE = false;
 
 export const CASUAL_ROTATION: Look[] = [
   { top: 'top-hawaiian-hero-v4', bottom: 'bottom-shorts', shoes: 'shoes-sandals', ...SPLIT_FACE },

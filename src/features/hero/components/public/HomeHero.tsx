@@ -11,6 +11,8 @@ import { CharacterArt } from '@/src/features/character/CharacterArt';
 import { rotateOutfit, useCharacterState } from '@/src/features/character/store';
 import { useBlinkClock } from '@/src/features/character/blink';
 import { Wardrobe } from '@/src/features/character/Wardrobe';
+import { useLiveCharacter } from '@/src/features/character/live';
+import { HERO_WARDROBE } from '@/src/config/character';
 import { useMediaQuality } from '@/src/lib/media/quality';
 import '../../styles/base.css';
 import '../../styles/avatar.css';
@@ -33,6 +35,10 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
   // desktop avatar); it runs only while the hero is on screen.
   const ownRef = useRef<HTMLElement | null>(null);
   useBlinkClock(blink, ownRef);
+  // Phones and portrait tablets: he follows the finger (or the phone's tilt),
+  // breathes, and starts when tapped. Desktop runs the same on ScrollAvatar.
+  const liveRef = useRef<HTMLDivElement | null>(null);
+  useLiveCharacter(liveRef, ownRef);
 
   useEffect(() => {
     if (!isLoading) reportHomeReady();
@@ -55,7 +61,7 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
       <div className="hero-grid">
         <HeroContent roles={roles} socialLinks={socialLinks} />
         <div className="hero-right">
-          <div className="character-wrapper" aria-hidden="true">
+          <div className="character-wrapper ch-live" ref={liveRef} aria-hidden="true">
             <div className={wholeLook ? 'character' : 'character character--formal'}>
               {primaryLook && <CharacterArt look={primaryLook} stacked={!look} hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={look ? null : optimizedSrc(fallback[fallbackSide] ?? '', 1080)} />}
             </div>
@@ -65,7 +71,7 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
               </div>
             )}
           </div>
-          <Wardrobe />
+          {HERO_WARDROBE && <Wardrobe />}
         </div>
       </div>
     </section>

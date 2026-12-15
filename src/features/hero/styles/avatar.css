@@ -42,6 +42,8 @@
     right: -12%;
     width: var(--av-w);
     pointer-events: none;
+    /* live.ts pivot: the neck (0.85 × the width down the canvas). */
+    --live-origin: 50.8% calc(var(--av-w) * 0.85);
   }
 
   .character {
