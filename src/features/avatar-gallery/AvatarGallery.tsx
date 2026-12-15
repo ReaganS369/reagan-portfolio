@@ -72,48 +72,96 @@ function Segmented<T extends string>({
   );
 }
 
-/* ----------------------------------------------------------- selection -- */
+/* --------------------------------------------------- persisted state -- */
 
-/** Selected image ids, kept in this browser's localStorage (dev page only). */
-const SEL_KEY = 'avatar-gallery:selected';
-let selMemory = '[]';
-const selListeners = new Set<() => void>();
-function readSel(): string {
+/*
+ * Every control on this page survives a refresh: each value is kept as JSON
+ * in this browser's localStorage under `avatar-gallery:<name>` (dev page
+ * only; falls back to memory when storage is blocked). Read through
+ * useSyncExternalStore, so the server HTML uses the defaults and the stored
+ * values take over on hydration without a mismatch.
+ */
+const KEY = (name: string) => `avatar-gallery:${name}`;
+const memory = new Map<string, string>();
+const listeners = new Map<string, Set<() => void>>();
+const parsed = new Map<string, { raw: string | null; value: unknown }>();
+
+function readRaw(name: string): string | null {
   try {
-    return localStorage.getItem(SEL_KEY) ?? selMemory;
+    const v = localStorage.getItem(KEY(name));
+    if (v !== null) return v;
   } catch {
-    return selMemory;
+    /* blocked: use memory */
   }
+  return memory.get(name) ?? null;
 }
-function writeSel(ids: string[]) {
-  selMemory = JSON.stringify(ids);
+function writeRaw(name: string, raw: string) {
+  memory.set(name, raw);
   try {
-    localStorage.setItem(SEL_KEY, selMemory);
+    localStorage.setItem(KEY(name), raw);
   } catch {
-    /* private mode: keep it in memory */
+    /* private mode: memory only */
   }
-  selListeners.forEach((l) => l());
+  listeners.get(name)?.forEach((l) => l());
 }
-function subscribeSel(l: () => void) {
-  selListeners.add(l);
-  const onStorage = (e: StorageEvent) => e.key === SEL_KEY && l();
+function subscribe(name: string, l: () => void) {
+  let set = listeners.get(name);
+  if (!set) listeners.set(name, (set = new Set()));
+  set.add(l);
+  const onStorage = (e: StorageEvent) => e.key === KEY(name) && l();
   window.addEventListener('storage', onStorage);
   return () => {
-    selListeners.delete(l);
+    set.delete(l);
     window.removeEventListener('storage', onStorage);
   };
 }
-function useSelection(): [Set<string>, (ids: string[]) => void] {
-  const raw = useSyncExternalStore(subscribeSel, readSel, () => '[]');
-  const set = useMemo(() => {
+/** parse once per raw string, so the value keeps its identity between renders */
+function parseStored(name: string, raw: string | null): unknown {
+  const hit = parsed.get(name);
+  if (hit && hit.raw === raw) return hit.value;
+  let value: unknown = undefined;
+  if (raw !== null) {
     try {
-      const v: unknown = JSON.parse(raw);
-      return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+      value = JSON.parse(raw);
     } catch {
-      return new Set<string>();
+      value = undefined;
     }
-  }, [raw]);
-  return [set, writeSel];
+  }
+  parsed.set(name, { raw, value });
+  return value;
+}
+
+function usePersisted<T>(name: string, fallback: T, valid: (v: unknown) => v is T): [T, (v: T) => void] {
+  const sub = useCallback((l: () => void) => subscribe(name, l), [name]);
+  const raw = useSyncExternalStore(
+    sub,
+    () => readRaw(name),
+    () => null,
+  );
+  const v = parseStored(name, raw);
+  const set = useCallback((next: T) => writeRaw(name, JSON.stringify(next)), [name]);
+  return [valid(v) ? v : fallback, set];
+}
+
+const oneOf =
+  <T extends string>(...opts: T[]) =>
+  (v: unknown): v is T =>
+    typeof v === 'string' && (opts as string[]).includes(v);
+const isBool = (v: unknown): v is boolean => typeof v === 'boolean';
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v: unknown): v is string => typeof v === 'string';
+const isStrOrNull = (v: unknown): v is string | null => v === null || typeof v === 'string';
+const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
+const isStrRecord = (v: unknown): v is Record<string, string> =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(isStr);
+
+const NO_IDS: string[] = [];
+
+/** Selected (ticked) image ids. */
+function useSelection(): [Set<string>, (ids: string[]) => void] {
+  const [ids, setIds] = usePersisted<string[]>('selected', NO_IDS, isStrList);
+  const set = useMemo(() => new Set(ids), [ids]);
+  return [set, setIds];
 }
 
 function Tick({ on }: { on: boolean }) {
@@ -541,28 +589,32 @@ function Lightbox({
 type Filter = 'all' | 'casual' | 'formal' | 'bald';
 type Match = 'all' | 'match' | 'other';
 type Parts = 'all' | 'hide' | 'only';
+type SelView = 'all' | 'show' | 'hide';
 
 const FILTER_LABEL: Record<Filter, string> = { all: 'All', casual: 'Casual', formal: 'Formal', bald: 'Bald' };
 
 function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['refs']; bg: Bg }) {
   // one grid, numbered in the original order; no section headings
   const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
-  const [filter, setFilter] = useState<Filter>('all');
-  const [match, setMatch] = useState<Match>('all');
-  const [parts, setParts] = useState<Parts>('all');
-  const [selectedOnly, setSelectedOnly] = useState(false);
+  const [filter, setFilter] = usePersisted<Filter>('filter', 'all', oneOf('all', 'casual', 'formal', 'bald'));
+  const [match, setMatch] = usePersisted<Match>('match', 'all', oneOf('all', 'match', 'other'));
+  const [parts, setParts] = usePersisted<Parts>('parts', 'all', oneOf('all', 'hide', 'only'));
+  // Show selected / Hide selected: one setting, so they can't both be on
+  const [selView, setSelView] = usePersisted<SelView>('sel-view', 'all', oneOf('all', 'show', 'hide'));
   const [selected, setSelected] = useSelection();
   const [undo, setUndo] = useState<string[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [showRef, setShowRef] = useState(false);
-  const [refOpacity, setRefOpacity] = useState(0.5);
-  const [manualRefId, setManualRefId] = useState<string | null>(null);
+  const [showRef, setShowRef] = usePersisted<boolean>('ref-show', false, isBool);
+  const [refOpacityRaw, setRefOpacity] = usePersisted<number>('ref-opacity', 0.5, isNum);
+  const refOpacity = Math.min(1, Math.max(0, refOpacityRaw));
+  const [manualRefId, setManualRefId] = usePersisted<string | null>('ref-manual', null, isStrOrNull);
   const close = useCallback(() => setOpenId(null), []);
 
   const base = useCallback(
     (it: GalleryItem) =>
-      (parts === 'all' || (parts === 'hide' ? !it.part : it.part)) && (!selectedOnly || selected.has(it.id)),
-    [parts, selectedOnly, selected],
+      (parts === 'all' || (parts === 'hide' ? !it.part : it.part)) &&
+      (selView === 'all' || (selView === 'show' ? selected.has(it.id) : !selected.has(it.id))),
+    [parts, selView, selected],
   );
   const shows = useCallback(
     (it: GalleryItem) => {
@@ -678,8 +730,20 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
           onChange={setParts}
         />
         <label className="ag-check">
-          <input type="checkbox" checked={selectedOnly} onChange={(e) => setSelectedOnly(e.target.checked)} />
-          <span>Selected only</span>
+          <input
+            type="checkbox"
+            checked={selView === 'show'}
+            onChange={(e) => setSelView(e.target.checked ? 'show' : 'all')}
+          />
+          <span>Show selected</span>
+        </label>
+        <label className="ag-check">
+          <input
+            type="checkbox"
+            checked={selView === 'hide'}
+            onChange={(e) => setSelView(e.target.checked ? 'hide' : 'all')}
+          />
+          <span>Hide selected</span>
         </label>
         <p className="ag-selcount" aria-live="polite">
           {visible.length} shown · {nSel} selected
@@ -705,12 +769,12 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
       {visible.length === 0 ? (
         <div className="ag-none">
           <p className="ag-empty">
-            {selectedOnly && nSel === 0
+            {selView === 'show' && nSel === 0
               ? 'Nothing is selected yet. Tick the circle on any image to select it.'
               : 'No images match these filters.'}
           </p>
-          {selectedOnly && (
-            <button type="button" className="ag-btn" onClick={() => setSelectedOnly(false)}>
+          {selView !== 'all' && (
+            <button type="button" className="ag-btn" onClick={() => setSelView('all')}>
               Show all images
             </button>
           )}
@@ -808,16 +872,24 @@ function Mixer({
     const list = mixerLayers[g];
     return list.some((l) => l.id === want) ? want : (list[0]?.id ?? NONE);
   };
-  const [pick, setPick] = useState<Record<MixerGroupId, string>>(() => {
-    const out = {} as Record<MixerGroupId, string>;
-    for (const g of mixerGroups) out[g.id] = firstOr(g.id, defaults[g.id]);
-    return out;
-  });
-  const [topB, setTopB] = useState(() => firstOr('top', defaults.topB));
-  const [split, setSplit] = useState(false);
-  const [seamLine, setSeamLine] = useState(false);
-  const [eyesClosed, setEyesClosed] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  // stored picks win when they still name a layer (or "None" where allowed)
+  const [stored, setStored] = usePersisted<Record<string, string>>('mixer-pick', {}, isStrRecord);
+  const pick = {} as Record<MixerGroupId, string>;
+  for (const g of mixerGroups) {
+    const want = stored[g.id];
+    const ok =
+      want !== undefined && ((want === NONE && g.allowEmpty) || mixerLayers[g.id].some((l) => l.id === want));
+    pick[g.id] = ok ? want : firstOr(g.id, defaults[g.id]);
+  }
+  const setPick = (update: (p: Record<MixerGroupId, string>) => Record<MixerGroupId, string>) =>
+    setStored(update(pick));
+  const [storedTopB, setTopB] = usePersisted<string>('mixer-top-b', '', isStr);
+  const topB = mixerLayers.top.some((l) => l.id === storedTopB) ? storedTopB : firstOr('top', defaults.topB);
+  const [split, setSplit] = usePersisted<boolean>('mixer-split', false, isBool);
+  const [seamLine, setSeamLine] = usePersisted<boolean>('mixer-seam', false, isBool);
+  const [eyesClosed, setEyesClosed] = usePersisted<boolean>('mixer-eyes-closed', false, isBool);
+  const [zoomRaw, setZoom] = usePersisted<number>('mixer-zoom', 1, isNum);
+  const zoom = ZOOMS.includes(zoomRaw) ? zoomRaw : 1;
   const stageRef = useRef<HTMLDivElement>(null);
 
   // keep the face in view when zooming: centre horizontally, head at the top
@@ -959,8 +1031,8 @@ function Mixer({
 /* ---------------------------------------------------------------- page -- */
 
 export function AvatarGallery(props: Props) {
-  const [tab, setTab] = useState<Tab>('gallery');
-  const [bg, setBg] = useState<Bg>('dark');
+  const [tab, setTab] = usePersisted<Tab>('tab', 'gallery', oneOf('gallery', 'mixer'));
+  const [bg, setBg] = usePersisted<Bg>('bg', 'dark', oneOf('dark', 'checker', 'grey'));
   const total = props.groups.reduce((n, g) => n + g.items.length, 0);
   const hidden = props.groups.reduce((n, g) => n + g.hidden, 0);
 
