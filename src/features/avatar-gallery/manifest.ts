@@ -136,6 +136,8 @@ export interface GalleryItem {
   part: boolean;
   /** same outfit as the filter's reference (Casual / Formal only) */
   match: boolean;
+  /** mustache style; null = no face to judge (clothes, hair, eyewear...) */
+  mustache: Mustache;
 }
 
 export interface GalleryGroup {
@@ -148,6 +150,57 @@ export interface GalleryGroup {
 }
 
 export type Tag = 'casual' | 'formal' | 'bald' | null;
+
+export type Mustache = 'none' | 'curled' | 'kit-original' | 'medium' | 'medium-v2' | 'medium-v3' | 'short' | null;
+export type MustacheStyle = Exclude<Mustache, null>;
+
+/*
+ * MUSTACHE MAP (2026-12-16). From the file name where it says the style
+ * (mustache-*.png, the kit presets' recipes in kit/index.json, the
+ * no-mustache / light-stubble variants); every other face was checked by eye.
+ *
+ * curled: the original thick curled handlebar from the source art: the
+ *   Assests turnarounds (not back.png), reference-face, anchor-source,
+ *   hero-hawaiian / hero-jacket masters, the -smile and -mustache-only
+ *   variants, composite-*, casual-original-small-ears-generated, the failed
+ *   kit's 15-mustache and stacked.png.
+ * kit-original: mustache-current and the casual-original preset.
+ * medium: mustache-medium and the round-5 presets casual-signature,
+ *   formal-suit-tie / -open, cool, creative-director.
+ * medium-v2: mustache-medium-v2 (no preset uses it).
+ * medium-v3: mustache-medium-v3 and the -v2 presets of the five above.
+ * short: mustache-short and smart-casual(-v2).
+ * none: every bald base (base-*), the -no-mustache and -light-stubble
+ *   variants (stubble only), the failed kit's 04-body-head.
+ * null (no face, never under a mustache option): clothes, shoes, hair,
+ *   beard, eyewear, eyes-closed, the failed kit's body / hand / arm pieces,
+ *   back.png (back of the head) and base-lineup-v7 (a sheet mixing bald and
+ *   styled heads).
+ */
+const PRESETS = '(casual-signature|formal-suit-tie|formal-suit-open|cool|creative-director)';
+const MUSTACHE_RULES: [RegExp, Mustache][] = [
+  [/^mustache-current\.png$/, 'kit-original'],
+  [/^mustache-medium\.png$/, 'medium'],
+  [/^mustache-medium-v2\.png$/, 'medium-v2'],
+  [/^mustache-medium-v3\.png$/, 'medium-v3'],
+  [/^mustache-short\.png$/, 'short'],
+  [/^casual-original\.png$/, 'kit-original'],
+  [new RegExp('^' + PRESETS + '-v2\\.png$'), 'medium-v3'],
+  [new RegExp('^' + PRESETS + '\\.png$'), 'medium'],
+  [/^smart-casual(-v2)?\.png$/, 'short'],
+  [/^base-lineup/, null],
+  [/^base-/, 'none'],
+  [/(no-mustache|light-stubble)/, 'none'],
+  [/^(hero-|composite-|reference-face|anchor|casual-original-small-ears|stacked|15-mustache)/, 'curled'],
+  [/^04-body-head/, 'none'],
+];
+
+function mustacheOf(sourceKey: string, name: string): Mustache {
+  const n = name.toLowerCase();
+  if (sourceKey === 'assests-base') return n === 'back.png' ? null : 'curled';
+  for (const [re, m] of MUSTACHE_RULES) if (re.test(n)) return m;
+  return null;
+}
 
 /*
  * TAG MAP (checked against the images on 2026-12-15).
@@ -303,6 +356,7 @@ export function buildGallery(): {
           bytes: f.bytes,
           also: [],
           ...classify(src.key, f.name),
+          mustache: mustacheOf(src.key, f.name),
         };
         firstByHash.set(hash, item);
         items.push(item);
@@ -329,6 +383,7 @@ export function buildGallery(): {
         tag: 'casual',
         part: false,
         match: true,
+        mustache: 'curled',
       };
     } catch {
       return null;

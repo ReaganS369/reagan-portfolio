@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
-import type { FigureBox, GalleryGroup, GalleryItem, MixerGroupId, MixerLayer } from './manifest';
+import type { FigureBox, GalleryGroup, GalleryItem, MixerGroupId, MixerLayer, MustacheStyle } from './manifest';
 import './avatar-gallery.css';
 
 type Bg = 'checker' | 'grey' | 'dark';
@@ -715,12 +715,28 @@ type SelView = 'all' | 'show' | 'hide';
 
 const FILTER_LABEL: Record<Filter, string> = { all: 'All', casual: 'Casual', formal: 'Formal', bald: 'Bald' };
 
+/** Mustache filter, in menu order (tags: MUSTACHE MAP in manifest.ts). Images
+    with no face (clothes, hair, eyewear...) only show under All. */
+type MustacheFilter = 'all' | MustacheStyle;
+const MUSTACHE_LABEL: Record<MustacheFilter, string> = {
+  all: 'All',
+  none: 'No mustache',
+  curled: 'Curled handlebar (original art)',
+  'kit-original': 'Original (kit layer)',
+  medium: 'Medium',
+  'medium-v2': 'Medium v2 (mouth corners)',
+  'medium-v3': 'Medium v3 (trimmed)',
+  short: 'Short',
+};
+const MUSTACHE_IDS = Object.keys(MUSTACHE_LABEL) as MustacheFilter[];
+
 function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['refs']; bg: Bg }) {
   // one grid, numbered in the original order; no section headings
   const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const [filter, setFilter] = usePersisted<Filter>('filter', 'all', oneOf('all', 'casual', 'formal', 'bald'));
   const [match, setMatch] = usePersisted<Match>('match', 'all', oneOf('all', 'match', 'other'));
   const [parts, setParts] = usePersisted<Parts>('parts', 'all', oneOf('all', 'hide', 'only'));
+  const [mustache, setMustache] = usePersisted<MustacheFilter>('mustache', 'all', oneOf(...MUSTACHE_IDS));
   // Show selected / Hide selected: one setting, so they can't both be on
   const [selView, setSelView] = usePersisted<SelView>('sel-view', 'all', oneOf('all', 'show', 'hide'));
   const [selected, setSelected] = useSelection();
@@ -738,15 +754,22 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
       (selView === 'all' || (selView === 'show' ? selected.has(it.id) : !selected.has(it.id))),
     [parts, selView, selected],
   );
-  const shows = useCallback(
+  const outfitOk = useCallback(
     (it: GalleryItem) => {
-      if (!base(it)) return false;
       if (filter === 'all') return true;
       if (it.tag !== filter) return false;
       if ((filter === 'casual' || filter === 'formal') && match !== 'all') return match === 'match' ? it.match : !it.match;
       return true;
     },
-    [base, filter, match],
+    [filter, match],
+  );
+  const mustacheOk = useCallback(
+    (it: GalleryItem) => mustache === 'all' || it.mustache === mustache,
+    [mustache],
+  );
+  const shows = useCallback(
+    (it: GalleryItem) => base(it) && outfitOk(it) && mustacheOk(it),
+    [base, outfitOk, mustacheOk],
   );
   const visible = useMemo(() => all.filter(shows), [all, shows]);
 
@@ -804,15 +827,26 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
     : null;
   const refItem = manualRef ?? autoRef;
 
+  // Each control's counts apply every OTHER filter, so a number always says
+  // how many images that option would show right now.
   const counts = useMemo(() => {
     const c: Record<Filter, number> = { all: 0, casual: 0, formal: 0, bald: 0 };
     for (const it of all) {
-      if (!base(it)) continue;
+      if (!base(it) || !mustacheOk(it)) continue;
       c.all += 1;
       if (it.tag) c[it.tag] += 1;
     }
     return c;
-  }, [all, base]);
+  }, [all, base, mustacheOk]);
+  const mustacheCounts = useMemo(() => {
+    const c = Object.fromEntries(MUSTACHE_IDS.map((id) => [id, 0])) as Record<MustacheFilter, number>;
+    for (const it of all) {
+      if (!base(it) || !outfitOk(it)) continue;
+      c.all += 1;
+      if (it.mustache) c[it.mustache] += 1;
+    }
+    return c;
+  }, [all, base, outfitOk]);
   const nSel = all.filter((it) => selected.has(it.id)).length;
   const hasMatch = filter === 'casual' || filter === 'formal';
 
@@ -828,6 +862,20 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
           }))}
           onChange={setFilter}
         />
+        <label className="ag-filter-select">
+          <span className="ag-field__label">Mustache</span>
+          <select
+            className="ag-select"
+            value={mustache}
+            onChange={(e) => setMustache(e.target.value as MustacheFilter)}
+          >
+            {MUSTACHE_IDS.map((id) => (
+              <option key={id} value={id}>
+                {`${MUSTACHE_LABEL[id]} · ${mustacheCounts[id]}`}
+              </option>
+            ))}
+          </select>
+        </label>
         {hasMatch && (
           <Segmented
             label={`${FILTER_LABEL[filter]} outfit`}

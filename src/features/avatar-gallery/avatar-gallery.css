@@ -120,6 +120,15 @@
 .ag-filters .ag-check {
   white-space: nowrap;
 }
+.ag-filter-select {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.ag-filter-select .ag-select {
+  width: auto;
+}
 .ag-selcount {
   white-space: nowrap;
 }
