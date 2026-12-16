@@ -51,7 +51,19 @@ Notes on the references:
 Attach in this exact order: **01, 02, 03, 04, 05, 06, 07, 08**. Then paste:
 
 ```
-These 8 images show ONE character, called REAGAN. Each image has one job.
+These 8 images show ONE character, called REAGAN.
+
+Who he is (this describes image 4, it changes nothing in it):
+REAGAN, about 25:
+- small ears (like image 1);
+- a long neck that leans forward and is slightly curved, as in image 2's side view. This is his signature: keep it;
+- slim, not muscular;
+- normal skin with a slight reddish warmth, copied exactly from image 4, not too white;
+- lazy, heavy-lidded sleepy eyes;
+- round glasses with a slight smoky tint, with his eyes still visible through them;
+- mood: lazy, dull, low-energy, never bright or cheerful.
+
+Each image has one job.
 
 Image 4 = the MASTER image. Everything in it is carefully measured: copy it exactly (face, hair, glasses, mustache and goatee, outfit, proportions, stance). The ONLY change is the ears, which are replaced with the ears from image 1.
 
@@ -240,7 +252,7 @@ Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not mo
 ```
 Edit the ANCHOR into the GLASSES layer: ONLY the thin round glasses, exactly where they are now.
 - Dark bronze wire frames, the bridge, nose pads, and the temple arms until they go behind the hair.
-- Lenses: completely clear, with only a faint soft reflection. No eyes, no skin behind them.
+- Lenses: a slight smoky tint, still see-through, with only a faint soft reflection. No eyes, no skin behind them.
 Everything else is flat solid green #00B140, including inside the lenses.
 Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
 ```
