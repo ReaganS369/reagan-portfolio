@@ -71,12 +71,12 @@ export const PERSON_SCHEMA = {
   // From the site's own links (src/config/site.ts), so they never drift.
   sameAs: [
     SOCIAL.linkedin,
+    SOCIAL.youtube,
     SOCIAL.instagram,
     SOCIAL.facebook,
     SOCIAL.x,
-    SOCIAL.studio,
     SOCIAL.github,
-    SOCIAL.youtube,
+    SOCIAL.studio,
   ],
 };
 
