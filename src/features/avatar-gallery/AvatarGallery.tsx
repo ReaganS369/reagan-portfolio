@@ -23,6 +23,12 @@ interface MixerGroupInfo {
 
 type Defaults = Record<MixerGroupId | 'topB', string>;
 
+interface BaseFit {
+  scale: number;
+  width: number;
+}
+const NO_FIT: BaseFit = { scale: 1, width: 1 };
+
 interface FinalPick {
   item: GalleryItem;
   label: string;
@@ -32,6 +38,8 @@ interface Props {
   groups: GalleryGroup[];
   /** FINAL_SELECTION from manifest.ts: gallery id + display name, in order */
   finalSelection: { file: string; label: string }[];
+  /** BASE_FIT from manifest.ts: default viewer scale + width per image id */
+  baseFit: Record<string, BaseFit>;
   refs: { casual: GalleryItem | null; formal: GalleryItem | null };
   mixerGroups: MixerGroupInfo[];
   mixerLayers: Record<MixerGroupId, MixerLayer[]>;
@@ -347,12 +355,19 @@ function Lightbox({
   onClose,
   overlay,
   scale,
+  width,
+  defaultScale,
   onScale,
 }: {
   overlay: OverlayProps;
   /** display scale of THIS image, anchored at the feet (1 = as drawn) */
   scale: number;
-  onScale: (v: number) => void;
+  /** extra horizontal-only factor from BASE_FIT (1 = none) */
+  width: number;
+  /** BASE_FIT default for this image (1 = none); the reset returns here */
+  defaultScale: number;
+  /** a number sets this image's scale; null goes back to the default */
+  onScale: (v: number | null) => void;
   item: GalleryItem;
   /** display name from the final selection, or null */
   label: string | null;
@@ -587,10 +602,10 @@ function Lightbox({
   // feet stay on the reference's feet while the figure shrinks or grows.
   const scalePct = Math.round(scale * 100);
   const scaleStyle =
-    scale === 1
+    scale === 1 && width === 1
       ? undefined
       : {
-          transform: `scale(${scale})`,
+          transform: `scale(${scale * width}, ${scale})`,
           transformOrigin: mainBox
             ? `${((mainBox.x + mainBox.bw / 2) / mainBox.w) * 100}% ${((mainBox.y + mainBox.bh) / mainBox.h) * 100}%`
             : '50% 100%',
@@ -726,10 +741,14 @@ function Lightbox({
           <button
             type="button"
             className="ag-icon-btn ag-lb__scale-reset"
-            onClick={() => onScale(1)}
-            aria-pressed={scale !== 1}
-            aria-label={scale === 1 ? 'Scale is 100%' : `Reset scale to 100% (now ${scalePct}%)`}
-            title="Reset scale to 100%"
+            onClick={() => onScale(null)}
+            aria-pressed={scale !== defaultScale}
+            aria-label={
+              scale === defaultScale
+                ? `Scale is the default ${Math.round(defaultScale * 100)}%`
+                : `Reset scale to ${Math.round(defaultScale * 100)}% (now ${scalePct}%)`
+            }
+            title={`Reset scale to ${Math.round(defaultScale * 100)}%${width !== 1 ? ` (width ${Math.round(width * 100)}% is built in for this image)` : ''}`}
           >
             <Scaling {...ICON} />
           </button>
@@ -809,6 +828,7 @@ function Gallery({
   final,
   finalOn,
   onFinalOff,
+  baseFit,
 }: {
   groups: GalleryGroup[];
   refs: Props['refs'];
@@ -818,6 +838,7 @@ function Gallery({
   /** Final selection on: show only `final`; the other filters are paused */
   finalOn: boolean;
   onFinalOff: () => void;
+  baseFit: Record<string, BaseFit>;
 }) {
   // one grid, numbered in the original order; no section headings
   const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
@@ -1117,10 +1138,13 @@ function Gallery({
           onPrev={() => prevItem && setOpenId(prevItem.id)}
           onNext={() => nextItem && setOpenId(nextItem.id)}
           onClose={close}
-          scale={clampImgScale(scales[openItem.id] ?? 1)}
+          scale={clampImgScale(scales[openItem.id] ?? (baseFit[openItem.id] ?? NO_FIT).scale)}
+          width={(baseFit[openItem.id] ?? NO_FIT).width}
+          defaultScale={(baseFit[openItem.id] ?? NO_FIT).scale}
           onScale={(v) => {
+            // a saved value overrides the BASE_FIT default; reset drops it
             const next = { ...scales };
-            if (v === 1) delete next[openItem.id];
+            if (v === null || v === (baseFit[openItem.id] ?? NO_FIT).scale) delete next[openItem.id];
             else next[openItem.id] = v;
             setScales(next);
           }}
@@ -1376,6 +1400,7 @@ export function AvatarGallery(props: Props) {
           final={final}
           finalOn={finalOn}
           onFinalOff={() => setFinalOn(false)}
+          baseFit={props.baseFit}
         />
       ) : <Mixer {...props} bg={bg} />}
     </div>

@@ -280,6 +280,36 @@ export const FINAL_SELECTION: { file: string; label: string }[] = [
   { file: 'char-variants/hero-jacket-smile-v3.png', label: 'Mustache Ori · Formal · Smile' },
 ];
 
+/**
+ * BASE FIT: default viewer Scale for the bald bases, so they line up with the
+ * formal reference (hero-jacket-clean-master-v3) out of the box. Display only,
+ * anchored at the feet; no file is touched. `scale` is the overall size (the
+ * slider's default, so the eyes sit in the reference's glasses); `width` is an
+ * extra horizontal-only squeeze so the arms and shoulders stay inside the
+ * coat. Picked by eye from overlays on 2026-12-16. base-v3-ref-upper is left
+ * out: it has no feet to anchor on.
+ */
+const FIT_94 = { scale: 0.94, width: 0.9 };
+const FIT_95 = { scale: 0.95, width: 0.9 };
+export const BASE_FIT: Record<string, { scale: number; width: number }> = {
+  'kit-lab/base-from-casual-reference-v1.png': FIT_94,
+  'kit-lab/base-from-original-turnaround-v1.png': FIT_94,
+  'kit-lab/base-from-original-turnaround-v2.png': FIT_94,
+  'kit-lab/base-generated-v1.png': FIT_94,
+  'kit-lab/base-v2.png': FIT_95,
+  'kit-lab/base-v3.png': FIT_95,
+  'kit-lab/base-v3-ref-full.png': FIT_95,
+  'kit-lab/base-v4.png': FIT_95,
+  'kit-lab/base-v5-bare.png': FIT_94,
+  'kit-lab/base-v5-hero.png': FIT_94,
+  'kit-lab/base-v7-bare.png': FIT_94,
+  'kit-lab/base-v7-hero.png': FIT_94,
+  'kit-public/base-v5-bare.png': FIT_94,
+  'kit-public/base-v5-hero.png': FIT_94,
+  'kit-public/base-v7-bare.png': FIT_94,
+  'kit-public/base-v7-hero.png': FIT_94,
+};
+
 export const REFERENCE_IDS = {
   // kit-hawaiian/anchor.png is anchor-source.png with its matte rebuilt
   // transparent (FILES.txt), same canvas and pixels; reference-only, it is
