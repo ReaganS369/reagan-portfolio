@@ -63,8 +63,8 @@ These are the biggest risk to the score as the site grows. The rule: **a visitor
 
 ### 3D (three.js / R3F)
 
-1. **Poster first.** The first paint is an image (AVIF/WebP render of the model, ≤ 80 KB) or a styled stage that already has its final size. The canvas replaces it without moving anything.
-2. **Load on interaction or visibility.** Mount the viewer on tap ("View in 3D"), or when the stage is ≥ 25 % in view **and** the page is idle. A hero viewer that must start by itself waits for `load` + `requestIdleCallback` (it still counts in TBT, so prefer tap-to-load on phones).
+1. **Poster first.** The first paint is an image (AVIF/WebP render of the model, ≤ 80 KB) or a styled stage that already has its final size. The canvas replaces it without moving anything. Render the poster **from the live viewer** (same camera, lights and rest pose, transparent background) and pin it to the stage the way the camera scales: with a fixed vertical field of view that means full stage height, centred. Give it a ≤ 1 KB blurred placeholder whose alpha is eroded inside the outline, so it never shows a halo. The viewer skips its intro animation when a poster is shown and fades the poster out after its first drawn frame.
+2. **Load on interaction or visibility.** Mount the viewer on tap ("View in 3D"), or when the stage is ≥ 25 % in view **and** the page is idle. A hero viewer that must start by itself waits for its model to arrive, then `load` + **3 s with no long task** + `requestIdleCallback` (`whenQuietAfterLoad`). Mounting at plain `load` + idle still lands the three.js parse (~3 s on a 4× slowed CPU) inside the page's busy first seconds and in TBT. Mouse-over or a tap mounts it at once. A finger scrolling past does not.
 3. **One WebGL context per page.** Never two canvases at once. Free the probe context (`WEBGL_lose_context`), and dispose geometry, materials and textures on unmount.
 4. **Model files:**
    - geometry: **Meshopt** (`gltf-transform meshopt`) or **Draco**, plus `KHR_mesh_quantization`;
@@ -179,6 +179,9 @@ rg -n "^export const \w+ = create(Client|Browser)" src
 - Lazy Supabase: `src/lib/supabase/client.ts` (`getSupabase()`). Every `src/features/*/api` file awaits it.
 - Lazy cursor trail: `src/components/effects/RibbonsCursor.tsx` (ogl only with a mouse).
 - 3D hero mount after load + idle: `whenIdleAfterLoad` in `src/features/featured-work/components/project/templates.tsx`. The model download still starts at hydration (`prefetchModel`).
+- 3D hero poster: `ProjectModel.poster` (projectsData.tsx), `PosterStage` / `PosterArt` / `whenQuietAfterLoad` in `templates.tsx`, the `poster` prop of `ModelViewer`, `.mv-poster*` in `model-viewer.css`. Heart files: `public/media/models/human-heart-poster-v1-{480,960}.{avif,webp}`. Regenerate them (render from the live viewer with reduced motion, crop symmetric about the centre, keep full height) if the camera, lights or model change.
+- Hero character kit: the kit's `-1x.webp` / `-2x.webp` are lossless masters; the site serves `-1x-lossy.webp` / `-2x-lossy.webp` (q90, `scripts/encode-character-kit-lossy.mjs`, `kitFile()` in `src/config/character.ts`). Re-run the script when the kit changes. Phones draw the face large (cover fit, ~1500 device px at 3× DPR), so phones keep the 2× resolution.
+- /stats no-3D path: `LIST_PROBE` (inline script in `BodyExplorerFallback`) gives the static fallback the list layout and the note's real text before first paint; the explorer reads its caps on the first client render (`useSyncExternalStore`).
 - CSS entrances (LCP-safe): `src/components/site/page-intro.css` (`.page-intro__reveal`) and `builds-showcase.css` (`.bp-enter`).
 - /stats same-shape fallback: `BodyExplorerFallback` in `src/features/body-explorer/components/BodyExplorer.tsx`.
 - Caching: `next.config.ts` `headers()` (`/media/**` immutable, `/v2-assets/**` 1 day + SWR, fonts immutable). The model proxy is `private, max-age=2592000, immutable` with `?v=`.
@@ -213,3 +216,25 @@ First-load JS (raw, uncompressed `<script>` chunks): `/` 2.07 → 1.82 MB · `/b
 - `/` mobile: the LCP is held by the first-visit intro (loader cycles, then the cinematic intro) by design. The character kit's 2× layers (base 947 KB + suit 490 KB WebP) load on "high" quality tiers. Re-encoding the 2× kit at lower quality, or capping phones at 1×, would cut ~1.4 MB.
 - Heart page mobile: three.js (1 MB raw) still runs in one ~2.5 s task on a 4× slowed CPU. A poster-first hero with "tap to view in 3D" on phones would bring it to ~80. That needs a still image in the hero, which the current hero rule ("no still image") forbids.
 - `/stats` desktop: when the 3D view is off (no WebGL, low power), the explanatory note pushes the layout down (CLS 0.44 in headless Lighthouse). Give the note a reserved slot or overlay it.
+
+### 2026-12-16 (v3): second pass (hero images, heart poster, /stats note)
+
+Same setup, five runs per page apart from the heart page (four). This machine was shared with other work, so scores moved ±8 between identical runs; the ranges below are the honest result. Compare these with each other, not with the first-pass table (a different day's machine load).
+
+| Page | Mobile before | Mobile after | Desktop before | Desktop after |
+|---|---|---|---|---|
+| `/` | 69–71 (TBT 2.2–3.0 s, 3.8 MB) | 70–71 (TBT 2.0–2.7 s, 2.6 MB) | 81–82 (4.0 MB) | 79–82 (3.5 MB) |
+| `/builds` | 71–72 | 68–72 | 96 | 81–96 (one run with TBT 340 ms) |
+| `/builds/3d-design/human-heart` | 70–71 (TBT 2.4–4.0 s) | **76–85**, median ~82 (TBT 0.5–1.0 s) | 70–75 (TBT 0.6–1.0 s) | **77–97**, median ~90 |
+| `/stats` | 49–51 | 49–55 | 95–99 | 89–100 |
+| `/origin` | 99 | 96–99 | 77–86 | 89 |
+
+**What changed:**
+1. Hero character kit: lossy WebP q90 copies of every 1× / 2× layer and preset (originals kept). Phone home page kit download 2,035 KB → 764 KB; the base + suit layers that were ~1.4 MB are now 291 KB (base 947 → 189 KB, suit top 490 → 102 KB). Checked at 100 % and 200 % on the face, mustache, glasses, collar and hands: only faint skin texture differs at 200 %.
+2. Heart page: a poster rendered from the live viewer (AVIF 30 KB at 2×, 14 KB at 1×; 418-byte placeholder) paints with the HTML. The viewer mounts by itself once the model has arrived and the page has gone 3 s without a long task, or at once on hover or tap. The model draws in the poster's pose, and the poster fades out (mean pixel difference poster vs. first 3D frame ≈ 1/255 at 412, 800 and 1440 px). Lighthouse's trace now ends before the three.js parse, so TBT drops from 2.4–4 s to 0.5–1 s; real phones still pay that parse once, a few seconds after the page settles. The phone LCP is now the poster (1.3 → 2.3 s), still inside the 2.5 s budget.
+3. /stats with no WebGL, low power, data saver or reduced motion: the fallback takes the list layout and the note before first paint, and the loading list keeps the stage's 480 px minimum. Measured CLS with WebGL disabled: desktop 0.17 → 0.001, phone 0.77 → 0.016. Headless Lighthouse has WebGL here, so its /stats scores don't exercise this path.
+
+**Still over budget:**
+- `/` mobile: TBT ~2 s from the intro and hydration, by design (see above). The images are no longer the issue.
+- `/builds` mobile LCP ~10.6 s in this run (5.4 s in the first pass): not touched in this pass; worth a look.
+- `/stats` mobile ~50: TBT from the explorer's own work (paper cut-out, BodyScene), not the note. The bar placeholder (44 px) still grows to 56–76 px on phones once the crumbs load (CLS 0.016, in 3D mode too).
