@@ -2,12 +2,13 @@
 
 Copy-paste prompts for the **Gemini app** (Nano Banana Pro), run by hand on the phone. One block = one message. Nothing here touches the site.
 
-Goal: one clean version of his MASTER image (pack 04, only the ears changed), made in **3 priorities**:
-1. **Two full characters**: formal (04) and casual (03's outfit). Nothing else until they look right.
-2. **Those two split into layers** for the homepage hero (2D), in the same pocket pose.
-3. **A-pose turnarounds** (4 separate views each) for the /stats 3D body: the base, the dressed formal and casual characters, and each outfit piece on its own.
+Goal: one clean version of his MASTER image (pack 04, only the ears changed), made in **4 priorities**:
+1. **Two full characters**: the 2 main looks, **F0** formal (exactly image 04) and **C0** casual (exactly image 03's outfit). Nothing else until they look right.
+2. **Layers of those 2 main looks** for the homepage hero (2D), in the same pocket pose: body pieces, hair, the default mustache, glasses, F0 clothes and C0 clothes.
+3. **Variants**: the other mustaches, and 6 new outfit combos (F1–F3, C1–C3), each as a full look plus its clothing layers.
+4. **One A-pose turnaround** (4 separate views) of F0, as a test for the 3D body.
 
-Every image is generated on a **flat solid key colour** (chroma green, or magenta for anything casual) and made transparent on the PC.
+Every image is generated on a **flat solid key colour** (chroma green, or magenta for anything with green in it) and made transparent on the PC.
 
 Rules that still apply: [../v2/CHARACTER_ASSET_RULES.md](../v2/CHARACTER_ASSET_RULES.md) (every layer generated clean, nothing visible cut out or retouched).
 
@@ -45,7 +46,7 @@ Notes on the references:
 ### Backgrounds: chroma green or magenta
 Nano Banana Pro can't output real transparency: asked for "transparent", it paints a fake checkerboard into the picture. So every image is generated on a **flat solid key colour**, named in every prompt:
 - **CHROMA GREEN #00FF00** for everything by default;
-- **MAGENTA #FF00FF** for anything with green in it. The Hawaiian shirt has green leaves, so **all casual images** (1b, every casual layer, the casual turnarounds and the casual pieces) go on magenta.
+- **MAGENTA #FF00FF** for anything with green in it. C0's Hawaiian shirt has green leaves, so **1b and every C0 layer** go on magenta. None of the 6 Priority 3 combos has green, so they all go on green.
 
 Always flat: no shadow, no gradient, no floor.
 
@@ -54,12 +55,16 @@ Always flat: no shadow, no gradient, no floor.
 ### Save generations (they're limited)
 1. Each image's background colour is fixed in advance (listed above and in every prompt). Never ask for a different one.
 2. Generate **Priority 1 first** and check it before anything else.
-3. Every later image uses the approved Priority 1 images as references (in Chat 1 they're already in the chat; in Chat 2 attach them), so nothing drifts.
+3. Every later image uses the approved Priority 1 images as references (in Chat 1 they're already in the chat; in every later chat attach `p1a-formal-full.png`), so nothing drifts.
 4. Don't regenerate anything already approved. Fix small issues with a one-line edit ("the collar is cut flat; give it a real collar, change nothing else"), not a full redo.
 
 ### Chats
-- **Chat 1**: Priority 1 and Priority 2 (the full characters and their layers).
-- **Chat 2**: Priority 3 (the turnarounds). Start it with the identity lock, then attach your approved `p1a-formal-full.png` and `p1b-casual-full.png` as images 9 and 10.
+- **Chat 1**: Priority 1 and Priority 2 (the 2 main looks and their layers).
+- **Chat 2**: Priority 3a (mustache variants).
+- **Chats 3–8**: one fresh chat per outfit combo (F1, F2, F3, C1, C2, C3), so a long chat never drifts.
+- **Chat 9**: Priority 4 (the F0 turnaround).
+
+Every chat after Chat 1 starts the same way: the identity lock, then attach your approved `p1a-formal-full.png` as **image 9** and say "Image 9 is 1a, the approved formal look. Use it as the base."
 
 ---
 
@@ -106,12 +111,12 @@ Reply "locked" and wait.
 
 Make these first. Nothing else until both look right: every layer is split from them.
 
-### 1a. Formal full
+### 1a. Formal full (F0)
 
 Attach: nothing new (the lock images are already in the chat).
 
 ```
-Make REAGAN full body, FRONT view: image 4 EXACTLY, in its pocket pose and its outfit (long black leather coat, black tee, black trousers, black boots). Same face, hair, glasses, mustache and goatee, proportions, stance and every detail; image 5 for face detail.
+Make REAGAN full body, FRONT view: image 4 EXACTLY, in its pocket pose and its exact outfit. Same face, hair, glasses, mustache and goatee, proportions, stance and every detail; image 5 for face detail.
 The ONLY change: his ears are replaced with the ears from image 1 (slightly smaller, subtly pointed at the top).
 Whole body visible, head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. No text. Crisp, no blur.
@@ -119,11 +124,11 @@ Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. No
 
 Check: is it image 4 with only the ears changed? If not, one fix per message ("the face changed; put back image 4's face exactly, change nothing else"). Save as `p1a-formal-full.png`.
 
-### 1b. Casual full
+### 1b. Casual full (C0)
 
 ```
 Make the EXACT same character as your last image (1a): same face, hair, glasses, mustache and goatee, body, pose, position, scale, framing and every detail.
-The ONLY change is the outfit: image 3's pink hibiscus Hawaiian shirt (full camp collar round the neck, clean straight hem), its pale yellow drawstring shorts, and its yellow flip-flops on his feet. Hands stay in the pockets.
+The ONLY change is the outfit: image 3's outfit EXACTLY (its shirt, shorts and flip-flops), with a full collar round the neck and a clean straight hem. Hands stay in the pockets.
 Body hair like image 3 where skin shows: more on the legs, light on the arms and hands. Take nothing else from image 3 (not its face, hair, glasses or mustache).
 Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor. (The shirt has green leaves.) No text. Crisp, no blur.
 ```
@@ -132,9 +137,9 @@ Save as `p1b-casual-full.png`.
 
 ---
 
-## Priority 2: the layers (Chat 1)
+## Priority 2: layers of the 2 main looks (Chat 1)
 
-Split 1a and 1b into layers, in the same pocket pose. It's only a layer setup, nothing redesigned.
+Split 1a (F0) and 1b (C0) into layers, in the same pocket pose. It's only a layer setup, nothing redesigned. Only these two looks are layered here; the variants are in Priority 3.
 
 **Merge check: ALL Priority 2 pieces stacked must look EXACTLY like 1a (formal) and 1b (casual).** Nothing added, nothing missing, no gap, no seam.
 
@@ -248,19 +253,6 @@ LAYER: MUSTACHE (default, image 6's shape): his long black curled mustache JOINE
 LAYER: GLASSES, from 1a. Only the round dark-bronze wire glasses: frames, bridge, nose pads, temple arms until they go behind the hair. Lenses with a slight smoky tint, still see-through. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
-### 2.6 Mustache variants (front layers, same position as 2.5)
-
-```
-LAYER: MUSTACHE SHORT STUBBLE, image 7's shape: short even stubble on the upper lip and chin, at 1a's position. Mustache shape only from image 7. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: MUSTACHE MEDIUM: the same curled mustache as image 6 at about two-thirds of its length, joined to a slightly shorter pointed goatee, at 1a's position. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: MUSTACHE SHORT: a short, neat mustache with no curl and a small pointed goatee, at 1a's position. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
-
 ### Stack order (back to front)
 1. **Back layers:** hair back → coat/shirt body back → sleeve backs → tee back → trousers/shorts waist back → trouser/short leg backs → boot/sandal soles.
 2. **Body:** left leg, right leg → torso → left arm, right arm.
@@ -273,7 +265,7 @@ The PC check stacks them against 1a and 1b and may swap neighbours if a piece si
 - Hair: `p2-hair-front.png`, `p2-hair-back.png`
 - Formal: `p2-coat-body-front/back`, `p2-coat-sleeve-l-front/back`, `p2-coat-sleeve-r-front/back`, `p2-tee-body-front/back`, `p2-trousers-waist-front/back`, `p2-trousers-leg-l-front/back`, `p2-trousers-leg-r-front/back`, `p2-boot-l-front/back`, `p2-boot-r-front/back`
 - Casual: `p2-hawaiian-body-front/back`, `p2-hawaiian-sleeve-l-front/back`, `p2-hawaiian-sleeve-r-front/back`, `p2-shorts-waist-front/back`, `p2-shorts-leg-l-front/back`, `p2-shorts-leg-r-front/back`, `p2-sandal-l-front/back`, `p2-sandal-r-front/back`
-- Face: `p2-mustache-long.png`, `p2-mustache-stubble.png`, `p2-mustache-medium.png`, `p2-mustache-short.png`, `p2-glasses.png`
+- Face: `p2-mustache-long.png`, `p2-glasses.png`
 
 (`-front/back` = two files, e.g. `p2-coat-body-front.png` and `p2-coat-body-back.png`.)
 
@@ -283,130 +275,222 @@ Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab
 
 ---
 
-## Priority 3: A-pose turnarounds (Chat 2)
+## Priority 3: variants (Chats 2–8)
 
-Four sets, each **4 separate images, one view each**: FRONT (first), true 90° SIDE, BACK, THREE-QUARTER. In every set and every view: the same A-pose, scale, lighting and framing, the whole body visible head to toe, crisp, no blur, no extra objects. No hair or glasses turnarounds.
+Every variant is the same REAGAN as 1a: **his face, hair, smoky glasses and default mustache (image 6) stay**, unless the variant is a mustache. Same pocket pose, canvas, position and scale as 1a, so every variant layer stacks on the Priority 2 body pieces.
 
-Start Chat 2 with the identity lock, then attach `p1a-formal-full.png` (image 9) and `p1b-casual-full.png` (image 10).
+### 3a. Mustache variants (Chat 2)
 
-**The A-pose (same in every set):** arms straight, angled down about 45° from the body, palms facing the thighs, fingers relaxed and open, nothing in the hands; barefoot or in the set's shoes, feet hip-width apart; his natural slouch and long forward-leaning neck.
-
-### 3a. Base character (green)
-
-Bald, no mustache, no glasses, small plain dark shorts, no layers.
+Front-only layers, at the same position as `p2-mustache-long.png`. Start Chat 2 with the lock + image 9 (see "Chats" in section 0).
 
 ```
-3a FRONT. Make REAGAN's BASE CHARACTER, the same person as image 9 but: bald, no mustache, no goatee, no glasses, small plain dark shorts, body hair like image 3. Face exactly as image 4 and image 9, ears like image 1.
-A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands. Barefoot, feet hip-width apart, his natural slouch and long forward-leaning neck.
+LAYER: MUSTACHE SHORT STUBBLE, image 7's shape: short even stubble on the upper lip and chin, at 1a's (image 9's) position and scale. Mustache shape only from image 7. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+```
+LAYER: MUSTACHE MEDIUM: the same curled mustache as image 6 at about two-thirds of its length, joined to a slightly shorter pointed goatee, at 1a's (image 9's) position and scale. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+```
+LAYER: MUSTACHE SHORT: a short, neat mustache with no curl and a small pointed goatee, at 1a's (image 9's) position and scale. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
+
+### 3b. Outfit combos (Chats 3–8, one fresh chat each)
+
+| Combo | Look | Outer layer | Top | Bottoms | Shoes | Extra |
+|---|---|---|---|---|---|---|
+| **F0** | main formal (Priority 1–2) | exactly image 04 | | | | |
+| **C0** | main casual (Priority 1–2) | exactly image 03's outfit | | | | |
+| **F1** | camel double-breasted suit | camel-tan brushed-wool DB jacket, peak lapels, 6 horn buttons, cream pocket square | cream shirt, soft open collar over the lapels | matching camel high-waisted pleated trousers, wide leg, small cuff | dark brown tassel loafers | no watch |
+| **F2** | trench | ankle-length sand-khaki DB trench, belted | white shirt, top button undone | charcoal grey trousers | black leather oxfords | |
+| **F3** | military leather | ankle-length black leather military coat, silver buttons and buckles | black turtleneck | black trousers | tall black leather military boots | black leather gloves |
+| **C1** | grey denim | grey washed cropped denim jacket | washed black crew-neck tee | baggy very dark navy jeans | white leather sneakers | |
+| **C2** | fur-collar leather | ankle-length distressed brown leather coat, brown-grey fur collar | dark charcoal tee | dark navy jeans | brown leather lace-up boots | |
+| **C3** | cow print | wide boxy cow-print jacket | black tee | relaxed pale cream trousers | tan suede boots | thin black belt |
+
+None of F1–C3 has green, so **every combo image is on CHROMA GREEN #00FF00**. No brands, no logos, no text on any garment.
+
+Each combo = **1 full look** (`p3-<combo>-full.png`), then **its clothing layers**, split per body section, front and back, exactly like Priority 2. The body, hair, mustache and glasses are reused from Priority 2; only the clothes are new.
+
+**How to run a combo:**
+1. Fresh chat: the identity lock, then image 9 (`p1a-formal-full.png`), "Image 9 is 1a, the approved formal look. Use it as the base."
+2. Paste the combo's full-look prompt below. Check it, fix one thing per message, save as `p3-<combo>-full.png`.
+3. Paste the Priority 2 layer rules, but say "of your full look" instead of "of image 1a / 1b".
+4. One message per layer, from the combo layer template, for each part in the combo's parts table.
+
+#### Full-look prompts
+
+**F1**
+```
+Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the trouser pockets.
+The ONLY change is the outfit, a camel-tan double-breasted suit in soft brushed wool with a gentle visible nap:
+- JACKET: double-breasted, sharp structured shoulders, wide sharp PEAK lapels; 6 polished horn buttons in two rows, only 2 fastened; flap pockets at the hips; a softly puffed cream silk pocket square in the breast pocket.
+- SHIRT: cream cotton, soft open collar spread out OVER the jacket lapels; only the top button undone, so no chest shows. No tie.
+- TROUSERS: the same camel wool, high-waisted with 2 front pleats, wide straight leg falling cleanly, a small turned-up cuff.
+- SHOES: dark brown polished leather tassel loafers.
+No watch, no jewellery. No brands, logos or text anywhere.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
+```
+
+**F2**
+```
+Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the coat or trouser pockets as in 1a.
+The ONLY change is the outfit, a classic ANKLE-LENGTH sand-khaki trench coat in dense cotton gabardine:
+- COAT: double-breasted with dark brown buttons; wide notched lapels; a storm flap over the right shoulder; shoulder epaulettes with a button; a sand self-fabric belt TIED at the waist (not buckled), its buckle covered in the same fabric; buckled straps at the cuffs; a deep vent at the back; the hem reaching the ankles.
+- SHIRT: crisp white, top button undone, no tie.
+- TROUSERS: charcoal grey wool, straight leg, seen below and between the coat panels.
+- SHOES: black polished leather oxfords.
+No brands, logos or text anywhere.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
+```
+
+**F3**
+```
+Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the pockets as in 1a.
+The ONLY change is the outfit, an ANKLE-LENGTH black leather military coat in smooth heavy leather with a soft sheen:
+- COAT: a tall stand collar with wide lapels folded below it; TWO rows of silver domed buttons down the front; shoulder epaulettes; a buckled leather waist belt with a silver buckle; buckled straps at the cuffs with silver buckles; visible stitched seams; the skirt flares below the waist, with a long split at the back; the hem reaching the ankles.
+- UNDER: a fine black knit turtleneck showing at the neck, black trousers.
+- BOOTS: tall black leather military riding boots up to just below the knee, trousers tucked in.
+- GLOVES: black leather gloves on both hands.
+No brands, logos, insignia or text anywhere.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
+```
+
+**C1**
+```
+Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the jeans pockets. Body hair like image 3 where skin shows.
+The ONLY change is the outfit:
+- JACKET: grey washed denim with soft fading at the seams and edges, slightly cropped to the waist, worn OPEN; two flap chest pockets; silver metal buttons; buttoned cuffs.
+- TEE: a WASHED BLACK cotton crew-neck tee, soft and slightly faded (never white).
+- JEANS: very dark navy denim, BAGGY, wide legs that stack in soft folds on top of the shoes.
+- SHOES: clean white leather low-top sneakers.
+No brands, logos or text anywhere.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
+```
+
+**C2**
+```
+Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the pockets as in 1a.
+The ONLY change is the outfit, an ANKLE-LENGTH brown leather coat, worn OPEN:
+- COAT: aged, DISTRESSED brown leather with a cracked, worn texture and lighter rubbed edges; double-breasted with brass buttons; buckled straps at the cuffs; the hem reaching the ankles.
+- FUR: a BIG soft brown-grey fur collar over the shoulders, plus only a THIN fur edge running down both front openings (subtle, not heavy).
+- UNDER: a dark charcoal cotton tee, dark navy jeans.
+- BOOTS: brown leather lace-up boots.
+No brands, logos or text anywhere.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
+```
+
+**C3**
+```
+Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the trouser pockets.
+The ONLY change is the outfit:
+- JACKET: wide, BOXY, dropped shoulders, worn OPEN; soft short-hair cow print with BIG irregular white-and-black patches.
+- TEE: plain black crew-neck tee, tucked in.
+- BELT: a thin black leather belt.
+- TROUSERS: relaxed, pale CREAM, plain (not white, not cow print), soft straight leg.
+- BOOTS: tan suede ankle boots.
+No brands, logos or text anywhere.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
+```
+
+#### Combo layer template
+
+```
+LAYER: [PART] [FRONT or BACK], from your [COMBO] full look. It moves with the [TORSO / LEFT ARM / RIGHT ARM / LEFT LEG / RIGHT LEG] piece. Only: [WHAT]. FRONT includes the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+FRONT and BACK mean the same as in Priority 2 (back = collar insides, lining, back hem, pocket insides, soles). "Left" and "right" are his own.
+
+#### Combo parts (each part = a front + a back layer)
+
+| Combo | Torso | Left arm + right arm | Left leg + right leg | Layers |
+|---|---|---|---|---|
+| F1 | coat body (jacket, with pocket square), top body (shirt, collar over the lapels), trousers waist | coat sleeves | trouser legs, loafers | 9 parts = **18** |
+| F2 | coat body (trench, with belt and storm flap), top body (shirt), trousers waist | coat sleeves (with cuff straps) | trouser legs, oxfords | 9 parts = **18** |
+| F3 | coat body (with collar, belt, skirt), top body (turtleneck), trousers waist | coat sleeves (with cuff straps), gloves | trouser legs, boots | 11 parts = **22** |
+| C1 | coat body (denim jacket), top body (tee), trousers waist (jeans) | coat sleeves | trouser legs (jeans), sneakers | 9 parts = **18** |
+| C2 | coat body (with fur collar and fur edge), top body (tee), trousers waist (jeans) | coat sleeves (with cuff straps) | trouser legs (jeans), boots | 9 parts = **18** |
+| C3 | coat body (cow-print jacket), top body (tee), trousers waist (with belt) | coat sleeves | trouser legs, boots | 9 parts = **18** |
+
+The top's sleeves are hidden under the outer layer in every combo, so tops have no sleeve parts. Where a long coat hides most of the legs, the trouser-leg layers still draw the full leg (it's covered in the stack, but needed when the coat is swapped).
+
+**112 combo layers + 6 full looks.**
+
+### Save names
+- Mustaches: `p3-mustache-stubble.png`, `p3-mustache-medium.png`, `p3-mustache-short.png`
+- Full looks: `p3-f1-full.png`, `p3-f2-full.png`, `p3-f3-full.png`, `p3-c1-full.png`, `p3-c2-full.png`, `p3-c3-full.png`
+- Layers: `p3-<combo>-<part>-front.png` / `-back.png`, with the same part names in every combo:
+  - torso: `coat-body`, `top-body`, `trousers-waist`
+  - arms: `coat-sleeve-l`, `coat-sleeve-r`, and for F3 `glove-l`, `glove-r`
+  - legs: `trousers-leg-l`, `trousers-leg-r`, `shoe-l`, `shoe-r`
+  - e.g. `p3-f1-coat-body-front.png`, `p3-c2-shoe-l-back.png`, `p3-f3-glove-r-front.png`
+
+Stack order is the same as Priority 2 (gloves go with the sleeves, over the hand).
+
+---
+
+## Priority 4: F0 A-pose turnaround (Chat 9)
+
+A test for the 3D body: only the main formal look (F0), in **4 separate images, one view each**: FRONT, LEFT 90°, BACK, RIGHT 90°. Same A-pose, scale, lighting and framing in all four; whole body head to toe; crisp, no blur, no extra objects.
+
+Start Chat 9 with the identity lock + image 9 (see "Chats" in section 0).
+
+```
+P4 FRONT. Make REAGAN exactly as image 9 (1a): the same face, hair, smoky glasses, mustache and goatee, ears, and image 4's outfit exactly.
+A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands, the coat hanging naturally from the arms. Feet hip-width apart, his natural slouch and long forward-leaning neck.
 FRONT view. Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
 ```
 ```
-3a SIDE. Same base character, same A-pose, scale, lighting and framing as the 3a front, turned a TRUE 90° so we see his LEFT side in profile (he faces the left edge).
-Body: follow image 2's side view as closely as possible (the slouch, the long neck bending forward, slightly curved, how he stands), adjusting only slightly so he stays the same person as image 4. Slim, never fit or muscular.
-Whole body head to toe. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
+P4 LEFT. Same character, same A-pose, scale, lighting and framing as the P4 front, turned a TRUE 90° so we see his LEFT side in profile (he faces the left edge).
+Body: follow image 2's side view as closely as possible (the slouch, the long neck bending forward, slightly curved), adjusting only slightly so he stays the same person as image 4. Slim, never fit or muscular.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
 ```
 ```
-3a BACK. Same base character, same A-pose, scale, lighting and framing as the 3a front, seen from directly BEHIND: back of the bald head, back of the neck, shoulders, shorts, heels.
-Body: follow image 2's back view as closely as possible, with the same slouch and forward-leaning neck, adjusting only slightly so he stays the same person as image 4.
-Whole body head to toe. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
+P4 BACK. Same character, same A-pose, scale, lighting and framing as the P4 front, seen from directly BEHIND: back of the hair, the coat's back and hem, the heels.
+Body: follow image 2's back view as closely as possible, same slouch and forward-leaning neck.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
 ```
 ```
-3a THREE-QUARTER. Same base character, same A-pose, scale, lighting and framing as the 3a front, turned 45° so we see his front and his left side.
-Same slouch and long forward-leaning neck. Whole body head to toe. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
-```
-
-### 3b. Formal, fully dressed (green)
-
-```
-3b FRONT. Make REAGAN fully dressed exactly as image 9 (formal): hair, glasses, mustache and goatee, image 4's long black leather coat, black tee, black trousers and black boots. Same face, ears like image 1.
-Same A-pose, scale, lighting and framing as the 3a front: arms angled down about 45°, nothing in his hands, the coat hanging naturally from the arms.
-FRONT view, whole body head to toe. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
-```
-Then the same character for the other three views, one message each:
-```
-3b SIDE. Same formal character, same A-pose, scale, lighting and framing, turned a TRUE 90° to his LEFT side, body like image 2's side view (slouch, long forward-bending neck). Flat solid CHROMA GREEN #00FF00 background, no shadow, no floor, no text. Crisp.
-```
-```
-3b BACK. Same formal character, same A-pose, scale, lighting and framing, seen from directly BEHIND (back of the hair, the coat's back and hem). Flat solid CHROMA GREEN #00FF00 background, no shadow, no floor, no text. Crisp.
-```
-```
-3b THREE-QUARTER. Same formal character, same A-pose, scale, lighting and framing, turned 45° to show his front and left side. Flat solid CHROMA GREEN #00FF00 background, no shadow, no floor, no text. Crisp.
+P4 RIGHT. Same character, same A-pose, scale, lighting and framing as the P4 front, turned a TRUE 90° so we see his RIGHT side in profile (he faces the right edge). The exact mirror of the P4 left view's pose, with his real right side (coat details on that side).
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
 ```
 
-### 3c. Casual, fully dressed (magenta)
-
-```
-3c FRONT. Make REAGAN fully dressed exactly as image 10 (casual): hair, glasses, mustache and goatee, image 3's Hawaiian shirt, pale yellow shorts and yellow flip-flops. Same face, ears like image 1.
-Same A-pose, scale, lighting and framing as the 3a front: arms angled down about 45°, nothing in his hands.
-FRONT view, whole body head to toe. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor, no text. Crisp, no blur.
-```
-```
-3c SIDE. Same casual character, same A-pose, scale, lighting and framing, turned a TRUE 90° to his LEFT side, body like image 2's side view. Flat solid MAGENTA #FF00FF background, no shadow, no floor, no text. Crisp.
-```
-```
-3c BACK. Same casual character, same A-pose, scale, lighting and framing, seen from directly BEHIND. Flat solid MAGENTA #FF00FF background, no shadow, no floor, no text. Crisp.
-```
-```
-3c THREE-QUARTER. Same casual character, same A-pose, scale, lighting and framing, turned 45° to show his front and left side. Flat solid MAGENTA #FF00FF background, no shadow, no floor, no text. Crisp.
-```
-
-### 3d. Each outfit piece on its own
-
-Each piece in the A-pose fit, as if worn by an invisible body. Formal pieces on green (coat, black tee, trousers, boots); casual pieces on magenta (Hawaiian shirt, shorts, sandals). 4 views per piece.
-
-Template (swap the piece, the image and the colour):
-```
-3d [PIECE] FRONT. Only the [PIECE] from image [9 or 10], in the exact A-pose fit of the 3b/3c front, as if worn by an INVISIBLE body: same shape, folds, position and scale, nothing else (no skin, no head, no other clothes). Where the body would be inside it, show the inside of the garment.
-Flat solid [CHROMA GREEN #00FF00 / MAGENTA #FF00FF] background: no shadow, no gradient, no floor, no text. Crisp, no blur.
-```
-Then, one message each:
-```
-Same [PIECE], same fit, scale, lighting and framing, turned a TRUE 90° to the LEFT side. Same background.
-```
-```
-Same [PIECE], same fit, scale, lighting and framing, seen from directly BEHIND. Same background.
-```
-```
-Same [PIECE], same fit, scale, lighting and framing, turned 45° (three-quarter). Same background.
-```
-
-| Piece | From | Background |
-|---|---|---|
-| long black leather coat | image 9 | green |
-| black tee | image 9 | green |
-| black trousers | image 9 | green |
-| black boots (the pair) | image 9 | green |
-| Hawaiian shirt | image 10 | magenta |
-| pale yellow shorts | image 10 | magenta |
-| yellow flip-flops (the pair) | image 10 | magenta |
-
-### Save names
-- 3a: `p3a-base-front.png`, `p3a-base-side.png`, `p3a-base-back.png`, `p3a-base-34.png`
-- 3b: `p3b-formal-front/-side/-back/-34.png`
-- 3c: `p3c-casual-front/-side/-back/-34.png`
-- 3d: `p3d-<piece>-front/-side/-back/-34.png`, with `<piece>` = `coat`, `tee`, `trousers`, `boots`, `hawaiian`, `shorts`, `sandals`
+Save as `p4-f0-front.png`, `p4-f0-left.png`, `p4-f0-back.png`, `p4-f0-right.png`.
 
 ---
 
 ## Consistency tips
 
 1. **Same references every time.** Same files, same order. Never swap in a "nicer" one mid-way.
-2. **Edit, don't restart.** 1b and every layer are made from 1a / 1b in the same chat. A fresh prompt gives a new person.
+2. **Edit, don't restart.** 1b and every layer are made from 1a / 1b in the same chat; each combo's layers are made from its full look in the same chat. A fresh prompt gives a new person.
 3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03 (never its defective mustache); mustache shape only from 06 (07/08 when asked), ignoring the crops' edge defects; 02 is a loose body guide only (04 and 03 win where they differ). If it drifts: "The face changed. Put back the exact face from image 4; change nothing else." Don't accept a drifted face.
 4. **One fix per message.** Short and specific: "the coat collar is cut flat; give it a real collar, change nothing else."
-5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images (01–08) + your approved `p1a-formal-full.png` and `p1b-casual-full.png`, then say "These are 1a and 1b".
+5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images (01–08) + your approved `p1a-formal-full.png` (and `p1b-casual-full.png` for C0 layers), then say which is which.
 6. **Never change the aspect ratio** (9:16) or a background colour. Never crop or zoom on the phone.
 7. **Download, don't screenshot.**
 8. **Save generations:** see "Save generations" in section 0.
 
 ### Order to generate
 
-1. **Priority 1** (Chat 1): lock → **1a formal full** (green, get it right) → **1b casual full** (magenta). Check both before anything else.
-2. **Priority 2** (Chat 1): layer rules → **2.1 base body (5 pieces)** → 2.2 hair → 2.3 formal clothes (18, green) → 2.4 casual clothes (16, magenta) → 2.5 mustache + glasses → 2.6 mustache variants.
-3. **Priority 3** (Chat 2): lock + 1a + 1b → **3a base** (front first) → 3b formal → 3c casual → 3d pieces (coat, tee, trousers, boots, Hawaiian shirt, shorts, sandals).
+1. **Priority 1** (Chat 1): lock → **1a F0 formal full** (green, get it right) → **1b C0 casual full** (magenta). Check both before anything else.
+2. **Priority 2** (Chat 1): layer rules → **2.1 base body (5 pieces)** → 2.2 hair → 2.3 F0 clothes (18, green) → 2.4 C0 clothes (16, magenta) → 2.5 mustache + glasses.
+3. **Priority 3**: Chat 2 mustache variants → Chats 3–8, one combo each (F1, F2, F3, C1, C2, C3): full look first, then its layers.
+4. **Priority 4** (Chat 9): F0 turnaround, front first.
 
-**Total: 88 images:** Priority 1 = 2; Priority 2 = 46 (5 body pieces, 2 hair, 18 formal, 16 casual, mustache + glasses, 3 mustache variants); Priority 3 = 40 (3a 4, 3b 4, 3c 4, 3d 7 pieces × 4). One-line fixes come on top.
+**Total: 170 images:**
+- Priority 1 = **2**
+- Priority 2 = **43** (5 body pieces, 2 hair, 18 F0 clothes, 16 C0 clothes, mustache + glasses)
+- Priority 3 = **121** (3 mustache variants; 6 full looks; 112 combo layers: F1 18, F2 18, F3 22, C1 18, C2 18, C3 18)
+- Priority 4 = **4**
+
+One-line fixes come on top.
 
 ---
 
@@ -414,10 +498,11 @@ Same [PIECE], same fit, scale, lighting and framing, turned 45° (three-quarter)
 
 | Output | Goes to | Used for |
 |---|---|---|
-| `p1a-formal-full.png`, `p1b-casual-full.png` | review; the check image every layer stack must match | hero formal and casual looks |
-| `p2-*.png` (5 body pieces, hair, per-section clothes, mustaches, glasses) | **2D hero kit** (`public/v2-assets/character/kit/`, after background removal and Boss's OK) | homepage hero split |
-| `p3a-base-*` | **Meshy Multi-Image to 3D** (meshy-7.5) | /stats 3D base body |
-| `p3b-formal-*`, `p3c-casual-*` | Meshy Multi-Image to 3D | dressed 3D characters |
-| `p3d-<piece>-*` | Meshy Multi-Image to 3D | separate 3D outfit pieces |
+| `p1a-formal-full.png`, `p1b-casual-full.png` | review; the check image every F0 / C0 layer stack must match | hero F0 and C0 looks |
+| `p2-*.png` (5 body pieces, hair, F0 and C0 clothes, default mustache, glasses) | **2D hero kit** (`public/v2-assets/character/kit/`, after background removal and Boss's OK) | homepage hero split |
+| `p3-mustache-*.png` | 2D hero kit | mustache options |
+| `p3-<combo>-full.png` | review; the check image that combo's layer stack must match | outfit options |
+| `p3-<combo>-*-front/back.png` | 2D hero kit wardrobe | swappable outfits on the same body |
+| `p4-f0-*.png` | **Meshy Multi-Image to 3D** (meshy-7.5), as a test | /stats 3D body |
 
 Every image has its green or magenta background removed on the PC first. Nothing is uploaded or wired until Boss reviews the results.
