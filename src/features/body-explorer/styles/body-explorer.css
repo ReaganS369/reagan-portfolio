@@ -268,6 +268,13 @@
   max-height: none;
 }
 
+/* The list while the skills load: the same minimum height as the 3D stage it
+   replaces, so the footer stays put when the list fills in (CLS). */
+.bx--list .bx-panel__body[aria-busy='true'],
+.bx--list .bx-panel[aria-hidden='true'] .bx-panel__body {
+  min-height: 480px;
+}
+
 .bx-panel__body {
   display: flex;
   flex-direction: column;

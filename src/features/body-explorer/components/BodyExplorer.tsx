@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
 import { Box as BoxIcon, Brain, List, ZoomOut } from 'lucide-react';
@@ -42,18 +42,50 @@ interface Caps {
   slow: boolean;
 }
 
+let capsCache: Caps | null = null;
+
 function readCaps(): Caps {
+  if (capsCache) return capsCache;
   let webgl = false;
   try {
     const c = document.createElement('canvas');
-    webgl = !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+    webgl = !!gl;
+    // a probe only: free the context (one WebGL context per page)
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
     webgl = false;
   }
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   const slow = (nav.hardwareConcurrency ?? 8) <= 2 || (nav.deviceMemory ?? 8) <= 2 || !!nav.connection?.saveData;
-  return { webgl, slow };
+  capsCache = { webgl, slow };
+  return capsCache;
 }
+
+const noSubscribe = () => () => {};
+
+/**
+ * The same choice as `why3dOff` below, made before first paint by an inline
+ * script in the static fallback (perf pass 2, Dec 2026). When this device
+ * will open the list (no WebGL, low power, data saver or reduced motion),
+ * the fallback already takes the list layout and shows the note with its
+ * real text, so neither the note nor the list pushes the page down when the
+ * explorer arrives. The fallback is client-rendered away, never hydrated, so
+ * editing its DOM here is safe. Keep the texts in step with `why3dOff`.
+ */
+const LIST_PROBE = `(function(){try{
+var s=document.currentScript&&document.currentScript.closest('.bx');if(!s)return;
+var v=new URLSearchParams(location.search).get('view');if(v==='classic')return;
+var gl=false;try{var c=document.createElement('canvas'),x=c.getContext('webgl2')||c.getContext('webgl');gl=!!x;var l=x&&x.getExtension('WEBGL_lose_context');l&&l.loseContext();}catch(e){}
+var n=navigator,slow=(n.hardwareConcurrency||8)<=2||(n.deviceMemory||8)<=2||!!(n.connection&&n.connection.saveData);
+var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var list=v==='list'||(v==='3d'?!gl:(!gl||slow||rm));if(!list)return;
+s.classList.add('bx--list');var st=s.querySelector('.bx-stage');st&&st.remove();
+if(v==='list')return;
+var t=!gl?'This browser cannot show 3D, so here is the list.':v==='3d'?'':rm?'Reduced motion is on, so the list opens first.':'This device looks low on power, so the list opens first.';
+if(!t)return;var p=s.querySelector('.bx-note');if(!p)return;p.hidden=false;p.firstChild.textContent=t+' ';
+if(!gl)p.lastChild.remove();
+}catch(e){}})()`;
 
 class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -127,6 +159,11 @@ function BodyExplorerFallback() {
     <section className="bx mind-theme" aria-labelledby="bx-title" aria-busy="true">
       <BodyIntro />
       <div className="bx-bar bx-bar--placeholder" aria-hidden="true" />
+      {/* filled in by LIST_PROBE when this device opens the list */}
+      <p className="bx-note" aria-hidden="true" hidden>
+        <span />
+        <span className="bx-note__btn">Show the 3D body</span>
+      </p>
       <div className="bx-layout">
         <div className="bx-stage">
           <Skeleton label="Loading skills…" />
@@ -140,6 +177,7 @@ function BodyExplorerFallback() {
           </div>
         </aside>
       </div>
+      <script dangerouslySetInnerHTML={{ __html: LIST_PROBE }} />
     </section>
   );
 }
@@ -195,13 +233,11 @@ function BodyExplorerInner() {
   }, []);
 
   /* ---------- what to show ---------- */
-  const [caps, setCaps] = useState<Caps | null>(null);
+  // Known on the first client render (this subtree is client-rendered, never
+  // hydrated), so the list and its note are in place from the first paint;
+  // null only if it is ever server-rendered (then after hydration).
+  const caps = useSyncExternalStore(noSubscribe, readCaps, () => null);
   const [sceneFailed, setSceneFailed] = useState(false);
-  useEffect(() => {
-    // measured after hydration: the server cannot know
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCaps(readCaps());
-  }, []);
 
   const auto3d = !!caps && caps.webgl && !caps.slow && !reducedMotion;
   const can3d = !!caps?.webgl && !sceneFailed;
