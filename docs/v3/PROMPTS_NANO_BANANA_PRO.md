@@ -2,9 +2,12 @@
 
 Copy-paste prompts for the **Gemini app** (Nano Banana Pro), run by hand on the phone. One block = one message. Nothing here touches the site.
 
-Goal: one clean version of his MASTER image (pack 04, only the ears changed), used twice:
-- a **turnaround** for the /stats 3D body (Meshy),
-- a **layer kit** for the homepage hero (2D).
+Goal: one clean version of his MASTER image (pack 04, only the ears changed), made in **3 priorities**:
+1. **Two full characters**: formal (04) and casual (03's outfit). Nothing else until they look right.
+2. **Those two split into layers** for the homepage hero (2D), in the same pocket pose.
+3. **A base A-pose turnaround** (4 separate views) for the /stats 3D body.
+
+Every output is a **PNG with a transparent background**.
 
 Rules that still apply: [../v2/CHARACTER_ASSET_RULES.md](../v2/CHARACTER_ASSET_RULES.md) (every layer generated clean, nothing visible cut out or retouched).
 
@@ -33,16 +36,22 @@ Notes on the references:
 - 03's face is **not** the master face. Gemini takes only the casual outfit and the body hair from it. Its mustache has defects. Ignore it completely; use 03 only for the outfit and body hair.
 - 06–08: MUSTACHE SHAPE ONLY. Ignore everything else in these crops, including the defects around the cheeks and edges (jagged halo, grey or white smears).
 - 01 is a cut-out with a grey background and rough edges. Only the ear shape counts.
-- The open-collar suit for 2b isn't in the pack; its prompt describes it in words. Optional: attach `design/v2-lab/character/kit/formal-suit-open-v2.png` as image 9 for the outfit idea (its grey neck block and sleeve smears are faults; don't copy them).
 
 ### Gemini settings
 - Pick the **Thinking / Pro** model and the **Create images** tool (that is Nano Banana Pro).
 - Always **download** the full image (⋮ → Download). Never screenshot.
 - Gemini may add a small sparkle mark bottom-right. Every prompt keeps a wide margin, so it never touches the character.
 
-### Two chats, never more at once
-- **Chat A**: the 3D turnaround (section 1).
-- **Chat B**: the hero anchor, the formal front and all layers (sections 2–3).
+### Transparent backgrounds
+Every prompt asks for a PNG with a transparent background. The Gemini app doesn't always deliver real transparency. If a download comes back with a white or grey background, or a fake checkerboard pattern drawn into the picture, send:
+```
+Redo exactly the same image, changing nothing, on a flat solid green #00B140 background with no shadow.
+```
+The tool (Claude, on the PC) turns that green into transparency. Nobody paints or erases visible pixels (see the asset rules).
+
+### Chats
+- **Chat 1**: Priority 1 and Priority 2 (the full characters and their layers).
+- **Chat 2**: Priority 3 (the turnaround). Start it with the identity lock, then attach your approved `p1a-formal-full.png` and `p2-base-body.png` as images 9 and 10.
 
 ---
 
@@ -85,279 +94,223 @@ Reply "locked" and wait.
 
 ---
 
-## 1. Base body turnaround (Chat A → Meshy)
+## Priority 1: two full characters (Chat 1)
 
-This is the **base body**: **bald, clean-shaven, no glasses**. Hair, mustache + goatee and glasses only ever come as separate layers (section 3). For Meshy: same scale in every view, A-pose, plain background, no shadow.
+Make these first. Nothing else until both look right: every layer is split from them.
 
-### 1a. Front (A-pose)
+### 1a. Formal full
 
 Attach: nothing new (the lock images are already in the chat).
 
 ```
-Make REAGAN's BASE BODY, full body, FRONT view, A-pose: arms straight, 30° away from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands.
-Barefoot, feet hip-width apart, weight even, standing the way he stands in image 4, with his natural slouch and long forward-leaning neck (FRONT view = image 4 exactly).
-Wearing only plain dark charcoal shorts.
-Everything from image 4 (face, skin, proportions), with image 5 for face detail, EXCEPT: completely BALD (smooth scalp, no hair at all), clean-shaven (NO mustache, NO goatee, no stubble), NO glasses.
-Overall body proportions loosely from image 2, adjusted to match images 4 and 3. Ears like image 1: slightly smaller, subtly pointed at the top, fully visible. Body hair like image 3: more hair on the legs, light hair on the arms, hands and chest.
-Plain flat light grey background (#D9D9D9), no floor, no shadow, no text.
-Portrait 9:16. Whole body visible, head to toes, centred, with 8% empty margin on every side.
+Make REAGAN full body, FRONT view: image 4 EXACTLY, in its pocket pose and its outfit (long black leather coat, black tee, black trousers, black boots). Same face, hair, glasses, mustache and goatee, proportions, stance and every detail; image 5 for face detail.
+The ONLY change: his ears are replaced with the ears from image 1 (slightly smaller, subtly pointed at the top).
+Whole body visible, head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+PNG with a TRANSPARENT background. No shadow, no floor, no text. Crisp, no blur.
 ```
 
-Check before going on: face is image 4's (not the August or casual face)? ears like image 1? body hair like image 3? bald and clean-shaven? If not, say what's wrong in one line ("the neck is still too long, shorten it, change nothing else").
+Check: is it image 4 with only the ears changed? If not, one fix per message ("the face changed; put back image 4's face exactly, change nothing else"). Save as `p1a-formal-full.png`.
 
-### 1b. Side
-
-```
-Same REAGAN, same A-pose, same scale, same framing and same background as your last image, but turned 90° so we see his LEFT side in profile (he faces the left edge of the image).
-Arms still 30° from the body. Body for this side view: follow image 2's side view as closely as possible: the slouch, the long neck bending forward, slightly curved, and how he stands. Adjust only slightly so he stays the same person as image 4. Slim, never fit or muscular.
-Nothing else changes: same height in the frame, same feet line, still bald, clean-shaven, no glasses.
-```
-
-### 1c. Back
+### 1b. Casual full
 
 ```
-Same REAGAN, same A-pose, same scale, same framing and same background as the front image, seen from directly BEHIND.
-Show the back of the bald head, the back of the neck, shoulders, the shorts from behind, the heels.
-Body for this back view: follow image 2's back view as closely as possible, with the same slouch and forward-leaning neck. Adjust only slightly so he stays the same person as image 4. Slim, never fit or muscular. Nothing else changes.
+Make the EXACT same character as your last image (1a): same face, hair, glasses, mustache and goatee, body, pose, position, scale, framing and every detail.
+The ONLY change is the outfit: image 3's pink hibiscus Hawaiian shirt (full camp collar round the neck, clean straight hem), its pale yellow drawstring shorts, and its yellow flip-flops on his feet. Hands stay in the pockets.
+Body hair like image 3 where skin shows: more on the legs, light on the arms and hands. Take nothing else from image 3 (not its face, hair, glasses or mustache).
+PNG with a TRANSPARENT background. No shadow, no floor, no text. Crisp, no blur.
 ```
 
-### 1d. Optional: right side
-
-```
-Same as the side image, but his RIGHT side (he faces the right edge of the image). Same scale and framing. Same slouch and long forward-bending neck as image 2's side view.
-```
-
-Save as `turnaround-front.png`, `-left.png`, `-back.png`, `-right.png`.
+Save as `p1b-casual-full.png`.
 
 ---
 
-## 2. Hero anchor + formal front (Chat B)
+## Priority 2: the layers (Chat 1)
 
-Start Chat B with the identity lock (same 8 images, 01–08). Then make the **anchor**: the pose every layer is drawn on. The anchor wears his hair, mustache + goatee and glasses so the layers have something to copy; it is a reference only and never ships. The shipped base body (3.1) is bald and clean-shaven.
+Split 1a and 1b into layers, in the same pocket pose. It's only a layer setup, nothing redesigned: stacked, the layers must look **exactly** like 1a and 1b.
 
-### 2a. The anchor (hero pose)
-
-Attach: nothing new (`04` is already image 4).
+### Layer rules (paste once, before the first layer)
 
 ```
-Make REAGAN exactly as image 4, same face, hair, glasses, mustache and goatee, proportions and stance (image 5 for face detail): standing relaxed, both hands pushed into the front pockets, feet slightly apart.
-The only changes: ears like image 1 (slightly smaller, subtly pointed), and instead of image 4's outfit he wears only plain dark charcoal shorts with front pockets, barefoot.
-Body under the clothes: overall proportions loosely from image 2, adjusted to match images 4 and 3. Body hair like image 3: more on the legs, light on the arms, hands and chest. Mustache and goatee like image 6 (one joined piece).
-Plain flat light grey background (#D9D9D9), no floor shadow, no text.
-Portrait 9:16. Head to toes, centred, 8% empty margin on every side.
+Now I'll ask for LAYERS of image 1a (formal) and image 1b (casual). Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as 1a. Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is a TRANSPARENT background (PNG).
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the coat lining and back hem, hair behind the head, a shoe sole under the foot.
+- Where a piece goes under another, continue it a little, so the stacked layers never show a gap.
+- Stacked in order, the layers must look EXACTLY like 1a (formal) or 1b (casual).
+- Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
 ```
 
-This is **THE ANCHOR**. Don't continue until it's right; every layer depends on it. Save as `anchor.png`.
+Each layer below is one message.
 
-### 2b. Formal front (open-collar suit)
-
-Attach: nothing new. Optional: the open-suit image as image 9 (see section 0).
+### 2.1 Base body
 
 ```
-Edit the ANCHOR (your last approved image). Keep REAGAN's face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Only dress him in this outfit (if image 9 is attached, use it as the outfit idea, without its faults):
-- dark espresso-brown suit jacket, two buttons, notch lapels, flap pockets, worn OPEN, long sleeves ending at the wrists
-- cream dress shirt, top two buttons undone, full collar standing naturally round the neck, open V showing skin, NO undershirt, no grey block
-- matching slim espresso trousers with a pressed crease, hands in the trouser pockets
-- dark brown cap-toe leather oxford shoes
-Every edge clean: no dark smears, no blocks, no stray marks.
-Same light grey background, 9:16, same margins.
+LAYER: BASE BODY, from 1a. Same REAGAN, same pose, same position and scale, but: completely BALD (smooth scalp), NO mustache, NO goatee, no stubble, NO glasses. He wears only small plain dark shorts.
+Hands in the same pocket position, but fully VISIBLE (as if in the pockets, not hidden). Ears like image 1. Body hair like image 3: more on the legs, light on the arms, hands and chest.
+Everything else exactly like 1a: face, skin, neck, slouch, proportions. Transparent background.
 ```
+Save as `p2-base-body.png`.
 
-Save as `formal-front.png`. Boss asked for this one; it is also the reference for the suit layers.
-
-### 2c. Casual front (Hawaiian), reference for its layers
-
-Attach: nothing new (`03` is image 3).
+### 2.2 Hair (front + back)
 
 ```
-Edit the ANCHOR again (not the formal image). Keep face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Dress him in image 3's clothes only (never its face, hair or mustache; its mustache has defects, ignore it completely):
-- pink hibiscus Hawaiian shirt, short sleeves, camp collar lying open and complete round the neck (collar band visible behind the neck), untucked, with a clean straight hem over the waistband
-- pale yellow drawstring shorts, hands in the pockets
-- yellow flip-flops ON his feet, straps between the toes, soles under the feet
-Same light grey background, 9:16, same margins.
+LAYER: HAIR FRONT, from 1a. Only the part of his big wild black curly hair in front of and around the head: natural hairline with fine baby hairs, tight against the ears, no filled shape round the ears or jaw, dark soft strand tips, no grey outlines. Includes the soft shadow it casts on his forehead. Transparent background.
+```
+```
+LAYER: HAIR BACK, from 1a. Only the hair behind the head and neck (the volume seen around and behind the head). Transparent background.
 ```
 
-Save as `casual-front.png`.
-
----
-
-## 3. The layers (Chat B, one message each)
-
-### How layers work here
-
-**Same canvas:** every layer is an **edit of the anchor** (or the matching front image), never a fresh picture. That keeps the size and position. Each block ends with the same frame line; never change it.
-
-**No transparency in Gemini:** Gemini can't output real alpha reliably. So:
-- **Default: flat key colour.** Gemini repaints everything that isn't the item in one flat colour. The tool (Claude, on the PC) turns that colour into transparency automatically. Nobody paints or erases visible pixels.
-  - green **#00B140** for most layers;
-  - blue **#0047FF** for the Hawaiian shirt (its leaves are green).
-- **Hair and glasses: two keys.** Ask for the same layer twice, once on green and once on blue ("change only the background"). The tool compares the two and works out true soft edges and see-through lenses from the difference. If the two don't match exactly, it falls back to the single key.
-- **Don't** generate the whole dressed character and have anything cut out of it by hand. That is what made the ear patches and flat necklines. If a layer looks wrong, generate it again.
-
-**Size:** Gemini won't give the kit's 1070 × 3618. Keep every layer at Gemini's own 9:16 size. The tool maps the whole set onto the kit canvas with **one identical move and scale for every layer**, so they stay aligned. (This replaces the "never resize" rule in `kit-hawaiian/BRIEF_CODEX.md`, which was about layers coming back at different sizes. Flag it if you disagree.)
-
-**Hidden parts:** where a layer goes under another (neck in the collar, wrists in pockets, feet in shoes), ask Gemini to continue it a little, so the stack never shows a gap.
-
-The frame line used in every block:
-> Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
-
----
-
-### 3.1 Bare base body
-
-Attach: nothing new. Generate in Chat B after the anchor.
+### 2.3 Formal clothes (from 1a), front + back each
 
 ```
-Edit the ANCHOR into the BASE BODY layer:
-- same REAGAN, same pose, but completely BALD: smooth scalp, no hair at all
-- clean-shaven: NO mustache, NO goatee, no stubble
-- NO glasses, no nose-pad marks
-- keep the plain dark charcoal shorts with his hands in their pockets
-- ears fully visible and clean, shaped like image 1 (slightly smaller, subtly pointed at the top)
-- body hair like image 3: more on the legs, light on the arms, hands and chest
-Everything else from image 4: face, eyes, brows, nose, lips, skin tone and proportions stay exactly the same.
-Background: flat solid green #00B140, no shadow, no gradient.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
+LAYER: COAT FRONT, from 1a. Only the long black leather coat's front: panels, lapels, popped collar points, sleeves to the wrists, pocket edges over his hands, with the shadow it casts on him. Transparent background.
+```
+```
+LAYER: COAT BACK, from 1a. Only the coat parts behind the body: inside of the collar behind the neck, the lining, the back hem behind the legs. Transparent background.
+```
+```
+LAYER: TEE FRONT, from 1a. Only the black tee where it shows: neckline sitting on the collarbone (a real neckline, never a flat cut), chest, hem, with its shadow. Transparent background.
+```
+```
+LAYER: TEE BACK, from 1a. Only the inside back of the tee's neckline, behind the neck. Transparent background.
+```
+```
+LAYER: TROUSERS FRONT, from 1a. Only the black trousers: waistband, legs, pocket openings over the wrists, hems over the boots, with their shadow. Transparent background.
+```
+```
+LAYER: TROUSERS BACK, from 1a. Only the dark insides of the pockets and the inner back waistband. Transparent background.
+```
+```
+LAYER: BOOTS FRONT, from 1a. Only the black boots' uppers and laces, on his feet. Transparent background.
+```
+```
+LAYER: BOOTS BACK, from 1a. Only the soles and heels under the feet. No floor shadow. Transparent background.
 ```
 
-Bald and clean-shaven on purpose: hair, mustache + goatee and glasses only come as their own layers. Its face should match the 1a turnaround, so the 2D hero and the 3D body are one person.
-
-### 3.2 Hair
+### 2.4 Casual clothes (from 1b), front + back each
 
 ```
-Edit the ANCHOR into the HAIR layer: ONLY his big wild black curly hair, exactly its current volume, curls and silhouette.
-- Natural hairline at the forehead and temples, with fine baby hairs; it must look grown from the scalp, never a wig edge.
-- Behind each ear the hair sits tight against the ear. Where the ears, face and neck were, there is ONLY background: no grey, brown or dark filled shape round the ears or along the jaw.
-- Every curl ends in dark, soft strand tips; no light or grey outline on any curl.
-Everything that is not hair is flat solid green #00B140 (face, ears, body, background).
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
+LAYER: HAWAIIAN SHIRT FRONT, from 1b. Only the shirt's front panels, buttons, short sleeves, collar points and clean straight hem, with the shadow it casts on him. Transparent background.
+```
+```
+LAYER: HAWAIIAN SHIRT BACK, from 1b. Only the inside of the collar and the collar band behind the neck, and the inside of the shirt seen through the open neck. Transparent background.
+```
+```
+LAYER: SHORTS FRONT, from 1b. Only the pale yellow shorts: waistband, drawstring, legs, hems, pocket openings over the wrists, with their shadow. Transparent background.
+```
+```
+LAYER: SHORTS BACK, from 1b. Only the dark insides of the pockets and the inner back waistband. Transparent background.
+```
+```
+LAYER: SANDALS FRONT, from 1b. Only the yellow flip-flop straps, over the feet and between the toes. Transparent background.
+```
+```
+LAYER: SANDALS BACK, from 1b. Only the yellow soles under the feet. No floor shadow. Transparent background.
 ```
 
-Then:
-```
-Same image, change ONLY the green to flat solid blue #0047FF. The hair must stay identical, pixel for pixel.
-```
-
-### 3.3 Mustache + goatee (one merged piece)
+### 2.5 Front-only: mustache and glasses (from 1a)
 
 ```
-Edit the ANCHOR into the FACIAL HAIR layer: ONLY the mustache and goatee, as ONE merged shape.
-- His original long black mustache with curled tips, like image 6, exactly the anchor's size and curl. From image 6 take the mustache shape only; ignore its cheeks and edges (jagged halo, grey or white smears).
-- At both corners of the mouth the mustache runs down and joins the pointed goatee under the lower lip, so the two are one continuous piece of hair. No gap, no floating parts.
-- The goatee is the anchor's pointed goatee, same size.
-- (Variant: for the stubble or clean-shave option, say "use image 7" or "use image 8" instead of image 6.)
-- Soft natural hair edges, opaque dark black.
-Everything else (skin, lips, face, glasses, body, background) is flat solid green #00B140.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
+LAYER: MUSTACHE (default, image 6's shape): his long black curled mustache JOINED at both mouth corners to the pointed goatee, one continuous piece, exactly 1a's size and position. Mustache shape only from image 6; ignore its cheeks and edges. Transparent background.
+```
+```
+LAYER: GLASSES, from 1a. Only the round dark-bronze wire glasses: frames, bridge, nose pads, temple arms until they go behind the hair. Lenses with a slight smoky tint, still see-through. Transparent background.
 ```
 
-### 3.4 Round glasses
+### 2.6 Mustache variants (front layers, same position as 2.5)
 
 ```
-Edit the ANCHOR into the GLASSES layer: ONLY the thin round glasses, exactly where they are now.
-- Dark bronze wire frames, the bridge, nose pads, and the temple arms until they go behind the hair.
-- Lenses: a slight smoky tint, still see-through, with only a faint soft reflection. No eyes, no skin behind them.
-Everything else is flat solid green #00B140, including inside the lenses.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
+LAYER: MUSTACHE SHORT STUBBLE, image 7's shape: short even stubble on the upper lip and chin, at 1a's position. Mustache shape only from image 7. Transparent background.
 ```
-
-Then:
 ```
-Same image, change ONLY the green to flat solid blue #0047FF. The frames must stay identical, pixel for pixel.
+LAYER: MUSTACHE MEDIUM: the same curled mustache as image 6 at about two-thirds of its length, joined to a slightly shorter pointed goatee, at 1a's position. Transparent background.
 ```
-
-### 3.5 Hawaiian shirt
-
-Edit **casual-front.png** (point at it: "the Hawaiian image").
-
 ```
-Edit the Hawaiian image into the SHIRT layer: ONLY the pink hibiscus Hawaiian shirt.
-- Front panels, buttons, short sleeves, the FULL camp collar including the collar band and the inside of the collar BEHIND the neck, so the neckline is a real collar, never a flat cut.
-- Clean, straight, sharp hem all the way round, no smear, no blur.
-- Where his neck and forearms were in front of the shirt, show the shirt fabric continuing naturally behind them (inside of the shirt, slightly shaded).
-No skin, no head, no shorts.
-Everything else is flat solid blue #0047FF.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
+LAYER: MUSTACHE SHORT: a short, neat mustache with no curl and a small pointed goatee, at 1a's position. Transparent background.
 ```
+Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
 
-### 3.6 Open suit (jacket + shirt)
-
-Edit **formal-front.png** ("the formal image").
-
-```
-Edit the formal image into the SUIT TOP layer: ONLY the open espresso suit jacket and the cream shirt under it.
-- Full shirt collar standing round the neck, with the collar band and inside of the collar BEHIND the neck, so the neckline is a real collar, never a flat cut.
-- Inside the open V, where his chest was, show the shirt's inner back fabric (slightly shaded), no skin, no grey block.
-- Sleeves end cleanly at the wrists. Every edge clean and opaque: no dark blocks, no smears, no stray marks, nothing outside the outline.
-No skin, no head, no trousers, no hands.
-Everything else is flat solid green #00B140.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
-```
-
-### 3.7 Trousers
-
-```
-Edit the formal image into the TROUSERS layer: ONLY the slim espresso suit trousers.
-- Waistband (it continues a little up under where the jacket was), pressed creases, hems resting on the shoes.
-- The front pocket openings sit over his wrists so the hands look pushed in. Inside each pocket opening, dark fabric (no skin, no gap).
-No hands, no jacket, no shoes, no feet.
-Everything else is flat solid green #00B140.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
-```
-
-### 3.8 Shoes (two separate messages)
-
-Formal, from the formal image:
-```
-Edit the formal image into the SHOES layer: ONLY the dark brown cap-toe oxfords, exactly where his feet are, soles on the ground line. Continue each shoe a little up under where the trouser hem was. No trousers, no floor shadow.
-Everything else is flat solid green #00B140.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
-```
-
-Casual, from the Hawaiian image:
-```
-Edit the Hawaiian image into the FLIP-FLOPS layer: ONLY the yellow flip-flops, ON his feet: soles directly under the feet, straps over the feet and between the toes. Where toes and feet show, flat green, because the feet come from the base layer. Nothing below or beside the feet, no floor shadow.
-Everything else is flat solid green #00B140.
-Same canvas, same aspect ratio, same position and scale as the ANCHOR. Do not move, resize or re-pose anything.
-```
-
-Optional, the yellow shorts (same pattern as 3.7, from the Hawaiian image, on green).
+### Stack order (back to front)
+hair back → coat back / shirt back → tee back → trousers / shorts back → boots / sandals back → **base body** → trousers / shorts front → boots / sandals front → tee front → coat / shirt front → hair front → mustache → glasses.
 
 ### Save names
+`p2-base-body.png`, `p2-hair-front.png`, `p2-hair-back.png`,
+`p2-coat-front.png`, `p2-coat-back.png`, `p2-tee-front.png`, `p2-tee-back.png`, `p2-trousers-front.png`, `p2-trousers-back.png`, `p2-boots-front.png`, `p2-boots-back.png`,
+`p2-hawaiian-front.png`, `p2-hawaiian-back.png`, `p2-shorts-front.png`, `p2-shorts-back.png`, `p2-sandals-front.png`, `p2-sandals-back.png`,
+`p2-mustache-long.png`, `p2-mustache-stubble.png`, `p2-mustache-medium.png`, `p2-mustache-short.png`, `p2-glasses.png`.
 
-`base.png`, `hair-green.png`, `hair-blue.png`, `facial-hair.png`, `glasses-green.png`, `glasses-blue.png`, `top-hawaiian.png`, `top-suit-open.png`, `bottom-suit-trousers.png`, `shoes-oxford.png`, `shoes-flipflops.png` (+ `bottom-shorts-yellow.png`).
+**Size:** Gemini won't give the old kit's 1070 × 3618. Keep every layer at Gemini's own 9:16 size; the tool maps the whole set onto the kit canvas with **one identical move and scale for every layer**, so they stay aligned. (This replaces the "never resize" rule in `kit-hawaiian/BRIEF_CODEX.md`, which was about layers coming back at different sizes.)
 
-Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab/gemini-kit/`) and tell Claude "process the Gemini kit": it keys the colours out, maps the set onto the kit canvas, stacks it and reports the gaps.
+Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab/gemini-kit/`) and tell Claude "process the Gemini kit": it checks the transparency, maps the set onto the kit canvas, stacks it against 1a and 1b and reports any gaps.
 
 ---
 
-## 4. Consistency tips
+## Priority 3: base A-pose turnaround (Chat 2)
 
-1. **Same references every time.** Same files, same order, same tags. Never swap in a "nicer" one mid-way.
-2. **One chat per job, edit in place.** Every layer is an *edit* of the anchor. A fresh prompt gives a new person.
-3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03 (never its defective mustache); mustache shape only from 06 (07/08 when asked), ignoring the crops' edge defects; 02 is a loose body guide only (04 and 03 win where they differ). Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
-4. **One fix per message.** Short and specific: "shorten the neck a little, change nothing else."
-5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images (01–08) in the same order + your approved `anchor.png`, then say "This is the ANCHOR".
-6. **Never change the frame line** or the aspect ratio. Never crop or zoom on the phone.
+The base character with no layers: **bald, no mustache, no glasses, small plain dark shorts**. **4 separate images, one view each.** Start Chat 2 with the identity lock, then attach `p1a-formal-full.png` (image 9) and `p2-base-body.png` (image 10).
+
+### 3a. Front (first)
+
+```
+Make REAGAN's BASE CHARACTER as in image 10 (bald, no mustache, no goatee, no glasses, small plain dark shorts, body hair like image 3), face exactly as image 4 and image 9, ears like image 1.
+A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands. Barefoot, feet hip-width apart, his natural slouch and long forward-leaning neck.
+FRONT view. Whole body visible, head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+PNG with a clean TRANSPARENT background. No shadow, no floor, no text. Crisp and clear, no blur, no extra objects.
+```
+
+### 3b. Side (true 90°)
+
+```
+Same base character, same A-pose, same scale, lighting and framing as your last image, turned a TRUE 90° so we see his LEFT side in profile (he faces the left edge).
+Body for this view: follow image 2's side view as closely as possible (the slouch, the long neck bending forward, slightly curved, how he stands), adjusting only slightly so he stays the same person as image 4. Slim, never fit or muscular.
+Whole body head to toe. Clean transparent background, no shadow, no floor, no text, crisp, no blur.
+```
+
+### 3c. Back
+
+```
+Same base character, same A-pose, same scale, lighting and framing as the front image, seen from directly BEHIND: back of the bald head, back of the neck, shoulders, shorts, heels.
+Body: follow image 2's back view as closely as possible, with the same slouch and forward-leaning neck, adjusting only slightly so he stays the same person as image 4.
+Whole body head to toe. Clean transparent background, no shadow, no floor, no text, crisp, no blur.
+```
+
+### 3d. Three-quarter
+
+```
+Same base character, same A-pose, same scale, lighting and framing as the front image, turned 45° so we see his front and his left side (three-quarter view).
+Same slouch and long forward-leaning neck. Whole body head to toe. Clean transparent background, no shadow, no floor, no text, crisp, no blur.
+```
+
+Save as `p3a-front.png`, `p3b-side.png`, `p3c-back.png`, `p3d-three-quarter.png`.
+
+---
+
+## Consistency tips
+
+1. **Same references every time.** Same files, same order. Never swap in a "nicer" one mid-way.
+2. **Edit, don't restart.** 1b and every layer are made from 1a / 1b in the same chat. A fresh prompt gives a new person.
+3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03 (never its defective mustache); mustache shape only from 06 (07/08 when asked), ignoring the crops' edge defects; 02 is a loose body guide only (04 and 03 win where they differ). If it drifts: "The face changed. Put back the exact face from image 4; change nothing else." Don't accept a drifted face.
+4. **One fix per message.** Short and specific: "the coat collar is cut flat; give it a real collar, change nothing else."
+5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images (01–08) + your approved `p1a-formal-full.png` (and `p1b-casual-full.png`), then say "These are 1a and 1b".
+6. **Never change the aspect ratio** (9:16). Never crop or zoom on the phone.
 7. **Download, don't screenshot.**
 
 ### Order to generate
 
-1. Chat A: lock → **1a front** → 1b side → 1c back (→ 1d).
-2. Chat B: lock → **2a anchor** (get it right) → 2b formal front → 2c casual front.
-3. Layers: **3.1 base** → 3.2 hair (+blue) → 3.3 facial hair → 3.4 glasses (+blue) → 3.5 Hawaiian → 3.6 suit → 3.7 trousers → 3.8 shoes.
-
-Base first, because every other layer must fit it.
+1. **Priority 1** (Chat 1): lock → **1a formal full** (get it right) → **1b casual full**.
+2. **Priority 2** (Chat 1): layer rules → **2.1 base body** → 2.2 hair → 2.3 formal clothes → 2.4 casual clothes → 2.5 mustache + glasses → 2.6 mustache variants.
+3. **Priority 3** (Chat 2): lock + 1a + base → **3a front** → 3b side → 3c back → 3d three-quarter.
 
 ---
 
-## 5. Which output goes where
+## Which output goes where
 
 | Output | Goes to | Used for |
 |---|---|---|
-| `turnaround-front/-left/-back(-right).png` | **Meshy Multi-Image to 3D** (meshy-7.5) | /stats 3D body explorer |
-| `formal-front.png` | review; reference for the suit layers | hero "formal" look check |
-| `anchor.png`, `casual-front.png` | reference only, never shipped | layer registration |
-| `base`, `hair`, `facial-hair`, `glasses`, `top-*`, `bottom-*`, `shoes-*` | **2D hero kit** (`public/v2-assets/character/kit/`, after processing and Boss's OK) | homepage hero split |
+| `p1a-formal-full.png`, `p1b-casual-full.png` | review; the check image every layer stack must match | hero formal and casual looks |
+| `p2-*.png` (base, hair, clothes, mustaches, glasses) | **2D hero kit** (`public/v2-assets/character/kit/`, after processing and Boss's OK) | homepage hero split |
+| `p3a-front`, `p3b-side`, `p3c-back`, `p3d-three-quarter` | **Meshy Multi-Image to 3D** (meshy-7.5) | /stats 3D body explorer |
 
 Nothing is uploaded or wired until Boss reviews the results.
