@@ -841,7 +841,12 @@ function Gallery({
   baseFit: Record<string, BaseFit>;
 }) {
   // one grid, numbered in the original order; no section headings
-  const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  // KEEP images first, then the Archive (each in gallery-number order)
+  const all = useMemo(() => {
+    const items = groups.flatMap((g) => g.items);
+    return [...items.filter((it) => !it.archived), ...items.filter((it) => it.archived)];
+  }, [groups]);
+  const archivedTotal = useMemo(() => all.filter((it) => it.archived).length, [all]);
   const [filter, setFilter] = usePersisted<Filter>('filter', 'all', oneOf('all', 'casual', 'formal', 'bald'));
   const [match, setMatch] = usePersisted<Match>('match', 'all', oneOf('all', 'match', 'other'));
   const [parts, setParts] = usePersisted<Parts>('parts', 'all', oneOf('all', 'hide', 'only'));
@@ -856,13 +861,15 @@ function Gallery({
   const refOpacity = Math.min(1, Math.max(0, refOpacityRaw));
   const [manualRefId, setManualRefId] = usePersisted<string | null>('ref-manual', null, isStrOrNull);
   const [scales, setScales] = usePersisted<Record<string, number>>('scale', NO_SCALES, isNumRecord);
+  const [archiveOpen, setArchiveOpen] = usePersisted<boolean>('archive-open', false, isBool);
   const close = useCallback(() => setOpenId(null), []);
 
   const base = useCallback(
     (it: GalleryItem) =>
       (parts === 'all' || (parts === 'hide' ? !it.part : it.part)) &&
-      (selView === 'all' || (selView === 'show' ? selected.has(it.id) : !selected.has(it.id))),
-    [parts, selView, selected],
+      (selView === 'all' || (selView === 'show' ? selected.has(it.id) : !selected.has(it.id))) &&
+      (!it.archived || archiveOpen),
+    [parts, selView, selected, archiveOpen],
   );
   const outfitOk = useCallback(
     (it: GalleryItem) => {
@@ -885,6 +892,8 @@ function Gallery({
     () => (finalOn ? final.map((f) => f.item) : all.filter(shows)),
     [finalOn, final, all, shows],
   );
+  const mainItems = finalOn ? visible : visible.filter((it) => !it.archived);
+  const archItems = finalOn ? [] : visible.filter((it) => it.archived);
   const labelOf = useMemo(() => new Map(final.map((f) => [f.item.id, f.label])), [final]);
 
   const toggle = useCallback(
@@ -970,6 +979,49 @@ function Gallery({
   }, [all, base, outfitOk]);
   const nSel = all.filter((it) => selected.has(it.id)).length;
   const hasMatch = filter === 'casual' || filter === 'formal';
+
+  const renderTile = (it: GalleryItem) => {
+    const on = selected.has(it.id);
+    return (
+      <li key={it.id} className={`ag-cell${on ? ' is-selected' : ''}`}>
+        <button type="button" className="ag-tile" onClick={() => setOpenId(it.id)}>
+          <span className={`ag-tile__img ag-bg--${bg}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src(it, 320)}
+              srcSet={`${src(it, 320)} 320w, ${src(it, 640)} 640w`}
+              sizes="(max-width: 768px) 45vw, 220px"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
+          <span className="ag-tile__cap">
+            <span className="ag-num">{pad(it.n)}</span>
+            <span className={`ag-tile__name${labelOf.has(it.id) ? ' ag-tile__name--final' : ''}`} title={it.name}>
+              {labelOf.get(it.id) ?? it.name}
+            </span>
+          </span>
+          {labelOf.has(it.id) && <span className="ag-tile__file">{it.name}</span>}
+          {it.also.length > 0 && (
+            <span className="ag-tile__also" title={it.also.join('\n')}>
+              Also at: {it.also.join(', ')}
+            </span>
+          )}
+          {it.liveUse && <span className="ag-tile__file">Live site still loads this kit layer</span>}
+        </button>
+        <button
+          type="button"
+          className="ag-tick"
+          aria-pressed={on}
+          aria-label={`Select ${pad(it.n)} ${it.name}`}
+          onClick={() => toggle(it.id)}
+        >
+          <Tick on={on} />
+        </button>
+      </li>
+    );
+  };
 
   return (
     <div className="ag-gallery">
@@ -1067,7 +1119,7 @@ function Gallery({
       </div>
       )}
 
-      {visible.length === 0 ? (
+      {mainItems.length === 0 ? (
         <div className="ag-none">
           <p className="ag-empty">
             {selView === 'show' && nSel === 0
@@ -1081,49 +1133,29 @@ function Gallery({
           )}
         </div>
       ) : (
-        <ul className="ag-grid">
-          {visible.map((it) => {
-            const on = selected.has(it.id);
-            return (
-              <li key={it.id} className={`ag-cell${on ? ' is-selected' : ''}`}>
-                <button type="button" className="ag-tile" onClick={() => setOpenId(it.id)}>
-                  <span className={`ag-tile__img ag-bg--${bg}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src(it, 320)}
-                      srcSet={`${src(it, 320)} 320w, ${src(it, 640)} 640w`}
-                      sizes="(max-width: 768px) 45vw, 220px"
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </span>
-                  <span className="ag-tile__cap">
-                    <span className="ag-num">{pad(it.n)}</span>
-                    <span className={`ag-tile__name${labelOf.has(it.id) ? ' ag-tile__name--final' : ''}`} title={it.name}>
-                      {labelOf.get(it.id) ?? it.name}
-                    </span>
-                  </span>
-                  {labelOf.has(it.id) && <span className="ag-tile__file">{it.name}</span>}
-                  {it.also.length > 0 && (
-                    <span className="ag-tile__also" title={it.also.join('\n')}>
-                      Also at: {it.also.join(', ')}
-                    </span>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  className="ag-tick"
-                  aria-pressed={on}
-                  aria-label={`Select ${pad(it.n)} ${it.name}`}
-                  onClick={() => toggle(it.id)}
-                >
-                  <Tick on={on} />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <ul className="ag-grid">{mainItems.map(renderTile)}</ul>
+      )}
+      {!finalOn && archivedTotal > 0 && (
+        <section className="ag-archive" aria-label="Archive">
+          <button
+            type="button"
+            className="ag-btn ag-archive__toggle"
+            aria-expanded={archiveOpen}
+            onClick={() => setArchiveOpen(!archiveOpen)}
+          >
+            {archiveOpen ? 'Hide archive' : 'Show archive'} · {archivedTotal} images
+          </button>
+          <p className="ag-archive__note">
+            Old test images. They may be deleted at any time, so never use them on the site. Tiles marked
+            &ldquo;Live site&rdquo; are kit layers the site still loads; they stay in place until they are replaced.
+          </p>
+          {archiveOpen &&
+            (archItems.length > 0 ? (
+              <ul className="ag-grid">{archItems.map(renderTile)}</ul>
+            ) : (
+              <p className="ag-empty">No archived images match these filters.</p>
+            ))}
+        </section>
       )}
       {openItem && (
         <Lightbox

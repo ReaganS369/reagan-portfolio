@@ -19,6 +19,15 @@ const KIT_LAB = path.join(CHAR, 'kit');
 const KIT_PUBLIC = path.join(ROOT, 'public', 'v2-assets', 'character', 'kit');
 const HAWAIIAN = path.join(ROOT, 'design', 'v2-lab', 'kit-hawaiian');
 const ASSESTS_BASE = path.join(ROOT, '..', 'Assests', '3D', 'avatar', 'base');
+/**
+ * ARCHIVE (Dec 2026): every gallery file outside the KEEP set that no site
+ * code uses was `git mv`-ed here, under its old repo-relative path (e.g.
+ * design/v2-lab/character/kit/cool.png ->
+ * design/archive/avatar-2026-12/design/v2-lab/character/kit/cool.png). Ids
+ * are unchanged: each source folder is read from its live path AND its archive
+ * twin. Archived files may be deleted at any time; never use them on the site.
+ */
+const ARCHIVE_ROOT = path.join(ROOT, 'design', 'archive', 'avatar-2026-12');
 
 type Filter = (name: string) => boolean;
 
@@ -138,6 +147,10 @@ export interface GalleryItem {
   match: boolean;
   /** mustache style; null = no face to judge (clothes, hair, eyewear...) */
   mustache: Mustache;
+  /** not in the KEEP set: shown only in the collapsed Archive section */
+  archived: boolean;
+  /** archived, but the live site still loads it (public kit layer); not moved */
+  liveUse: boolean;
 }
 
 export interface GalleryGroup {
@@ -269,6 +282,25 @@ function classify(sourceKey: string, name: string): { tag: Tag; part: boolean; m
  * kit-public, hawaiian, hawaiian-old). `label` is a display name only; no
  * file is renamed.
  */
+/**
+ * KEEP: the images the main gallery shows (Reagan, 2026-12-16). Everything
+ * else is Archive. The final picks are added from FINAL_SELECTION below.
+ */
+const KEEP_EXTRA = [
+  // the two bald bases (lab full-res + the kit copies the site ships)
+  'kit-lab/base-v7-bare.png',
+  'kit-lab/base-v7-hero.png',
+  'kit-public/base-v7-bare.png',
+  'kit-public/base-v7-hero.png',
+  // base references with backgrounds, and the August turnaround
+  'hawaiian/anchor-source.png',
+  'char/reference-face.png',
+  'assests-base/ChatGPT Image Aug 19, 2026, 02_04_43 AM.png',
+  // the old originals (local twins of Supabase avatars/3d-casual + 3d-formal)
+  'char/hero-hawaiian-clean-master.png',
+  'char/hero-jacket-clean-master.png',
+];
+
 export const FINAL_SELECTION: { file: string; label: string }[] = [
   { file: 'char-variants/hero-hawaiian-light-stubble-v3.png', label: 'Mustache 1 · Casual' },
   { file: 'char-variants/hero-hawaiian-no-mustache-v3.png', label: 'Mustache 0 · Casual' },
@@ -345,18 +377,30 @@ function fileHash(abs: string, v: number, bytes: number): string {
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 
-function listDir(src: Source): { name: string; abs: string; v: number; bytes: number }[] {
-  let names: string[];
+/** A source folder's archive twin, or null for folders outside the repo. */
+function archiveTwin(dir: string): string | null {
+  const rel = path.relative(ROOT, dir);
+  return rel.startsWith('..') ? null : path.join(ARCHIVE_ROOT, rel);
+}
+
+function readNames(dir: string | null): string[] {
+  if (!dir) return [];
   try {
-    names = fs.readdirSync(src.dir);
+    return fs.readdirSync(dir);
   } catch {
     return [];
   }
+}
+
+function listDir(src: Source): { name: string; abs: string; v: number; bytes: number }[] {
+  const twin = archiveTwin(src.dir);
+  const live = new Set(readNames(src.dir));
+  const names = [...new Set([...live, ...readNames(twin)])];
   return names
     .filter((n) => src.filter(n))
     .sort(collator.compare)
     .flatMap((name) => {
-      const abs = path.join(src.dir, name);
+      const abs = live.has(name) || !twin ? path.join(src.dir, name) : path.join(twin, name);
       try {
         const st = fs.statSync(abs);
         if (!st.isFile()) return [];
@@ -379,6 +423,7 @@ export function buildGallery(): {
   refs: { casual: GalleryItem | null; formal: GalleryItem | null };
 } {
   const files = new Map<string, string>();
+  const keep = new Set([...KEEP_EXTRA, ...FINAL_SELECTION.map((f) => f.file)]);
   const firstByHash = new Map<string, GalleryItem>();
   let n = 0;
   const groups = GROUPS.map((g) => {
@@ -405,6 +450,8 @@ export function buildGallery(): {
           also: [],
           ...classify(src.key, f.name),
           mustache: mustacheOf(src.key, f.name),
+          archived: !keep.has(id),
+          liveUse: !keep.has(id) && src.dir === KIT_PUBLIC && !f.abs.startsWith(ARCHIVE_ROOT),
         };
         firstByHash.set(hash, item);
         items.push(item);
@@ -432,6 +479,8 @@ export function buildGallery(): {
         part: false,
         match: true,
         mustache: 'curled',
+        archived: false,
+        liveUse: false,
       };
     } catch {
       return null;
@@ -594,7 +643,8 @@ export interface MixerLayer {
 }
 
 const KIT_URL = '/v2-assets/character/kit/';
-const MIXER_BASES = ['base-v5-bare', 'base-v5-hero', 'base-v7-bare', 'base-v7-hero'];
+// base-v5 moved to the archive (Dec 2026); the mixer shows the kept v7 pair
+const MIXER_BASES = ['base-v7-bare', 'base-v7-hero'];
 
 /** Kit layers in public/, grouped by file-name prefix. Read-only. */
 export function buildMixer(presetIds: string[]): {

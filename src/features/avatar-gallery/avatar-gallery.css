@@ -687,3 +687,20 @@
   }
 }
 
+
+/* Archive: collapsed below the main grid (Dec 2026 clean-up) */
+.ag-archive {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+.ag-archive__note {
+  margin: 0;
+  max-width: 64ch;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+.ag-archive > .ag-grid {
+  justify-self: stretch;
+}
