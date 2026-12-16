@@ -5,8 +5,10 @@ Copy-paste prompts for the **Gemini app** (Nano Banana Pro), run by hand on the 
 Goal: one clean version of his MASTER image (pack 04, only the ears changed), made in **4 priorities**:
 1. **Two full characters**: the 2 main looks, **F0** formal (exactly image 04) and **C0** casual (exactly image 03's outfit). Nothing else until they look right.
 2. **Layers of those 2 main looks** for the homepage hero (2D), in the same pocket pose: body pieces, hair, the default mustache, glasses, F0 clothes and C0 clothes.
-3. **Variants**: the other mustaches, and 6 new outfit combos (F1–F3, C1–C3), each as a full look plus its clothing layers.
-4. **One A-pose turnaround** (4 separate views) of F0, as a test for the 3D body.
+3. **One A-pose turnaround** (4 separate views) of F0, as a test for the 3D body.
+4. **Variants**: 5 more mustaches, 3 sunglasses, and 6 new outfit combos (F1–F3, C1–C3), each as a full look plus its clothing layers.
+
+Every prompt below is written out in full, ready to paste. The same prompts are in the pack's `chats/` text files, one file per chat.
 
 Every image is generated on a **flat solid key colour** (chroma green, or magenta for anything with green in it) and made transparent on the PC.
 
@@ -46,7 +48,7 @@ Notes on the references:
 ### Backgrounds: chroma green or magenta
 Nano Banana Pro can't output real transparency: asked for "transparent", it paints a fake checkerboard into the picture. So every image is generated on a **flat solid key colour**, named in every prompt:
 - **CHROMA GREEN #00FF00** for everything by default;
-- **MAGENTA #FF00FF** for anything with green in it. C0's Hawaiian shirt has green leaves, so **1b and every C0 layer** go on magenta. None of the 6 Priority 3 combos has green, so they all go on green.
+- **MAGENTA #FF00FF** for anything with green in it. C0's Hawaiian shirt has green leaves, so **1b and every C0 layer** go on magenta. None of the 6 Priority 4 combos, mustaches or sunglasses has green, so they all go on green.
 
 Always flat: no shadow, no gradient, no floor.
 
@@ -60,9 +62,9 @@ Always flat: no shadow, no gradient, no floor.
 
 ### Chats
 - **Chat 1**: Priority 1 and Priority 2 (the 2 main looks and their layers).
-- **Chat 2**: Priority 3a (mustache variants).
-- **Chats 3–8**: one fresh chat per outfit combo (F1, F2, F3, C1, C2, C3), so a long chat never drifts.
-- **Chat 9**: Priority 4 (the F0 turnaround).
+- **Chat 2**: Priority 3 (the F0 turnaround).
+- **Chat 3**: Priority 4a + 4b (mustache variants and sunglasses).
+- **Chats 4–9**: Priority 4c, one fresh chat per outfit combo (F1, F2, F3, C1, C2, C3), so a long chat never drifts.
 
 Every chat after Chat 1 starts the same way: the identity lock, then attach your approved `p1a-formal-full.png` as **image 9** and say "Image 9 is 1a, the approved formal look. Use it as the base."
 
@@ -139,7 +141,7 @@ Save as `p1b-casual-full.png`.
 
 ## Priority 2: layers of the 2 main looks (Chat 1)
 
-Split 1a (F0) and 1b (C0) into layers, in the same pocket pose. It's only a layer setup, nothing redesigned. Only these two looks are layered here; the variants are in Priority 3.
+Split 1a (F0) and 1b (C0) into layers, in the same pocket pose. It's only a layer setup, nothing redesigned. Only these two looks are layered here; the variants are in Priority 4.
 
 **Merge check: ALL Priority 2 pieces stacked must look EXACTLY like 1a (formal) and 1b (casual).** Nothing added, nothing missing, no gap, no seam.
 
@@ -171,86 +173,279 @@ Each layer below is one message.
 
 All five in the same pocket pose, on the same canvas and position, so they stack. All in **full bare skin** with body hair like image 3 (more on the legs, light on the arms, hands and chest), so short sleeves, shorts and an open collar show correct skin underneath. Bald, no mustache, no goatee, no glasses. "Left" and "right" are HIS left and right.
 
+**BODY TORSO** → save as `p2-body-torso.png`
 ```
-LAYER: BODY TORSO, from 1a. Only the HEAD + NECK + TORSO: completely bald head (ears like image 1), clean-shaven face exactly like 1a, NO glasses, neck, the whole chest and stomach fully drawn in bare skin, and the small plain dark shorts. No arms, no legs below the shorts.
-Extend a little into the shoulders (under where the arms attach) and down past the shorts' hem, so the arms and legs overlap it.
+LAYER: BODY TORSO, from 1a. Only the HEAD + NECK + TORSO: completely bald head (ears like image 1), clean-shaven face exactly like 1a, NO glasses, neck, the whole chest and stomach fully drawn in bare skin with light chest hair like image 3, and the small plain dark shorts. No arms, no legs below the shorts.
+Extend a little into the shoulders (under where the arms attach) and down past the shorts' hem, so the arms and legs overlap it. Same canvas, position, scale and pocket pose as 1a.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
+
+**BODY LEFT ARM** → save as `p2-body-arm-l.png`
 ```
-LAYER: BODY LEFT ARM, from 1a. Only his LEFT arm (on the viewer's right) in bare skin, from the shoulder down to the hand: same pocket pose, the hand fully VISIBLE (as if in the pocket, not hidden).
-Extend up into the shoulder and a little onto the torso, so it overlaps with no gap. Light arm and hand hair like image 3.
+LAYER: BODY LEFT ARM, from 1a. Only his LEFT arm (on the viewer's right) in bare skin, from the shoulder down to the hand: same pocket pose, the hand fully VISIBLE (as if in the pocket, not hidden). Light arm and hand hair like image 3.
+Extend up into the shoulder and a little onto the torso, so it overlaps with no gap. Draw nothing else. Same canvas, position and scale as 1a.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
+
+**BODY RIGHT ARM** → save as `p2-body-arm-r.png`
 ```
-LAYER: BODY RIGHT ARM, from 1a. Same as the left arm, for his RIGHT arm (on the viewer's left).
+LAYER: BODY RIGHT ARM, from 1a. Only his RIGHT arm (on the viewer's left) in bare skin, from the shoulder down to the hand: same pocket pose, the hand fully VISIBLE (as if in the pocket, not hidden). Light arm and hand hair like image 3.
+Extend up into the shoulder and a little onto the torso, so it overlaps with no gap. Draw nothing else. Same canvas, position and scale as 1a.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
+
+**BODY LEFT LEG** → save as `p2-body-leg-l.png`
 ```
-LAYER: BODY LEFT LEG, from 1a. Only his LEFT leg (on the viewer's right) in bare skin, from the waist down to the bare foot, same stance.
-Extend up past the waist and hip, under the shorts, so it overlaps the torso with no gap. Leg hair like image 3.
+LAYER: BODY LEFT LEG, from 1a. Only his LEFT leg (on the viewer's right) in bare skin, from the waist down to the bare foot, same stance. Leg hair like image 3 (more on the legs).
+Extend up past the waist and hip, under the shorts, so it overlaps the torso with no gap. Draw nothing else. Same canvas, position and scale as 1a.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
+
+**BODY RIGHT LEG** → save as `p2-body-leg-r.png`
 ```
-LAYER: BODY RIGHT LEG, from 1a. Same as the left leg, for his RIGHT leg (on the viewer's left).
+LAYER: BODY RIGHT LEG, from 1a. Only his RIGHT leg (on the viewer's left) in bare skin, from the waist down to the bare foot, same stance. Leg hair like image 3 (more on the legs).
+Extend up past the waist and hip, under the shorts, so it overlaps the torso with no gap. Draw nothing else. Same canvas, position and scale as 1a.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
 ### 2.2 Hair (front + back)
 
+**HAIR FRONT** → save as `p2-hair-front.png`
 ```
-LAYER: HAIR FRONT, from 1a. Only the part of his big wild black curly hair in front of and around the head: natural hairline with fine baby hairs, tight against the ears, no filled shape round the ears or jaw, dark soft strand tips, no grey outlines. Includes the soft shadow it casts on his forehead. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: HAIR BACK, from 1a. Only the hair behind the head and neck (the volume seen around and behind the head). Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+LAYER: HAIR FRONT, from 1a. Only the part of his big wild black curly hair in front of and around the head: natural hairline with fine baby hairs, tight against the ears, no filled shape round the ears or jaw, dark soft strand tips, no grey outlines. Includes the soft shadow it casts on his forehead. Same canvas, position and scale as 1a.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
-### How the clothes layers are asked for
-
-One message per layer, from this template:
+**HAIR BACK** → save as `p2-hair-back.png`
 ```
-LAYER: [PIECE] [FRONT or BACK], from [1a or 1b]. It moves with the [TORSO / LEFT ARM / RIGHT ARM / LEFT LEG / RIGHT LEG] piece. Only: [WHAT]. FRONT includes the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap.
-[BACKGROUND]
+LAYER: HAIR BACK, from 1a. Only the hair behind the head and neck (the volume seen around and behind the head). Same canvas, position and scale as 1a.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
-"Left" and "right" are his own; a left piece is on the viewer's right.
 
-### 2.3 Formal clothes (from 1a, all on CHROMA GREEN #00FF00)
+### 2.3 F0 formal clothes (from 1a, all on CHROMA GREEN #00FF00)
 
-| Layer | Moves with | Front = | Back = |
-|---|---|---|---|
-| Coat body | torso | panels, lapels, popped collar, pocket flaps, hem | inside of the collar behind the neck, lining, back hem behind the legs |
-| Coat left sleeve | left arm | the sleeve from the shoulder seam to the wrist | the sleeve's inside at the cuff |
-| Coat right sleeve | right arm | same, right | same, right |
-| Tee body | torso | neckline on the collarbone (a real neckline, never a flat cut), chest, hem | inside back of the neckline behind the neck |
-| Trousers waist | torso | waistband, hips, pocket openings over the wrists | dark pocket insides, inner back waistband |
-| Trousers left leg | left leg | the leg from the hip to the hem over the boot | inside of the hem |
-| Trousers right leg | right leg | same, right | same, right |
-| Left boot | left leg | upper and laces | sole and heel under the foot |
-| Right boot | right leg | same, right | same, right |
+9 parts × front + back = **18 layers**. Sleeves go with the arms, trouser legs and boots with the legs, the rest with the torso. The tee's sleeves are hidden under the coat, so the tee has no sleeve parts.
 
-**18 layers** (9 parts × front + back). The tee's sleeves are hidden under the coat, so the tee has no sleeve parts.
-
-### 2.4 Casual clothes (from 1b, all on MAGENTA #FF00FF)
-
-| Layer | Moves with | Front = | Back = |
-|---|---|---|---|
-| Hawaiian shirt body | torso | front panels, buttons, collar points, clean straight hem | collar band and inside of the collar behind the neck, inside seen through the open neck |
-| Hawaiian left sleeve | left arm | the short sleeve from the shoulder seam | the sleeve's inside at the opening |
-| Hawaiian right sleeve | right arm | same, right | same, right |
-| Shorts waist | torso | waistband, drawstring, hips, pocket openings over the wrists | dark pocket insides, inner back waistband |
-| Shorts left leg | left leg | the leg from the hip to the hem | inside of the hem |
-| Shorts right leg | right leg | same, right | same, right |
-| Left sandal | left leg | the yellow strap over the foot and between the toes | the yellow sole under the foot |
-| Right sandal | right leg | same, right | same, right |
-
-**16 layers** (8 parts × front + back).
-
-### 2.5 Front-only: mustache and glasses (from 1a)
-
+**COAT BODY front** → save as `p2-coat-body-front.png`
 ```
-LAYER: MUSTACHE (default, image 6's shape): his long black curled mustache JOINED at both mouth corners to the pointed goatee, one continuous piece, exactly 1a's size and position. Mustache shape only from image 6; ignore its cheeks and edges. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+LAYER: COAT BODY FRONT, from 1a. It moves with the TORSO piece. Only: the long black leather coat's front panels, lapels, popped collar, pocket flaps and hem. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
+
+**COAT BODY back** → save as `p2-coat-body-back.png`
 ```
-LAYER: GLASSES, from 1a. Only the round dark-bronze wire glasses: frames, bridge, nose pads, temple arms until they go behind the hair. Lenses with a slight smoky tint, still see-through. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+LAYER: COAT BODY BACK, from 1a. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside of the collar behind the neck, the coat lining, and the back hem seen behind the legs. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**COAT LEFT SLEEVE front** → save as `p2-coat-sleeve-l-front.png`
+```
+LAYER: COAT LEFT SLEEVE FRONT, from 1a. It moves with the LEFT ARM piece. Only: the coat's LEFT sleeve (on the viewer's right) from the shoulder seam to the wrist. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**COAT LEFT SLEEVE back** → save as `p2-coat-sleeve-l-back.png`
+```
+LAYER: COAT LEFT SLEEVE BACK, from 1a. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the coat's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**COAT RIGHT SLEEVE front** → save as `p2-coat-sleeve-r-front.png`
+```
+LAYER: COAT RIGHT SLEEVE FRONT, from 1a. It moves with the RIGHT ARM piece. Only: the coat's RIGHT sleeve (on the viewer's left) from the shoulder seam to the wrist. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**COAT RIGHT SLEEVE back** → save as `p2-coat-sleeve-r-back.png`
+```
+LAYER: COAT RIGHT SLEEVE BACK, from 1a. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the coat's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TEE BODY front** → save as `p2-tee-body-front.png`
+```
+LAYER: TEE BODY FRONT, from 1a. It moves with the TORSO piece. Only: the black tee's neckline on the collarbone (a real neckline, never a flat cut), its chest and its hem. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TEE BODY back** → save as `p2-tee-body-back.png`
+```
+LAYER: TEE BODY BACK, from 1a. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the tee's neckline behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TROUSERS WAIST front** → save as `p2-trousers-waist-front.png`
+```
+LAYER: TROUSERS WAIST FRONT, from 1a. It moves with the TORSO piece. Only: the black trousers' waistband, hips and pocket openings over the wrists. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TROUSERS WAIST back** → save as `p2-trousers-waist-back.png`
+```
+LAYER: TROUSERS WAIST BACK, from 1a. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TROUSERS LEFT LEG front** → save as `p2-trousers-leg-l-front.png`
+```
+LAYER: TROUSERS LEFT LEG FRONT, from 1a. It moves with the LEFT LEG piece. Only: the LEFT trouser leg (on the viewer's right) from the hip down to the hem over the boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TROUSERS LEFT LEG back** → save as `p2-trousers-leg-l-back.png`
+```
+LAYER: TROUSERS LEFT LEG BACK, from 1a. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT trouser leg's hem (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TROUSERS RIGHT LEG front** → save as `p2-trousers-leg-r-front.png`
+```
+LAYER: TROUSERS RIGHT LEG FRONT, from 1a. It moves with the RIGHT LEG piece. Only: the RIGHT trouser leg (on the viewer's left) from the hip down to the hem over the boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**TROUSERS RIGHT LEG back** → save as `p2-trousers-leg-r-back.png`
+```
+LAYER: TROUSERS RIGHT LEG BACK, from 1a. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT trouser leg's hem (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**LEFT BOOT front** → save as `p2-boot-l-front.png`
+```
+LAYER: LEFT BOOT FRONT, from 1a. It moves with the LEFT LEG piece. Only: the LEFT black boot (on the viewer's right): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**LEFT BOOT back** → save as `p2-boot-l-back.png`
+```
+LAYER: LEFT BOOT BACK, from 1a. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT boot's sole and heel under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**RIGHT BOOT front** → save as `p2-boot-r-front.png`
+```
+LAYER: RIGHT BOOT FRONT, from 1a. It moves with the RIGHT LEG piece. Only: the RIGHT black boot (on the viewer's left): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**RIGHT BOOT back** → save as `p2-boot-r-back.png`
+```
+LAYER: RIGHT BOOT BACK, from 1a. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT boot's sole and heel under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+### 2.4 C0 casual clothes (from 1b, all on MAGENTA #FF00FF)
+
+8 parts × front + back = **16 layers**.
+
+**HAWAIIAN SHIRT BODY front** → save as `p2-hawaiian-body-front.png`
+```
+LAYER: HAWAIIAN SHIRT BODY FRONT, from 1b. It moves with the TORSO piece. Only: the Hawaiian shirt's front panels, buttons, collar points and clean straight hem. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**HAWAIIAN SHIRT BODY back** → save as `p2-hawaiian-body-back.png`
+```
+LAYER: HAWAIIAN SHIRT BODY BACK, from 1b. It moves with the TORSO piece. Only the parts of it BEHIND the body: the collar band and the inside of the collar behind the neck, and the shirt's inside seen through the open neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**HAWAIIAN LEFT SLEEVE front** → save as `p2-hawaiian-sleeve-l-front.png`
+```
+LAYER: HAWAIIAN LEFT SLEEVE FRONT, from 1b. It moves with the LEFT ARM piece. Only: the shirt's LEFT short sleeve (on the viewer's right) from the shoulder seam to its opening. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**HAWAIIAN LEFT SLEEVE back** → save as `p2-hawaiian-sleeve-l-back.png`
+```
+LAYER: HAWAIIAN LEFT SLEEVE BACK, from 1b. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the shirt's LEFT sleeve (on the viewer's right) at its opening. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**HAWAIIAN RIGHT SLEEVE front** → save as `p2-hawaiian-sleeve-r-front.png`
+```
+LAYER: HAWAIIAN RIGHT SLEEVE FRONT, from 1b. It moves with the RIGHT ARM piece. Only: the shirt's RIGHT short sleeve (on the viewer's left) from the shoulder seam to its opening. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**HAWAIIAN RIGHT SLEEVE back** → save as `p2-hawaiian-sleeve-r-back.png`
+```
+LAYER: HAWAIIAN RIGHT SLEEVE BACK, from 1b. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the shirt's RIGHT sleeve (on the viewer's left) at its opening. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**SHORTS WAIST front** → save as `p2-shorts-waist-front.png`
+```
+LAYER: SHORTS WAIST FRONT, from 1b. It moves with the TORSO piece. Only: the shorts' waistband, drawstring, hips and pocket openings over the wrists. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**SHORTS WAIST back** → save as `p2-shorts-waist-back.png`
+```
+LAYER: SHORTS WAIST BACK, from 1b. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**SHORTS LEFT LEG front** → save as `p2-shorts-leg-l-front.png`
+```
+LAYER: SHORTS LEFT LEG FRONT, from 1b. It moves with the LEFT LEG piece. Only: the LEFT leg of the shorts (on the viewer's right) from the hip to the hem. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**SHORTS LEFT LEG back** → save as `p2-shorts-leg-l-back.png`
+```
+LAYER: SHORTS LEFT LEG BACK, from 1b. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT shorts leg's hem (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**SHORTS RIGHT LEG front** → save as `p2-shorts-leg-r-front.png`
+```
+LAYER: SHORTS RIGHT LEG FRONT, from 1b. It moves with the RIGHT LEG piece. Only: the RIGHT leg of the shorts (on the viewer's left) from the hip to the hem. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**SHORTS RIGHT LEG back** → save as `p2-shorts-leg-r-back.png`
+```
+LAYER: SHORTS RIGHT LEG BACK, from 1b. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT shorts leg's hem (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**LEFT FLIP-FLOP front** → save as `p2-sandal-l-front.png`
+```
+LAYER: LEFT FLIP-FLOP FRONT, from 1b. It moves with the LEFT LEG piece. Only: the LEFT flip-flop (on the viewer's right): the strap over the foot and between the toes. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**LEFT FLIP-FLOP back** → save as `p2-sandal-l-back.png`
+```
+LAYER: LEFT FLIP-FLOP BACK, from 1b. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT flip-flop's sole under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**RIGHT FLIP-FLOP front** → save as `p2-sandal-r-front.png`
+```
+LAYER: RIGHT FLIP-FLOP FRONT, from 1b. It moves with the RIGHT LEG piece. Only: the RIGHT flip-flop (on the viewer's left): the strap over the foot and between the toes. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+**RIGHT FLIP-FLOP back** → save as `p2-sandal-r-back.png`
+```
+LAYER: RIGHT FLIP-FLOP BACK, from 1b. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT flip-flop's sole under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
+```
+
+### 2.5 Front-only: default mustache and glasses (from 1a)
+
+**MUSTACHE (default)** → save as `p2-mustache-long.png`
+```
+LAYER: MUSTACHE (default, image 6's shape): his long black curled mustache JOINED at both mouth corners to the pointed goatee, one continuous piece, exactly 1a's size and position. Mustache shape only from image 6; ignore its cheeks and edges. Same canvas, position and scale as 1a.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**GLASSES** → save as `p2-glasses.png`
+```
+LAYER: GLASSES, from 1a. Only the round dark-bronze wire glasses: frames, bridge, nose pads, temple arms until they go behind the hair. Lenses with a slight smoky tint, still see-through. Same canvas, position and scale as 1a.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
 ### Stack order (back to front)
@@ -275,26 +470,131 @@ Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab
 
 ---
 
-## Priority 3: variants (Chats 2–8)
+## Priority 3: F0 A-pose turnaround (Chat 2)
 
-Every variant is the same REAGAN as 1a: **his face, hair, smoky glasses and default mustache (image 6) stay**, unless the variant is a mustache. Same pocket pose, canvas, position and scale as 1a, so every variant layer stacks on the Priority 2 body pieces.
+A test for the 3D body: only the main formal look (F0), in **4 separate images, one view each**: FRONT, LEFT 90°, BACK, RIGHT 90°. Same A-pose, scale, lighting and framing in all four; whole body head to toe; crisp, no blur, no extra objects.
 
-### 3a. Mustache variants (Chat 2)
+Start Chat 2 with the identity lock, then attach `p1a-formal-full.png` as image 9 with this message:
+```
+Image 9 is 1a, the approved formal look of REAGAN (with the new ears). Use it as the base for everything in this chat: same face, hair, glasses, mustache and goatee, ears, body, slouch, pocket pose, position, scale and framing. Reply "ok" and wait.
+```
 
-Front-only layers, at the same position as `p2-mustache-long.png`. Start Chat 2 with the lock + image 9 (see "Chats" in section 0).
+**P3 FRONT** → save as `p3-f0-front.png`
+```
+P3 FRONT. Make REAGAN exactly as image 9 (1a): the same face, hair, smoky glasses, mustache and goatee, ears (like image 1), and image 4's outfit exactly.
+A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands, the coat hanging naturally from the arms. Feet hip-width apart, his natural slouch and long forward-leaning neck.
+FRONT view, facing the camera.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
+```
 
+**P3 LEFT** → save as `p3-f0-left.png`
 ```
-LAYER: MUSTACHE SHORT STUBBLE, image 7's shape: short even stubble on the upper lip and chin, at 1a's (image 9's) position and scale. Mustache shape only from image 7. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+P3 LEFT. Make REAGAN exactly as image 9 (1a): the same face, hair, smoky glasses, mustache and goatee, ears (like image 1), and image 4's outfit exactly.
+A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands, the coat hanging naturally from the arms. Feet hip-width apart, his natural slouch and long forward-leaning neck.
+Turned a TRUE 90° so we see his LEFT side in profile (he faces the left edge of the picture). Same scale, lighting and framing as the P3 front.
+Body: follow image 2's side view as closely as possible (the slouch, the long neck bending forward, slightly curved, how he stands), adjusting only slightly so he stays the same person as image 4. Slim, never fit or muscular.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
 ```
-```
-LAYER: MUSTACHE MEDIUM: the same curled mustache as image 6 at about two-thirds of its length, joined to a slightly shorter pointed goatee, at 1a's (image 9's) position and scale. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: MUSTACHE SHORT: a short, neat mustache with no curl and a small pointed goatee, at 1a's (image 9's) position and scale. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
 
-### 3b. Outfit combos (Chats 3–8, one fresh chat each)
+**P3 BACK** → save as `p3-f0-back.png`
+```
+P3 BACK. Make REAGAN exactly as image 9 (1a): the same face, hair, smoky glasses, mustache and goatee, ears (like image 1), and image 4's outfit exactly.
+A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands, the coat hanging naturally from the arms. Feet hip-width apart, his natural slouch and long forward-leaning neck.
+Seen from directly BEHIND: the back of the hair, the coat's back and hem, the heels. Same scale, lighting and framing as the P3 front.
+Body: follow image 2's back view as closely as possible, with the same slouch and forward-leaning neck, adjusting only slightly so he stays the same person as image 4.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
+```
+
+**P3 RIGHT** → save as `p3-f0-right.png`
+```
+P3 RIGHT. Make REAGAN exactly as image 9 (1a): the same face, hair, smoky glasses, mustache and goatee, ears (like image 1), and image 4's outfit exactly.
+A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands, the coat hanging naturally from the arms. Feet hip-width apart, his natural slouch and long forward-leaning neck.
+Turned a TRUE 90° so we see his RIGHT side in profile (he faces the right edge of the picture), with the coat details of his real right side. Same scale, lighting and framing as the P3 front.
+Body: follow image 2's side view as closely as possible (the slouch, the long neck bending forward, slightly curved, how he stands), adjusting only slightly so he stays the same person as image 4. Slim, never fit or muscular.
+Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
+```
+
+---
+
+## Priority 4: variants (Chats 3–9)
+
+Every variant is the same REAGAN as 1a: **his face, hair, smoky glasses and default mustache (image 6) stay**, unless the variant is a mustache or sunglasses. Same canvas, position and scale as 1a, so every variant layer stacks on the Priority 2 body pieces. None of the variants has green, so **everything in Priority 4 is on CHROMA GREEN #00FF00**.
+
+Every chat in Priority 4 starts with the identity lock, then `p1a-formal-full.png` attached as image 9 with this message:
+```
+Image 9 is 1a, the approved formal look of REAGAN (with the new ears). Use it as the base for everything in this chat: same face, hair, glasses, mustache and goatee, ears, body, slouch, pocket pose, position, scale and framing. Reply "ok" and wait.
+```
+
+### 4a. Mustache variants (Chat 3)
+
+Front-only layers, at the same position as `p2-mustache-long.png`. Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
+
+First, the face-layer rules (one message):
+```
+Now I'll ask for single FACE LAYERS of image 9 (1a). Rules for every layer:
+- Same canvas size, same position and same scale as image 9. Never move, resize or redesign anything.
+- Draw ONLY the named piece, exactly where it sits on his face in image 9. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**MUSTACHE SHORT STUBBLE** → save as `p4-mustache-stubble.png`
+```
+LAYER: MUSTACHE SHORT STUBBLE, image 7's shape: short even stubble on the upper lip and chin, at exactly image 9's (1a's) position and scale on his face. Same canvas as image 9. Mustache shape only from image 7; ignore its cheeks and edges. No other hair, no skin.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**MUSTACHE MEDIUM** → save as `p4-mustache-medium.png`
+```
+LAYER: MUSTACHE MEDIUM: the same black curled mustache as image 6 at about two-thirds of its length, joined at both mouth corners to a slightly shorter pointed black goatee, at exactly image 9's (1a's) position and scale on his face. Same canvas as image 9. No other hair, no skin.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**MUSTACHE SHORT** → save as `p4-mustache-short.png`
+```
+LAYER: MUSTACHE SHORT: a short, neat black mustache with no curl, plus a small pointed black goatee, at exactly image 9's (1a's) position and scale on his face. Same canvas as image 9. No other hair, no skin.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**MUSTACHE PENCIL** → save as `p4-mustache-pencil.png`
+```
+LAYER: MUSTACHE PENCIL: a thin, neat, clean-edged black line mustache just above the upper lip, NO goatee and no other facial hair, at exactly image 9's (1a's) position and scale on his face. Same canvas as image 9. No skin.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**MUSTACHE FULL** → save as `p4-mustache-full.png`
+```
+LAYER: MUSTACHE FULL: a thick, full black mustache covering the whole upper lip, straight-trimmed ends with NO curl, and NO goatee, at exactly image 9's (1a's) position and scale on his face. Same canvas as image 9. No other hair, no skin.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+### 4b. Sunglasses (Chat 3, after the mustaches)
+
+Front-only layers that replace the smoky glasses, at 1a's exact eye position.
+
+**SUNGLASSES ROUND GOLD** → save as `p4-glasses-round-gold.png`
+```
+LAYER: SUNGLASSES ROUND GOLD. Only a pair of sunglasses: round, thin polished GOLD wire frames, a thin gold bridge and nose pads, with fully DARK lenses (his eyes not visible). at EXACTLY image 9's (1a's) eye position and size: the lenses centred on his eyes, the bridge on his nose, the temple arms running back until they go behind the hair. Same canvas as image 9. No face, no skin, no hair.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**SUNGLASSES SQUARE BLACK** → save as `p4-glasses-square-black.png`
+```
+LAYER: SUNGLASSES SQUARE BLACK. Only a pair of sunglasses: thick BLACK square acetate frames with a slight gloss, with fully DARK lenses (his eyes not visible). at EXACTLY image 9's (1a's) eye position and size: the lenses centred on his eyes, the bridge on his nose, the temple arms running back until they go behind the hair. Same canvas as image 9. No face, no skin, no hair.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**SUNGLASSES AVIATOR GOLD** → save as `p4-glasses-aviator-gold.png`
+```
+LAYER: SUNGLASSES AVIATOR GOLD. Only a pair of sunglasses: GOLD metal aviator frames with a double bridge and nose pads, teardrop lenses with a DARK GRADIENT (darkest at the top, lighter at the bottom). at EXACTLY image 9's (1a's) eye position and size: the lenses centred on his eyes, the bridge on his nose, the temple arms running back until they go behind the hair. Same canvas as image 9. No face, no skin, no hair.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+### 4c. Outfit combos (Chats 4–9, one fresh chat each)
 
 | Combo | Look | Outer layer | Top | Bottoms | Shoes | Extra |
 |---|---|---|---|---|---|---|
@@ -307,19 +607,22 @@ Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
 | **C2** | fur-collar leather | ankle-length distressed brown leather coat, brown-grey fur collar | dark charcoal tee | dark navy jeans | brown leather lace-up boots | |
 | **C3** | cow print | wide boxy cow-print jacket | black tee | relaxed pale cream trousers | tan suede boots | thin black belt |
 
-None of F1–C3 has green, so **every combo image is on CHROMA GREEN #00FF00**. No brands, no logos, no text on any garment.
+No brands, logos or text on any garment. Each combo = **1 full look**, then a **layer-rules** message, then **its clothing layers**, split per body section, front and back, like Priority 2. The body, hair, mustaches and glasses are reused; only the clothes are new. Part names are the same in every combo: `coat-body`, `coat-sleeve-l/r`, `top-body`, `trousers-waist`, `trousers-leg-l/r`, `shoe-l/r`, plus `glove-l/r` for F3. Tops have no sleeve parts (hidden under the outer layer).
 
-Each combo = **1 full look** (`p3-<combo>-full.png`), then **its clothing layers**, split per body section, front and back, exactly like Priority 2. The body, hair, mustache and glasses are reused from Priority 2; only the clothes are new.
+| Combo | Parts | Layers |
+|---|---|---|
+| F1 | 9 | 18 |
+| F2 | 9 | 18 |
+| F3 | 11 | 22 |
+| C1 | 9 | 18 |
+| C2 | 9 | 18 |
+| C3 | 9 | 18 |
 
-**How to run a combo:**
-1. Fresh chat: the identity lock, then image 9 (`p1a-formal-full.png`), "Image 9 is 1a, the approved formal look. Use it as the base."
-2. Paste the combo's full-look prompt below. Check it, fix one thing per message, save as `p3-<combo>-full.png`.
-3. Paste the Priority 2 layer rules, but say "of your full look" instead of "of image 1a / 1b".
-4. One message per layer, from the combo layer template, for each part in the combo's parts table.
+#### F1 (Chat 4)
 
-#### Full-look prompts
+Check the full look and fix one thing per message before any layer. Stack order is the same as Priority 2.
 
-**F1**
+**F1 FULL LOOK** → save as `p4-f1-full.png`
 ```
 Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the trouser pockets.
 The ONLY change is the outfit, a camel-tan double-breasted suit in soft brushed wool with a gentle visible nap:
@@ -332,7 +635,133 @@ Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
 ```
 
-**F2**
+**F1 LAYER RULES**
+```
+Now I'll ask for clothing LAYERS of your F1 full look. Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as your F1 full look (which matches image 9). Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the lining and back hem, pocket insides, a shoe sole under the foot.
+- The clothes are split into sections: TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso. Left and right are HIS left and right.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little, fully drawn in the overlap, so no gap or seam ever shows. Trouser legs are drawn in full even where a long coat covers them.
+- MERGE CHECK: all F1 clothing layers stacked on REAGAN's bare body must look EXACTLY like your F1 full look.
+- No brands, logos or text. Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**F1 COAT BODY front** → save as `p4-f1-coat-body-front.png`
+```
+LAYER: F1 COAT BODY FRONT, from your F1 full look. It moves with the TORSO piece. Only: the camel-tan double-breasted brushed-wool jacket's front panels, wide sharp peak lapels, the 6 horn buttons (2 fastened), the flap pockets, the cream pocket square and the hem. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 COAT BODY back** → save as `p4-f1-coat-body-back.png`
+```
+LAYER: F1 COAT BODY BACK, from your F1 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside of the jacket collar behind the neck, the jacket lining seen at the edges, and the back hem. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 COAT LEFT SLEEVE front** → save as `p4-f1-coat-sleeve-l-front.png`
+```
+LAYER: F1 COAT LEFT SLEEVE FRONT, from your F1 full look. It moves with the LEFT ARM piece. Only: the camel jacket's LEFT sleeve (on the viewer's right) from the shoulder seam to the cuff. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 COAT LEFT SLEEVE back** → save as `p4-f1-coat-sleeve-l-back.png`
+```
+LAYER: F1 COAT LEFT SLEEVE BACK, from your F1 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the camel jacket's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 COAT RIGHT SLEEVE front** → save as `p4-f1-coat-sleeve-r-front.png`
+```
+LAYER: F1 COAT RIGHT SLEEVE FRONT, from your F1 full look. It moves with the RIGHT ARM piece. Only: the camel jacket's RIGHT sleeve (on the viewer's left) from the shoulder seam to the cuff. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 COAT RIGHT SLEEVE back** → save as `p4-f1-coat-sleeve-r-back.png`
+```
+LAYER: F1 COAT RIGHT SLEEVE BACK, from your F1 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the camel jacket's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TOP BODY front** → save as `p4-f1-top-body-front.png`
+```
+LAYER: F1 TOP BODY FRONT, from your F1 full look. It moves with the TORSO piece. Only: the cream shirt: its soft open collar spread OVER the jacket lapels and the shirt front between the lapels, only the top button undone, no chest showing, no tie. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TOP BODY back** → save as `p4-f1-top-body-back.png`
+```
+LAYER: F1 TOP BODY BACK, from your F1 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the cream shirt collar behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TROUSERS WAIST front** → save as `p4-f1-trousers-waist-front.png`
+```
+LAYER: F1 TROUSERS WAIST FRONT, from your F1 full look. It moves with the TORSO piece. Only: t. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TROUSERS WAIST back** → save as `p4-f1-trousers-waist-back.png`
+```
+LAYER: F1 TROUSERS WAIST BACK, from your F1 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TROUSERS LEFT LEG front** → save as `p4-f1-trousers-leg-l-front.png`
+```
+LAYER: F1 TROUSERS LEFT LEG FRONT, from your F1 full look. It moves with the LEFT LEG piece. Only: the LEFT camel trouser leg (on the viewer's right), wide and straight, from the hip down to the small turned-up cuff over the loafer. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TROUSERS LEFT LEG back** → save as `p4-f1-trousers-leg-l-back.png`
+```
+LAYER: F1 TROUSERS LEFT LEG BACK, from your F1 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT trouser leg's cuff (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TROUSERS RIGHT LEG front** → save as `p4-f1-trousers-leg-r-front.png`
+```
+LAYER: F1 TROUSERS RIGHT LEG FRONT, from your F1 full look. It moves with the RIGHT LEG piece. Only: the RIGHT camel trouser leg (on the viewer's left), wide and straight, from the hip down to the small turned-up cuff over the loafer. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 TROUSERS RIGHT LEG back** → save as `p4-f1-trousers-leg-r-back.png`
+```
+LAYER: F1 TROUSERS RIGHT LEG BACK, from your F1 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT trouser leg's cuff (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 LEFT SHOE front** → save as `p4-f1-shoe-l-front.png`
+```
+LAYER: F1 LEFT SHOE FRONT, from your F1 full look. It moves with the LEFT LEG piece. Only: the LEFT dark brown leather tassel loafer (on the viewer's right): its upper and tassel. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 LEFT SHOE back** → save as `p4-f1-shoe-l-back.png`
+```
+LAYER: F1 LEFT SHOE BACK, from your F1 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT loafer's sole and heel under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 RIGHT SHOE front** → save as `p4-f1-shoe-r-front.png`
+```
+LAYER: F1 RIGHT SHOE FRONT, from your F1 full look. It moves with the RIGHT LEG piece. Only: the RIGHT dark brown leather tassel loafer (on the viewer's left): its upper and tassel. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F1 RIGHT SHOE back** → save as `p4-f1-shoe-r-back.png`
+```
+LAYER: F1 RIGHT SHOE BACK, from your F1 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT loafer's sole and heel under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+#### F2 (Chat 5)
+
+Check the full look and fix one thing per message before any layer. Stack order is the same as Priority 2.
+
+**F2 FULL LOOK** → save as `p4-f2-full.png`
 ```
 Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the coat or trouser pockets as in 1a.
 The ONLY change is the outfit, a classic ANKLE-LENGTH sand-khaki trench coat in dense cotton gabardine:
@@ -345,7 +774,133 @@ Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
 ```
 
-**F3**
+**F2 LAYER RULES**
+```
+Now I'll ask for clothing LAYERS of your F2 full look. Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as your F2 full look (which matches image 9). Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the lining and back hem, pocket insides, a shoe sole under the foot.
+- The clothes are split into sections: TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso. Left and right are HIS left and right.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little, fully drawn in the overlap, so no gap or seam ever shows. Trouser legs are drawn in full even where a long coat covers them.
+- MERGE CHECK: all F2 clothing layers stacked on REAGAN's bare body must look EXACTLY like your F2 full look.
+- No brands, logos or text. Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**F2 COAT BODY front** → save as `p4-f2-coat-body-front.png`
+```
+LAYER: F2 COAT BODY FRONT, from your F2 full look. It moves with the TORSO piece. Only: the ankle-length sand-khaki trench's front panels, the dark brown buttons, the wide notched lapels, the shoulder storm flap, the epaulettes, the tied sand belt with its covered buckle, and the hem at the ankles. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 COAT BODY back** → save as `p4-f2-coat-body-back.png`
+```
+LAYER: F2 COAT BODY BACK, from your F2 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside of the trench collar behind the neck, the trench lining, the deep back vent and the back hem seen behind the legs. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 COAT LEFT SLEEVE front** → save as `p4-f2-coat-sleeve-l-front.png`
+```
+LAYER: F2 COAT LEFT SLEEVE FRONT, from your F2 full look. It moves with the LEFT ARM piece. Only: the trench's LEFT sleeve (on the viewer's right) from the shoulder seam to the cuff, with its buckled cuff strap. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 COAT LEFT SLEEVE back** → save as `p4-f2-coat-sleeve-l-back.png`
+```
+LAYER: F2 COAT LEFT SLEEVE BACK, from your F2 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the trench's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 COAT RIGHT SLEEVE front** → save as `p4-f2-coat-sleeve-r-front.png`
+```
+LAYER: F2 COAT RIGHT SLEEVE FRONT, from your F2 full look. It moves with the RIGHT ARM piece. Only: the trench's RIGHT sleeve (on the viewer's left) from the shoulder seam to the cuff, with its buckled cuff strap. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 COAT RIGHT SLEEVE back** → save as `p4-f2-coat-sleeve-r-back.png`
+```
+LAYER: F2 COAT RIGHT SLEEVE BACK, from your F2 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the trench's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TOP BODY front** → save as `p4-f2-top-body-front.png`
+```
+LAYER: F2 TOP BODY FRONT, from your F2 full look. It moves with the TORSO piece. Only: the white shirt's collar and the shirt front visible between the lapels, top button undone, no tie. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TOP BODY back** → save as `p4-f2-top-body-back.png`
+```
+LAYER: F2 TOP BODY BACK, from your F2 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the white shirt collar behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TROUSERS WAIST front** → save as `p4-f2-trousers-waist-front.png`
+```
+LAYER: F2 TROUSERS WAIST FRONT, from your F2 full look. It moves with the TORSO piece. Only: t. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TROUSERS WAIST back** → save as `p4-f2-trousers-waist-back.png`
+```
+LAYER: F2 TROUSERS WAIST BACK, from your F2 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TROUSERS LEFT LEG front** → save as `p4-f2-trousers-leg-l-front.png`
+```
+LAYER: F2 TROUSERS LEFT LEG FRONT, from your F2 full look. It moves with the LEFT LEG piece. Only: the LEFT charcoal grey trouser leg (on the viewer's right) from the hip down to the hem over the oxford. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TROUSERS LEFT LEG back** → save as `p4-f2-trousers-leg-l-back.png`
+```
+LAYER: F2 TROUSERS LEFT LEG BACK, from your F2 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT trouser leg's hem (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TROUSERS RIGHT LEG front** → save as `p4-f2-trousers-leg-r-front.png`
+```
+LAYER: F2 TROUSERS RIGHT LEG FRONT, from your F2 full look. It moves with the RIGHT LEG piece. Only: the RIGHT charcoal grey trouser leg (on the viewer's left) from the hip down to the hem over the oxford. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 TROUSERS RIGHT LEG back** → save as `p4-f2-trousers-leg-r-back.png`
+```
+LAYER: F2 TROUSERS RIGHT LEG BACK, from your F2 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT trouser leg's hem (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 LEFT SHOE front** → save as `p4-f2-shoe-l-front.png`
+```
+LAYER: F2 LEFT SHOE FRONT, from your F2 full look. It moves with the LEFT LEG piece. Only: the LEFT black leather oxford (on the viewer's right): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 LEFT SHOE back** → save as `p4-f2-shoe-l-back.png`
+```
+LAYER: F2 LEFT SHOE BACK, from your F2 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT oxford's sole and heel under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 RIGHT SHOE front** → save as `p4-f2-shoe-r-front.png`
+```
+LAYER: F2 RIGHT SHOE FRONT, from your F2 full look. It moves with the RIGHT LEG piece. Only: the RIGHT black leather oxford (on the viewer's left): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F2 RIGHT SHOE back** → save as `p4-f2-shoe-r-back.png`
+```
+LAYER: F2 RIGHT SHOE BACK, from your F2 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT oxford's sole and heel under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+#### F3 (Chat 6)
+
+Check the full look and fix one thing per message before any layer. Stack order is the same as Priority 2.
+
+**F3 FULL LOOK** → save as `p4-f3-full.png`
 ```
 Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the pockets as in 1a.
 The ONLY change is the outfit, an ANKLE-LENGTH black leather military coat in smooth heavy leather with a soft sheen:
@@ -358,7 +913,157 @@ Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
 ```
 
-**C1**
+**F3 LAYER RULES**
+```
+Now I'll ask for clothing LAYERS of your F3 full look. Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as your F3 full look (which matches image 9). Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the lining and back hem, pocket insides, a shoe sole under the foot.
+- The clothes are split into sections: TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso. Left and right are HIS left and right.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little, fully drawn in the overlap, so no gap or seam ever shows. Trouser legs are drawn in full even where a long coat covers them.
+- MERGE CHECK: all F3 clothing layers stacked on REAGAN's bare body must look EXACTLY like your F3 full look.
+- No brands, logos or text. Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**F3 COAT BODY front** → save as `p4-f3-coat-body-front.png`
+```
+LAYER: F3 COAT BODY FRONT, from your F3 full look. It moves with the TORSO piece. Only: the ankle-length black leather military coat's front panels, the tall stand collar and wide lapels, the two rows of silver domed buttons, the epaulettes, the buckled waist belt with its silver buckle, the stitched seams, and the flared skirt down to the hem at the ankles. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 COAT BODY back** → save as `p4-f3-coat-body-back.png`
+```
+LAYER: F3 COAT BODY BACK, from your F3 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside of the stand collar behind the neck, the coat lining, the back split and the back hem seen behind the legs. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 COAT LEFT SLEEVE front** → save as `p4-f3-coat-sleeve-l-front.png`
+```
+LAYER: F3 COAT LEFT SLEEVE FRONT, from your F3 full look. It moves with the LEFT ARM piece. Only: the leather coat's LEFT sleeve (on the viewer's right) from the shoulder seam to the cuff, with its buckled cuff strap and silver buckle. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 COAT LEFT SLEEVE back** → save as `p4-f3-coat-sleeve-l-back.png`
+```
+LAYER: F3 COAT LEFT SLEEVE BACK, from your F3 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the leather coat's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 COAT RIGHT SLEEVE front** → save as `p4-f3-coat-sleeve-r-front.png`
+```
+LAYER: F3 COAT RIGHT SLEEVE FRONT, from your F3 full look. It moves with the RIGHT ARM piece. Only: the leather coat's RIGHT sleeve (on the viewer's left) from the shoulder seam to the cuff, with its buckled cuff strap and silver buckle. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 COAT RIGHT SLEEVE back** → save as `p4-f3-coat-sleeve-r-back.png`
+```
+LAYER: F3 COAT RIGHT SLEEVE BACK, from your F3 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the leather coat's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 LEFT GLOVE front** → save as `p4-f3-glove-l-front.png`
+```
+LAYER: F3 LEFT GLOVE FRONT, from your F3 full look. It moves with the LEFT ARM piece. Only: the black leather glove on his LEFT hand (on the viewer's right), fully drawn as if in the pocket, not hidden, up to its cuff at the wrist. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 LEFT GLOVE back** → save as `p4-f3-glove-l-back.png`
+```
+LAYER: F3 LEFT GLOVE BACK, from your F3 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the LEFT glove's cuff at the wrist (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 RIGHT GLOVE front** → save as `p4-f3-glove-r-front.png`
+```
+LAYER: F3 RIGHT GLOVE FRONT, from your F3 full look. It moves with the RIGHT ARM piece. Only: the black leather glove on his RIGHT hand (on the viewer's left), fully drawn as if in the pocket, not hidden, up to its cuff at the wrist. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 RIGHT GLOVE back** → save as `p4-f3-glove-r-back.png`
+```
+LAYER: F3 RIGHT GLOVE BACK, from your F3 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the RIGHT glove's cuff at the wrist (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TOP BODY front** → save as `p4-f3-top-body-front.png`
+```
+LAYER: F3 TOP BODY FRONT, from your F3 full look. It moves with the TORSO piece. Only: the fine black knit turtleneck: its high neck around the neck and the knit visible between the lapels. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TOP BODY back** → save as `p4-f3-top-body-back.png`
+```
+LAYER: F3 TOP BODY BACK, from your F3 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the turtleneck's neck behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TROUSERS WAIST front** → save as `p4-f3-trousers-waist-front.png`
+```
+LAYER: F3 TROUSERS WAIST FRONT, from your F3 full look. It moves with the TORSO piece. Only: t. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TROUSERS WAIST back** → save as `p4-f3-trousers-waist-back.png`
+```
+LAYER: F3 TROUSERS WAIST BACK, from your F3 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TROUSERS LEFT LEG front** → save as `p4-f3-trousers-leg-l-front.png`
+```
+LAYER: F3 TROUSERS LEFT LEG FRONT, from your F3 full look. It moves with the LEFT LEG piece. Only: the LEFT black trouser leg (on the viewer's right) from the hip down to where it tucks into the tall boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TROUSERS LEFT LEG back** → save as `p4-f3-trousers-leg-l-back.png`
+```
+LAYER: F3 TROUSERS LEFT LEG BACK, from your F3 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the back of the LEFT trouser leg (on the viewer's right) where it tucks inside the boot top. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TROUSERS RIGHT LEG front** → save as `p4-f3-trousers-leg-r-front.png`
+```
+LAYER: F3 TROUSERS RIGHT LEG FRONT, from your F3 full look. It moves with the RIGHT LEG piece. Only: the RIGHT black trouser leg (on the viewer's left) from the hip down to where it tucks into the tall boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 TROUSERS RIGHT LEG back** → save as `p4-f3-trousers-leg-r-back.png`
+```
+LAYER: F3 TROUSERS RIGHT LEG BACK, from your F3 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the back of the RIGHT trouser leg (on the viewer's left) where it tucks inside the boot top. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 LEFT SHOE front** → save as `p4-f3-shoe-l-front.png`
+```
+LAYER: F3 LEFT SHOE FRONT, from your F3 full look. It moves with the LEFT LEG piece. Only: the LEFT tall black leather military boot (on the viewer's right), from just below the knee down to the toe. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 LEFT SHOE back** → save as `p4-f3-shoe-l-back.png`
+```
+LAYER: F3 LEFT SHOE BACK, from your F3 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT boot's sole and heel under the foot and the inside of its top opening (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 RIGHT SHOE front** → save as `p4-f3-shoe-r-front.png`
+```
+LAYER: F3 RIGHT SHOE FRONT, from your F3 full look. It moves with the RIGHT LEG piece. Only: the RIGHT tall black leather military boot (on the viewer's left), from just below the knee down to the toe. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**F3 RIGHT SHOE back** → save as `p4-f3-shoe-r-back.png`
+```
+LAYER: F3 RIGHT SHOE BACK, from your F3 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT boot's sole and heel under the foot and the inside of its top opening (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+#### C1 (Chat 7)
+
+Check the full look and fix one thing per message before any layer. Stack order is the same as Priority 2.
+
+**C1 FULL LOOK** → save as `p4-c1-full.png`
 ```
 Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the jeans pockets. Body hair like image 3 where skin shows.
 The ONLY change is the outfit:
@@ -371,7 +1076,133 @@ Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
 ```
 
-**C2**
+**C1 LAYER RULES**
+```
+Now I'll ask for clothing LAYERS of your C1 full look. Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as your C1 full look (which matches image 9). Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the lining and back hem, pocket insides, a shoe sole under the foot.
+- The clothes are split into sections: TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso. Left and right are HIS left and right.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little, fully drawn in the overlap, so no gap or seam ever shows. Trouser legs are drawn in full even where a long coat covers them.
+- MERGE CHECK: all C1 clothing layers stacked on REAGAN's bare body must look EXACTLY like your C1 full look.
+- No brands, logos or text. Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**C1 COAT BODY front** → save as `p4-c1-coat-body-front.png`
+```
+LAYER: C1 COAT BODY FRONT, from your C1 full look. It moves with the TORSO piece. Only: the grey washed denim jacket's open front panels, collar, the two flap chest pockets, the silver buttons and the cropped hem at the waist. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 COAT BODY back** → save as `p4-c1-coat-body-back.png`
+```
+LAYER: C1 COAT BODY BACK, from your C1 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside of the denim collar behind the neck and the jacket's inside seen at the open front. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 COAT LEFT SLEEVE front** → save as `p4-c1-coat-sleeve-l-front.png`
+```
+LAYER: C1 COAT LEFT SLEEVE FRONT, from your C1 full look. It moves with the LEFT ARM piece. Only: the denim jacket's LEFT sleeve (on the viewer's right) from the shoulder seam to the buttoned cuff. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 COAT LEFT SLEEVE back** → save as `p4-c1-coat-sleeve-l-back.png`
+```
+LAYER: C1 COAT LEFT SLEEVE BACK, from your C1 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the denim jacket's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 COAT RIGHT SLEEVE front** → save as `p4-c1-coat-sleeve-r-front.png`
+```
+LAYER: C1 COAT RIGHT SLEEVE FRONT, from your C1 full look. It moves with the RIGHT ARM piece. Only: the denim jacket's RIGHT sleeve (on the viewer's left) from the shoulder seam to the buttoned cuff. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 COAT RIGHT SLEEVE back** → save as `p4-c1-coat-sleeve-r-back.png`
+```
+LAYER: C1 COAT RIGHT SLEEVE BACK, from your C1 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the denim jacket's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TOP BODY front** → save as `p4-c1-top-body-front.png`
+```
+LAYER: C1 TOP BODY FRONT, from your C1 full look. It moves with the TORSO piece. Only: the washed black crew-neck tee's neckline, chest and hem, seen between the open jacket. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TOP BODY back** → save as `p4-c1-top-body-back.png`
+```
+LAYER: C1 TOP BODY BACK, from your C1 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the tee's neckline behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TROUSERS WAIST front** → save as `p4-c1-trousers-waist-front.png`
+```
+LAYER: C1 TROUSERS WAIST FRONT, from your C1 full look. It moves with the TORSO piece. Only: t. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TROUSERS WAIST back** → save as `p4-c1-trousers-waist-back.png`
+```
+LAYER: C1 TROUSERS WAIST BACK, from your C1 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TROUSERS LEFT LEG front** → save as `p4-c1-trousers-leg-l-front.png`
+```
+LAYER: C1 TROUSERS LEFT LEG FRONT, from your C1 full look. It moves with the LEFT LEG piece. Only: the LEFT leg of the baggy very dark navy jeans (on the viewer's right), wide, from the hip down to where it stacks in soft folds on the sneaker. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TROUSERS LEFT LEG back** → save as `p4-c1-trousers-leg-l-back.png`
+```
+LAYER: C1 TROUSERS LEFT LEG BACK, from your C1 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT jeans hem (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TROUSERS RIGHT LEG front** → save as `p4-c1-trousers-leg-r-front.png`
+```
+LAYER: C1 TROUSERS RIGHT LEG FRONT, from your C1 full look. It moves with the RIGHT LEG piece. Only: the RIGHT leg of the baggy very dark navy jeans (on the viewer's left), wide, from the hip down to where it stacks in soft folds on the sneaker. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 TROUSERS RIGHT LEG back** → save as `p4-c1-trousers-leg-r-back.png`
+```
+LAYER: C1 TROUSERS RIGHT LEG BACK, from your C1 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT jeans hem (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 LEFT SHOE front** → save as `p4-c1-shoe-l-front.png`
+```
+LAYER: C1 LEFT SHOE FRONT, from your C1 full look. It moves with the LEFT LEG piece. Only: the LEFT white leather low-top sneaker (on the viewer's right): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 LEFT SHOE back** → save as `p4-c1-shoe-l-back.png`
+```
+LAYER: C1 LEFT SHOE BACK, from your C1 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT sneaker's sole and heel under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 RIGHT SHOE front** → save as `p4-c1-shoe-r-front.png`
+```
+LAYER: C1 RIGHT SHOE FRONT, from your C1 full look. It moves with the RIGHT LEG piece. Only: the RIGHT white leather low-top sneaker (on the viewer's left): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C1 RIGHT SHOE back** → save as `p4-c1-shoe-r-back.png`
+```
+LAYER: C1 RIGHT SHOE BACK, from your C1 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT sneaker's sole and heel under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+#### C2 (Chat 8)
+
+Check the full look and fix one thing per message before any layer. Stack order is the same as Priority 2.
+
+**C2 FULL LOOK** → save as `p4-c2-full.png`
 ```
 Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the pockets as in 1a.
 The ONLY change is the outfit, an ANKLE-LENGTH brown leather coat, worn OPEN:
@@ -384,7 +1215,133 @@ Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
 ```
 
-**C3**
+**C2 LAYER RULES**
+```
+Now I'll ask for clothing LAYERS of your C2 full look. Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as your C2 full look (which matches image 9). Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the lining and back hem, pocket insides, a shoe sole under the foot.
+- The clothes are split into sections: TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso. Left and right are HIS left and right.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little, fully drawn in the overlap, so no gap or seam ever shows. Trouser legs are drawn in full even where a long coat covers them.
+- MERGE CHECK: all C2 clothing layers stacked on REAGAN's bare body must look EXACTLY like your C2 full look.
+- No brands, logos or text. Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**C2 COAT BODY front** → save as `p4-c2-coat-body-front.png`
+```
+LAYER: C2 COAT BODY FRONT, from your C2 full look. It moves with the TORSO piece. Only: the ankle-length distressed brown leather coat's open front panels with the cracked, aged texture, the brass buttons, the big soft brown-grey fur collar over the shoulders, the THIN fur edge down both front openings, and the hem at the ankles. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 COAT BODY back** → save as `p4-c2-coat-body-back.png`
+```
+LAYER: C2 COAT BODY BACK, from your C2 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the underside of the fur collar behind the neck, the coat lining and the back hem seen behind the legs. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 COAT LEFT SLEEVE front** → save as `p4-c2-coat-sleeve-l-front.png`
+```
+LAYER: C2 COAT LEFT SLEEVE FRONT, from your C2 full look. It moves with the LEFT ARM piece. Only: the leather coat's LEFT sleeve (on the viewer's right) from the shoulder seam to the cuff, with its buckled cuff strap. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 COAT LEFT SLEEVE back** → save as `p4-c2-coat-sleeve-l-back.png`
+```
+LAYER: C2 COAT LEFT SLEEVE BACK, from your C2 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the leather coat's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 COAT RIGHT SLEEVE front** → save as `p4-c2-coat-sleeve-r-front.png`
+```
+LAYER: C2 COAT RIGHT SLEEVE FRONT, from your C2 full look. It moves with the RIGHT ARM piece. Only: the leather coat's RIGHT sleeve (on the viewer's left) from the shoulder seam to the cuff, with its buckled cuff strap. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 COAT RIGHT SLEEVE back** → save as `p4-c2-coat-sleeve-r-back.png`
+```
+LAYER: C2 COAT RIGHT SLEEVE BACK, from your C2 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the leather coat's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TOP BODY front** → save as `p4-c2-top-body-front.png`
+```
+LAYER: C2 TOP BODY FRONT, from your C2 full look. It moves with the TORSO piece. Only: the dark charcoal tee's neckline, chest and hem, seen between the open coat. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TOP BODY back** → save as `p4-c2-top-body-back.png`
+```
+LAYER: C2 TOP BODY BACK, from your C2 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the tee's neckline behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TROUSERS WAIST front** → save as `p4-c2-trousers-waist-front.png`
+```
+LAYER: C2 TROUSERS WAIST FRONT, from your C2 full look. It moves with the TORSO piece. Only: t. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TROUSERS WAIST back** → save as `p4-c2-trousers-waist-back.png`
+```
+LAYER: C2 TROUSERS WAIST BACK, from your C2 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TROUSERS LEFT LEG front** → save as `p4-c2-trousers-leg-l-front.png`
+```
+LAYER: C2 TROUSERS LEFT LEG FRONT, from your C2 full look. It moves with the LEFT LEG piece. Only: the LEFT dark navy jeans leg (on the viewer's right) from the hip down to the hem over the boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TROUSERS LEFT LEG back** → save as `p4-c2-trousers-leg-l-back.png`
+```
+LAYER: C2 TROUSERS LEFT LEG BACK, from your C2 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT jeans hem (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TROUSERS RIGHT LEG front** → save as `p4-c2-trousers-leg-r-front.png`
+```
+LAYER: C2 TROUSERS RIGHT LEG FRONT, from your C2 full look. It moves with the RIGHT LEG piece. Only: the RIGHT dark navy jeans leg (on the viewer's left) from the hip down to the hem over the boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 TROUSERS RIGHT LEG back** → save as `p4-c2-trousers-leg-r-back.png`
+```
+LAYER: C2 TROUSERS RIGHT LEG BACK, from your C2 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT jeans hem (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 LEFT SHOE front** → save as `p4-c2-shoe-l-front.png`
+```
+LAYER: C2 LEFT SHOE FRONT, from your C2 full look. It moves with the LEFT LEG piece. Only: the LEFT brown leather lace-up boot (on the viewer's right): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 LEFT SHOE back** → save as `p4-c2-shoe-l-back.png`
+```
+LAYER: C2 LEFT SHOE BACK, from your C2 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT boot's sole and heel under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 RIGHT SHOE front** → save as `p4-c2-shoe-r-front.png`
+```
+LAYER: C2 RIGHT SHOE FRONT, from your C2 full look. It moves with the RIGHT LEG piece. Only: the RIGHT brown leather lace-up boot (on the viewer's left): its upper and laces. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C2 RIGHT SHOE back** → save as `p4-c2-shoe-r-back.png`
+```
+LAYER: C2 RIGHT SHOE BACK, from your C2 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT boot's sole and heel under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+#### C3 (Chat 9)
+
+Check the full look and fix one thing per message before any layer. Stack order is the same as Priority 2.
+
+**C3 FULL LOOK** → save as `p4-c3-full.png`
 ```
 Make the EXACT same character as image 9 (1a): same face, hair, smoky round glasses, long curled mustache joined to the goatee, ears, body, slouch, pocket pose, position, scale and framing. Hands stay in the trouser pockets.
 The ONLY change is the outfit:
@@ -398,71 +1355,127 @@ Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor. Crisp, no blur.
 ```
 
-#### Combo layer template
-
+**C3 LAYER RULES**
 ```
-LAYER: [PART] [FRONT or BACK], from your [COMBO] full look. It moves with the [TORSO / LEFT ARM / RIGHT ARM / LEFT LEG / RIGHT LEG] piece. Only: [WHAT]. FRONT includes the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap.
+Now I'll ask for clothing LAYERS of your C3 full look. Rules for every layer:
+- Same canvas size, same position, same scale and same pocket pose as your C3 full look (which matches image 9). Never move, resize, re-pose or redesign anything.
+- Draw ONLY the named piece. Everything else is flat solid CHROMA GREEN #00FF00, with no shadow, no gradient, no floor.
+- FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
+- BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the lining and back hem, pocket insides, a shoe sole under the foot.
+- The clothes are split into sections: TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso. Left and right are HIS left and right.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little, fully drawn in the overlap, so no gap or seam ever shows. Trouser legs are drawn in full even where a long coat covers them.
+- MERGE CHECK: all C3 clothing layers stacked on REAGAN's bare body must look EXACTLY like your C3 full look.
+- No brands, logos or text. Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
+Reply "ok" and wait.
+```
+
+**C3 COAT BODY front** → save as `p4-c3-coat-body-front.png`
+```
+LAYER: C3 COAT BODY FRONT, from your C3 full look. It moves with the TORSO piece. Only: the wide, boxy cow-print jacket's open front panels, collar and hem, with the big white-and-black patches. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
-FRONT and BACK mean the same as in Priority 2 (back = collar insides, lining, back hem, pocket insides, soles). "Left" and "right" are his own.
-
-#### Combo parts (each part = a front + a back layer)
-
-| Combo | Torso | Left arm + right arm | Left leg + right leg | Layers |
-|---|---|---|---|---|
-| F1 | coat body (jacket, with pocket square), top body (shirt, collar over the lapels), trousers waist | coat sleeves | trouser legs, loafers | 9 parts = **18** |
-| F2 | coat body (trench, with belt and storm flap), top body (shirt), trousers waist | coat sleeves (with cuff straps) | trouser legs, oxfords | 9 parts = **18** |
-| F3 | coat body (with collar, belt, skirt), top body (turtleneck), trousers waist | coat sleeves (with cuff straps), gloves | trouser legs, boots | 11 parts = **22** |
-| C1 | coat body (denim jacket), top body (tee), trousers waist (jeans) | coat sleeves | trouser legs (jeans), sneakers | 9 parts = **18** |
-| C2 | coat body (with fur collar and fur edge), top body (tee), trousers waist (jeans) | coat sleeves (with cuff straps) | trouser legs (jeans), boots | 9 parts = **18** |
-| C3 | coat body (cow-print jacket), top body (tee), trousers waist (with belt) | coat sleeves | trouser legs, boots | 9 parts = **18** |
-
-The top's sleeves are hidden under the outer layer in every combo, so tops have no sleeve parts. Where a long coat hides most of the legs, the trouser-leg layers still draw the full leg (it's covered in the stack, but needed when the coat is swapped).
-
-**112 combo layers + 6 full looks.**
-
-### Save names
-- Mustaches: `p3-mustache-stubble.png`, `p3-mustache-medium.png`, `p3-mustache-short.png`
-- Full looks: `p3-f1-full.png`, `p3-f2-full.png`, `p3-f3-full.png`, `p3-c1-full.png`, `p3-c2-full.png`, `p3-c3-full.png`
-- Layers: `p3-<combo>-<part>-front.png` / `-back.png`, with the same part names in every combo:
-  - torso: `coat-body`, `top-body`, `trousers-waist`
-  - arms: `coat-sleeve-l`, `coat-sleeve-r`, and for F3 `glove-l`, `glove-r`
-  - legs: `trousers-leg-l`, `trousers-leg-r`, `shoe-l`, `shoe-r`
-  - e.g. `p3-f1-coat-body-front.png`, `p3-c2-shoe-l-back.png`, `p3-f3-glove-r-front.png`
-
-Stack order is the same as Priority 2 (gloves go with the sleeves, over the hand).
-
----
-
-## Priority 4: F0 A-pose turnaround (Chat 9)
-
-A test for the 3D body: only the main formal look (F0), in **4 separate images, one view each**: FRONT, LEFT 90°, BACK, RIGHT 90°. Same A-pose, scale, lighting and framing in all four; whole body head to toe; crisp, no blur, no extra objects.
-
-Start Chat 9 with the identity lock + image 9 (see "Chats" in section 0).
-
+**C3 COAT BODY back** → save as `p4-c3-coat-body-back.png`
 ```
-P4 FRONT. Make REAGAN exactly as image 9 (1a): the same face, hair, smoky glasses, mustache and goatee, ears, and image 4's outfit exactly.
-A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands, the coat hanging naturally from the arms. Feet hip-width apart, his natural slouch and long forward-leaning neck.
-FRONT view. Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
-Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
-```
-```
-P4 LEFT. Same character, same A-pose, scale, lighting and framing as the P4 front, turned a TRUE 90° so we see his LEFT side in profile (he faces the left edge).
-Body: follow image 2's side view as closely as possible (the slouch, the long neck bending forward, slightly curved), adjusting only slightly so he stays the same person as image 4. Slim, never fit or muscular.
-Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
-```
-```
-P4 BACK. Same character, same A-pose, scale, lighting and framing as the P4 front, seen from directly BEHIND: back of the hair, the coat's back and hem, the heels.
-Body: follow image 2's back view as closely as possible, same slouch and forward-leaning neck.
-Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
-```
-```
-P4 RIGHT. Same character, same A-pose, scale, lighting and framing as the P4 front, turned a TRUE 90° so we see his RIGHT side in profile (he faces the right edge). The exact mirror of the P4 left view's pose, with his real right side (coat details on that side).
-Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp, no blur.
+LAYER: C3 COAT BODY BACK, from your C3 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside of the jacket collar behind the neck and the jacket's inside seen at the open front. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
-Save as `p4-f0-front.png`, `p4-f0-left.png`, `p4-f0-back.png`, `p4-f0-right.png`.
+**C3 COAT LEFT SLEEVE front** → save as `p4-c3-coat-sleeve-l-front.png`
+```
+LAYER: C3 COAT LEFT SLEEVE FRONT, from your C3 full look. It moves with the LEFT ARM piece. Only: the cow-print jacket's LEFT sleeve (on the viewer's right), from the dropped shoulder to the cuff. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 COAT LEFT SLEEVE back** → save as `p4-c3-coat-sleeve-l-back.png`
+```
+LAYER: C3 COAT LEFT SLEEVE BACK, from your C3 full look. It moves with the LEFT ARM piece. Only the parts of it BEHIND the body: the inside of the cow-print jacket's LEFT sleeve (on the viewer's right) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 COAT RIGHT SLEEVE front** → save as `p4-c3-coat-sleeve-r-front.png`
+```
+LAYER: C3 COAT RIGHT SLEEVE FRONT, from your C3 full look. It moves with the RIGHT ARM piece. Only: the cow-print jacket's RIGHT sleeve (on the viewer's left), from the dropped shoulder to the cuff. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 COAT RIGHT SLEEVE back** → save as `p4-c3-coat-sleeve-r-back.png`
+```
+LAYER: C3 COAT RIGHT SLEEVE BACK, from your C3 full look. It moves with the RIGHT ARM piece. Only the parts of it BEHIND the body: the inside of the cow-print jacket's RIGHT sleeve (on the viewer's left) at the cuff. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TOP BODY front** → save as `p4-c3-top-body-front.png`
+```
+LAYER: C3 TOP BODY FRONT, from your C3 full look. It moves with the TORSO piece. Only: the plain black crew-neck tee's neckline and chest, tucked into the trousers. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TOP BODY back** → save as `p4-c3-top-body-back.png`
+```
+LAYER: C3 TOP BODY BACK, from your C3 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the inside back of the tee's neckline behind the neck. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TROUSERS WAIST front** → save as `p4-c3-trousers-waist-front.png`
+```
+LAYER: C3 TROUSERS WAIST FRONT, from your C3 full look. It moves with the TORSO piece. Only: t. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TROUSERS WAIST back** → save as `p4-c3-trousers-waist-back.png`
+```
+LAYER: C3 TROUSERS WAIST BACK, from your C3 full look. It moves with the TORSO piece. Only the parts of it BEHIND the body: the dark pocket insides and the inner back waistband. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TROUSERS LEFT LEG front** → save as `p4-c3-trousers-leg-l-front.png`
+```
+LAYER: C3 TROUSERS LEFT LEG FRONT, from your C3 full look. It moves with the LEFT LEG piece. Only: the LEFT pale cream trouser leg (on the viewer's right), relaxed and straight, from the hip down to the hem over the boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TROUSERS LEFT LEG back** → save as `p4-c3-trousers-leg-l-back.png`
+```
+LAYER: C3 TROUSERS LEFT LEG BACK, from your C3 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the inside of the LEFT trouser leg's hem (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TROUSERS RIGHT LEG front** → save as `p4-c3-trousers-leg-r-front.png`
+```
+LAYER: C3 TROUSERS RIGHT LEG FRONT, from your C3 full look. It moves with the RIGHT LEG piece. Only: the RIGHT pale cream trouser leg (on the viewer's left), relaxed and straight, from the hip down to the hem over the boot. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 TROUSERS RIGHT LEG back** → save as `p4-c3-trousers-leg-r-back.png`
+```
+LAYER: C3 TROUSERS RIGHT LEG BACK, from your C3 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the inside of the RIGHT trouser leg's hem (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 LEFT SHOE front** → save as `p4-c3-shoe-l-front.png`
+```
+LAYER: C3 LEFT SHOE FRONT, from your C3 full look. It moves with the LEFT LEG piece. Only: the LEFT tan suede ankle boot (on the viewer's right): its upper. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 LEFT SHOE back** → save as `p4-c3-shoe-l-back.png`
+```
+LAYER: C3 LEFT SHOE BACK, from your C3 full look. It moves with the LEFT LEG piece. Only the parts of it BEHIND the body: the LEFT boot's sole and heel under the foot (on the viewer's right). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 RIGHT SHOE front** → save as `p4-c3-shoe-r-front.png`
+```
+LAYER: C3 RIGHT SHOE FRONT, from your C3 full look. It moves with the RIGHT LEG piece. Only: the RIGHT tan suede ankle boot (on the viewer's left): its upper. Include the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap. Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+
+**C3 RIGHT SHOE back** → save as `p4-c3-shoe-r-back.png`
+```
+LAYER: C3 RIGHT SHOE BACK, from your C3 full look. It moves with the RIGHT LEG piece. Only the parts of it BEHIND the body: the RIGHT boot's sole and heel under the foot (on the viewer's left). Draw nothing else: no skin, no other clothes. Same canvas, position, scale and pocket pose.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
 
 ---
 
@@ -480,15 +1493,15 @@ Save as `p4-f0-front.png`, `p4-f0-left.png`, `p4-f0-back.png`, `p4-f0-right.png`
 ### Order to generate
 
 1. **Priority 1** (Chat 1): lock → **1a F0 formal full** (green, get it right) → **1b C0 casual full** (magenta). Check both before anything else.
-2. **Priority 2** (Chat 1): layer rules → **2.1 base body (5 pieces)** → 2.2 hair → 2.3 F0 clothes (18, green) → 2.4 C0 clothes (16, magenta) → 2.5 mustache + glasses.
-3. **Priority 3**: Chat 2 mustache variants → Chats 3–8, one combo each (F1, F2, F3, C1, C2, C3): full look first, then its layers.
-4. **Priority 4** (Chat 9): F0 turnaround, front first.
+2. **Priority 2** (Chat 1): layer rules → 2.1 base body (5 pieces) → 2.2 hair → 2.3 F0 clothes (18, green) → 2.4 C0 clothes (16, magenta) → 2.5 mustache + glasses.
+3. **Priority 3** (Chat 2): F0 turnaround, front first.
+4. **Priority 4**: Chat 3 mustaches + sunglasses → Chats 4–9, one combo each (F1, F2, F3, C1, C2, C3): full look first, then its layers.
 
-**Total: 170 images:**
+**Total: 175 images:**
 - Priority 1 = **2**
 - Priority 2 = **43** (5 body pieces, 2 hair, 18 F0 clothes, 16 C0 clothes, mustache + glasses)
-- Priority 3 = **121** (3 mustache variants; 6 full looks; 112 combo layers: F1 18, F2 18, F3 22, C1 18, C2 18, C3 18)
-- Priority 4 = **4**
+- Priority 3 = **4** (F0 front, left, back, right)
+- Priority 4 = **126** (5 mustache variants; 3 sunglasses; 6 full looks; 112 combo layers: F1 18, F2 18, F3 22, C1 18, C2 18, C3 18)
 
 One-line fixes come on top.
 
@@ -500,9 +1513,9 @@ One-line fixes come on top.
 |---|---|---|
 | `p1a-formal-full.png`, `p1b-casual-full.png` | review; the check image every F0 / C0 layer stack must match | hero F0 and C0 looks |
 | `p2-*.png` (5 body pieces, hair, F0 and C0 clothes, default mustache, glasses) | **2D hero kit** (`public/v2-assets/character/kit/`, after background removal and Boss's OK) | homepage hero split |
-| `p3-mustache-*.png` | 2D hero kit | mustache options |
-| `p3-<combo>-full.png` | review; the check image that combo's layer stack must match | outfit options |
-| `p3-<combo>-*-front/back.png` | 2D hero kit wardrobe | swappable outfits on the same body |
-| `p4-f0-*.png` | **Meshy Multi-Image to 3D** (meshy-7.5), as a test | /stats 3D body |
+| `p3-f0-*.png` | **Meshy Multi-Image to 3D** (meshy-7.5), as a test | /stats 3D body |
+| `p4-mustache-*.png`, `p4-glasses-*.png` | 2D hero kit | mustache and sunglasses options |
+| `p4-<combo>-full.png` | review; the check image that combo's layer stack must match | outfit options |
+| `p4-<combo>-*-front/back.png` | 2D hero kit wardrobe | swappable outfits on the same body |
 
 Every image has its green or magenta background removed on the PC first. Nothing is uploaded or wired until Boss reviews the results.
