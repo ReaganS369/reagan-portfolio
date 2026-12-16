@@ -19,7 +19,7 @@ Attach them in this order every time, so the image number in a chat = the file n
 | # | File | What it's for |
 |---|---|---|
 | 01 | `01-ears-only-base-v7.png` | **ears only** (shape to copy, a bit smaller, subtly pointed) |
-| 02 | `02-turnaround-body.png` | **body proportions only**: the slim, straight August sheet (front, side, back). Never its face or hair. |
+| 02 | `02-turnaround-body.png` | **body guide only**: the slim, straight August sheet (front, side, back). Follow its overall proportions loosely, never exactly; where it differs from 04 or 03, they win. Never its face or hair. |
 | 03 | `03-original-casual-white-bg.png` | **casual outfit and body hair only** (shirt, shorts, sandals; more hair on the legs, light on arms, hands, chest). Never its face, hair style, glasses or mustache. |
 | 04 | `04-original-formal-white-bg.png` | **MASTER image**: copy exactly (face, hair, glasses, mustache + goatee, outfit, proportions, stance); only the ears change |
 | 05 | `05-face-main-formal.png` | close-up of 04's face, for detail |
@@ -29,7 +29,7 @@ Attach them in this order every time, so the image number in a chat = the file n
 
 Notes on the references:
 - 04 is the master; everything else only adds one thing to it.
-- 02's face and hair are **not** his. Gemini takes only the body proportions from it.
+- 02's face and hair are **not** his. Gemini follows only its overall body proportions, loosely, adjusted to match 04 and 03.
 - 03's face is **not** the master face. Gemini takes only the casual outfit and the body hair from it.
 - 01 is a cut-out with a grey background and rough edges. Only the ear shape counts.
 - The open-collar suit for 2b isn't in the pack; its prompt describes it in words. Optional: attach `design/v2-lab/character/kit/formal-suit-open-v2.png` as image 9 for the outfit idea (its grey neck block and sleeve smears are faults; don't copy them).
@@ -60,7 +60,7 @@ Image 1 = EARS ONLY. In every image you make, replace his current ears with thes
 
 Image 3 = CASUAL OUTFIT and BODY HAIR only. Copy the shirt, shorts and sandals, and the body hair pattern: more hair on the legs (as shown), light hair on the arms, hands and chest. Never copy the face, hair style, glasses or mustache from image 3.
 
-Image 2 = BODY PROPORTIONS only: his build where image 4's clothes hide it. NEVER copy its face, ears, hair or facial hair.
+Image 2 = BODY GUIDE only. Follow its overall proportions loosely; don't copy it exactly. Where it differs from image 4 (the master) or image 3, those win: adjust the body to match images 4 and 3. NEVER copy its face, ears, hair or facial hair.
 
 Images 6, 7, 8 = MUSTACHE OPTIONS. Default is image 6: his original long black mustache with curled tips, at its original size, JOINED at both mouth corners to the pointed black goatee, one continuous shape, no gap of bare skin. Use 7 (short stubble) or 8 (clean shave) only when I ask.
 
@@ -83,7 +83,7 @@ Make REAGAN's BASE BODY, full body, FRONT view, A-pose: arms straight, 30° away
 Barefoot, standing straight, feet hip-width apart, weight even.
 Wearing only plain dark charcoal shorts.
 Everything from image 4 (face, skin, proportions), with image 5 for face detail, EXCEPT: completely BALD (smooth scalp, no hair at all), clean-shaven (NO mustache, NO goatee, no stubble), NO glasses.
-Body proportions from image 2. Ears like image 1: slightly smaller, subtly pointed at the top, fully visible. Body hair like image 3: more hair on the legs, light hair on the arms, hands and chest.
+Overall body proportions loosely from image 2, adjusted to match images 4 and 3. Ears like image 1: slightly smaller, subtly pointed at the top, fully visible. Body hair like image 3: more hair on the legs, light hair on the arms, hands and chest.
 Plain flat light grey background (#D9D9D9), no floor, no shadow, no text.
 Portrait 9:16. Whole body visible, head to toes, centred, with 8% empty margin on every side.
 ```
@@ -125,7 +125,7 @@ Attach: nothing new (`04` is already image 4).
 ```
 Make REAGAN exactly as image 4, same face, hair, glasses, mustache and goatee, proportions and stance (image 5 for face detail): standing relaxed, both hands pushed into the front pockets, feet slightly apart.
 The only changes: ears like image 1 (slightly smaller, subtly pointed), and instead of image 4's outfit he wears only plain dark charcoal shorts with front pockets, barefoot.
-Body proportions under the clothes from image 2. Body hair like image 3: more on the legs, light on the arms, hands and chest. Mustache and goatee like image 6 (one joined piece).
+Body under the clothes: overall proportions loosely from image 2, adjusted to match images 4 and 3. Body hair like image 3: more on the legs, light on the arms, hands and chest. Mustache and goatee like image 6 (one joined piece).
 Plain flat light grey background (#D9D9D9), no floor shadow, no text.
 Portrait 9:16. Head to toes, centred, 8% empty margin on every side.
 ```
@@ -318,7 +318,7 @@ Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab
 
 1. **Same references every time.** Same files, same order, same tags. Never swap in a "nicer" one mid-way.
 2. **One chat per job, edit in place.** Every layer is an *edit* of the anchor. A fresh prompt gives a new person.
-3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03; mustache from 06 (07/08 when asked); 02 is body proportions only. Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
+3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03; mustache from 06 (07/08 when asked); 02 is a loose body guide only (04 and 03 win where they differ). Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
 4. **One fix per message.** Short and specific: "shorten the neck a little, change nothing else."
 5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images (01–08) in the same order + your approved `anchor.png`, then say "This is the ANCHOR".
 6. **Never change the frame line** or the aspect ratio. Never crop or zoom on the phone.
