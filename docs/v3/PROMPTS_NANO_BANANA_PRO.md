@@ -20,17 +20,18 @@ Attach them in this order every time, so the image number in a chat = the file n
 |---|---|---|
 | 01 | `01-ears-only-base-v7.png` | **ears only** (shape to copy, a bit smaller, subtly pointed) |
 | 02 | `02-turnaround-body.png` | **body guide only**: the slim, straight August sheet (front, side, back). Follow its overall proportions loosely, never exactly; where it differs from 04 or 03, they win. Never its face or hair. |
-| 03 | `03-original-casual-white-bg.png` | **casual outfit and body hair only** (shirt, shorts, sandals; more hair on the legs, light on arms, hands, chest). Never its face, hair style, glasses or mustache. |
+| 03 | `03-original-casual-white-bg.png` | **casual outfit and body hair only** (shirt, shorts, sandals; more hair on the legs, light on arms, hands, chest). Never its face, hair style, glasses or mustache. Its mustache has defects. Ignore it completely; use 03 only for the outfit and body hair. |
 | 04 | `04-original-formal-white-bg.png` | **MASTER image**: copy exactly (face, hair, glasses, mustache + goatee, outfit, proportions, stance); only the ears change |
 | 05 | `05-face-main-formal.png` | close-up of 04's face, for detail |
-| 06 | `06-mustache-ori-long.png` | mustache option: original long, curled, joined to the goatee (**default**) |
-| 07 | `07-mustache-1-short-stubble.png` | mustache option: short stubble |
-| 08 | `08-mustache-0-clean-shave.png` | mustache option: clean shave |
+| 06 | `06-mustache-ori-long.png` | mustache option: original long, curled, joined to the goatee (**default**). Mustache shape only. |
+| 07 | `07-mustache-1-short-stubble.png` | mustache option: short stubble. Mustache shape only. |
+| 08 | `08-mustache-0-clean-shave.png` | mustache option: clean shave. Mustache shape only. |
 
 Notes on the references:
 - 04 is the master; everything else only adds one thing to it.
 - 02's face and hair are **not** his. Gemini follows only its overall body proportions, loosely, adjusted to match 04 and 03.
-- 03's face is **not** the master face. Gemini takes only the casual outfit and the body hair from it.
+- 03's face is **not** the master face. Gemini takes only the casual outfit and the body hair from it. Its mustache has defects. Ignore it completely; use 03 only for the outfit and body hair.
+- 06–08: MUSTACHE SHAPE ONLY. Ignore everything else in these crops, including the defects around the cheeks and edges (jagged halo, grey or white smears).
 - 01 is a cut-out with a grey background and rough edges. Only the ear shape counts.
 - The open-collar suit for 2b isn't in the pack; its prompt describes it in words. Optional: attach `design/v2-lab/character/kit/formal-suit-open-v2.png` as image 9 for the outfit idea (its grey neck block and sleeve smears are faults; don't copy them).
 
@@ -58,11 +59,11 @@ Image 5 = a close-up of image 4's face, for detail. Same face as image 4.
 
 Image 1 = EARS ONLY. In every image you make, replace his current ears with these: same shape, slightly smaller, subtly pointed at the top. Copy nothing else from image 1; ignore its grey background and edges.
 
-Image 3 = CASUAL OUTFIT and BODY HAIR only. Copy the shirt, shorts and sandals, and the body hair pattern: more hair on the legs (as shown), light hair on the arms, hands and chest. Never copy the face, hair style, glasses or mustache from image 3.
+Image 3 = CASUAL OUTFIT and BODY HAIR only. Copy the shirt, shorts and sandals, and the body hair pattern: more hair on the legs (as shown), light hair on the arms, hands and chest. Never copy the face, hair style, glasses or mustache from image 3. Its mustache has defects. Ignore it completely; use image 3 only for the outfit and body hair.
 
 Image 2 = BODY GUIDE only. Follow its overall proportions loosely; don't copy it exactly. Where it differs from image 4 (the master) or image 3, those win: adjust the body to match images 4 and 3. NEVER copy its face, ears, hair or facial hair.
 
-Images 6, 7, 8 = MUSTACHE OPTIONS. Default is image 6: his original long black mustache with curled tips, at its original size, JOINED at both mouth corners to the pointed black goatee, one continuous shape, no gap of bare skin. Use 7 (short stubble) or 8 (clean shave) only when I ask.
+Images 6, 7, 8 = MUSTACHE OPTIONS, MUSTACHE SHAPE ONLY. Ignore everything else in these crops, including the defects around the cheeks and edges (jagged halo, grey or white smears). Default is image 6: his original long black mustache with curled tips, at its original size, JOINED at both mouth corners to the pointed black goatee, one continuous shape, no gap of bare skin. Use 7 (short stubble) or 8 (clean shave) only when I ask.
 
 Keep a natural hairline with fine baby hairs, hair growing from the scalp, never a wig edge. Stylised 3D animated-film look, soft studio light from the front-left.
 Reply "locked" and wait.
@@ -153,7 +154,7 @@ Save as `formal-front.png`. Boss asked for this one; it is also the reference fo
 Attach: nothing new (`03` is image 3).
 
 ```
-Edit the ANCHOR again (not the formal image). Keep face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Dress him in image 3's clothes only (never its face or hair):
+Edit the ANCHOR again (not the formal image). Keep face, hair, mustache, goatee, glasses, pose, position, scale and framing EXACTLY. Dress him in image 3's clothes only (never its face, hair or mustache; its mustache has defects, ignore it completely):
 - pink hibiscus Hawaiian shirt, short sleeves, camp collar lying open and complete round the neck (collar band visible behind the neck), untucked, with a clean straight hem over the waistband
 - pale yellow drawstring shorts, hands in the pockets
 - yellow flip-flops ON his feet, straps between the toes, soles under the feet
@@ -225,7 +226,7 @@ Same image, change ONLY the green to flat solid blue #0047FF. The hair must stay
 
 ```
 Edit the ANCHOR into the FACIAL HAIR layer: ONLY the mustache and goatee, as ONE merged shape.
-- His original long black mustache with curled tips, like image 6, exactly the anchor's size and curl.
+- His original long black mustache with curled tips, like image 6, exactly the anchor's size and curl. From image 6 take the mustache shape only; ignore its cheeks and edges (jagged halo, grey or white smears).
 - At both corners of the mouth the mustache runs down and joins the pointed goatee under the lower lip, so the two are one continuous piece of hair. No gap, no floating parts.
 - The goatee is the anchor's pointed goatee, same size.
 - (Variant: for the stubble or clean-shave option, say "use image 7" or "use image 8" instead of image 6.)
@@ -318,7 +319,7 @@ Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab
 
 1. **Same references every time.** Same files, same order, same tags. Never swap in a "nicer" one mid-way.
 2. **One chat per job, edit in place.** Every layer is an *edit* of the anchor. A fresh prompt gives a new person.
-3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03; mustache from 06 (07/08 when asked); 02 is a loose body guide only (04 and 03 win where they differ). Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
+3. **Lock the face.** 04 is the master (05 = its face close-up); ears only from 01; casual outfit and body hair only from 03 (never its defective mustache); mustache shape only from 06 (07/08 when asked), ignoring the crops' edge defects; 02 is a loose body guide only (04 and 03 win where they differ). Every block says "face stays exactly the same". If it drifts: "The face changed. Put back the exact face from the anchor; change nothing else." Don't accept a drifted face.
 4. **One fix per message.** Short and specific: "shorten the neck a little, change nothing else."
 5. **Drift after many turns?** Start a fresh chat: identity lock + the same 8 images (01–08) in the same order + your approved `anchor.png`, then say "This is the ANCHOR".
 6. **Never change the frame line** or the aspect ratio. Never crop or zoom on the phone.
