@@ -10,7 +10,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import kit from '@/public/v2-assets/character/kit/index.json';
 import { SIGNATURE_SPLIT } from '@/src/config/character';
-import { buildGallery, buildMixer, MIXER_GROUPS } from '@/src/features/avatar-gallery/manifest';
+import { buildGallery, buildMixer, FINAL_SELECTION, MIXER_GROUPS } from '@/src/features/avatar-gallery/manifest';
 import { AvatarGallery } from '@/src/features/avatar-gallery/AvatarGallery';
 
 export const dynamic = 'force-dynamic';
@@ -36,6 +36,7 @@ export default function AvatarGalleryPage() {
       <AvatarGallery
         groups={groups}
         refs={refs}
+        finalSelection={FINAL_SELECTION.map((f) => ({ ...f }))}
         mixerGroups={MIXER_GROUPS.map((g) => ({ ...g }))}
         mixerLayers={mixer.layers}
         blink={mixer.blink}

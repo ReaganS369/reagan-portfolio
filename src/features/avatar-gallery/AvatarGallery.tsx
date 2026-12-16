@@ -23,8 +23,15 @@ interface MixerGroupInfo {
 
 type Defaults = Record<MixerGroupId | 'topB', string>;
 
+interface FinalPick {
+  item: GalleryItem;
+  label: string;
+}
+
 interface Props {
   groups: GalleryGroup[];
+  /** FINAL_SELECTION from manifest.ts: gallery id + display name, in order */
+  finalSelection: { file: string; label: string }[];
   refs: { casual: GalleryItem | null; formal: GalleryItem | null };
   mixerGroups: MixerGroupInfo[];
   mixerLayers: Record<MixerGroupId, MixerLayer[]>;
@@ -321,6 +328,7 @@ const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(1, s));
 
 function Lightbox({
   item,
+  label,
   preload,
   boxPreload,
   position,
@@ -334,6 +342,8 @@ function Lightbox({
 }: {
   overlay: OverlayProps;
   item: GalleryItem;
+  /** display name from the final selection, or null */
+  label: string | null;
   /** full-size URLs of the previous / next image, newline-separated */
   preload: string;
   /** figure-box URLs of the previous / next image, newline-separated */
@@ -568,7 +578,7 @@ function Lightbox({
   const ICON = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const;
 
   return (
-    <div className="ag-lb" role="dialog" aria-modal="true" aria-label={`${pad(item.n)} ${item.name}`}>
+    <div className="ag-lb" role="dialog" aria-modal="true" aria-label={`${pad(item.n)} ${label ?? item.name}`}>
       {/* The stage fills the whole screen. Controls float in the four corners
           and the Fit rect keeps the person clear of them (see fitRect). */}
       <div
@@ -613,9 +623,10 @@ function Lightbox({
       <div ref={tlRef} className="ag-lb__corner ag-lb__tl">
         <p className="ag-lb__title">
           <span className="ag-num">{pad(item.n)}</span>
-          <span className="ag-lb__name">{item.name}</span>
+          <span className={`ag-lb__name${label ? ' ag-lb__name--final' : ''}`}>{label ?? item.name}</span>
         </p>
         <p className="ag-lb__meta">
+          {label && <span className="ag-lb__file">{item.name}</span>}
           {position && <span className="ag-lb__pos">{position}</span>}
           {view.s > 1 && <span className="ag-lb__zoomval">{pct}%</span>}
         </p>
@@ -730,7 +741,23 @@ const MUSTACHE_LABEL: Record<MustacheFilter, string> = {
 };
 const MUSTACHE_IDS = Object.keys(MUSTACHE_LABEL) as MustacheFilter[];
 
-function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['refs']; bg: Bg }) {
+function Gallery({
+  groups,
+  refs,
+  bg,
+  final,
+  finalOn,
+  onFinalOff,
+}: {
+  groups: GalleryGroup[];
+  refs: Props['refs'];
+  bg: Bg;
+  /** boss's final picks, in order, with their display names */
+  final: FinalPick[];
+  /** Final selection on: show only `final`; the other filters are paused */
+  finalOn: boolean;
+  onFinalOff: () => void;
+}) {
   // one grid, numbered in the original order; no section headings
   const all = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const [filter, setFilter] = usePersisted<Filter>('filter', 'all', oneOf('all', 'casual', 'formal', 'bald'));
@@ -771,7 +798,11 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
     (it: GalleryItem) => base(it) && outfitOk(it) && mustacheOk(it),
     [base, outfitOk, mustacheOk],
   );
-  const visible = useMemo(() => all.filter(shows), [all, shows]);
+  const visible = useMemo(
+    () => (finalOn ? final.map((f) => f.item) : all.filter(shows)),
+    [finalOn, final, all, shows],
+  );
+  const labelOf = useMemo(() => new Map(final.map((f) => [f.item.id, f.label])), [final]);
 
   const toggle = useCallback(
     (id: string) => {
@@ -799,6 +830,13 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
   const step = useCallback(
     (from: string, dir: 1 | -1): GalleryItem | null => {
       if (visible.length === 0) return null;
+      if (finalOn) {
+        // the final list has its own order, not the gallery numbering
+        const i = visible.findIndex((x) => x.id === from);
+        if (i < 0) return visible[0];
+        const it = visible[(i + dir + visible.length) % visible.length];
+        return it.id === from ? null : it;
+      }
       const start = all.findIndex((x) => x.id === from);
       for (let k = 1; k <= all.length; k++) {
         const it = all[(start + dir * k + all.length * k) % all.length];
@@ -806,7 +844,7 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
       }
       return null;
     },
-    [all, visible.length, shows],
+    [all, visible, shows, finalOn],
   );
 
   const openItem = openId ? all.find((x) => x.id === openId) : undefined;
@@ -852,6 +890,16 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
 
   return (
     <div className="ag-gallery">
+      {finalOn ? (
+        <div className="ag-filters ag-filters--final" role="status">
+          <p className="ag-selcount">
+            Final selection · {visible.length} images in pick order. The other filters are paused.
+          </p>
+          <button type="button" className="ag-btn" onClick={onFinalOff}>
+            Show all filters
+          </button>
+        </div>
+      ) : (
       <div className="ag-filters" role="toolbar" aria-label="Filters">
         <Segmented
           label="Filter"
@@ -934,6 +982,7 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
           </button>
         )}
       </div>
+      )}
 
       {visible.length === 0 ? (
         <div className="ag-none">
@@ -968,10 +1017,11 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
                   </span>
                   <span className="ag-tile__cap">
                     <span className="ag-num">{pad(it.n)}</span>
-                    <span className="ag-tile__name" title={it.name}>
-                      {it.name}
+                    <span className={`ag-tile__name${labelOf.has(it.id) ? ' ag-tile__name--final' : ''}`} title={it.name}>
+                      {labelOf.get(it.id) ?? it.name}
                     </span>
                   </span>
+                  {labelOf.has(it.id) && <span className="ag-tile__file">{it.name}</span>}
                   {it.also.length > 0 && (
                     <span className="ag-tile__also" title={it.also.join('\n')}>
                       Also at: {it.also.join(', ')}
@@ -995,6 +1045,7 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
       {openItem && (
         <Lightbox
           item={openItem}
+          label={labelOf.get(openItem.id) ?? null}
           preload={preload}
           boxPreload={boxPreload}
           position={openIndex >= 0 ? `${openIndex + 1} / ${visible.length}` : null}
@@ -1203,6 +1254,15 @@ function Mixer({
 export function AvatarGallery(props: Props) {
   const [tab, setTab] = usePersisted<Tab>('tab', 'gallery', oneOf('gallery', 'mixer'));
   const [bg, setBg] = usePersisted<Bg>('bg', 'dark', oneOf('dark', 'checker', 'grey'));
+  const [finalOn, setFinalOn] = usePersisted<boolean>('final', false, isBool);
+  // the final picks, resolved to gallery items in list order (unknown ids skipped)
+  const final = useMemo(() => {
+    const byId = new Map(props.groups.flatMap((g) => g.items).map((it) => [it.id, it]));
+    return props.finalSelection.flatMap((f) => {
+      const item = byId.get(f.file);
+      return item ? [{ item, label: f.label }] : [];
+    });
+  }, [props.groups, props.finalSelection]);
   const total = props.groups.reduce((n, g) => n + g.items.length, 0);
   const hidden = props.groups.reduce((n, g) => n + g.hidden, 0);
 
@@ -1226,9 +1286,29 @@ export function AvatarGallery(props: Props) {
             onChange={setTab}
           />
           <Segmented label="Background" value={bg} options={BGS} onChange={setBg} />
+          <button
+            type="button"
+            className="ag-final-toggle"
+            aria-pressed={finalOn}
+            onClick={() => {
+              if (!finalOn) setTab('gallery');
+              setFinalOn(!finalOn);
+            }}
+          >
+            Final selection · {final.length}
+          </button>
         </div>
       </header>
-      {tab === 'gallery' ? <Gallery groups={props.groups} refs={props.refs} bg={bg} /> : <Mixer {...props} bg={bg} />}
+      {tab === 'gallery' ? (
+        <Gallery
+          groups={props.groups}
+          refs={props.refs}
+          bg={bg}
+          final={final}
+          finalOn={finalOn}
+          onFinalOff={() => setFinalOn(false)}
+        />
+      ) : <Mixer {...props} bg={bg} />}
     </div>
   );
 }

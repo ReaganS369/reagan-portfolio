@@ -262,6 +262,20 @@ function classify(sourceKey: string, name: string): { tag: Tag; part: boolean; m
 }
 
 /** The overlay's default references (transparent, 1070 x 3618 canvas). */
+/**
+ * FINAL SELECTION: boss's picks, shown in this order by the "Final selection"
+ * toggle. Add one line per pick. `file` is the gallery id: `<folder key>/<file
+ * name>` (keys: assests-base, char, char-variants, char-layers, kit-lab,
+ * kit-public, hawaiian, hawaiian-old). `label` is a display name only; no
+ * file is renamed.
+ */
+export const FINAL_SELECTION: { file: string; label: string }[] = [
+  { file: 'char-variants/hero-hawaiian-light-stubble-v3.png', label: 'Mustache 1 · Casual' },
+  { file: 'char-variants/hero-hawaiian-no-mustache-v3.png', label: 'Mustache 0 · Casual' },
+  { file: 'char/hero-hawaiian-clean-master-v2.png', label: 'Mustache Ori · Casual' },
+  { file: 'char-variants/hero-hawaiian-smile-v3.png', label: 'Mustache Ori · Casual · Smile' },
+];
+
 export const REFERENCE_IDS = {
   // kit-hawaiian/anchor.png is anchor-source.png with its matte rebuilt
   // transparent (FILES.txt), same canvas and pixels; reference-only, it is

@@ -62,8 +62,56 @@
 .ag-head__controls {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-4);
+}
+
+/* Final selection: magenta is only a rim, glow or text highlight here, never
+   a fill (CLAUDE.md 60:30:10). The text is magenta lifted toward --light so it
+   stays readable on --dark. */
+.ag-final-toggle {
+  --ag-final-ink: color-mix(in srgb, var(--secondary) 70%, var(--light));
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--secondary);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--ag-final-ink);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ag-final-toggle[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 1px var(--secondary),
+    0 0 16px color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+.ag-final-toggle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.ag-tile__name--final,
+.ag-lb__name--final {
+  color: color-mix(in srgb, var(--secondary) 70%, var(--light));
+}
+.ag-tile__file,
+.ag-lb__file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-micro);
+  line-height: 16px;
+  color: var(--ink-3);
+}
+.ag-filters--final {
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+.ag-filters.ag-filters--final > .ag-selcount {
+  flex: 1 1 auto;
+  white-space: normal;
 }
 
 /* segmented control */
