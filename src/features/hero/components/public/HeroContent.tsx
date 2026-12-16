@@ -11,6 +11,7 @@ import { HeroButtons } from './HeroButtons';
 import { HeroSocials } from './HeroSocials';
 import { HeroMorphRoles } from './HeroMorphRoles';
 import { HeroRoleLinks } from './HeroRoleLinks';
+import { useIntroDone } from '@/src/components/ui/loading/GlobalLoadingProvider';
 
 interface HeroContentProps {
   roles: HeroRole[];
@@ -35,6 +36,8 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
   // Reduced motion: same markup, zero duration and delay, so the name lands in
   // its final state at once.
   const entrance = useReducedMotion() ? HERO_TITLE_ENTRANCE_REDUCED : HERO_TITLE_ENTRANCE;
+  // The rotating roles wait until the loading screen and intro clip are gone.
+  const introDone = useIntroDone();
 
   return (
     <div className="hero-left">
@@ -67,7 +70,7 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
         />
       </h1>
 
-      <HeroMorphRoles roles={roles} />
+      <HeroMorphRoles roles={roles} active={introDone} />
 
       <p className="hero-description">
         Games, real-time 3D, apps and the pipelines that ship them.

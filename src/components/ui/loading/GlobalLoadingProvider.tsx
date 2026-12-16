@@ -8,6 +8,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -156,6 +157,8 @@ function introSkipped(): boolean {
 
 interface LoadingContextValue {
   reportHomeReady: () => void;
+  /** The loader and the intro clip are both gone (or never played). */
+  introDone: boolean;
 }
 
 const LoadingContext = createContext<LoadingContextValue | null>(null);
@@ -164,6 +167,15 @@ const LoadingContext = createContext<LoadingContextValue | null>(null);
 export function useReportHomeReady() {
   const ctx = useContext(LoadingContext);
   return ctx?.reportHomeReady ?? (() => {});
+}
+
+/** True once nothing covers the page any more: the loading screen has lifted
+    and the intro clip has finished or been tapped away. Already true on first
+    render when there is no intro (inner route, return visit, reduced motion).
+    False in the server HTML of the home page. */
+export function useIntroDone() {
+  const ctx = useContext(LoadingContext);
+  return ctx?.introDone ?? true;
 }
 
 export function GlobalLoadingProvider({
@@ -701,6 +713,14 @@ export function GlobalLoadingProvider({
   }, [visible, introOnScreen]);
 
   const introMounted = introPhase !== 'inactive';
+  // The loader is unmounted and no clip is on screen. While the loader shows,
+  // the phase may still read 'inactive' (before preloading starts), so both
+  // must hold. hide() moves to 'playing' before the loader unmounts.
+  const introDone = !visible && !introMounted;
+  const contextValue = useMemo(
+    () => ({ reportHomeReady, introDone }),
+    [reportHomeReady, introDone],
+  );
   const introLayerClass =
     (introCompact ? 'global-intro-layer--compact ' : '') +
     (introPhase === 'playing'
@@ -712,7 +732,7 @@ export function GlobalLoadingProvider({
           : 'global-intro-layer');
 
   return (
-    <LoadingContext.Provider value={{ reportHomeReady }}>
+    <LoadingContext.Provider value={contextValue}>
       {introMounted && (
         <div ref={introLayerRef} className={introLayerClass} aria-hidden="true">
           {/* Two wrappers so the slide and the zoom can keep their own

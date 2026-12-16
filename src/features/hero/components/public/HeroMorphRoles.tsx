@@ -14,6 +14,10 @@ interface HeroMorphRolesProps {
   morphDuration?: number;
   /** Seconds a role holds fully in view before the next morph starts. */
   cooldownDuration?: number;
+  /** False while the loading screen or intro clip covers the page: the roles
+      stay hidden (still in the layout and the HTML) and start their reveal
+      the moment it turns true. */
+  active?: boolean;
 }
 
 interface LayerRefs {
@@ -35,6 +39,7 @@ export function HeroMorphRoles({
   roles,
   morphDuration = 1.2,
   cooldownDuration = 5,
+  active = true,
 }: HeroMorphRolesProps) {
   const reduced = useReducedMotion() ?? false;
   const uid = useId().replace(/:/g, '');
@@ -52,6 +57,9 @@ export function HeroMorphRoles({
     const c1 = container1Ref.current;
     const c2 = container2Ref.current;
     if (!c1 || !c2 || roles.length === 0) return;
+    // Nothing runs under the intro: both layers keep their opacity 0 inline
+    // style, so the reveal below starts from nothing once it is gone.
+    if (!active) return;
 
     const layer1: LayerRefs = {
       container: c1,
@@ -149,7 +157,9 @@ export function HeroMorphRoles({
 
     animationFrameId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animationFrameId);
-  }, [roles, morphDuration, cooldownDuration, reduced]);
+  }, [roles, morphDuration, cooldownDuration, reduced, active]);
+
+  const firstRole = roles[0];
 
   const layerStyle: React.CSSProperties = {
     position: 'absolute',
@@ -197,14 +207,19 @@ export function HeroMorphRoles({
           />
           <span ref={text1Ref} />
         </div>
+        {/* Layer 2 shows the first role, so it carries it in the markup from
+            the first render (the text is in the DOM, and the icon is fetched
+            while the intro still covers the page). The effect takes over from
+            there. */}
         <div ref={container2Ref} className="hero-role-layer" style={layerStyle}>
           <img
             ref={icon2Ref}
+            src={firstRole ? getStorageUrl(firstRole.icon_url) : undefined}
             alt=""
             aria-hidden="true"
             className="hero-role-icon"
           />
-          <span ref={text2Ref} />
+          <span ref={text2Ref}>{firstRole?.title}</span>
         </div>
       </div>
     </>
