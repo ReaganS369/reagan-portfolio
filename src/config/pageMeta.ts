@@ -84,6 +84,8 @@ export function pageMetadata({
     },
     twitter: {
       card: 'summary_large_image',
+      site: SEO_CONFIG.social.twitter,
+      creator: SEO_CONFIG.social.twitter,
       title: shareTitle,
       description,
       images: [image.url],

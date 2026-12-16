@@ -63,6 +63,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SEO_CONFIG.title,
     description: SEO_CONFIG.description,
+    site: SEO_CONFIG.social.twitter,
     creator: SEO_CONFIG.social.twitter,
     images: [shareCard.url],
   },

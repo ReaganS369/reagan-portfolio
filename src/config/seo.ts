@@ -30,7 +30,7 @@ export const SEO_CONFIG = {
     url: 'https://reagan.nngtw.com',
   },
   social: {
-    twitter: '@ReaganSagolsem',
+    twitter: '@reagann369',
   },
 };
 
@@ -69,7 +69,15 @@ export const PERSON_SCHEMA = {
     '@id': `${SEO_CONFIG.baseUrl}/#organization`,
   },
   // From the site's own links (src/config/site.ts), so they never drift.
-  sameAs: [SOCIAL.studio, SOCIAL.linkedin, SOCIAL.github, SOCIAL.youtube],
+  sameAs: [
+    SOCIAL.linkedin,
+    SOCIAL.instagram,
+    SOCIAL.facebook,
+    SOCIAL.x,
+    SOCIAL.studio,
+    SOCIAL.github,
+    SOCIAL.youtube,
+  ],
 };
 
 export const ORGANIZATION_SCHEMA = {

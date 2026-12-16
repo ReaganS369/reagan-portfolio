@@ -14,7 +14,10 @@ export const AVAILABILITY = 'Available for work';
 export const CONTACT_EMAIL = 'reagan.gamedesign@gmail.com';
 
 export const SOCIAL = {
-  linkedin: 'https://www.linkedin.com/in/reagans369',
+  linkedin: 'https://www.linkedin.com/in/reagann369',
+  instagram: 'https://www.instagram.com/reagann369',
+  facebook: 'https://www.facebook.com/reagan.sagolsem',
+  x: 'https://x.com/reagann369',
   github: 'https://github.com/ReaganS369',
   youtube: 'https://www.youtube.com/@reagans369',
   studio: 'https://nngtw.com',
