@@ -274,6 +274,10 @@ export const FINAL_SELECTION: { file: string; label: string }[] = [
   { file: 'char-variants/hero-hawaiian-no-mustache-v3.png', label: 'Mustache 0 · Casual' },
   { file: 'char/hero-hawaiian-clean-master-v2.png', label: 'Mustache Ori · Casual' },
   { file: 'char-variants/hero-hawaiian-smile-v3.png', label: 'Mustache Ori · Casual · Smile' },
+  { file: 'char-variants/hero-jacket-light-stubble-v3.png', label: 'Mustache 1 · Formal' },
+  { file: 'char-variants/hero-jacket-no-mustache-v3.png', label: 'Mustache 0 · Formal' },
+  { file: 'char/hero-jacket-clean-master-v3.png', label: 'Mustache Ori · Formal' },
+  { file: 'char-variants/hero-jacket-smile-v3.png', label: 'Mustache Ori · Formal · Smile' },
 ];
 
 export const REFERENCE_IDS = {
