@@ -7,7 +7,7 @@
  * layers. Nothing here writes anywhere.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ChevronLeft, ChevronRight, Eye, EyeOff, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Scaling, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { FigureBox, GalleryGroup, GalleryItem, MixerGroupId, MixerLayer, MustacheStyle } from './manifest';
 import './avatar-gallery.css';
 
@@ -160,6 +160,13 @@ const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFin
 const isStr = (v: unknown): v is string => typeof v === 'string';
 const isStrOrNull = (v: unknown): v is string | null => v === null || typeof v === 'string';
 const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
+const isNumRecord = (v: unknown): v is Record<string, number> =>
+  !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(isNum);
+const NO_SCALES: Record<string, number> = {};
+/** Per-image display scale (viewer only, never the file): 50%-150%. */
+const SCALE_MIN = 0.5;
+const SCALE_MAX = 1.5;
+const clampImgScale = (v: number) => Math.min(SCALE_MAX, Math.max(SCALE_MIN, v));
 const isStrRecord = (v: unknown): v is Record<string, string> =>
   !!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(isStr);
 
@@ -339,8 +346,13 @@ function Lightbox({
   onNext,
   onClose,
   overlay,
+  scale,
+  onScale,
 }: {
   overlay: OverlayProps;
+  /** display scale of THIS image, anchored at the feet (1 = as drawn) */
+  scale: number;
+  onScale: (v: number) => void;
   item: GalleryItem;
   /** display name from the final selection, or null */
   label: string | null;
@@ -571,6 +583,18 @@ function Lightbox({
     height: `${base.h * view.s}px`,
   };
   const pct = Math.round(view.s * 100);
+  // Scale: display only, anchored at the feet (figure bottom centre) so the
+  // feet stay on the reference's feet while the figure shrinks or grows.
+  const scalePct = Math.round(scale * 100);
+  const scaleStyle =
+    scale === 1
+      ? undefined
+      : {
+          transform: `scale(${scale})`,
+          transformOrigin: mainBox
+            ? `${((mainBox.x + mainBox.bw / 2) / mainBox.w) * 100}% ${((mainBox.y + mainBox.bh) / mainBox.h) * 100}%`
+            : '50% 100%',
+        };
   const refLabel = overlay.ref
     ? `${overlay.ref.n ? `${pad(overlay.ref.n)} ` : ''}${overlay.ref.name}${overlay.manual ? ' (set by hand)' : ' (auto)'}`
     : 'none';
@@ -596,10 +620,17 @@ function Lightbox({
         <div className="ag-lb__layer" style={layerStyle}>
           {/* thumb first (already cached) so the wait never shows an empty box */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="ag-lb__img ag-lb__img--thumb" src={src(item, 640)} alt="" draggable={false} />
+          <img
+            className="ag-lb__img ag-lb__img--thumb"
+            src={src(item, 640)}
+            alt=""
+            draggable={false}
+            style={scaleStyle}
+          />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             key={item.id}
+            style={scaleStyle}
             className="ag-lb__img"
             src={src(item)}
             alt={item.name}
@@ -673,8 +704,37 @@ function Lightbox({
         </div>
       </div>
 
-      {/* bottom left: reference opacity line above the show / hide eye */}
+      {/* bottom left: this image's scale line above its reset, then the
+          reference opacity line above the show / hide eye */}
       <div ref={blRef} className="ag-lb__corner ag-lb__bl">
+        <div className="ag-lb__col">
+          <span className="ag-lb__opacity-val" aria-hidden="true">
+            {scalePct}%
+          </span>
+          <input
+            className="ag-lb__opacity ag-lb__scale"
+            type="range"
+            min={SCALE_MIN * 100}
+            max={SCALE_MAX * 100}
+            step={1}
+            value={scalePct}
+            onChange={(e) => onScale(clampImgScale(Number(e.target.value) / 100))}
+            aria-label="Scale this image (from the feet)"
+            aria-valuetext={`${scalePct}%`}
+            title="Scale this image, anchored at the feet (display only, saved per image)"
+          />
+          <button
+            type="button"
+            className="ag-icon-btn ag-lb__scale-reset"
+            onClick={() => onScale(1)}
+            aria-pressed={scale !== 1}
+            aria-label={scale === 1 ? 'Scale is 100%' : `Reset scale to 100% (now ${scalePct}%)`}
+            title="Reset scale to 100%"
+          >
+            <Scaling {...ICON} />
+          </button>
+        </div>
+        <div className="ag-lb__col">
         <span className="ag-lb__opacity-val" aria-hidden="true">
           {Math.round(overlay.opacity * 100)}%
         </span>
@@ -700,6 +760,7 @@ function Lightbox({
         >
           {overlay.show ? <Eye {...ICON} /> : <EyeOff {...ICON} />}
         </button>
+        </div>
       </div>
 
       {/* bottom right: previous / next */}
@@ -773,6 +834,7 @@ function Gallery({
   const [refOpacityRaw, setRefOpacity] = usePersisted<number>('ref-opacity', 1, isNum);
   const refOpacity = Math.min(1, Math.max(0, refOpacityRaw));
   const [manualRefId, setManualRefId] = usePersisted<string | null>('ref-manual', null, isStrOrNull);
+  const [scales, setScales] = usePersisted<Record<string, number>>('scale', NO_SCALES, isNumRecord);
   const close = useCallback(() => setOpenId(null), []);
 
   const base = useCallback(
@@ -1055,6 +1117,13 @@ function Gallery({
           onPrev={() => prevItem && setOpenId(prevItem.id)}
           onNext={() => nextItem && setOpenId(nextItem.id)}
           onClose={close}
+          scale={clampImgScale(scales[openItem.id] ?? 1)}
+          onScale={(v) => {
+            const next = { ...scales };
+            if (v === 1) delete next[openItem.id];
+            else next[openItem.id] = v;
+            setScales(next);
+          }}
           overlay={{
             ref: refItem,
             show: showRef,
