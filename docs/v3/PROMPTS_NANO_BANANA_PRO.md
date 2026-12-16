@@ -59,7 +59,7 @@ Always flat: no shadow, no gradient, no floor.
 
 ### Chats
 - **Chat 1**: Priority 1 and Priority 2 (the full characters and their layers).
-- **Chat 2**: Priority 3 (the turnarounds). Start it with the identity lock, then attach your approved `p1a-formal-full.png`, `p1b-casual-full.png` and `p2-base-body.png` as images 9, 10 and 11.
+- **Chat 2**: Priority 3 (the turnarounds). Start it with the identity lock, then attach your approved `p1a-formal-full.png` and `p1b-casual-full.png` as images 9 and 10.
 
 ---
 
@@ -134,7 +134,16 @@ Save as `p1b-casual-full.png`.
 
 ## Priority 2: the layers (Chat 1)
 
-Split 1a and 1b into layers, in the same pocket pose. It's only a layer setup, nothing redesigned: stacked, the layers must look **exactly** like 1a and 1b.
+Split 1a and 1b into layers, in the same pocket pose. It's only a layer setup, nothing redesigned.
+
+**Merge check: ALL Priority 2 pieces stacked must look EXACTLY like 1a (formal) and 1b (casual).** Nothing added, nothing missing, no gap, no seam.
+
+Boss's split (drawn on the casual full image):
+- **head + neck + torso** (red): head, neck and chest down through the open-collar V, plus the small plain shorts;
+- **each arm** (blue): from the shoulder down to the hand in the pocket;
+- **each leg** (green): from the waist down to the foot.
+
+The body comes in these 5 pieces, and every garment is split the same way so its parts move with their body piece: **sleeves go with the arms, trouser and short legs go with the legs, the garment's body goes with the torso.** Each part is still a FRONT layer (with the shadow it casts) and a BACK layer.
 
 ### Layer rules (paste once, before the first layer)
 
@@ -144,22 +153,42 @@ Now I'll ask for LAYERS of image 1a (formal) and image 1b (casual). Rules for ev
 - Draw ONLY the named piece. Everything else is the flat solid background colour named in that layer's prompt (CHROMA GREEN #00FF00, or MAGENTA #FF00FF for casual pieces), with no shadow, no gradient, no floor.
 - FRONT layer = the part of the piece in front of the body, INCLUDING the soft shadow it casts on him.
 - BACK layer = only the parts of the piece behind the body: the inside of a collar behind the neck, the coat lining and back hem, hair behind the head, a shoe sole under the foot.
-- Where a piece goes under another, continue it a little, so the stacked layers never show a gap.
-- Stacked in order, the layers must look EXACTLY like 1a (formal) or 1b (casual).
+- The body and clothes are split into sections: HEAD+NECK+TORSO, LEFT ARM, RIGHT ARM, LEFT LEG, RIGHT LEG. A garment's sleeves go with the arms, its legs go with the legs, its body goes with the torso.
+- Every piece EXTENDS past its joint and OVERLAPS its neighbour a little (arms reach into the shoulder and torso, legs reach up past the waist and hip), fully drawn in the overlap, so no gap or seam ever shows.
+- MERGE CHECK: ALL pieces stacked in order must look EXACTLY like 1a (formal) or 1b (casual).
 - Clean edges: no halo, no smear, no grey or white fringe, no cut-out look.
 Reply "ok" and wait.
 ```
 
 Each layer below is one message.
 
-### 2.1 Base body
+### 2.1 Base body: 5 separate pieces
+
+All five in the same pocket pose, on the same canvas and position, so they stack. All in **full bare skin** with body hair like image 3 (more on the legs, light on the arms, hands and chest), so short sleeves, shorts and an open collar show correct skin underneath. Bald, no mustache, no goatee, no glasses. "Left" and "right" are HIS left and right.
 
 ```
-LAYER: BASE BODY, from 1a. Same REAGAN, same pose, same position and scale, but: completely BALD (smooth scalp), NO mustache, NO goatee, no stubble, NO glasses. He wears only small plain dark shorts.
-Hands in the same pocket position, but fully VISIBLE (as if in the pockets, not hidden). Ears like image 1. Body hair like image 3: more on the legs, light on the arms, hands and chest.
-Everything else exactly like 1a: face, skin, neck, slouch, proportions. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+LAYER: BODY TORSO, from 1a. Only the HEAD + NECK + TORSO: completely bald head (ears like image 1), clean-shaven face exactly like 1a, NO glasses, neck, the whole chest and stomach fully drawn in bare skin, and the small plain dark shorts. No arms, no legs below the shorts.
+Extend a little into the shoulders (under where the arms attach) and down past the shorts' hem, so the arms and legs overlap it.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
-Save as `p2-base-body.png`.
+```
+LAYER: BODY LEFT ARM, from 1a. Only his LEFT arm (on the viewer's right) in bare skin, from the shoulder down to the hand: same pocket pose, the hand fully VISIBLE (as if in the pocket, not hidden).
+Extend up into the shoulder and a little onto the torso, so it overlaps with no gap. Light arm and hand hair like image 3.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+```
+LAYER: BODY RIGHT ARM, from 1a. Same as the left arm, for his RIGHT arm (on the viewer's left).
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+```
+LAYER: BODY LEFT LEG, from 1a. Only his LEFT leg (on the viewer's right) in bare skin, from the waist down to the bare foot, same stance.
+Extend up past the waist and hip, under the shorts, so it overlaps the torso with no gap. Leg hair like image 3.
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
+```
+LAYER: BODY RIGHT LEG, from 1a. Same as the left leg, for his RIGHT leg (on the viewer's left).
+Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+```
 
 ### 2.2 Hair (front + back)
 
@@ -170,53 +199,45 @@ LAYER: HAIR FRONT, from 1a. Only the part of his big wild black curly hair in fr
 LAYER: HAIR BACK, from 1a. Only the hair behind the head and neck (the volume seen around and behind the head). Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
 ```
 
-### 2.3 Formal clothes (from 1a), front + back each
+### How the clothes layers are asked for
 
+One message per layer, from this template:
 ```
-LAYER: COAT FRONT, from 1a. Only the long black leather coat's front: panels, lapels, popped collar points, sleeves to the wrists, pocket edges over his hands, with the shadow it casts on him. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
+LAYER: [PIECE] [FRONT or BACK], from [1a or 1b]. It moves with the [TORSO / LEFT ARM / RIGHT ARM / LEFT LEG / RIGHT LEG] piece. Only: [WHAT]. FRONT includes the soft shadow it casts on him. Extend a little past the joint so it overlaps its neighbour with no gap.
+[BACKGROUND]
 ```
-```
-LAYER: COAT BACK, from 1a. Only the coat parts behind the body: inside of the collar behind the neck, the lining, the back hem behind the legs. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: TEE FRONT, from 1a. Only the black tee where it shows: neckline sitting on the collarbone (a real neckline, never a flat cut), chest, hem, with its shadow. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: TEE BACK, from 1a. Only the inside back of the tee's neckline, behind the neck. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: TROUSERS FRONT, from 1a. Only the black trousers: waistband, legs, pocket openings over the wrists, hems over the boots, with their shadow. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: TROUSERS BACK, from 1a. Only the dark insides of the pockets and the inner back waistband. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: BOOTS FRONT, from 1a. Only the black boots' uppers and laces, on his feet. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
-```
-LAYER: BOOTS BACK, from 1a. Only the soles and heels under the feet. No floor shadow. Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor.
-```
+"Left" and "right" are his own; a left piece is on the viewer's right.
 
-### 2.4 Casual clothes (from 1b), front + back each
+### 2.3 Formal clothes (from 1a, all on CHROMA GREEN #00FF00)
 
-```
-LAYER: HAWAIIAN SHIRT FRONT, from 1b. Only the shirt's front panels, buttons, short sleeves, collar points and clean straight hem, with the shadow it casts on him. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
-```
-```
-LAYER: HAWAIIAN SHIRT BACK, from 1b. Only the inside of the collar and the collar band behind the neck, and the inside of the shirt seen through the open neck. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
-```
-```
-LAYER: SHORTS FRONT, from 1b. Only the pale yellow shorts: waistband, drawstring, legs, hems, pocket openings over the wrists, with their shadow. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
-```
-```
-LAYER: SHORTS BACK, from 1b. Only the dark insides of the pockets and the inner back waistband. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
-```
-```
-LAYER: SANDALS FRONT, from 1b. Only the yellow flip-flop straps, over the feet and between the toes. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
-```
-```
-LAYER: SANDALS BACK, from 1b. Only the yellow soles under the feet. No floor shadow. Flat solid MAGENTA #FF00FF background: no shadow, no gradient, no floor.
-```
+| Layer | Moves with | Front = | Back = |
+|---|---|---|---|
+| Coat body | torso | panels, lapels, popped collar, pocket flaps, hem | inside of the collar behind the neck, lining, back hem behind the legs |
+| Coat left sleeve | left arm | the sleeve from the shoulder seam to the wrist | the sleeve's inside at the cuff |
+| Coat right sleeve | right arm | same, right | same, right |
+| Tee body | torso | neckline on the collarbone (a real neckline, never a flat cut), chest, hem | inside back of the neckline behind the neck |
+| Trousers waist | torso | waistband, hips, pocket openings over the wrists | dark pocket insides, inner back waistband |
+| Trousers left leg | left leg | the leg from the hip to the hem over the boot | inside of the hem |
+| Trousers right leg | right leg | same, right | same, right |
+| Left boot | left leg | upper and laces | sole and heel under the foot |
+| Right boot | right leg | same, right | same, right |
+
+**18 layers** (9 parts × front + back). The tee's sleeves are hidden under the coat, so the tee has no sleeve parts.
+
+### 2.4 Casual clothes (from 1b, all on MAGENTA #FF00FF)
+
+| Layer | Moves with | Front = | Back = |
+|---|---|---|---|
+| Hawaiian shirt body | torso | front panels, buttons, collar points, clean straight hem | collar band and inside of the collar behind the neck, inside seen through the open neck |
+| Hawaiian left sleeve | left arm | the short sleeve from the shoulder seam | the sleeve's inside at the opening |
+| Hawaiian right sleeve | right arm | same, right | same, right |
+| Shorts waist | torso | waistband, drawstring, hips, pocket openings over the wrists | dark pocket insides, inner back waistband |
+| Shorts left leg | left leg | the leg from the hip to the hem | inside of the hem |
+| Shorts right leg | right leg | same, right | same, right |
+| Left sandal | left leg | the yellow strap over the foot and between the toes | the yellow sole under the foot |
+| Right sandal | right leg | same, right | same, right |
+
+**16 layers** (8 parts × front + back).
 
 ### 2.5 Front-only: mustache and glasses (from 1a)
 
@@ -241,13 +262,20 @@ LAYER: MUSTACHE SHORT: a short, neat mustache with no curl and a small pointed g
 Clean shave (image 8) = **no layer**: the base body is already clean-shaven.
 
 ### Stack order (back to front)
-hair back → coat back / shirt back → tee back → trousers / shorts back → boots / sandals back → **base body** → trousers / shorts front → boots / sandals front → tee front → coat / shirt front → hair front → mustache → glasses.
+1. **Back layers:** hair back → coat/shirt body back → sleeve backs → tee back → trousers/shorts waist back → trouser/short leg backs → boot/sandal soles.
+2. **Body:** left leg, right leg → torso → left arm, right arm.
+3. **Front layers:** trouser/short legs → boots/sandal straps → trousers/shorts waist (pocket lips over the wrists) → tee → coat/shirt body → sleeves → hair front → mustache → glasses.
+
+The PC check stacks them against 1a and 1b and may swap neighbours if a piece sits wrong; nothing is repainted.
 
 ### Save names
-`p2-base-body.png`, `p2-hair-front.png`, `p2-hair-back.png`,
-`p2-coat-front.png`, `p2-coat-back.png`, `p2-tee-front.png`, `p2-tee-back.png`, `p2-trousers-front.png`, `p2-trousers-back.png`, `p2-boots-front.png`, `p2-boots-back.png`,
-`p2-hawaiian-front.png`, `p2-hawaiian-back.png`, `p2-shorts-front.png`, `p2-shorts-back.png`, `p2-sandals-front.png`, `p2-sandals-back.png`,
-`p2-mustache-long.png`, `p2-mustache-stubble.png`, `p2-mustache-medium.png`, `p2-mustache-short.png`, `p2-glasses.png`.
+- Body: `p2-body-torso.png`, `p2-body-arm-l.png`, `p2-body-arm-r.png`, `p2-body-leg-l.png`, `p2-body-leg-r.png`
+- Hair: `p2-hair-front.png`, `p2-hair-back.png`
+- Formal: `p2-coat-body-front/back`, `p2-coat-sleeve-l-front/back`, `p2-coat-sleeve-r-front/back`, `p2-tee-body-front/back`, `p2-trousers-waist-front/back`, `p2-trousers-leg-l-front/back`, `p2-trousers-leg-r-front/back`, `p2-boot-l-front/back`, `p2-boot-r-front/back`
+- Casual: `p2-hawaiian-body-front/back`, `p2-hawaiian-sleeve-l-front/back`, `p2-hawaiian-sleeve-r-front/back`, `p2-shorts-waist-front/back`, `p2-shorts-leg-l-front/back`, `p2-shorts-leg-r-front/back`, `p2-sandal-l-front/back`, `p2-sandal-r-front/back`
+- Face: `p2-mustache-long.png`, `p2-mustache-stubble.png`, `p2-mustache-medium.png`, `p2-mustache-short.png`, `p2-glasses.png`
+
+(`-front/back` = two files, e.g. `p2-coat-body-front.png` and `p2-coat-body-back.png`.)
 
 **Size:** Gemini won't give the old kit's 1070 × 3618. Keep every layer at Gemini's own 9:16 size; the tool maps the whole set onto the kit canvas with **one identical move and scale for every layer**, so they stay aligned. (This replaces the "never resize" rule in `kit-hawaiian/BRIEF_CODEX.md`, which was about layers coming back at different sizes.)
 
@@ -259,7 +287,7 @@ Put them all in one folder on the PC (suggested: `reagan-portfolio/design/v3-lab
 
 Four sets, each **4 separate images, one view each**: FRONT (first), true 90° SIDE, BACK, THREE-QUARTER. In every set and every view: the same A-pose, scale, lighting and framing, the whole body visible head to toe, crisp, no blur, no extra objects. No hair or glasses turnarounds.
 
-Start Chat 2 with the identity lock, then attach `p1a-formal-full.png` (image 9), `p1b-casual-full.png` (image 10) and `p2-base-body.png` (image 11).
+Start Chat 2 with the identity lock, then attach `p1a-formal-full.png` (image 9) and `p1b-casual-full.png` (image 10).
 
 **The A-pose (same in every set):** arms straight, angled down about 45° from the body, palms facing the thighs, fingers relaxed and open, nothing in the hands; barefoot or in the set's shoes, feet hip-width apart; his natural slouch and long forward-leaning neck.
 
@@ -268,7 +296,7 @@ Start Chat 2 with the identity lock, then attach `p1a-formal-full.png` (image 9)
 Bald, no mustache, no glasses, small plain dark shorts, no layers.
 
 ```
-3a FRONT. Make REAGAN's BASE CHARACTER as in image 11: bald, no mustache, no goatee, no glasses, small plain dark shorts, body hair like image 3. Face exactly as image 4 and image 9, ears like image 1.
+3a FRONT. Make REAGAN's BASE CHARACTER, the same person as image 9 but: bald, no mustache, no goatee, no glasses, small plain dark shorts, body hair like image 3. Face exactly as image 4 and image 9, ears like image 1.
 A-POSE: arms straight, angled down about 45° from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands. Barefoot, feet hip-width apart, his natural slouch and long forward-leaning neck.
 FRONT view. Whole body head to toe, centred, 8% empty margin on every side. Portrait 9:16.
 Flat solid CHROMA GREEN #00FF00 background: no shadow, no gradient, no floor, no text. Crisp and clear, no blur, no extra objects.
@@ -375,10 +403,10 @@ Same [PIECE], same fit, scale, lighting and framing, turned 45° (three-quarter)
 ### Order to generate
 
 1. **Priority 1** (Chat 1): lock → **1a formal full** (green, get it right) → **1b casual full** (magenta). Check both before anything else.
-2. **Priority 2** (Chat 1): layer rules → **2.1 base body** → 2.2 hair → 2.3 formal clothes (green) → 2.4 casual clothes (magenta) → 2.5 mustache + glasses → 2.6 mustache variants.
-3. **Priority 3** (Chat 2): lock + 1a + 1b + base → **3a base** (front first) → 3b formal → 3c casual → 3d pieces (coat, tee, trousers, boots, Hawaiian shirt, shorts, sandals).
+2. **Priority 2** (Chat 1): layer rules → **2.1 base body (5 pieces)** → 2.2 hair → 2.3 formal clothes (18, green) → 2.4 casual clothes (16, magenta) → 2.5 mustache + glasses → 2.6 mustache variants.
+3. **Priority 3** (Chat 2): lock + 1a + 1b → **3a base** (front first) → 3b formal → 3c casual → 3d pieces (coat, tee, trousers, boots, Hawaiian shirt, shorts, sandals).
 
-**Total: 64 images:** Priority 1 = 2; Priority 2 = 22 (base, 2 hair, 8 formal, 6 casual, mustache + glasses, 3 mustache variants); Priority 3 = 40 (3a 4, 3b 4, 3c 4, 3d 7 pieces × 4). One-line fixes come on top.
+**Total: 88 images:** Priority 1 = 2; Priority 2 = 46 (5 body pieces, 2 hair, 18 formal, 16 casual, mustache + glasses, 3 mustache variants); Priority 3 = 40 (3a 4, 3b 4, 3c 4, 3d 7 pieces × 4). One-line fixes come on top.
 
 ---
 
@@ -387,7 +415,7 @@ Same [PIECE], same fit, scale, lighting and framing, turned 45° (three-quarter)
 | Output | Goes to | Used for |
 |---|---|---|
 | `p1a-formal-full.png`, `p1b-casual-full.png` | review; the check image every layer stack must match | hero formal and casual looks |
-| `p2-*.png` (base, hair, clothes, mustaches, glasses) | **2D hero kit** (`public/v2-assets/character/kit/`, after background removal and Boss's OK) | homepage hero split |
+| `p2-*.png` (5 body pieces, hair, per-section clothes, mustaches, glasses) | **2D hero kit** (`public/v2-assets/character/kit/`, after background removal and Boss's OK) | homepage hero split |
 | `p3a-base-*` | **Meshy Multi-Image to 3D** (meshy-7.5) | /stats 3D base body |
 | `p3b-formal-*`, `p3c-casual-*` | Meshy Multi-Image to 3D | dressed 3D characters |
 | `p3d-<piece>-*` | Meshy Multi-Image to 3D | separate 3D outfit pieces |
