@@ -176,9 +176,6 @@
   align-items: center;
   gap: var(--space-2);
 }
-.ag-lb__bar .ag-icon-btn {
-  flex: none;
-}
 @media (max-width: 600px) {
   .ag-lb__select-text {
     position: absolute;
@@ -307,69 +304,136 @@
   color: var(--primary);
 }
 
-/* lightbox */
+/* lightbox: the stage fills the screen, controls float in the four corners */
 .ag-lb {
   position: fixed;
   inset: 0;
   /* above everything: the page has no site chrome, but stay on top anyway */
   z-index: 2147483000;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
   background: var(--surface-deep);
 }
-.ag-lb__bar,
-.ag-lb__controls {
+.ag-lb__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.ag-lb__corner {
+  position: absolute;
+  z-index: 2;
   display: flex;
-  align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-4);
-  background: var(--dark);
+  /* the corner box itself lets drags through; only its controls catch them */
+  pointer-events: none;
 }
-.ag-lb__bar {
-  justify-content: space-between;
+.ag-lb__corner > *,
+.ag-lb__group > * {
+  pointer-events: auto;
 }
-.ag-lb__refbar {
+.ag-lb__tl {
+  top: var(--space-2);
+  left: var(--space-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  /* leave room for the top-right column */
+  max-width: calc(100% - 164px);
+}
+.ag-lb__tr {
+  top: var(--space-2);
+  right: var(--space-2);
+  flex-direction: column;
+  align-items: flex-end;
+}
+.ag-lb__group {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  background: var(--dark);
-  box-shadow: 0 -1px 0 var(--line);
+  gap: var(--space-1);
+  pointer-events: none;
 }
-.ag-lb__refbar .ag-btn[aria-pressed='true'] {
-  color: var(--primary);
+.ag-lb__group--sel {
+  order: -1;
 }
-.ag-lb__opacity {
-  display: inline-flex;
+.ag-lb__bl {
+  left: var(--space-2);
+  /* this page only runs in dev, where Next's "N" dev badge sits in the
+     bottom-left 56px: keep the eye and the line above it */
+  bottom: calc(var(--space-8) + env(safe-area-inset-bottom));
+  flex-direction: column;
   align-items: center;
+}
+.ag-lb__br {
+  right: var(--space-2);
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+}
+.ag-lb__title,
+.ag-lb__meta {
+  display: flex;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
   font-size: var(--fs-small);
+  line-height: 20px;
+  pointer-events: none;
+}
+.ag-lb__meta {
+  font-size: var(--fs-micro);
+  line-height: 16px;
+  color: var(--ink-3);
+}
+.ag-lb__meta:empty {
+  display: none;
+}
+.ag-lb__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-lb__zoomval {
+  font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }
-.ag-lb__opacity input {
-  width: 128px;
-  min-height: 44px;
-  accent-color: var(--primary);
-}
-.ag-lb__opacity-val {
-  min-width: 40px;
-  font-variant-numeric: tabular-nums;
-}
-.ag-lb__refname {
-  flex: 1 1 100%;
-  min-width: 0;
-  justify-content: center;
+.ag-lb__refpick {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-1);
+  pointer-events: none;
+}
+.ag-lb__refpick > * {
+  pointer-events: auto;
+}
+.ag-lb__eye[aria-pressed='true'],
+.ag-lb__fit[aria-pressed='false'] {
+  color: var(--primary);
+}
+.ag-lb__nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+/* the reference opacity "line": vertical, above the eye */
+.ag-lb__opacity {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 44px;
+  height: 128px;
   margin: 0;
-  max-width: 100%;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+.ag-lb__opacity:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ag-lb__opacity-val {
   font-size: var(--fs-micro);
+  line-height: 16px;
   color: var(--ink-3);
-  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
 }
 .ag-linkbtn {
   min-height: 32px;
@@ -378,6 +442,7 @@
   background: none;
   color: var(--primary);
   font: inherit;
+  font-size: var(--fs-small);
   text-decoration: underline;
   cursor: pointer;
 }
@@ -387,30 +452,6 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-}
-.ag-lb__controls {
-  justify-content: center;
-  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
-}
-.ag-lb__title {
-  flex: 1 1 auto;
-  display: flex;
-  gap: var(--space-2);
-  min-width: 0;
-  margin: 0;
-  font-size: var(--fs-small);
-  line-height: 20px;
-}
-.ag-lb__name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ag-lb__stage {
-  position: relative;
-  overflow: hidden;
-  touch-action: none;
-  cursor: grab;
 }
 .ag-lb__layer {
   position: absolute;
@@ -427,12 +468,18 @@
 .ag-lb__img--thumb {
   filter: blur(2px);
 }
-.ag-lb__controls .ag-lb__zoom {
-  min-width: 56px;
-  text-align: center;
-  font-size: var(--fs-small);
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-2);
+@media (min-width: 601px) {
+  /* one row on wider screens: zoom group, then select and close */
+  .ag-lb__tr {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ag-lb__group--sel {
+    order: 0;
+  }
+  .ag-lb__tl {
+    max-width: calc(100% - 320px);
+  }
 }
 .ag-btn,
 .ag-icon-btn {
@@ -571,8 +618,3 @@
   }
 }
 
-@media (max-width: 600px) {
-  .ag-lb__opacity input {
-    width: 96px;
-  }
-}

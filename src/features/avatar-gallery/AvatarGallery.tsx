@@ -7,6 +7,7 @@
  * layers. Nothing here writes anywhere.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Scan, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { FigureBox, GalleryGroup, GalleryItem, MixerGroupId, MixerLayer } from './manifest';
 import './avatar-gallery.css';
 
@@ -207,25 +208,95 @@ function useFigureBoxes(items: (GalleryItem | null)[], enabled: boolean) {
 /**
  * Place the reference so its PERSON matches the current image's person:
  * same figure height, top edges level, centred on the figure's centre line.
- * Both images are first fitted to the stage the way the viewer shows them
- * (object-fit: contain), so this works for any canvas size. The result is in
- * % of the zoom layer, so it scales and pans with the image.
+ * The zoom layer is exactly the current image's rect, so this is plain image
+ * maths, in % of the layer: it scales and pans with the image.
  */
-function refPlacement(main: FigureBox, ref: FigureBox, sw: number, sh: number) {
-  const km = Math.min(sw / main.w, sh / main.h);
-  const ox = (sw - main.w * km) / 2;
-  const oy = (sh - main.h * km) / 2;
-  const top = oy + main.y * km;
-  const height = main.bh * km;
-  const cx = ox + (main.x + main.bw / 2) * km;
-  const kr = height / Math.max(1, ref.bh);
-  const left = cx - (ref.x + ref.bw / 2) * kr;
-  const rtop = top - ref.y * kr;
+function refPlacement(main: FigureBox, ref: FigureBox) {
+  const kr = main.bh / Math.max(1, ref.bh);
+  const left = main.x + main.bw / 2 - (ref.x + ref.bw / 2) * kr;
+  const top = main.y - ref.y * kr;
   return {
-    left: `${(left / sw) * 100}%`,
-    top: `${(rtop / sh) * 100}%`,
-    width: `${((ref.w * kr) / sw) * 100}%`,
-    height: `${((ref.h * kr) / sh) * 100}%`,
+    left: `${(left / main.w) * 100}%`,
+    top: `${(top / main.h) * 100}%`,
+    width: `${((ref.w * kr) / main.w) * 100}%`,
+    height: `${((ref.h * kr) / main.h) * 100}%`,
+  };
+}
+
+/** Prefetch a neighbour's figure box so Next / Prev lands fitted at once. */
+const boxPending = new Set<string>();
+function prefetchBox(url: string) {
+  if (boxCache.has(url) || boxPending.has(url)) return;
+  boxPending.add(url);
+  fetch(url)
+    .finally(() => boxPending.delete(url))
+    .then((r) => (r.ok ? (r.json() as Promise<FigureBox>) : null))
+    .then((b) => {
+      if (b) boxCache.set(url, b);
+    })
+    .catch(() => {});
+}
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** How far each floating corner reaches in from its two edges. */
+interface Corners {
+  tl: { w: number; h: number };
+  tr: { w: number; h: number };
+  bl: { w: number; h: number };
+  br: { w: number; h: number };
+}
+const NO_CORNERS: Corners = { tl: { w: 0, h: 0 }, tr: { w: 0, h: 0 }, bl: { w: 0, h: 0 }, br: { w: 0, h: 0 } };
+const EDGE = 8; // calm space between the figure and the screen edge or a corner
+
+/**
+ * The "Fit" rect of the image: the largest size at which the PERSON (figure
+ * box) is fully visible, centred, and clear of the four control corners. A
+ * corner only costs height when the figure would reach under it, so a narrow
+ * figure on a wide screen gets the full height. Bigger is never valid when
+ * smaller isn't, so a binary search finds the size.
+ */
+function fitRect(box: FigureBox, sw: number, sh: number, c: Corners): Rect {
+  const margins = (k: number) => {
+    const half = (box.bw * k) / 2;
+    const x0 = sw / 2 - half;
+    const x1 = sw / 2 + half;
+    const under = (w: number, left: boolean) => (left ? x0 < w + EDGE : x1 > sw - w - EDGE);
+    const top = Math.max(
+      EDGE,
+      under(c.tl.w, true) ? c.tl.h + EDGE : 0,
+      under(c.tr.w, false) ? c.tr.h + EDGE : 0,
+    );
+    const bottom = Math.max(
+      EDGE,
+      under(c.bl.w, true) ? c.bl.h + EDGE : 0,
+      under(c.br.w, false) ? c.br.h + EDGE : 0,
+    );
+    return { top, bottom, fits: x0 >= EDGE && box.bh * k <= sh - top - bottom };
+  };
+  let lo = 0;
+  let hi = Math.max(0, (sh - 2 * EDGE) / Math.max(1, box.bh));
+  if (!margins(hi).fits) {
+    for (let i = 0; i < 32; i++) {
+      const mid = (lo + hi) / 2;
+      if (margins(mid).fits) lo = mid;
+      else hi = mid;
+    }
+    hi = lo;
+  }
+  const k = hi;
+  const m = margins(k);
+  const fh = box.bh * k;
+  const figTop = m.top + (sh - m.top - m.bottom - fh) / 2;
+  return {
+    x: sw / 2 - (box.x + box.bw / 2) * k,
+    y: figTop - box.y * k,
+    w: box.w * k,
+    h: box.h * k,
   };
 }
 
@@ -251,6 +322,7 @@ const clampScale = (s: number) => Math.min(MAX_SCALE, Math.max(1, s));
 function Lightbox({
   item,
   preload,
+  boxPreload,
   position,
   bg,
   selected,
@@ -264,6 +336,8 @@ function Lightbox({
   item: GalleryItem;
   /** full-size URLs of the previous / next image, newline-separated */
   preload: string;
+  /** figure-box URLs of the previous / next image, newline-separated */
+  boxPreload: string;
   /** e.g. "3 / 12" among the images shown, or null */
   position: string | null;
   bg: Bg;
@@ -274,19 +348,48 @@ function Lightbox({
   onClose: () => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const tlRef = useRef<HTMLDivElement>(null);
+  const trRef = useRef<HTMLDivElement>(null);
+  const blRef = useRef<HTMLDivElement>(null);
+  const brRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState({ w: 0, h: 0 });
+  const [corners, setCorners] = useState<Corners>(NO_CORNERS);
+  // measure the stage and how far each floating corner reaches in
   useEffect(() => {
     const el = stageRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setStage({ w: e.contentRect.width, h: e.contentRect.height }));
-    ro.observe(el);
+    const measure = () => {
+      const s = el.getBoundingClientRect();
+      const size = (n: HTMLElement | null, right: boolean, bottom: boolean) => {
+        if (!n) return { w: 0, h: 0 };
+        const r = n.getBoundingClientRect();
+        return { w: right ? s.right - r.left : r.right - s.left, h: bottom ? s.bottom - r.top : r.bottom - s.top };
+      };
+      setStage({ w: s.width, h: s.height });
+      setCorners({
+        tl: size(tlRef.current, false, false),
+        tr: size(trRef.current, true, false),
+        bl: size(blRef.current, false, true),
+        br: size(brRef.current, true, true),
+      });
+    };
+    const ro = new ResizeObserver(measure);
+    for (const n of [el, tlRef.current, trRef.current, blRef.current, brRef.current]) if (n) ro.observe(n);
     return () => ro.disconnect();
   }, []);
-  const [mainBox, refBox] = useFigureBoxes([item, overlay.ref], overlay.show);
-  const refStyle =
-    overlay.show && overlay.ref && mainBox && refBox && stage.w > 0
-      ? refPlacement(mainBox, refBox, stage.w, stage.h)
-      : null;
+  const [mainBox, refBox] = useFigureBoxes([item, overlay.ref], true);
+  const refStyle = overlay.show && overlay.ref && mainBox && refBox ? refPlacement(mainBox, refBox) : null;
+  // Fit rect: the whole person, full height, clear of the corners. Until the
+  // figure box arrives, the image is contained in the band between the top
+  // and bottom corners, which can never sit under a control either.
+  const base: Rect =
+    mainBox && stage.w > 0
+      ? fitRect(mainBox, stage.w, stage.h, corners)
+      : (() => {
+          const top = Math.max(corners.tl.h, corners.tr.h) + EDGE;
+          const bottom = Math.max(corners.bl.h, corners.br.h) + EDGE;
+          return { x: 0, y: top, w: stage.w, h: Math.max(0, stage.h - top - bottom) };
+        })();
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
   const viewRef = useRef(view);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -300,10 +403,14 @@ function Lightbox({
     setView(next);
   }, []);
 
-  // warm the neighbours' full-size files so Next / Prev swap without a wait
+  // warm the neighbours' full-size files and figure boxes so Next / Prev swap
+  // without a wait or a re-fit jump
   useEffect(() => {
     for (const url of preload.split('\n')) if (url) new Image().src = url;
   }, [preload]);
+  useEffect(() => {
+    for (const url of boxPreload.split('\n')) if (url) prefetchBox(url);
+  }, [boxPreload]);
 
   const prev = onPrev;
   const next = onNext;
@@ -447,29 +554,23 @@ function Lightbox({
     zoomAt(viewRef.current.s * factor, (r?.width ?? 0) / 2, (r?.height ?? 0) / 2);
   };
 
+  const layerStyle = {
+    left: `${view.x + base.x * view.s}px`,
+    top: `${view.y + base.y * view.s}px`,
+    width: `${base.w * view.s}px`,
+    height: `${base.h * view.s}px`,
+  };
+  const pct = Math.round(view.s * 100);
+  const refLabel = overlay.ref
+    ? `${overlay.ref.n ? `${pad(overlay.ref.n)} ` : ''}${overlay.ref.name}${overlay.manual ? ' (set by hand)' : ' (auto)'}`
+    : 'none';
+  const isRef = overlay.manual && overlay.ref?.id === item.id;
+  const ICON = { size: 20, strokeWidth: 1.5, 'aria-hidden': true } as const;
+
   return (
     <div className="ag-lb" role="dialog" aria-modal="true" aria-label={`${pad(item.n)} ${item.name}`}>
-      <div className="ag-lb__bar">
-        <p className="ag-lb__title">
-          <span className="ag-num">{pad(item.n)}</span>
-          <span className="ag-lb__name">{item.name}</span>
-          {position && <span className="ag-lb__pos">{position}</span>}
-        </p>
-        <button
-          type="button"
-          className="ag-btn ag-lb__select"
-          aria-pressed={selected}
-          onClick={onToggle}
-        >
-          <Tick on={selected} />
-          <span className="ag-lb__select-text">{selected ? 'Selected' : 'Select'}</span>
-        </button>
-        <button type="button" className="ag-icon-btn" onClick={onClose} aria-label="Close">
-          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-        </button>
-      </div>
+      {/* The stage fills the whole screen. Controls float in the four corners
+          and the Fit rect keeps the person clear of them (see fitRect). */}
       <div
         ref={stageRef}
         className={`ag-lb__stage ag-bg--${bg}`}
@@ -482,15 +583,7 @@ function Lightbox({
             draws the full-res source at the real on-screen size, so it stays
             sharp up to 1500%. The view (zoom + pan) is kept when you move to
             the next / previous image; only Fit resets it. */}
-        <div
-          className="ag-lb__layer"
-          style={{
-            left: `${view.x}px`,
-            top: `${view.y}px`,
-            width: `${view.s * 100}%`,
-            height: `${view.s * 100}%`,
-          }}
-        >
+        <div className="ag-lb__layer" style={layerStyle}>
           {/* thumb first (already cached) so the wait never shows an empty box */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="ag-lb__img ag-lb__img--thumb" src={src(item, 640)} alt="" draggable={false} />
@@ -515,69 +608,98 @@ function Lightbox({
           )}
         </div>
       </div>
-      <div className="ag-lb__refbar">
-        <button
-          type="button"
-          className="ag-btn"
-          aria-pressed={overlay.show}
-          onClick={() => overlay.onShow(!overlay.show)}
-          disabled={!overlay.ref}
-        >
-          {overlay.show ? 'Hide reference' : 'Show reference'}
-        </button>
-        {overlay.show && (
-          <label className="ag-lb__opacity">
-            <span>Opacity</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={Math.round(overlay.opacity * 100)}
-              onChange={(e) => overlay.onOpacity(Number(e.target.value) / 100)}
-              aria-valuetext={`${Math.round(overlay.opacity * 100)}%`}
-            />
-            <span className="ag-lb__opacity-val">{Math.round(overlay.opacity * 100)}%</span>
-          </label>
-        )}
-        <button
-          type="button"
-          className="ag-btn"
-          onClick={overlay.onSetCurrent}
-          disabled={overlay.manual && overlay.ref?.id === item.id}
-        >
-          Set as reference
-        </button>
-        <p className="ag-lb__refname">
-          Ref: {overlay.ref ? `${overlay.ref.n ? `${pad(overlay.ref.n)} ` : ''}${overlay.ref.name}` : 'none'}
-          {overlay.manual ? ' (set by hand)' : ' (auto)'}
+
+      {/* top left: name, counter, reference picker */}
+      <div ref={tlRef} className="ag-lb__corner ag-lb__tl">
+        <p className="ag-lb__title">
+          <span className="ag-num">{pad(item.n)}</span>
+          <span className="ag-lb__name">{item.name}</span>
+        </p>
+        <p className="ag-lb__meta">
+          {position && <span className="ag-lb__pos">{position}</span>}
+          {view.s > 1 && <span className="ag-lb__zoomval">{pct}%</span>}
+        </p>
+        <div className="ag-lb__refpick">
+          <button type="button" className="ag-btn" onClick={overlay.onSetCurrent} disabled={isRef}>
+            {isRef ? 'Is the reference' : 'Set as reference'}
+          </button>
           {overlay.manual && (
             <button type="button" className="ag-linkbtn" onClick={overlay.onAuto}>
               Use auto
             </button>
           )}
-        </p>
+        </div>
       </div>
-      <div className="ag-lb__controls">
-        <button type="button" className="ag-btn" onClick={prev} aria-label="Previous image">
-          Prev
-        </button>
-        <button type="button" className="ag-btn" onClick={() => zoomButton(1 / 1.6)} aria-label="Zoom out">
-          −
-        </button>
+
+      {/* top right: zoom, select, close */}
+      <div ref={trRef} className="ag-lb__corner ag-lb__tr">
+        <div className="ag-lb__group ag-lb__group--zoom">
+          <button type="button" className="ag-icon-btn" onClick={() => zoomButton(1 / 1.6)} aria-label="Zoom out" title="Zoom out">
+            <ZoomOut {...ICON} />
+          </button>
+          <button
+            type="button"
+            className="ag-icon-btn ag-lb__fit"
+            onClick={() => apply({ s: 1, x: 0, y: 0 })}
+            aria-label={view.s > 1 ? `Fit to screen (now ${pct}%)` : 'Fit to screen'}
+            title="Fit to screen (or double-click the image)"
+            aria-pressed={view.s === 1}
+          >
+            <Scan {...ICON} />
+          </button>
+          <button type="button" className="ag-icon-btn" onClick={() => zoomButton(1.6)} aria-label="Zoom in" title="Zoom in">
+            <ZoomIn {...ICON} />
+          </button>
+        </div>
+        <div className="ag-lb__group ag-lb__group--sel">
+          <button type="button" className="ag-btn ag-lb__select" aria-pressed={selected} onClick={onToggle}>
+            <Tick on={selected} />
+            <span className="ag-lb__select-text">{selected ? 'Selected' : 'Select'}</span>
+          </button>
+          <button type="button" className="ag-icon-btn" onClick={onClose} aria-label="Close">
+            <X {...ICON} />
+          </button>
+        </div>
+      </div>
+
+      {/* bottom left: reference opacity line above the show / hide eye */}
+      <div ref={blRef} className="ag-lb__corner ag-lb__bl">
+        <span className="ag-lb__opacity-val" aria-hidden="true">
+          {Math.round(overlay.opacity * 100)}%
+        </span>
+        <input
+          className="ag-lb__opacity"
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(overlay.opacity * 100)}
+          onChange={(e) => overlay.onOpacity(Number(e.target.value) / 100)}
+          disabled={!overlay.show || !overlay.ref}
+          aria-label="Reference opacity"
+          aria-valuetext={`${Math.round(overlay.opacity * 100)}%`}
+        />
         <button
           type="button"
-          className="ag-btn ag-lb__zoom"
-          onClick={() => apply({ s: 1, x: 0, y: 0 })}
-          aria-label="Fit to screen"
-          title="Fit to screen"
+          className="ag-icon-btn ag-lb__eye"
+          aria-pressed={overlay.show}
+          onClick={() => overlay.onShow(!overlay.show)}
+          disabled={!overlay.ref}
+          aria-label={overlay.show ? 'Hide reference' : 'Show reference'}
+          title={`${overlay.show ? 'Hide' : 'Show'} reference: ${refLabel}`}
         >
-          {view.s === 1 ? 'Fit' : `${Math.round(view.s * 100)}%`}
+          {overlay.show ? <Eye {...ICON} /> : <EyeOff {...ICON} />}
         </button>
-        <button type="button" className="ag-btn" onClick={() => zoomButton(1.6)} aria-label="Zoom in">
-          +
+      </div>
+
+      {/* bottom right: previous / next */}
+      <div ref={brRef} className="ag-lb__corner ag-lb__br">
+        <button type="button" className="ag-btn ag-lb__nav" onClick={prev} aria-label="Previous image">
+          <ChevronLeft {...ICON} />
+          Prev
         </button>
-        <button type="button" className="ag-btn" onClick={next} aria-label="Next image">
+        <button type="button" className="ag-btn ag-lb__nav" onClick={next} aria-label="Next image">
           Next
+          <ChevronRight {...ICON} />
         </button>
       </div>
     </div>
@@ -605,7 +727,7 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
   const [undo, setUndo] = useState<string[] | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [showRef, setShowRef] = usePersisted<boolean>('ref-show', false, isBool);
-  const [refOpacityRaw, setRefOpacity] = usePersisted<number>('ref-opacity', 0.5, isNum);
+  const [refOpacityRaw, setRefOpacity] = usePersisted<number>('ref-opacity', 1, isNum);
   const refOpacity = Math.min(1, Math.max(0, refOpacityRaw));
   const [manualRefId, setManualRefId] = usePersisted<string | null>('ref-manual', null, isStrOrNull);
   const close = useCallback(() => setOpenId(null), []);
@@ -668,10 +790,9 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
   const openIndex = openItem ? visible.findIndex((x) => x.id === openItem.id) : -1;
   const prevItem = openItem ? step(openItem.id, -1) : null;
   const nextItem = openItem ? step(openItem.id, 1) : null;
-  const preload = [prevItem, nextItem]
-    .filter((x): x is GalleryItem => !!x)
-    .map((x) => src(x))
-    .join('\n');
+  const neighbours = [prevItem, nextItem].filter((x): x is GalleryItem => !!x);
+  const preload = neighbours.map((x) => src(x)).join('\n');
+  const boxPreload = neighbours.map(boxUrl).join('\n');
 
   /* Reference: set by hand wins; otherwise Casual -> the Hawaiian original,
      Formal and Bald -> the black leather coat original, and All -> by the
@@ -827,6 +948,7 @@ function Gallery({ groups, refs, bg }: { groups: GalleryGroup[]; refs: Props['re
         <Lightbox
           item={openItem}
           preload={preload}
+          boxPreload={boxPreload}
           position={openIndex >= 0 ? `${openIndex + 1} / ${visible.length}` : null}
           bg={bg}
           selected={selected.has(openItem.id)}
