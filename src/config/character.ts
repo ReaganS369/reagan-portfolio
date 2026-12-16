@@ -150,9 +150,16 @@ export function kitUrl(file: string): string {
   return `${KIT_DIR}${file}?v=${KIT_VERSION}`;
 }
 
+/** The kit's 1x / 2x files are lossless WebP; the site serves the lossy
+    copies beside them (same canvas and registration, ~4-5x smaller, made by
+    scripts/encode-character-kit-lossy.mjs). The originals stay as masters. */
+function kitFile(file: string): string {
+  return file.replace(/-(1x|2x)\.webp$/, '-$1-lossy.webp');
+}
+
 export function layerUrl(id: string, res: Resolution): string | null {
   const l = LAYER_BY_ID.get(id);
-  return l ? kitUrl(l.files[res]) : null;
+  return l ? kitUrl(kitFile(l.files[res])) : null;
 }
 
 export function layerZ(id: string): number {
@@ -216,7 +223,7 @@ export function presetFor(look: Look): string | null {
 export function presetFiles(id: string, res: Resolution): { src: string; lqip: string | null } | null {
   const p = PRESETS.find((x) => x.id === id);
   if (!p) return null;
-  return { src: kitUrl(p.files[res]), lqip: p.files.lqip ? kitUrl(p.files.lqip) : null };
+  return { src: kitUrl(kitFile(p.files[res])), lqip: p.files.lqip ? kitUrl(p.files.lqip) : null };
 }
 
 /** Bottom-to-top layer ids for a look (z order from index.json). */
