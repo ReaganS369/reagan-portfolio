@@ -75,6 +75,8 @@ Image 3 = CASUAL OUTFIT and BODY HAIR only. Copy the shirt, shorts and sandals, 
 
 Image 2 = BODY GUIDE only. Follow its overall proportions loosely; don't copy it exactly. Where it differs from image 4 (the master) or image 3, those win: adjust the body to match images 4 and 3. NEVER copy its face, ears, hair or facial hair.
 
+BODY: keep image 2's signature: the slouch, the long forward-bending neck and how he stands. Proportions can shift slightly to match image 4, so it doesn't have to be exact. Never make him a fit, muscular, sharp or bright-looking guy. FRONT view = image 4 exactly. SIDE and BACK views (image 4 doesn't show them) = follow image 2 as closely as possible, adjusting only slightly so he stays the same person as image 4.
+
 Images 6, 7, 8 = MUSTACHE OPTIONS, MUSTACHE SHAPE ONLY. Ignore everything else in these crops, including the defects around the cheeks and edges (jagged halo, grey or white smears). Default is image 6: his original long black mustache with curled tips, at its original size, JOINED at both mouth corners to the pointed black goatee, one continuous shape, no gap of bare skin. Use 7 (short stubble) or 8 (clean shave) only when I ask.
 
 Keep a natural hairline with fine baby hairs, hair growing from the scalp, never a wig edge. Stylised 3D animated-film look, soft studio light from the front-left.
@@ -93,7 +95,7 @@ Attach: nothing new (the lock images are already in the chat).
 
 ```
 Make REAGAN's BASE BODY, full body, FRONT view, A-pose: arms straight, 30° away from the body, palms facing his thighs, fingers relaxed and open, nothing in his hands.
-Barefoot, standing straight, feet hip-width apart, weight even.
+Barefoot, feet hip-width apart, weight even, standing the way he stands in image 4, with his natural slouch and long forward-leaning neck (FRONT view = image 4 exactly).
 Wearing only plain dark charcoal shorts.
 Everything from image 4 (face, skin, proportions), with image 5 for face detail, EXCEPT: completely BALD (smooth scalp, no hair at all), clean-shaven (NO mustache, NO goatee, no stubble), NO glasses.
 Overall body proportions loosely from image 2, adjusted to match images 4 and 3. Ears like image 1: slightly smaller, subtly pointed at the top, fully visible. Body hair like image 3: more hair on the legs, light hair on the arms, hands and chest.
@@ -107,20 +109,22 @@ Check before going on: face is image 4's (not the August or casual face)? ears l
 
 ```
 Same REAGAN, same A-pose, same scale, same framing and same background as your last image, but turned 90° so we see his LEFT side in profile (he faces the left edge of the image).
-Arms still 30° from the body. Nothing else changes: same height in the frame, same feet line, still bald, clean-shaven, no glasses.
+Arms still 30° from the body. Body for this side view: follow image 2's side view as closely as possible: the slouch, the long neck bending forward, slightly curved, and how he stands. Adjust only slightly so he stays the same person as image 4. Slim, never fit or muscular.
+Nothing else changes: same height in the frame, same feet line, still bald, clean-shaven, no glasses.
 ```
 
 ### 1c. Back
 
 ```
 Same REAGAN, same A-pose, same scale, same framing and same background as the front image, seen from directly BEHIND.
-Show the back of the bald head, the back of the neck, shoulders, the shorts from behind, the heels. Nothing else changes.
+Show the back of the bald head, the back of the neck, shoulders, the shorts from behind, the heels.
+Body for this back view: follow image 2's back view as closely as possible, with the same slouch and forward-leaning neck. Adjust only slightly so he stays the same person as image 4. Slim, never fit or muscular. Nothing else changes.
 ```
 
 ### 1d. Optional: right side
 
 ```
-Same as the side image, but his RIGHT side (he faces the right edge of the image). Same scale and framing.
+Same as the side image, but his RIGHT side (he faces the right edge of the image). Same scale and framing. Same slouch and long forward-bending neck as image 2's side view.
 ```
 
 Save as `turnaround-front.png`, `-left.png`, `-back.png`, `-right.png`.
