@@ -845,3 +845,57 @@
   border-radius: 0;
   background: color-mix(in srgb, var(--primary) 20%, transparent);
 }
+
+/* =========================================================
+   Poster (perf pass 2, Dec 2026): the model's still in the hero stage until
+   the viewer has drawn its first frame (ModelHero / ModelViewer `poster`).
+   Pinned to the stage's full height and centred, as the 3D camera draws the
+   model, so the swap does not move anything. Under the loading line and the
+   controls, over the canvas.
+========================================================= */
+
+.mv-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mv-poster.is-out {
+  opacity: 0;
+}
+
+.mv-poster__img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  translate: -50% 0;
+  user-select: none;
+}
+
+/* The whole card loads the 3D at once when tapped (or clicked). */
+.mv-poster__load {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mv-poster__load:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: calc(-1 * var(--space-1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-poster {
+    transition: none;
+  }
+}

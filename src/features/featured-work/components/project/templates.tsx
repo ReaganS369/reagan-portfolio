@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/src/components/ui/Button';
 import { getV2Asset } from '@/src/config/v2Assets';
-import type { ProjectItem } from '../../data/projectsData';
+import type { ProjectItem, ProjectModel } from '../../data/projectsData';
 import { getDeviceMockups, getGallery, projectSlot } from '../../lib/projectMedia';
 import { SPECIMEN_FONT } from '../../lib/specimenFonts';
 import { BeforeAfter, Filmstrip, Masonry, Palette } from './galleries';
@@ -32,7 +32,7 @@ import { Block, LiteYouTube } from './media';
 import { getScreenSet } from '../../data/screens';
 import { ScreenGallery } from '../screens/ScreenGallery';
 import { hasAppHero } from './heroes';
-import { prefetchModel } from './modelFetch';
+import { modelReady, prefetchModel } from './modelFetch';
 import { markRsShown, syncRsStill } from './rsTiming';
 import { RS_STILL_CSS } from './rsStill';
 // The hero's loader / "Load the 3D model" placeholder renders before the lazy
@@ -59,16 +59,81 @@ function ModelLoading() {
       {/* the viewer's side controls as they first show (render mode, lighting,
           heartbeat, reset, large view): they come in one by one during the RS
           reveal, on the RS clock, and the real ones take their place unseen */}
-      <div className="mv-ctls" aria-hidden="true" inert>
-        {[Box, Lamp, Pause, RotateCcw, Expand].map((Icon, i) => (
-          <span key={i} className="mv-ctl__btn">
-            <Icon size={18} aria-hidden="true" />
-          </span>
-        ))}
+      <StandInControls />
+    </div>
+  );
+}
+
+function StandInControls() {
+  return (
+    <div className="mv-ctls" aria-hidden="true" inert>
+      {[Box, Lamp, Pause, RotateCcw, Expand].map((Icon, i) => (
+        <span key={i} className="mv-ctl__btn">
+          <Icon size={18} aria-hidden="true" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+type Poster = NonNullable<ProjectModel['poster']>;
+
+/** The model's still (ProjectModel.poster): the blurred placeholder, then the
+    picture over it, both pinned to the stage's full height and centred, as
+    the viewer's camera draws the model (its vertical field of view is fixed,
+    so the model's size follows the stage height). */
+function PosterArt({ poster, preload = false }: { poster: Poster; preload?: boolean }) {
+  // stage height × the poster's aspect, at each layout (model-viewer.css):
+  // phones a square stage, tablets 4:3, desktop the fixed hero card
+  const sizes = '(max-width: 640px) 56vw, (max-width: 900px) 45vw, 288px';
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a data: URI, nothing to optimise */}
+      <img className="mv-poster__img mv-poster__lqip" src={poster.lqip} alt="" width={poster.width} height={poster.height} />
+      <picture>
+        <source type="image/avif" srcSet={poster.avif} sizes={sizes} />
+        <source type="image/webp" srcSet={poster.webp} sizes={sizes} />
+        <img
+          className="mv-poster__img"
+          src={poster.src}
+          alt=""
+          width={poster.width}
+          height={poster.height}
+          decoding="async"
+          fetchPriority={preload ? 'high' : undefined}
+          loading="eager"
+        />
+      </picture>
+    </>
+  );
+}
+
+/** The hero before the viewer runs: the poster in the stage, the controls in
+    their places, and the whole card a button that loads the 3D at once. */
+function PosterStage({ poster, title, onLoad }: { poster: Poster; title: string; onLoad?: () => void }) {
+  // the viewer's controls then take over without coming in again (rsTiming)
+  useState(markRsShown);
+  // A mouse over the card loads the 3D at once (a tap does, through the
+  // button; a finger merely scrolling past does not).
+  const intent = onLoad ? { onPointerEnter: (e: React.PointerEvent) => e.pointerType === 'mouse' && onLoad() } : {};
+  return (
+    <div className="mv mv--hero">
+      <div className="mv__stage mv__stage--poster" {...intent}>
+        <div className="mv-poster" aria-hidden="true">
+          <PosterArt poster={poster} preload />
+        </div>
+        <StandInControls />
+        {onLoad && (
+          <button type="button" className="mv-poster__load" aria-label={`Load the interactive 3D model: ${title}`} onClick={onLoad} />
+        )}
       </div>
     </div>
   );
 }
+
+/* The same chunk for a hero with a poster: React.lazy, so the poster (not
+   the RS loader) stands in while it downloads. */
+const LazyModelViewer = lazy(() => import('./ModelViewer'));
 
 /* R3F + the viewer load only on 3D pages, client-side, after hydration. */
 const ModelViewer = dynamic(() => import('./ModelViewer'), {
@@ -207,6 +272,42 @@ type HeroGate = 'pending' | 'load' | 'ask' | 'nogl';
 
 /** Runs `fn` after the load event, at the next idle moment (at most 1.5s
     later). Returns a cancel function for effect cleanup. */
+/** Runs `fn` once the page has loaded and then gone QUIET_MS with no long
+    task (> 50 ms) on the main thread, at the next idle moment. Returns a
+    cancel function. Browsers without long-task timing wait QUIET_MS. */
+const QUIET_MS = 3000;
+function whenQuietAfterLoad(fn: () => void): () => void {
+  let timer = 0;
+  let idle = 0;
+  let obs: PerformanceObserver | null = null;
+  const fire = () => {
+    obs?.disconnect();
+    if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(fn, { timeout: 1000 });
+    else fn();
+  };
+  const arm = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(fire, QUIET_MS);
+  };
+  const start = () => {
+    try {
+      obs = new PerformanceObserver(arm);
+      obs.observe({ type: 'longtask' });
+    } catch {
+      obs = null;
+    }
+    arm();
+  };
+  if (document.readyState === 'complete') start();
+  else window.addEventListener('load', start, { once: true });
+  return () => {
+    window.removeEventListener('load', start);
+    window.clearTimeout(timer);
+    obs?.disconnect();
+    if (idle) window.cancelIdleCallback(idle);
+  };
+}
+
 function whenIdleAfterLoad(fn: () => void): () => void {
   let idle = 0;
   let timer = 0;
@@ -225,12 +326,22 @@ function whenIdleAfterLoad(fn: () => void): () => void {
 
 /**
  * The 3D page's hero visual: the real model, the first thing a visitor sees.
- * It is the page's ONLY viewer (one WebGL context per model). The model loads
- * as soon as the page hydrates; data-saver asks first, and a browser without
- * WebGL falls back to the still cover.
+ * It is the page's ONLY viewer (one WebGL context per model). Data-saver asks
+ * first, and a browser without WebGL falls back to a note.
+ *
+ * With a poster (perf pass 2, Dec 2026): the poster paints with the HTML (a
+ * ~400-byte blur first) and the model downloads from hydration. The viewer
+ * (three.js, ~1 MB of JS that parses in one long task, ~3 s on a slow phone)
+ * mounts by itself once the model has arrived, the page has loaded and the
+ * main thread has been quiet for 3 s, so it never freezes the page while the
+ * visitor starts reading or scrolling. A mouse over the card, a tap on it or
+ * Enter on its button mounts it at once. It draws the model in the poster's
+ * pose and the poster fades out, so the 3D takes over without a jump. Without a poster the viewer mounts
+ * after load + idle, behind the RS loader.
  */
 export function ModelHero({ project }: { project: ProjectItem }) {
   const [gate, setGate] = useState<HeroGate>('pending');
+  const poster = project.model?.poster;
   useEffect(() => {
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const next: HeroGate = !hasWebGL() ? 'nogl' : conn?.saveData ? 'ask' : 'load';
@@ -242,13 +353,36 @@ export function ModelHero({ project }: { project: ProjectItem }) {
       setGate(next);
       return;
     }
+    if (poster && project.modelUrl) {
+      // Mount when there is something to show: the model is here (a failed
+      // download mounts too, so the viewer can offer Try again).
+      let cancel = () => {};
+      let live = true;
+      const go = () => {
+        if (live) cancel = whenQuietAfterLoad(() => setGate('load'));
+      };
+      modelReady(project.modelUrl).then(go, go);
+      return () => {
+        live = false;
+        cancel();
+      };
+    }
     // The viewer's JS (three.js, ~1 MB) parses and compiles in one long task.
     // Mount it once the page has loaded and the main thread is idle, so the
     // title and text paint first and the page answers taps straight away;
     // the model keeps downloading meanwhile (same loading state as before).
     return whenIdleAfterLoad(() => setGate('load'));
-  }, [project.modelUrl]);
+  }, [project.modelUrl, poster]);
   const size = project.model?.specs.find((s) => s.label === 'Size')?.value;
+
+  if (poster && (gate === 'pending' || gate === 'load')) {
+    if (gate === 'pending') return <PosterStage poster={poster} title={project.title} onLoad={() => setGate('load')} />;
+    return (
+      <Suspense fallback={<PosterStage poster={poster} title={project.title} />}>
+        <LazyModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" poster={<PosterArt poster={poster} />} />
+      </Suspense>
+    );
+  }
 
   if (gate === 'load') return <ModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" />;
 

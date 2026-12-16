@@ -178,6 +178,16 @@ export type ProjectModel = {
    * "to confirm"), never on the live site. Never invent a source.
    */
   credits?: { label: string; value: string; href?: string; links?: { label: string; href: string }[]; todo?: boolean }[];
+  /**
+   * First-paint picture of the hero viewer (perf pass 2, Dec 2026): a frame
+   * rendered from the live 3D itself (rest pose, Studio light, the viewer's
+   * camera), transparent, cropped to the full stage height and centred, so it
+   * sits exactly where the model draws at any stage size. The 3D replaces it
+   * on its first frame. `lqip` is a ~400-byte blurred copy whose edge sits
+   * inside the outline (never a halo). Regenerate if the camera, lights or
+   * model change.
+   */
+  poster?: { avif: string; webp: string; src: string; lqip: string; width: number; height: number };
 };
 
 /** GraphicTemplate: identity work. */
@@ -520,6 +530,14 @@ export const SELECTED_WORKS: ProjectItem[] = [
           ],
         },
       ],
+      poster: {
+        avif: "/media/models/human-heart-poster-v1-480.avif 288w, /media/models/human-heart-poster-v1-960.avif 576w",
+        webp: "/media/models/human-heart-poster-v1-480.webp 288w, /media/models/human-heart-poster-v1-960.webp 576w",
+        src: "/media/models/human-heart-poster-v1-960.webp",
+        lqip: "data:image/webp;base64,UklGRpoBAABXRUJQVlA4WAoAAAAQAAAAFwAAJwAAQUxQSMEAAAARb6CgbRs2VAL7fxER8O4WX6rXZUCxbWt5c8ORWbEMktHjADIBUr8KFhVJZuZWV9UyqoArt2803/e+4gAi+j8B+EdjWkBh8vxExy31Pk3c0eiLlTvVnh3civYc4lYLjwrrSluFx1raLjubeiXa1wneTxINQpWkQeFINibcKT0q3cv6JgDHMqoDKDJkAvDKOAAsMWMAikxfB2QYMgC2DmME4HuQ9PUAEPsQLnUC2p9ENA/5wAdRiUF8o+vgAK9e5U8CAFZQOCCyAAAAMAQAnQEqGAAoAD7RWqVMKCUjoiqsAQAaCWwAyiE7grEAko4bWApRzSyAAP7iH8SfaWrQQuAFJ4KQvJWXJ7kB5vhRojrNzK8oQ/cgmcMJEP9vxf//WDJa19l0bn15ZqxR0pm+yWEjzfsBJxA249KbmGU2pslH+zMjnxuU6yumvUlVsDm+Lxsrq/eZRs0/6c1L+///9D7kLvsXk5XUh8JvVrYedqF6X/70sf4Wa+2XaJSMAA==",
+        width: 576,
+        height: 960,
+      },
     },
     statusBadge: "INTERACTIVE",
     statusType: "live",

@@ -96,3 +96,9 @@ export function fetchModelBytes(
     );
   });
 }
+
+/** Resolves once the model's bytes are all here (starts the download if
+    needed); rejects if the download fails. */
+export function modelReady(url: string): Promise<void> {
+  return (jobs.get(url) ?? start(url)).promise.then(() => undefined);
+}

@@ -659,6 +659,17 @@ function SpringBack() {
   return null;
 }
 
+/** Calls `onDrawn` once the scene has rendered two frames (the model's
+    textures are on the GPU and its first frame is on screen). */
+function OnDrawn({ onDrawn }: { onDrawn: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 3) onDrawn();
+  });
+  return null;
+}
+
 /* =========================================================
    Viewer
 ========================================================= */
@@ -673,13 +684,18 @@ export interface ModelViewerProps {
   /** 'hero' = the page's first visual: auto-rotates gently, compact toolbar,
       no spec grid (the page shows the specs from data). */
   variant?: 'hero' | 'full';
+  /** A still of the model (ModelHero's poster): shown over the stage until
+      the model's first frame has drawn, then faded out. With it the viewer
+      skips the RS intro and the model's appear-in, so the model draws in the
+      poster's exact pose and nothing jumps. */
+  poster?: ReactNode;
 }
 
 function formatBytes(n: number) {
   return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
 }
 
-export default function ModelViewer({ modelUrl, title, specs = [], variant = 'full' }: ModelViewerProps) {
+export default function ModelViewer({ modelUrl, title, specs = [], variant = 'full', poster }: ModelViewerProps) {
   const hero = variant === 'hero';
   const dialog = useRef<HTMLDivElement>(null);
   const expandBtn = useRef<HTMLButtonElement>(null);
@@ -708,7 +724,15 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   const [reduced, setReduced] = useState(false);
   const playing = playPref ?? !reduced;
   // The RS monogram stands in while the model loads; the model comes in once it has left.
-  const [monoGone, setMonoGone] = useState(false);
+  const [monoGone, setMonoGone] = useState(!!poster);
+  // Poster: 'on' until the model has drawn, then 'out' (fading), then gone.
+  const [posterPhase, setPosterPhase] = useState<'on' | 'out' | 'gone'>(poster ? 'on' : 'gone');
+  const onDrawn = useCallback(() => setPosterPhase((p) => (p === 'on' ? 'out' : p)), []);
+  useEffect(() => {
+    if (posterPhase !== 'out') return;
+    const id = window.setTimeout(() => setPosterPhase('gone'), 400);
+    return () => window.clearTimeout(id);
+  }, [posterPhase]);
   const modelShown = state.phase === 'ready' && monoGone;
   // The loading card showed the RS still (rsTiming): the live RS takes over in
   // its pose, and the still stays up until the live one has drawn (rsLive).
@@ -792,7 +816,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
       <div
         className={`mv__stage${modal ? ' is-full' : ''}`}
         data-model-shown={modelShown ? 'true' : undefined}
-        data-rs={monoGone ? undefined : !handover ? 'enter' : rsLive ? 'live' : 'handover'}
+        data-rs={poster ? 'off' : monoGone ? undefined : !handover ? 'enter' : rsLive ? 'live' : 'handover'}
         ref={stageRef}
         role="region"
         aria-label={`Interactive 3D model: ${title}. It follows the pointer; drag to orbit, scroll to zoom.`}
@@ -830,7 +854,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
               <Suspense fallback={null}>
                 <PointerFollow pointer={pointer} enabled={!reduced && !modal}>
                   <IdleTurn disabled={reduced || modal} held={hovering || dragging} lastTouch={lastTouch} resetKey={resetKey}>
-                    <AppearIn reduced={reduced}>
+                    <AppearIn reduced={reduced || !!poster}>
                       <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
                     </AppearIn>
                   </IdleTurn>
@@ -863,7 +887,14 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
             {/* Large viewer only; the page card keeps its plain free drag. */}
             {modal && <SpringBack />}
             {state.phase === 'ready' && <CameraGuard model={state.gltf.scene} />}
+            {modelShown && posterPhase === 'on' && <OnDrawn onDrawn={onDrawn} />}
           </Canvas>
+        )}
+
+        {poster && posterPhase !== 'gone' && (
+          <div className={`mv-poster${posterPhase === 'out' ? ' is-out' : ''}`} aria-hidden="true">
+            {poster}
+          </div>
         )}
 
         {state.phase === 'loading' && (
