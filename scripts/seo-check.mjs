@@ -26,7 +26,8 @@ const fail = (path, msg) => failures.push(`${path}  ${msg}`);
 
 // robots.txt
 const robots = (await get('/robots.txt')).text;
-for (const rule of ['Disallow: /api/', 'Disallow: /avatar-gallery', `Sitemap: ${SITE}/sitemap.xml`]) {
+// Dev-only routes need no robots line once they're deleted; the NOINDEX loop below covers them while they exist.
+for (const rule of ['Disallow: /api/', `Sitemap: ${SITE}/sitemap.xml`]) {
   if (!robots.includes(rule)) fail('/robots.txt', `missing "${rule}"`);
 }
 
@@ -92,7 +93,7 @@ for (const path of paths) {
   }
   if (!types.includes('Person')) fail(path, 'site graph (Person) missing');
   if (path !== '/' && !types.includes('BreadcrumbList')) fail(path, 'no BreadcrumbList');
-  if (/^\/builds\/[^/]+\/[^/]+$/.test(path) && !types.some((t) => ['VideoGame', 'SoftwareApplication', 'CreativeWork'].includes(t)))
+  if (/^\/builds\/[^/]+\/[^/]+$/.test(path) && !types.some((t) => ['VideoGame', 'SoftwareApplication', 'CreativeWork', '3DModel'].includes(t)))
     fail(path, 'build page has no VideoGame / SoftwareApplication / CreativeWork');
 }
 

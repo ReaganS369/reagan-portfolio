@@ -151,22 +151,25 @@ export function ContactPage() {
       <div className="contact-container">
         <div className="contact-top">
           <div className="contact-left">
-            <motion.p className="section-label" {...rise} transition={{ duration: 0.7, delay: 0.1, ease: EASE }}>
+            {/* The headline is the page's LCP: its entrance is CSS (contact.css,
+                same timings and curve), so it starts at first paint instead of
+                after hydration (phone LCP was ~5.3 s). */}
+            <p className="section-label contact-rise" style={{ animationDuration: '0.7s', animationDelay: '0.1s' }}>
               WHERE CONNECTIONS BEGIN
-            </motion.p>
+            </p>
 
-            <motion.h1 id={`${id}-title`} {...rise} transition={{ duration: 0.9, delay: 0.2, ease: EASE }}>
+            <h1 id={`${id}-title`} className="contact-rise" style={{ animationDelay: '0.2s' }}>
               Let&apos;s build
               <br />
               something
               <br />
               <em className="contact-accent">worth remembering.</em>
-            </motion.h1>
+            </h1>
 
-            <motion.p {...rise} transition={{ duration: 0.9, delay: 0.35, ease: EASE }}>
+            <p className="contact-rise" style={{ animationDelay: '0.35s' }}>
               Whether you need a technical artist, a game developer or an XR creator — or simply want to
               collaborate — I&apos;d love to hear about your next project.
-            </motion.p>
+            </p>
           </div>
 
           <motion.aside

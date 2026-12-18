@@ -3,7 +3,6 @@
 'use client';
 
 import { RefObject, useEffect } from 'react';
-import { blinkNow } from './blink';
 
 /**
  * Keeps the hero character alive (v3, Reagan: "it should be live").
@@ -14,8 +13,6 @@ import { blinkNow } from './blink';
  *   target; character.css turns them into a small turn of the figure.
  * - Breathes: `.is-live` runs a slow CSS loop (character.css) while the hero
  *   is on screen.
- * - Tap or click on the head or chest: he blinks and gives a small start
- *   (`.is-poked`). Links, buttons and fields under the finger keep the tap.
  *
  * Light on phones: one rAF loop that runs only while the turn is easing and
  * stops once it settles; nothing runs while the hero is off screen or the tab
@@ -29,12 +26,8 @@ import { blinkNow } from './blink';
 /** Glasses centre on the 535-wide canvas (KIT.md landmarks). */
 const FACE_X = 272 / 535;
 const FACE_Y = 275 / 535;
-/** Head and chest, as fractions of the canvas width, for tap hits. */
-const HIT = { left: 0.15, right: 0.85, bottom: 1.2 };
-const INTERACTIVE = 'a, button, input, textarea, select, label, summary, [role="button"], [contenteditable="true"]';
 /** How long a finger's aim holds before he looks back. */
 const TOUCH_HOLD_MS = 1400;
-const POKE_MS = 650;
 
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
@@ -58,12 +51,10 @@ export function useLiveCharacter(
     let last = 0;
     let holdUntil = 0;
     let releaseTimer = 0;
-    let pokeTimer = 0;
     const cur = { x: 0, y: 0 };
     const goal = { x: 0, y: 0 };
     let tilt: { x: number; y: number } | null = null;
     let betaRest: number | null = null;
-    let down: { x: number; y: number; t: number } | null = null;
 
     const active = () => onScreen && !document.hidden && !reducedMq.matches;
 
@@ -144,33 +135,6 @@ export function useLiveCharacter(
     const DOE = (window as unknown as { DeviceOrientationEvent?: DeviceOrientationCtor }).DeviceOrientationEvent;
     const useTilt = !fine && !!DOE && typeof DOE.requestPermission !== 'function';
 
-    /* ---- tap / click on the head or chest ---- */
-    const onDown = (e: PointerEvent) => {
-      down = { x: e.clientX, y: e.clientY, t: performance.now() };
-    };
-    const onUp = (e: PointerEvent) => {
-      const d = down;
-      down = null;
-      if (!d || !active() || e.button > 0) return;
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 10 || performance.now() - d.t > 500) return;
-      if ((e.target as Element | null)?.closest?.(INTERACTIVE)) return;
-      const f = face();
-      if (!f) return;
-      const { r } = f;
-      const inside =
-        e.clientX >= r.left + HIT.left * r.width &&
-        e.clientX <= r.left + HIT.right * r.width &&
-        e.clientY >= r.top &&
-        e.clientY <= r.top + HIT.bottom * r.width;
-      if (!inside) return;
-      blinkNow();
-      el.classList.remove('is-poked');
-      void el.offsetWidth; // restart the CSS animation
-      el.classList.add('is-poked');
-      window.clearTimeout(pokeTimer);
-      pokeTimer = window.setTimeout(() => el.classList.remove('is-poked'), POKE_MS);
-    };
-
     const sync = () => {
       const on = active();
       el.classList.toggle('is-live', on);
@@ -199,8 +163,6 @@ export function useLiveCharacter(
     window.addEventListener('touchstart', onTouch, { passive: true });
     window.addEventListener('touchmove', onTouch, { passive: true });
     window.addEventListener('touchend', onTouchEnd, { passive: true });
-    window.addEventListener('pointerdown', onDown, { passive: true });
-    window.addEventListener('pointerup', onUp, { passive: true });
     if (useTilt) window.addEventListener('deviceorientation', onTilt, { passive: true });
     document.addEventListener('visibilitychange', sync);
     reducedMq.addEventListener('change', sync);
@@ -208,7 +170,6 @@ export function useLiveCharacter(
     return () => {
       if (raf) cancelAnimationFrame(raf);
       window.clearTimeout(releaseTimer);
-      window.clearTimeout(pokeTimer);
       io?.disconnect();
       window.removeEventListener('pointermove', onMouse);
       document.documentElement.removeEventListener('mouseleave', lookBack);
@@ -216,12 +177,10 @@ export function useLiveCharacter(
       window.removeEventListener('touchstart', onTouch);
       window.removeEventListener('touchmove', onTouch);
       window.removeEventListener('touchend', onTouchEnd);
-      window.removeEventListener('pointerdown', onDown);
-      window.removeEventListener('pointerup', onUp);
       window.removeEventListener('deviceorientation', onTilt);
       document.removeEventListener('visibilitychange', sync);
       reducedMq.removeEventListener('change', sync);
-      el.classList.remove('is-live', 'is-poked');
+      el.classList.remove('is-live');
     };
   }, [target, watch, enabled]);
 }

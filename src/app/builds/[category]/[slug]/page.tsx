@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   return pageMetadata({
     title: projectTitle(project),
-    description: project.description,
+    description: project.metaDescription ?? project.description,
     path: buildHref(project),
     ...projectShareSlot(project),
   });
@@ -71,13 +71,16 @@ function projectJsonLd(project: ProjectItem) {
     { name: project.title, path },
   ];
   return [
-    webPage({ path, name: project.title, description: project.description, image, crumbs, extra: { mainEntity: { '@id': `${absUrl(path)}#work` } } }),
+    webPage({ path, name: project.title, description: project.metaDescription ?? project.description, image, crumbs, extra: { mainEntity: { '@id': `${absUrl(path)}#work` } } }),
     projectWork({
       discipline: project.discipline,
       path,
       title: project.title,
-      description: project.description,
+      description: project.metaDescription ?? project.description,
       image,
+      images: project.previewImages,
+      isModel: project.discipline === '3d' && !!(project.liveModel || project.modelUrl),
+      producer: project.producer,
       keywords: project.technologies ?? project.tags,
       year: project.meta?.year,
       platforms: project.game?.platforms,

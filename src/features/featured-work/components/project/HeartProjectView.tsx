@@ -139,6 +139,35 @@ const PAGE_CSS = `
 .hh-mat:hover, .hh-mat:focus-visible { color: var(--primary); }
 .hh-mat:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 2px; }
 
+/* Before hydration the 5 workflow tabs and the Credits row (both mounted by
+   the client) aren't there yet: hold their exact space with a skeleton of the
+   same shape (tab row, its line, a step title and three lines), so the
+   prev/next cards further down never ride up into this section. Heights are
+   the finished section's (tallest step; the flex gap comes on top), and the
+   bottom margin is the Credits row and its gap. Gone as soon as the tabs mount. */
+.hh-page .pj > .pj-case:not(:has(> .hh-wf))::after {
+  --hh-sk: color-mix(in srgb, var(--text) 6%, transparent);
+  content: '';
+  display: block;
+  height: 190px;
+  margin-bottom: 81px;
+  background:
+    linear-gradient(90deg, var(--hh-sk) 0 14%, transparent 14% 21.5%, var(--hh-sk) 21.5% 35.5%, transparent 35.5% 43%, var(--hh-sk) 43% 57%, transparent 57% 64.5%, var(--hh-sk) 64.5% 78.5%, transparent 78.5% 86%, var(--hh-sk) 86% 100%) 0 16px / 100% 14px no-repeat,
+    linear-gradient(var(--border), var(--border)) 0 46px / 100% 1px no-repeat,
+    linear-gradient(var(--hh-sk), var(--hh-sk)) 0 72px / 40% 20px no-repeat,
+    linear-gradient(var(--hh-sk), var(--hh-sk)) 0 108px / 88% 12px no-repeat,
+    linear-gradient(var(--hh-sk), var(--hh-sk)) 0 131px / 80% 12px no-repeat,
+    linear-gradient(var(--hh-sk), var(--hh-sk)) 0 154px / 60% 12px no-repeat;
+}
+@media (max-width: 1439px) { .hh-page .pj > .pj-case:not(:has(> .hh-wf))::after { height: 210px; } }
+@media (max-width: 900px) { .hh-page .pj > .pj-case:not(:has(> .hh-wf))::after { height: 185px; margin-bottom: 113px; } }
+@media (max-width: 480px) { .hh-page .pj > .pj-case:not(:has(> .hh-wf))::after { height: 231px; } }
+
+/* The comments band (SideComments) mounts with the client too, between this
+   section and the prev/next cards: until then keep those cards (other
+   projects' art) out of sight, so they never show in its place. */
+.hh-page .pj:not(:has(> .hh-cf)) > :is(.pj-prevnext, .pj-related) { visibility: hidden; }
+
 /* Credits: the live block is replaced by a small collapsed dropdown (CreditsFoot). */
 .hh-page .pj > #pj-credits { display: none; }
 .hh-cf { border-top: 1px solid var(--border); padding-top: var(--space-3); }

@@ -12,7 +12,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/api/', '/avatar-gallery'],
+      disallow: ['/api/'],
     },
     sitemap: `${SEO_CONFIG.baseUrl}/sitemap.xml`,
   };

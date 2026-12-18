@@ -147,8 +147,9 @@ function fitIntroToCompactAvatar(
 /** Parsed (and run) just before the overlay in the server HTML, so it decides
     before first paint whether the once-per-session home intro will play. If
     not, html[data-intro=skip] hides the overlay (global-loading-overlay.css)
-    and the page paints at once. */
-const INTRO_CHECK = `try{var d=document.documentElement,c=navigator.connection,q=location.search;if(location.pathname!=='/'||${TEMP_SHOW_EVERY_REFRESH ? 'false' : "sessionStorage.getItem('reagan-intro-watched')==='1'"}||matchMedia('(prefers-reduced-motion: reduce)').matches||(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))||/[?&]quality=lite/.test(q))d.dataset.intro='skip'}catch(e){}`;
+    and the page paints at once. It also keeps the decision in
+    window.__introSkip (introDecision.ts), which nothing clears later. */
+const INTRO_CHECK = `try{var d=document.documentElement,c=navigator.connection,q=location.search,k=location.pathname!=='/'||${TEMP_SHOW_EVERY_REFRESH ? 'false' : "sessionStorage.getItem('reagan-intro-watched')==='1'"}||matchMedia('(prefers-reduced-motion: reduce)').matches||!!(c&&(c.saveData||/2g$/.test(c.effectiveType||'')))||/[?&]quality=lite/.test(q);window.__introSkip=!!k;if(k)d.dataset.intro='skip'}catch(e){}`;
 
 /** Set before first paint by INTRO_CHECK. */
 function introSkipped(): boolean {

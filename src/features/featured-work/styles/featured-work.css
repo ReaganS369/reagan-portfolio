@@ -29,15 +29,92 @@
 }
 
 /* ===================================================
-   Cover above the fixed scroll-avatar (z 5); the cards sit above it (z 7)
+   The window onto the character (main-before-v2)
+   .featured-hole-bg (z 4): behind the character, the 3D card's spot only
+   .featured-cover   (z 6): on top of it everywhere EXCEPT the card
+   --fw-hole-* are measured in FeaturedWork.tsx
 =================================================== */
+
+.featured-hole-bg {
+  position: absolute;
+  top: var(--fw-hole-top, 0px);
+  left: var(--fw-hole-left, 0px);
+  width: var(--fw-hole-w, 0px);
+  height: var(--fw-hole-h, 0px);
+  z-index: 4;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--surface-well);
+  pointer-events: none;
+}
+
+/* magenta stays a glow (60:30:10) */
+.featured-hole-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    color-mix(in srgb, var(--secondary) 28%, transparent) 0%,
+    transparent 60%
+  );
+  animation: fw-glow-breathe 5s ease-in-out infinite;
+}
+
+@keyframes fw-glow-breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 1;
+  }
+}
 
 .featured-cover {
   position: absolute;
-  inset: 0;
   z-index: 6;
   background: var(--surface-deep);
   pointer-events: none;
+}
+
+/* Until measured, the top strip covers the whole section (hole size 0) */
+.featured-cover--top {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--fw-hole-top, 100%);
+}
+
+.featured-cover--left {
+  top: var(--fw-hole-top, 100%);
+  left: 0;
+  width: var(--fw-hole-left, 0px);
+  height: var(--fw-hole-h, 0px);
+}
+
+.featured-cover--right {
+  top: var(--fw-hole-top, 100%);
+  left: calc(var(--fw-hole-left, 0px) + var(--fw-hole-w, 0px));
+  right: 0;
+  height: var(--fw-hole-h, 0px);
+}
+
+.featured-cover--bottom {
+  top: calc(var(--fw-hole-top, 100%) + var(--fw-hole-h, 0px));
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+/* Compact layouts draw the formal inside the card (CompactFormal) */
+.bento-3d-avatar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-hole-glow {
+    animation: none;
+  }
 }
 
 .bento-media__loop {
@@ -184,11 +261,8 @@
 }
 
 .bento-visual--3d {
-  background: radial-gradient(
-    ellipse at 50% 30%,
-    rgba(223, 19, 138, 0.18) 0%,
-    transparent 65%
-  );
+  /* see-through: the glow sits behind the character (.featured-hole-glow) */
+  background: none;
 }
 
 .bento-visual--ui {
@@ -792,5 +866,47 @@
 
   .bento-chip-list .bento-chip:nth-child(n + 5) {
     display: none;
+  }
+}
+
+/* Compact layouts (≤900px, or portrait tablets up to 1199px), where the fixed
+   scroll avatar is hidden (scroll-avatar.css): no window; the card draws the
+   hero's formal itself as a head-and-chest bust (main-before-v2). */
+@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
+  .featured-cover,
+  .featured-hole-bg {
+    display: none;
+  }
+
+  .bento-card--3d {
+    background: var(--surface-well);
+  }
+
+  .bento-visual--3d {
+    background: radial-gradient(
+      ellipse at 50% 30%,
+      color-mix(in srgb, var(--secondary) 28%, transparent) 0%,
+      transparent 65%
+    );
+  }
+
+  .bento-3d-avatar {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* The figure at ScrollAvatar's card framing: 34% of its height fills the
+     card, the top 5% (hair) runs out of frame. */
+  .bento-3d-avatar__fig {
+    position: absolute;
+    top: -14.7%;
+    left: 50%;
+    height: 294%;
+    aspect-ratio: 535 / 1809;
+    transform: translateX(-50%);
+    --ch-fit: contain;
   }
 }

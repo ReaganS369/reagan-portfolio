@@ -72,7 +72,8 @@ export function webPage({
   };
 }
 
-/** One build, as the schema type its discipline calls for (SEO_RULES §2). */
+/** One build, as the schema type its discipline calls for (SEO_RULES §2).
+    A 3D build with a live model on the page is a `3DModel`. */
 export function projectWork({
   discipline,
   path,
@@ -83,6 +84,9 @@ export function projectWork({
   year,
   platforms,
   genre,
+  images,
+  isModel,
+  producer,
 }: {
   discipline: 'game' | '3d' | 'app' | 'graphic';
   path: string;
@@ -93,10 +97,21 @@ export function projectWork({
   year?: string;
   platforms?: string[];
   genre: string;
+  /** Every render on the page; the first is the share image. */
+  images?: string[];
+  isModel?: boolean;
+  /** Organisation the work was made at/for (their IP), credited as producer. */
+  producer?: string;
 }): JsonLdNode {
   const url = absUrl(path);
   const type =
-    discipline === 'game' ? 'VideoGame' : discipline === 'app' ? 'SoftwareApplication' : 'CreativeWork';
+    discipline === 'game'
+      ? 'VideoGame'
+      : discipline === 'app'
+        ? 'SoftwareApplication'
+        : isModel
+          ? '3DModel'
+          : 'CreativeWork';
   const node: JsonLdNode = {
     '@type': type,
     '@id': `${url}#work`,
@@ -108,7 +123,10 @@ export function projectWork({
     genre,
     mainEntityOfPage: { '@id': `${url}#webpage` },
   };
-  if (image) node.image = absUrl(image);
+  const allImages = [...new Set([image, ...(images ?? [])].filter((x): x is string => !!x))].map(absUrl);
+  if (allImages.length) node.image = allImages.length === 1 ? allImages[0] : allImages;
+  if (type === '3DModel') node.encodingFormat = 'model/gltf-binary';
+  if (producer) node.producer = { '@type': 'Organization', name: producer };
   if (keywords?.length) node.keywords = keywords.join(', ');
   if (year && /^\d{4}/.test(year)) node.dateCreated = year.slice(0, 4);
   if (platforms?.length) {

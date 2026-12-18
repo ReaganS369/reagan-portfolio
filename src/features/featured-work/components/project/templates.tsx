@@ -33,6 +33,9 @@ import { getScreenSet } from '../../data/screens';
 import { ScreenGallery } from '../screens/ScreenGallery';
 import { hasAppHero } from './heroes';
 import { modelReady, prefetchModel } from './modelFetch';
+import { LiveModel } from './LiveModel';
+import { chooseTier, type Tier } from './textureUpgrade';
+import { ModelLinks } from './ModelLinks';
 import { markRsShown, syncRsStill } from './rsTiming';
 import { RS_STILL_CSS } from './rsStill';
 // The hero's loader / "Load the 3D model" placeholder renders before the lazy
@@ -65,8 +68,11 @@ function ModelLoading() {
 }
 
 function StandInControls() {
+  // Kept invisible (loading-state fix, Dec 2026): before the page is live these
+  // showed as a bare icon column. The viewer's real controls now come in only
+  // once it is ready (ModelViewer, controlsReady); this keeps the slot's markup.
   return (
-    <div className="mv-ctls" aria-hidden="true" inert>
+    <div className="mv-ctls" aria-hidden="true" inert style={{ visibility: 'hidden' }}>
       {[Box, Lamp, Pause, RotateCcw, Expand].map((Icon, i) => (
         <span key={i} className="mv-ctl__btn">
           <Icon size={18} aria-hidden="true" />
@@ -82,7 +88,7 @@ type Poster = NonNullable<ProjectModel['poster']>;
     picture over it, both pinned to the stage's full height and centred, as
     the viewer's camera draws the model (its vertical field of view is fixed,
     so the model's size follows the stage height). */
-function PosterArt({ poster, preload = false }: { poster: Poster; preload?: boolean }) {
+function PosterArt({ poster, preload = false, alt = '' }: { poster: Poster; preload?: boolean; alt?: string }) {
   // stage height × the poster's aspect, at each layout (model-viewer.css):
   // phones a square stage, tablets 4:3, desktop the fixed hero card
   const sizes = '(max-width: 640px) 56vw, (max-width: 900px) 45vw, 288px';
@@ -96,7 +102,7 @@ function PosterArt({ poster, preload = false }: { poster: Poster; preload?: bool
         <img
           className="mv-poster__img"
           src={poster.src}
-          alt=""
+          alt={alt}
           width={poster.width}
           height={poster.height}
           decoding="async"
@@ -119,8 +125,9 @@ function PosterStage({ poster, title, onLoad }: { poster: Poster; title: string;
   return (
     <div className="mv mv--hero">
       <div className="mv__stage mv__stage--poster" {...intent}>
-        <div className="mv-poster" aria-hidden="true">
-          <PosterArt poster={poster} preload />
+        {/* the page's main picture until the 3D loads, so it gets a real alt */}
+        <div className="mv-poster">
+          <PosterArt poster={poster} preload alt={`3D render of the ${title} model`} />
         </div>
         <StandInControls />
         {onLoad && (
@@ -342,18 +349,25 @@ function whenIdleAfterLoad(fn: () => void): () => void {
 export function ModelHero({ project }: { project: ProjectItem }) {
   const [gate, setGate] = useState<HeroGate>('pending');
   const poster = project.model?.poster;
+  const tiers = project.model?.tiers;
+  // A model with texture tiers: the file for this connection and device,
+  // picked once on the client (textureUpgrade.ts). Others: modelUrl as is.
+  const [chosen, setChosen] = useState<{ url: string; tier?: Tier } | null>(null);
   useEffect(() => {
+    const tier = tiers ? chooseTier() : undefined;
+    const url = tier && tiers ? tiers[tier].model : project.modelUrl;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client capability probe (the rule flags the first setState only)
+    if (url) setChosen({ url, tier });
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const next: HeroGate = !hasWebGL() ? 'nogl' : conn?.saveData ? 'ask' : 'load';
     // Start the model download now, alongside the viewer's own JS chunk,
     // instead of after it (an effect, so first paint never waits on it).
-    if (next === 'load' && project.modelUrl) prefetchModel(project.modelUrl);
+    if (next === 'load' && url) prefetchModel(url);
     if (next !== 'load') {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time client capability probe
       setGate(next);
       return;
     }
-    if (poster && project.modelUrl) {
+    if (poster && url) {
       // Mount when there is something to show: the model is here (a failed
       // download mounts too, so the viewer can offer Try again).
       let cancel = () => {};
@@ -361,7 +375,7 @@ export function ModelHero({ project }: { project: ProjectItem }) {
       const go = () => {
         if (live) cancel = whenQuietAfterLoad(() => setGate('load'));
       };
-      modelReady(project.modelUrl).then(go, go);
+      modelReady(url).then(go, go);
       return () => {
         live = false;
         cancel();
@@ -372,19 +386,20 @@ export function ModelHero({ project }: { project: ProjectItem }) {
     // title and text paint first and the page answers taps straight away;
     // the model keeps downloading meanwhile (same loading state as before).
     return whenIdleAfterLoad(() => setGate('load'));
-  }, [project.modelUrl, poster]);
+  }, [project.modelUrl, poster, tiers]);
   const size = project.model?.specs.find((s) => s.label === 'Size')?.value;
+  const modelUrl = chosen?.url ?? project.modelUrl!;
 
   if (poster && (gate === 'pending' || gate === 'load')) {
     if (gate === 'pending') return <PosterStage poster={poster} title={project.title} onLoad={() => setGate('load')} />;
     return (
       <Suspense fallback={<PosterStage poster={poster} title={project.title} />}>
-        <LazyModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" poster={<PosterArt poster={poster} />} />
+        <LazyModelViewer modelUrl={modelUrl} title={project.title} variant="hero" poster={<PosterArt poster={poster} />} tiers={tiers} tier={chosen?.tier} />
       </Suspense>
     );
   }
 
-  if (gate === 'load') return <ModelViewer modelUrl={project.modelUrl!} title={project.title} variant="hero" />;
+  if (gate === 'load') return <ModelViewer modelUrl={modelUrl} title={project.title} variant="hero" tiers={tiers} tier={chosen?.tier} />;
 
   if (gate === 'nogl') {
     // No still image here, ever: a short note plus the spec sheet's headline.
@@ -618,6 +633,18 @@ export function ThreeDTemplate({ project }: { project: ProjectItem }) {
           </section>
         </div>
       )}
+
+      {project.liveModel && (
+        <Block title="Turn it around" kicker="Live 3D" id="pj-live">
+          <LiveModel live={project.liveModel} title={project.title} />
+        </Block>
+      )}
+
+      {project.modelsMadeHere?.length ? (
+        <Block title="Models made here" kicker="See them in 3D" id="pj-made-here">
+          <ModelLinks slugs={project.modelsMadeHere} />
+        </Block>
+      ) : null}
 
       <FeatureBeats items={project.highlights} />
 

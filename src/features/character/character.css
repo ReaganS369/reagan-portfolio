@@ -48,6 +48,68 @@
   }
 }
 
+/* v3 outfits (OutfitArt): the 656 x 2422 outfits-v3 frame sits where the
+   hero's formal still sat on the 1070 x 3618 kit canvas (left 71, top 45.4,
+   951 wide). Top uses margin-top, a % of the WIDTH, so it holds whatever the
+   box's height (the phone box is cut off at the hero's bottom). */
+.ch-art--outfit img {
+  inset: auto;
+  top: 0;
+  left: 6.6355%;
+  width: 88.879%;
+  height: auto;
+  aspect-ratio: 656 / 2422;
+  margin-top: 4.243%;
+  object-fit: fill;
+}
+
+/* The mustache patch (MUSTACHE_BOX in src/config/outfits.ts: 274 x 186 at
+   left 174, top 384 of the 656 px wide frame), placed on the frame above. */
+.ch-art--outfit .ch-art__mustache {
+  left: calc(6.6355% + 88.879% * 174 / 656);
+  width: calc(88.879% * 274 / 656);
+  aspect-ratio: 274 / 186;
+  margin-top: calc(4.243% + 88.879% * 384 / 656);
+}
+
+/* The seam's hairline (clothSeam.ts draws the path): 1px on screen whatever
+   the scroll scale. The colour is one token, --seam-line. */
+.ch-seam-line {
+  --seam-line: color-mix(in srgb, var(--light) 45%, transparent);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+.ch-seam-line path {
+  fill: none;
+  stroke: var(--seam-line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+
+/* The seam's grab strip: on the chest-to-waist band (below the hero's CV
+   ribbon), 48 px wide, centred on the seam (outfitSplit.ts writes `left`).
+   Vertical swipes still scroll. */
+.ch-seam-handle {
+  position: absolute;
+  top: 14%;
+  height: 24%;
+  width: var(--space-7);
+  margin-left: calc(var(--space-5) * -1);
+  pointer-events: none;
+  touch-action: pan-y;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.ch-seam-handle[data-enabled='true'] {
+  pointer-events: auto;
+}
+
 /* Closed eyes (+ the look's eyewear above them), shown only during a blink */
 .ch-blink {
   position: absolute;
@@ -62,17 +124,18 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Live character (live.ts): turns a little toward the pointer, finger or
-   phone tilt, breathes while the hero is on screen, and starts when tapped.
-   Each host sets the pivot (--live-origin): about the neck, so the head
-   leads and the body follows.
+   Live character (live.ts): breathes while the hero is on screen. Each host
+   sets the pivot (--live-origin): about the neck.
+   The turn toward the pointer / finger / phone tilt is off (boss, v3: no mouse
+   tilt on the hero character; the seam reacts to the mouse instead, and the
+   only tilt is the 3D card's hover). live.ts still writes --live-x / -y; they
+   are simply not used. To bring the turn back:
+     transform: perspective(1200px) rotateY(calc(var(--live-x, 0) * 5deg))
+       rotateX(calc(var(--live-y, 0) * -3deg))
+       translate3d(calc(var(--live-x, 0) * 4px), calc(var(--live-y, 0) * 2px), 0);
    ------------------------------------------------------------------------ */
 .ch-live {
   transform-origin: var(--live-origin, 50% 25%);
-  transform: perspective(1200px)
-    rotateY(calc(var(--live-x, 0) * 5deg))
-    rotateX(calc(var(--live-y, 0) * -3deg))
-    translate3d(calc(var(--live-x, 0) * 4px), calc(var(--live-y, 0) * 2px), 0);
 }
 
 .ch-live.is-live {

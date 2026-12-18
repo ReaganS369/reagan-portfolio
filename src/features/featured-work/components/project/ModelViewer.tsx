@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer, OrbitControls, useAnimations } from '@react-three/drei';
@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import { fetchModelBytes } from './modelFetch';
+import { scheduleUpgrade, type ModelTiers, type Tier } from './textureUpgrade';
 import { AppearIn, RSMonogram } from './RSMonogram';
 import { rsShownAt, syncRsStill } from './rsTiming';
 import './model-viewer.css';
@@ -370,11 +371,20 @@ function Model({
   mode,
   playing,
   onClips,
+  hiddenNodes,
+  tiers,
+  tier,
 }: {
   gltf: GLTF;
   mode: RenderMode;
   playing: boolean;
   onClips: (n: number) => void;
+  /** Node names switched off by the layer toggles (ModelViewerProps.layers). */
+  hiddenNodes?: string[];
+  /** The model's texture tiers and the one it was loaded with: sharper maps
+      are swapped in later on a better connection (textureUpgrade.ts). */
+  tiers?: ModelTiers;
+  tier?: Tier;
 }) {
   const group = useRef<THREE.Group>(null);
   const { actions } = useAnimations(gltf.animations, group);
@@ -392,6 +402,30 @@ function Model({
   const fit = FIT.get(gltf) ?? { scale: 1, offset: [0, 0, 0] as [number, number, number] };
 
   useEffect(() => applyMode(gltf.scene, mode, shared), [gltf, mode, shared]);
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(() => {
+    if (!tiers || !tier) return;
+    // the model's own materials, even while a clay / wire stand-in is shown
+    const own = () => {
+      const list: (THREE.Material | THREE.Material[])[] = [];
+      gltf.scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const m = ORIGINALS.get(mesh) ?? (isStandIn(mesh.material) ? undefined : mesh.material);
+        if (m) list.push(m);
+      });
+      return list;
+    };
+    return scheduleUpgrade(gltf.scene, own, tiers, tier, () => invalidate());
+  }, [gltf, tiers, tier, invalidate]);
+  const hiddenKey = hiddenNodes?.join('|') ?? '';
+  useEffect(() => {
+    if (!hiddenKey && !hiddenNodes) return;
+    const off = new Set(hiddenKey ? hiddenKey.split('|') : []);
+    gltf.scene.traverse((o) => {
+      if (o.name && o !== gltf.scene) o.visible = !off.has(o.name);
+    });
+  }, [gltf, hiddenKey, hiddenNodes]);
   useEffect(() => {
     const list = Object.values(actions).filter(Boolean) as THREE.AnimationAction[];
     onClips(list.length);
@@ -689,13 +723,38 @@ export interface ModelViewerProps {
       skips the RS intro and the model's appear-in, so the model draws in the
       poster's exact pose and nothing jumps. */
   poster?: ReactNode;
+  /** Optional see-through layers (a cut-away model): each toggle shows or
+      hides the glTF nodes it names. Node names as GLTFLoader gives them. */
+  layers?: { label: string; nodes: string[] }[];
+  /** What the play button plays, for its label ("the heartbeat"). */
+  animationLabel?: string;
+  /** Texture tiers and the one this model URL is (see textureUpgrade.ts). */
+  tiers?: ModelTiers;
+  tier?: Tier;
 }
+
+const noopSubscribe = () => () => {};
 
 function formatBytes(n: number) {
   return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
 }
 
-export default function ModelViewer({ modelUrl, title, specs = [], variant = 'full', poster }: ModelViewerProps) {
+export default function ModelViewer({
+  modelUrl,
+  title,
+  specs = [],
+  variant = 'full',
+  poster,
+  layers,
+  animationLabel = 'the heartbeat',
+  tiers,
+  tier,
+}: ModelViewerProps) {
+  const [layersOff, setLayersOff] = useState<string[]>([]);
+  const hiddenNodes = useMemo(
+    () => (layers ?? []).filter((l) => layersOff.includes(l.label)).flatMap((l) => l.nodes),
+    [layers, layersOff],
+  );
   const hero = variant === 'hero';
   const dialog = useRef<HTMLDivElement>(null);
   const expandBtn = useRef<HTMLButtonElement>(null);
@@ -741,6 +800,11 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
   // This stage shows the still until the live RS draws, and the controls come
   // in during the reveal: put both on the RS clock.
   const stageRef = useCallback((el: HTMLDivElement | null) => syncRsStill(el), []);
+  // The side controls wait for the viewer: never in the server HTML (they'd
+  // show as a bare icon column before the page is live), and over a poster
+  // only once the model itself is ready.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const controlsReady = hydrated && (!poster || state.phase === 'ready');
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -855,7 +919,15 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
                 <PointerFollow pointer={pointer} enabled={!reduced && !modal}>
                   <IdleTurn disabled={reduced || modal} held={hovering || dragging} lastTouch={lastTouch} resetKey={resetKey}>
                     <AppearIn reduced={reduced || !!poster}>
-                      <Model gltf={state.gltf} mode={mode} playing={playing} onClips={onClips} />
+                      <Model
+                        gltf={state.gltf}
+                        mode={mode}
+                        playing={playing}
+                        onClips={onClips}
+                        hiddenNodes={layers ? hiddenNodes : undefined}
+                        tiers={tiers}
+                        tier={tier}
+                      />
                     </AppearIn>
                   </IdleTurn>
                 </PointerFollow>
@@ -923,7 +995,7 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           </div>
         )}
 
-        {state.phase !== 'error' && (
+        {state.phase !== 'error' && controlsReady && (
           <>
             {/* Compact controls in the card's top-left corner, coming in one by
                 one during the RS reveal (model-viewer.css, on the RS clock). */}
@@ -936,8 +1008,8 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
                   type="button"
                   className="mv-ctl__btn"
                   onClick={() => setPlaying(!playing)}
-                  aria-label={playing ? 'Pause the heartbeat' : 'Play the heartbeat'}
-                  title={playing ? 'Pause the heartbeat' : 'Play the heartbeat'}
+                  aria-label={playing ? `Pause ${animationLabel}` : `Play ${animationLabel}`}
+                  title={playing ? `Pause ${animationLabel}` : `Play ${animationLabel}`}
                   aria-pressed={playing}
                 >
                   {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
@@ -984,6 +1056,26 @@ export default function ModelViewer({ modelUrl, title, specs = [], variant = 'fu
           </div>,
           document.body,
         )}
+
+      {layers && layers.length > 0 && (
+        <div className="mv-layers" role="group" aria-label="Layers: show or hide each one">
+          {layers.map((l) => {
+            const on = !layersOff.includes(l.label);
+            return (
+              <button
+                key={l.label}
+                type="button"
+                className="mv-layers__btn"
+                aria-pressed={on}
+                onClick={() => setLayersOff((off) => (on ? [...off, l.label] : off.filter((x) => x !== l.label)))}
+              >
+                <span className="mv-layers__box" aria-hidden="true" />
+                {l.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {specRows.length > 0 && (
         <dl className="mv__specs" aria-label="Model specs">

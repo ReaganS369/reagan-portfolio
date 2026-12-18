@@ -27,7 +27,7 @@ Fitting titles: give the full wording first and shorter fallbacks after it (for 
 - **Page graph (each page):** one `<script type="application/ld+json">` with a single `@graph`. Nodes refer to the site graph by `@id` and never repeat it.
   - Every page: a `WebPage` node (or a subtype: `ProfilePage` for the about page, `ContactPage`, `CollectionPage` for lists) with `isPartOf` set to the WebSite and `author` set to the Person.
   - Every page except home: a `BreadcrumbList` (Home › Section › Page). Its names match the visible labels.
-  - Each project or build: a work node chosen by discipline. Games use `VideoGame` (with `gamePlatform`), apps and tools use `SoftwareApplication` (with `operatingSystem` and `applicationCategory`), and 3D, art and design use `CreativeWork`. Each has `creator` and `author` set to the Person, plus `name`, `description`, `url`, `image`, `keywords` and `dateCreated` when they're known. The page's `WebPage.mainEntity` points at the work node.
+  - Each project or build: a work node chosen by discipline. Games use `VideoGame` (with `gamePlatform`), apps and tools use `SoftwareApplication` (with `operatingSystem` and `applicationCategory`), and 3D, art and design use `CreativeWork` (a 3D build with a live model on the page is a `3DModel` with `encodingFormat`, and every render goes in `image`). Work made at or for another organisation (an employer's or client's IP, named on the page) credits it as `producer`. Each has `creator` and `author` set to the Person, plus `name`, `description`, `url`, `image`, `keywords` and `dateCreated` when they're known. The page's `WebPage.mainEntity` points at the work node.
   - List pages: an `ItemList` of the URLs they link to.
 - **Facts only.** Never invent ratings, prices, offers, dates or review counts to earn a rich result. Google may warn that `SoftwareApplication` lacks `offers` and `aggregateRating`. Leave the warning; don't fake the data.
 - **No client names or logos** in structured data for work done under an employer's NDA.
@@ -38,7 +38,7 @@ Fitting titles: give the full wording first and shorter fallbacks after it (for 
 - **Exactly one `<h1>` per page.** It names the page's subject and matches the title's leading words in meaning. Section titles are `<h2>`, subsections `<h3>`. Never skip a level for looks; style with classes instead.
 - Headings are real text, not images or canvas. An eyebrow or kicker above the h1 is a `<p>`, not a heading.
 - **Every `<img>` has an `alt` attribute.**
-  - **Content images** (screenshots, renders, a project's hero, a portrait) get specific alt text that says what is shown and names the project, for example "KingSummon: the king defending the castle gate". Up to about 125 characters. Don't start with "image of".
+  - **Content images** (screenshots, renders, a project's hero, a portrait; in this repo via `previewAlts` in the project data) get specific alt text that says what is shown and names the project, for example "KingSummon: the king defending the castle gate". Up to about 125 characters. Don't start with "image of".
   - **Decorative or duplicate images** use `alt=""`. That covers textures, backgrounds, a card image whose link already has visible text, and a thumbnail whose button has an `aria-label`. Never omit `alt`.
   - Don't stuff alt text with keywords or the owner's name on every image.
 - Use `next/image` (or the project's wrapper) with real `width` and `height`. Use descriptive file names (`kingsummon-king-attack.webp`, not `IMG_0042.png`) for new assets.
@@ -48,7 +48,7 @@ Fitting titles: give the full wording first and shorter fallbacks after it (for 
 - `app/sitemap.ts` lists **every public, indexable URL** and nothing else: no redirects, no `noindex` pages, no API routes, no dev tools.
   - New routes and new projects appear automatically, because the sitemap is built from the same data the pages use. Never keep a hand-written list.
   - Each entry has a stable `lastModified` date (a constant you bump when content really changes, never `new Date()`). Give each entry its share image under `images` so it's in the image sitemap.
-- `app/robots.ts` allows `/`, disallows `/api/` and every dev-only route, and points to the absolute sitemap URL. A disallow is not a noindex, so pages that must stay out of results also set `robots: { index: false }`.
+- `app/robots.ts` allows `/`, disallows `/api/` and every dev-only route that still exists, and points to the absolute sitemap URL. A disallow is not a noindex, so pages that must stay out of results also set `robots: { index: false }`.
 - Dev-only pages return 404 in production (`notFound()` when `NODE_ENV === 'production'`).
 
 ## 5. Internal linking
@@ -114,7 +114,7 @@ Then validate one page of each type in Google's [Rich Results Test](https://sear
 | Page JSON-LD builders | `src/config/structuredData.ts` → `webPage()`, `breadcrumbList()`, `projectWork()`, `itemList()` |
 | JSON-LD renderer | `src/components/seo/JsonLd.tsx` |
 | Sitemap / robots | `src/app/sitemap.ts`, `src/app/robots.ts` |
-| Dev-only, noindex | `/avatar-gallery` (404 in production), `/api/*` |
+| Dev-only, noindex | `/api/*` (the `/avatar-gallery` dev page was removed in Dec 2026) |
 | Redirect-only routes (no metadata needed) | `/builds/category/[category]`, old flat `/builds/<slug>` URLs |
 | Check script | `scripts/seo-check.mjs` |
 

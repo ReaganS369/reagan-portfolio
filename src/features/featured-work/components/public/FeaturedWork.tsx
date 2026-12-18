@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useRef, useState, useEffect, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, useEffect, type PointerEvent } from 'react';
 import { motion, useInView, AnimatePresence, useReducedMotion } from 'motion/react';
 import NextLink from 'next/link';
 import { SlotImage as Image } from '@/src/components/media/SlotImage';
@@ -43,6 +43,8 @@ import { getV2Asset } from '@/src/config/v2Assets';
 import { usePrefersReducedMotion } from '@/src/hooks/usePrefersReducedMotion';
 import { EASE } from '@/src/lib/motion';
 import { categoryHref } from '../../lib/buildRoutes';
+import { OutfitArt } from '@/src/features/character/CharacterArt';
+import { useSplitState } from '@/src/features/character/outfitSplit';
 
 const CARDS = [
   {
@@ -256,6 +258,19 @@ function CardMedia({
   );
 }
 
+/** Compact layouts only (CSS): the hero's current formal, as a bust in the 3D card. */
+function CompactFormal() {
+  const outfits = useSplitState();
+  if (!outfits) return null;
+  return (
+    <div className="bento-3d-avatar" aria-hidden="true">
+      <div className="bento-3d-avatar__fig">
+        <OutfitArt id={outfits.formal} mustache={outfits.mustacheFormal} lazy />
+      </div>
+    </div>
+  );
+}
+
 /** Whole-card link to the discipline's page; sits above the card's layers. */
 function CardLink({ slug, label }: { slug: WorkCategorySlug; label: string }) {
   return (
@@ -322,15 +337,22 @@ function BentoCategoryCard({
     >
       <CardLink slug={card.slug} label={card.linkLabel} />
       <div className={card.visualClass}>
-        {/* The avatar cut-out used to live in the 3D card; with real 3D work
-            on it, the card shows the work instead (the character is covered
-            through this section, see featured-work.css). */}
-        <CardMedia
-          slug={card.slug}
-          sizes={card.sizes || '(max-width: 900px) 40vw, 520px'}
-          showScreenshots={showScreenshots}
-          shotIndex={shotIndex}
-        />
+        {card.key === '3d' ? (
+          /* The 3D card is a window onto the character again (main-before-v2):
+             on desktop the fixed scroll avatar's formal lands in it as you
+             scroll (ScrollAvatar.tsx), with the hover tilt only here. Its
+             CardMedia (the AI heart thumbnail, data/workCategories.ts) is no
+             longer drawn; the files stay. On compact layouts, where the
+             scroll avatar is hidden, the formal is drawn in the card. */
+          <CompactFormal />
+        ) : (
+          <CardMedia
+            slug={card.slug}
+            sizes={card.sizes || '(max-width: 900px) 40vw, 520px'}
+            showScreenshots={showScreenshots}
+            shotIndex={shotIndex}
+          />
+        )}
         <div className="bento-noise" />
       </div>
       <div className="bento-body">
@@ -381,6 +403,40 @@ export function FeaturedWork() {
     parallaxY: 8,
   });
 
+  // The section paints a black cover ABOVE the fixed scroll avatar with a
+  // window cut out over the 3D card, so the character shows only inside the
+  // card (main-before-v2). Measure the card's layout rect (offset chain, so
+  // transforms don't move it) relative to the section into CSS vars for the
+  // four cover strips and the glow behind the character.
+  useLayoutEffect(() => {
+    const section = ref.current;
+    const card = section?.querySelector<HTMLElement>('.bento-card--3d');
+    if (!section || !card) return;
+    const measure = () => {
+      let top = 0;
+      let left = 0;
+      let el: HTMLElement | null = card;
+      while (el && el !== section) {
+        top += el.offsetTop;
+        left += el.offsetLeft;
+        el = el.offsetParent as HTMLElement | null;
+      }
+      section.style.setProperty('--fw-hole-top', `${top}px`);
+      section.style.setProperty('--fw-hole-left', `${left}px`);
+      section.style.setProperty('--fw-hole-w', `${card.offsetWidth}px`);
+      section.style.setProperty('--fw-hole-h', `${card.offsetHeight}px`);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(section);
+    ro.observe(card);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
   return (
     <section className="featured-section" ref={ref} aria-labelledby="featured-work-heading">
 
@@ -408,9 +464,15 @@ export function FeaturedWork() {
           })
         }}
       />
-      {/* Covers the fixed scroll-avatar through this section: the bento now
-          shows real work in every card, so the character sits this one out. */}
-      <div className="featured-cover" aria-hidden="true" />
+      {/* The window onto the fixed scroll avatar: glow behind it in the card's
+          spot, black cover strips everywhere else. */}
+      <div className="featured-hole-bg" aria-hidden="true">
+        <div className="featured-hole-glow" />
+      </div>
+      <div className="featured-cover featured-cover--top" aria-hidden="true" />
+      <div className="featured-cover featured-cover--left" aria-hidden="true" />
+      <div className="featured-cover featured-cover--right" aria-hidden="true" />
+      <div className="featured-cover featured-cover--bottom" aria-hidden="true" />
 
       <div className="featured-container">
         <motion.div

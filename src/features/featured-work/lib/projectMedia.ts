@@ -45,7 +45,7 @@ export function getGallery(project: ProjectItem): MediaItem[] {
     const e = enh[i];
     return {
       src: e?.src ?? src,
-      alt: e?.alt || `${label} — ${project.title}`,
+      alt: e?.alt || project.previewAlts?.[i] || `${label} — ${project.title}`,
       w: e?.w ?? w,
       h: e?.h ?? h,
       label,
@@ -77,8 +77,14 @@ export function getCover(project: ProjectItem): MediaItem | null {
     : (projectSlot(project, 'cover-clean') ?? projectSlot(project, 'cover'));
   if (slot) return { src: slot.src, alt: slot.alt || `${project.title} cover`, w: slot.w, h: slot.h };
   if (project.thumbnail && project.thumbnail !== project.logo)
-    return { src: project.thumbnail, alt: `${project.title} cover`, w: 1600, h: 900 };
+    return { src: project.thumbnail, alt: thumbnailAlt(project) ?? `${project.title} cover`, w: 1600, h: 900 };
   return null;
+}
+
+/** The thumbnail's own alt, when it is one of the preview images that has one. */
+function thumbnailAlt(project: ProjectItem): string | undefined {
+  const i = project.previewImages?.indexOf(project.thumbnail ?? '') ?? -1;
+  return i >= 0 ? project.previewAlts?.[i] : undefined;
 }
 
 /** Listing card image: card slot → cover slot → thumbnail → none. */

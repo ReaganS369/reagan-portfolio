@@ -6,11 +6,12 @@ import { usePathname } from 'next/navigation';
 
 /**
  * Routes that render bare: no nav, scroll track, cursor ribbons, film grain
- * or button ripple. Only the dev-only /avatar-gallery review page (its
- * full-screen viewer needs the top edge, and boss reviews it on a phone).
- * Every other route renders exactly as before.
+ * or button ripple. None today: the only one, the dev-only /avatar-gallery,
+ * moved to the admin (nngtw-admin /portfolio/avatar-gallery, Dec 2026; the
+ * portfolio copy is in design/archive/avatar-2026-12). Every route renders
+ * the full chrome.
  */
-export const BARE_ROUTES = ['/avatar-gallery'] as const;
+export const BARE_ROUTES: readonly string[] = [];
 
 export function isBareRoute(pathname: string | null): boolean {
   if (!pathname) return false;

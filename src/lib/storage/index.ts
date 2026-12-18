@@ -93,5 +93,28 @@ export const RESUME_URL = getStorageUrl(RESUME_STORAGE_PATH);
 export const HEART_MODEL_PATH = 'models/human-heart-opt-v2.glb';
 // ?v= busts the browser's week-long cache when the served file changes
 // (the route ignores the query); bump it with the route's allow-list.
-export const HEART_MODEL_URL = '/api/models/human-heart?v=2';
+export const HEART_MODEL_URL = '/api/models/human-heart?v=3';
+/**
+ * The heart in three texture tiers (textureUpgrade.ts picks one at load; the
+ * maps upgrade it in place later). 1024 is HEART_MODEL_URL, the default.
+ */
+export const HEART_TIERS = {
+  512: { model: '/api/models/human-heart-512?v=1' },
+  1024: {
+    model: HEART_MODEL_URL,
+    maps: {
+      baseColor: '/api/models/human-heart-1k-color?v=1',
+      metallicRoughness: '/api/models/human-heart-1k-mr?v=1',
+      normal: '/api/models/human-heart-1k-normal?v=1',
+    },
+  },
+  2048: {
+    model: '/api/models/human-heart-2k?v=1',
+    maps: {
+      baseColor: '/api/models/human-heart-2k-color?v=1',
+      metallicRoughness: '/api/models/human-heart-2k-mr?v=1',
+      normal: '/api/models/human-heart-2k-normal?v=1',
+    },
+  },
+} as const;
 export const HEART_MODEL_THUMB_URL = getStorageUrl('models/human-heart-thumb.jpg');

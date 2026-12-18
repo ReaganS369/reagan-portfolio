@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { layerUrl, presetFor, type Look, type Resolution } from '@/src/config/character';
 import { artFor, decodeImage, type LookArt } from './art';
 import { registerBlinkTarget } from './blink';
+import { attachSeamDrag } from './outfitSplit';
+import { OUTFIT_FILES, mustacheSrc, type MustacheId } from '@/src/config/outfits';
 import { whenIdle } from '@/src/lib/media/quality';
 import './character.css';
 
@@ -162,6 +164,93 @@ export function CharacterArt({
   );
 }
 
+/**
+ * A fixed character image on the same 535 : 1809 box (HERO_FORMAL_STILL):
+ * placeholder + 1× in the server HTML, the 2× swapped in once idle and
+ * decoded. `files.blink` is the same image with the eyes closed (only the eye
+ * area differs): it sits over the open frame at opacity 0, is fetched and
+ * decoded early, and the shared blink driver fades it in on the same frame as
+ * the casual half. Not decoded yet = the open eyes show, never a gap.
+ */
+export function StillCharacterArt({
+  files,
+  hiRes = false,
+  priority = false,
+  lazy = false,
+  blink = false,
+  className,
+}: {
+  files: StillFiles;
+  hiRes?: boolean;
+  priority?: boolean;
+  lazy?: boolean;
+  blink?: boolean;
+  className?: string;
+}) {
+  const [src, setSrc] = useState(files['1x']);
+  const [painted, setPainted] = useState(false);
+  const blinkFiles = blink ? files.blink : undefined;
+  const blinkSrc = blinkFiles ? (src === files['2x'] ? blinkFiles['2x'] : blinkFiles['1x']) : null;
+  useEffect(() => {
+    if (!hiRes || src === files['2x']) return;
+    let cancelled = false;
+    const cancelIdle = whenIdle(() => {
+      Promise.all([decodeImage(files['2x']), blinkFiles ? decodeImage(blinkFiles['2x']).catch(() => {}) : null])
+        .then(() => {
+          if (!cancelled) setSrc(files['2x']);
+        })
+        .catch(() => {});
+    }, 2500);
+    return () => {
+      cancelled = true;
+      cancelIdle();
+    };
+  }, [hiRes, src, files, blinkFiles]);
+
+  return (
+    <div className={`ch-art${className ? ` ${className}` : ''}`}>
+      {!painted && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="ch-art__lqip" src={files.lqip} alt="" aria-hidden="true" draggable={false} loading={lazy ? 'lazy' : undefined} />
+      )}
+      <div className="ch-frame">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="ch-frame__img"
+          src={src}
+          alt=""
+          draggable={false}
+          decoding={priority ? 'sync' : 'async'}
+          fetchPriority={priority ? 'high' : undefined}
+          loading={lazy ? 'lazy' : undefined}
+          onLoad={() => setPainted(true)}
+          ref={(img) => {
+            if (img?.complete && img.naturalWidth && !painted) queueMicrotask(() => setPainted(true));
+          }}
+        />
+        {blinkSrc && painted && <StillBlinkLayer src={blinkSrc} />}
+      </div>
+    </div>
+  );
+}
+
+type StillFiles = { '1x': string; '2x': string; lqip: string; blink?: { '1x': string; '2x': string; lqip: string } };
+
+/** The still's eyes-closed frame, preloaded (fetched + decoded) once the open frame has painted. */
+function StillBlinkLayer({ src }: { src: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => (ref.current ? registerBlinkTarget(ref.current) : undefined), []);
+  useEffect(() => {
+    decodeImage(src).catch(() => {});
+  }, [src]);
+  return (
+    <span ref={ref} className="ch-blink" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" decoding="async" fetchPriority="low" draggable={false} />
+    </span>
+  );
+}
+
 function BlinkLayer({ res, eyewear }: { res: Resolution; eyewear: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => (ref.current ? registerBlinkTarget(ref.current) : undefined), []);
@@ -176,4 +265,68 @@ function BlinkLayer({ res, eyewear }: { res: Resolution; eyewear: string }) {
       {glasses && <img src={glasses} alt="" loading="lazy" decoding="async" draggable={false} />}
     </span>
   );
+}
+
+/**
+ * One v3 outfit (src/config/outfits.ts) on the same 535 : 1809 box: the
+ * outfits-v3 WebPs are placed where the hero's formal still sat (character.css
+ * `.ch-art--outfit`), with their eyes-closed frame on the shared blink clock and
+ * the LQIP gone once the open frame has painted. A new id remounts (the side
+ * being swapped is fully clipped at that moment). A mustache other than the
+ * drawn curled one is a small patch over the mouth, above both eye frames.
+ */
+export function OutfitArt({
+  id,
+  hiRes = false,
+  blink = false,
+  priority = false,
+  lazy = false,
+  mustache = 'curled',
+}: {
+  id: string;
+  hiRes?: boolean;
+  blink?: boolean;
+  priority?: boolean;
+  lazy?: boolean;
+  mustache?: MustacheId;
+}) {
+  const files = OUTFIT_FILES[id];
+  if (!files) return null;
+  const patch = mustacheSrc(mustache, id);
+  return (
+    <>
+      <StillCharacterArt
+        key={id}
+        files={files}
+        hiRes={hiRes}
+        blink={blink}
+        priority={priority}
+        lazy={lazy}
+        className="ch-art--outfit"
+      />
+      {patch && (
+        <div className="ch-art ch-art--outfit">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="ch-art__mustache"
+            src={patch['1x']}
+            srcSet={hiRes ? `${patch['1x']} 1x, ${patch['2x']} 2x` : undefined}
+            alt=""
+            decoding="async"
+            fetchPriority={priority ? 'high' : undefined}
+            draggable={false}
+          />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The grab strip on the v3 seam (outfitSplit.ts): follows the seam, drags it. */
+export function SeamHandle({ enabled }: { enabled: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Always attached: `enabled` only turns the strip's pointer events on, so a
+  // drag in progress is never cut off by its own phase change.
+  useEffect(() => (ref.current ? attachSeamDrag(ref.current) : undefined), []);
+  return <div ref={ref} className="ch-seam-handle" data-enabled={enabled} aria-hidden="true" />;
 }

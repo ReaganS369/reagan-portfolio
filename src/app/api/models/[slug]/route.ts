@@ -15,7 +15,26 @@ import { getRemoteStorageUrl, USE_LOCAL_MEDIA } from '@/src/lib/storage';
  * is keyed by path, so the new file is fetched at once).
  */
 const MODEL_PATHS: Readonly<Record<string, string>> = Object.freeze({
-  'human-heart': 'models/human-heart-opt-v2.glb',
+  // The fixed bake (Dec 2026) in three texture tiers, quantized, no decoder:
+  // the page picks one at load by connection and device (textureUpgrade.ts),
+  // and the -1k / -2k maps upgrade it in place later. human-heart-opt-v2.glb
+  // stays in _files, unused.
+  'human-heart': 'models/human-heart-fixed-1k-v1.glb',
+  'human-heart-512': 'models/human-heart-fixed-512-v1.glb',
+  'human-heart-2k': 'models/human-heart-fixed-2k-v1.glb',
+  'human-heart-1k-color': 'models/human-heart-fixed-1k-color-v1.webp',
+  'human-heart-1k-mr': 'models/human-heart-fixed-1k-mr-v1.webp',
+  'human-heart-1k-normal': 'models/human-heart-fixed-1k-normal-v1.webp',
+  'human-heart-2k-color': 'models/human-heart-fixed-2k-color-v1.webp',
+  'human-heart-2k-mr': 'models/human-heart-fixed-2k-mr-v1.webp',
+  'human-heart-2k-normal': 'models/human-heart-fixed-2k-normal-v1.webp',
+  // Light web versions for the lazy viewers on 3D build pages (Dec 2026):
+  // quantized geometry only (KHR_mesh_quantization), so the loader needs no
+  // decoder or WASM. Local copies in _files/ only: not in Storage (no uploads).
+  'kangla-sha': 'models/kangla-sha-light-v1.glb',
+  nongin: 'models/nongin-v1.glb',
+  'rat-anatomy': 'models/rat-anatomy-v1.glb',
+  'electro-cycle': 'models/electro-cycle-v1.glb',
 });
 
 /**

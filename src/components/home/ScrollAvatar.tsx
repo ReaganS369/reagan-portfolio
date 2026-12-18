@@ -13,9 +13,12 @@ import {
   cubicBezier,
 } from 'motion/react';
 import { characterHandoff } from '@/src/features/paper-character/stage';
-import { CHAR_RATIO } from '@/src/config/character';
+import { CHAR_RATIO, HERO_FORMAL_STILL } from '@/src/config/character';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
-import { CharacterArt } from '@/src/features/character/CharacterArt';
+import { CharacterArt, OutfitArt, SeamHandle, StillCharacterArt } from '@/src/features/character/CharacterArt';
+import { SEAM_REST, seam, useSplitState } from '@/src/features/character/outfitSplit';
+import { runClothSeam } from '@/src/features/character/clothSeam';
+import { HERO_OUTFITS_V3 } from '@/src/config/outfits';
 import { useCharacterState } from '@/src/features/character/store';
 import { useLiveCharacter } from '@/src/features/character/live';
 import { useMediaQuality } from '@/src/lib/media/quality';
@@ -41,17 +44,14 @@ const CARD_TOP_CROP = 0.05;
 /* ----------------------------------------------------------------------------
    The casual | formal seam
    ----------------------------------------------------------------------------
-   Two layers share one seam polygon: casual is clipped to its left, formal to
-   its right (so the suit's wider shoulders never peek past the shirt). The seam leans and wipes with scroll,
-   flows gently on its own, and bends away from the pointer (Round 1's
-   interaction, restored). The loop runs only while the hero is on screen.
-   Rest position: 46.7% (x = 500 of 1070 at 2x), ChatGPT's Round 7 pick for
-   the split-fitted presets: the undershirt meets the dark suit panel there,
-   clear of the collar and tie (a 50% seam sliced the tie).
+   Two layers share one seam (src/features/character/clothSeam.ts): casual is
+   clipped to its left, formal to its right. The seam is a curtain: an idle
+   wave, friction under a slow pointer, a slip and spring-back under a fast
+   one, and a trailing wave while it is dragged. Scrolling tilts it from the
+   neck and wipes the casual out to the left, so the 3D card ends on the
+   formal. Rest: SEAM_REST (46.7%, outfitSplit.ts); in v3 the resting value is
+   the shared `seam` (slide-in, pulls).
 ---------------------------------------------------------------------------- */
-
-const SEAM_POINTS = 56;
-const SEAM_REST = 46.7;
 
 /** document-space top/left ignoring motion transforms (offset chain) */
 function docTop(el: HTMLElement): number {
@@ -112,12 +112,14 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const quality = useMediaQuality();
 
   const [marks, setMarks] = useState<PageMarks | null>(null);
+  const outfits = useSplitState();
 
   const innerRef = useRef<HTMLDivElement>(null);
   const clipRef = useRef<HTMLDivElement>(null);
   const clipArtRef = useRef<HTMLDivElement>(null);
   const casualRef = useRef<HTMLDivElement>(null);
   const formalRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<SVGPathElement>(null);
   /** inner box size in CSS px (before the scroll scale) */
   const boxRef = useRef({ w: 855, h: 855 * IMG_RATIO });
 
@@ -177,9 +179,15 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   const SPLIT_TILT = 240; // total horizontal drift (%) → a ~35° diagonal
   const SPLIT_PIVOT_FROM = 14; // pivot height (% from top) — neck / lower chin
   const SPLIT_PIVOT_TO = 8; // pivot eases upward as the scroll progresses
-  const split = useTransform(scrollY, [0, heroEnd * 0.55], [SEAM_REST, -45], {
+  const wipe = useTransform(scrollY, [0, heroEnd * 0.55], [0, 1], {
     clamp: true,
     ease: cubicBezier(0.55, 0, 1, 0.45),
+  });
+  // Scroll wipes the casual out to the left from wherever the seam rests, so
+  // the 3D card always ends on the formal half's outfit.
+  const split = useTransform([wipe, seam] as const, ([w, s]: number[]) => {
+    const rest = HERO_OUTFITS_V3 ? s : SEAM_REST;
+    return rest + (-45 - rest) * w;
   });
   const splitTilt = useTransform(scrollY, [0, heroEnd * 0.22], [SPLIT_REST_TILT, SPLIT_TILT], { clamp: true });
   const splitPivot = useTransform(scrollY, [0, heroEnd], [SPLIT_PIVOT_FROM, SPLIT_PIVOT_TO], { clamp: true });
@@ -200,6 +208,8 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   let bIn = [0, 1];
   let bOut = [0, 0];
   let useProgressScale = true;
+  /** Scroll position where he has landed in the 3D card (Infinity: no card). */
+  let landAt = Infinity;
 
   if (marks && marks.card) {
     const { vh, rootW, rootCenterX, card } = marks;
@@ -208,7 +218,12 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     const kCard = Math.min(1, card.height / (H * CARD_PORTRAIT_FRACTION));
 
     const approachStart = heroEnd * 0.55;
-    const sA = Math.max(card.top - vh * 0.8, approachStart + vh * 0.45);
+    // Landed by the time the card is centred in the viewport at the latest:
+    // while the card is fully on screen he no longer moves in it.
+    const sA = Math.min(
+      Math.max(card.top - vh * 0.8, approachStart + vh * 0.45),
+      card.top - Math.max(0, (vh - card.height) / 2),
+    );
     const sB = card.top + card.height;
 
     // Image top sits ABOVE the card's top edge so the hair is cropped
@@ -219,8 +234,11 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     const bCard = Math.max(0, (1 - visibleFraction) * 100);
 
     const inputs = mono([0, approachStart, sA, sB]);
+    landAt = inputs[2];
 
-    yOut = [0, 0, yCardAt(inputs[2]), yCardAt(inputs[3])];
+    // y: the approach runs to the landing (sA); from there on he rides with
+    // the card (avatarY below), so these keys stop at sA.
+    yOut = [0, 0, yCardAt(inputs[2]), yCardAt(inputs[2])];
     sOut = [1, 1, kCard, kCard];
     xOut = [0, 0, xCard, xCard];
     bOut = [0, 0, bCard, bCard];
@@ -232,7 +250,16 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     useProgressScale = false;
   }
 
-  const avatarY = useTransform(scrollY, yIn, yOut, { clamp: true });
+  // Landed: he moves exactly with the card, on the RAW scroll (the smoothed
+  // one would let him drift inside the card while the page scrolls), so he
+  // stays completely still in it, and his bottom crop stays on the card's
+  // bottom edge. Scrolling back above the landing hands back to the smoothed
+  // approach.
+  const approachY = useTransform(scrollY, yIn, yOut, { clamp: true });
+  const avatarY = useTransform(
+    [approachY, rawScrollY] as const,
+    ([y, raw]: number[]) => y - Math.max(0, raw - landAt),
+  );
   const avatarX = useTransform(scrollY, xIn, xOut, { clamp: true });
   const avatarScalePx = useTransform(scrollY, sIn, sOut, { clamp: true });
   const bottomClip = useTransform(scrollY, bIn, bOut, { clamp: true });
@@ -265,213 +292,38 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
     clamp: true,
   });
 
-  /* ---------------- the seam: one clip, pointer-reactive ---------------- */
+  /* ---- card phase: hide the bottom of the character (the window shows the bust) ---- */
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-    let raf = 0;
-    let last = 0;
-    let time = 0;
     let lastClip = '';
-    let lastPoly = '';
-    // pointer as a fraction of the art box, a smoothed copy, and its speed
-    const m = { fx: 0, fy: 0, sx: 0, sy: 0, lx: 0, ly: 0, vs: 0, a: 0, set: false, cx: 0, cy: 0, stale: false };
-    const offs = Array.from({ length: SEAM_POINTS + 1 }, () => ({ x: 0, v: 0 }));
-
-    const readPointer = () => {
-      const el = casualRef.current;
-      if (!el || !m.set) return;
-      const r = el.getBoundingClientRect();
-      if (!r.width || !r.height) return;
-      m.fx = (m.cx - r.left) / r.width;
-      m.fy = (m.cy - r.top) / r.height;
-      m.stale = false;
-    };
-
-    /** Returns true while the seam still needs frames. */
-    const draw = (dt: number) => {
-      const { w: W, h: H } = boxRef.current;
-      // Card phase: hide the bottom of the character (the window shows the bust).
+    const apply = () => {
       const clip = clipRef.current;
       const clipArt = clipArtRef.current;
-      if (clip && clipArt) {
-        const b = (bottomClip.get() / 100) * H;
-        const key = b.toFixed(1);
-        if (key !== lastClip) {
-          lastClip = key;
-          clip.style.transform = b ? `translateY(${(-b).toFixed(2)}px)` : '';
-          clipArt.style.transform = b ? `translateY(${b.toFixed(2)}px)` : '';
-        }
-      }
-      const casual = casualRef.current;
-      const formal = formalRef.current;
-      if (!casual) {
-        // One picked look: the formal layer shows the whole character.
-        if (formal && lastPoly !== 'whole') {
-          lastPoly = 'whole';
-          formal.style.clipPath = '';
-        }
-        return false;
-      }
-      const top = splitTop.get();
-      const bottom = splitBottom.get();
-      if (top <= -2 && bottom <= -2) {
-        if (lastPoly !== 'none') {
-          lastPoly = 'none';
-          casual.style.clipPath = 'inset(0 100% 0 0)';
-          if (formal) formal.style.clipPath = 'none';
-        }
-        return false;
-      }
+      if (!clip || !clipArt) return;
+      const b = (bottomClip.get() / 100) * boxRef.current.h;
+      const key = b.toFixed(1);
+      if (key === lastClip) return;
+      lastClip = key;
+      clip.style.transform = b ? `translateY(${(-b).toFixed(2)}px)` : '';
+      clipArt.style.transform = b ? `translateY(${b.toFixed(2)}px)` : '';
+    };
+    apply();
+    return bottomClip.on('change', apply);
+  }, [bottomClip, marks]);
 
-      if (m.stale) readPointer();
-      let moving = false;
-      if (m.set) {
-        const k = Math.min(1, dt * 6);
-        m.sx += (m.fx - m.sx) * k;
-        m.sy += (m.fy - m.sy) * k;
-        const dx = (m.fx - m.lx) * W;
-        const dy = (m.fy - m.ly) * H;
-        const d = Math.hypot(dx, dy);
-        m.vs = Math.min(100, m.vs + (d - m.vs) * 0.1);
-        if (d > 0.01) m.a = Math.atan2(dy, dx);
-        m.lx = m.fx;
-        m.ly = m.fy;
-        if (m.vs > 0.05) moving = true;
-      }
-
-      const mxPx = m.sx * W;
-      const myPx = m.sy * H;
-      const radius = Math.max(220, m.vs * 2.2);
-      // The formal half is clipped to the other side of the same seam (1px
-      // under it, so the anti-aliased edges never leave a hairline), so its
-      // wider suit shoulders never show past the casual shirt.
-      const ys: number[] = [];
-      const bases: number[] = [];
-      for (let i = 0; i <= SEAM_POINTS; i++) {
-        // denser samples near the top, where the hero shows the character
-        const n = i / SEAM_POINTS;
-        const ny = n * n * 0.85 + n * 0.15;
-        const y = ny * H;
-        const base = ((top + (bottom - top) * ny) / 100) * W;
-        // The neckline and head use the resting seam. Let the clothing below
-        // the collar move without leaving the fitted x=470–530 artwork band.
-        const bendable = Math.min(1, Math.max(0, (ny - 0.28) / 0.07));
-        const wave = reduced ? 0 : (W / 1070) * bendable * (
-          12 * Math.sin(y / 230 + time * 0.7) + 5 * Math.sin(y / 95 - time * 1.1 + 1.3)
-        );
-        ys.push(ny);
-        bases.push(base + wave);
-        const o = offs[i];
-        if (m.set && finePointer && !reduced && bendable > 0) {
-          // distance from the undisplaced seam, so the bend is a smooth
-          // function of height (not one point dragged along with the pointer)
-          const dx = base + wave - mxPx;
-          const dy = y - myPx;
-          const dist = Math.hypot(dx, dy);
-          if (dist < radius && dist > 0) {
-            const s = 1 - dist / radius;
-            o.v += ((dx >= 0 ? 1 : -1) * 14 + Math.cos(m.a) * m.vs * 0.22) * s * s * 0.05 * bendable;
-          }
-        }
-        o.v += -o.x * 0.01;
-        o.v *= 0.9;
-        o.x = Math.max(-60, Math.min(60, o.x + o.v * 1.5)) * bendable;
-        if (Math.abs(o.v) > 0.02 || Math.abs(o.x) > 0.2) moving = true;
-      }
-      // Relax the offsets along the seam so a bend is a soft bulge, never a
-      // spike where the pointer lingered.
-      for (let pass = 0; pass < 3; pass++) {
-        let prev = offs[0].x;
-        for (let i = 1; i < SEAM_POINTS; i++) {
-          const cur = offs[i].x;
-          offs[i].x = (prev + cur * 2 + offs[i + 1].x) / 4;
-          prev = cur;
-        }
-      }
-      let poly = 'polygon(0% 0%';
-      const seam: string[] = [];
-      const under = (1 / W) * 100;
-      const seamAtRest = top === SEAM_REST && bottom === SEAM_REST;
-      for (let i = 0; i <= SEAM_POINTS; i++) {
-        const overlap = seamAtRest
-          ? Math.max(470 / 1070 * W, Math.min(530 / 1070 * W, bases[i] + offs[i].x))
-          : bases[i] + offs[i].x;
-        const xPct = Math.max(0, Math.min(100, (overlap / W) * 100));
-        const yPct = (ys[i] * 100).toFixed(2);
-        poly += `, ${xPct.toFixed(2)}% ${yPct}%`;
-        seam.push(`${Math.max(0, xPct - under).toFixed(2)}% ${yPct}%`);
-      }
-      poly += ', 0% 100%)';
-      if (poly !== lastPoly) {
-        lastPoly = poly;
-        casual.style.clipPath = poly;
-        if (formal) formal.style.clipPath = `polygon(${seam[0]}, 100% 0%, 100% 100%, ${seam.reverse().join(', ')})`;
-      }
-      // The wave flows on its own unless motion is reduced.
-      active = moving;
-      return moving || !reduced;
-    };
-
-    const heroOnScreen = () => rawScrollY.get() < heroEnd;
-    // When only the slow idle wave moves (no pointer bend, no scroll), the
-    // seam is redrawn every other frame: it travels well under a pixel per
-    // frame, and each redraw re-rasterises both clipped halves.
-    let active = true;
-    let lastSplit = '';
-    let frame = 0;
-    const loop = (now: number) => {
-      raf = 0;
-      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
-      last = now;
-      time += dt;
-      const split = `${splitTop.get()}|${splitBottom.get()}|${bottomClip.get()}`;
-      const idle = !active && split === lastSplit;
-      lastSplit = split;
-      if (idle && frame++ % 2 === 1 && !document.hidden && heroOnScreen()) {
-        raf = requestAnimationFrame(loop);
-        return;
-      }
-      const again = draw(idle ? dt * 2 : dt);
-      if (again && !document.hidden && heroOnScreen()) raf = requestAnimationFrame(loop);
-      else last = 0;
-    };
-    const kick = () => {
-      if (!raf) raf = requestAnimationFrame(loop);
-    };
-    const onPointer = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return;
-      m.cx = e.clientX;
-      m.cy = e.clientY;
-      const first = !m.set;
-      m.set = true;
-      readPointer();
-      if (first) {
-        m.sx = m.lx = m.fx;
-        m.sy = m.ly = m.fy;
-      }
-      if (heroOnScreen()) kick();
-    };
-    const onScroll = () => {
-      m.stale = true;
-    };
-
-    draw(0);
-    kick();
-    const unsubs = [splitTop.on('change', kick), splitBottom.on('change', kick), bottomClip.on('change', kick)];
-    document.addEventListener('visibilitychange', kick);
-    window.addEventListener('resize', kick);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    if (finePointer && !reduced) window.addEventListener('pointermove', onPointer, { passive: true });
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      unsubs.forEach((u) => u());
-      document.removeEventListener('visibilitychange', kick);
-      window.removeEventListener('resize', kick);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pointermove', onPointer);
-    };
-  }, [splitTop, splitBottom, bottomClip, heroEnd, marks, rawScrollY]);
+  /* ---- the seam: a curtain (clothSeam.ts), leaning and wiping with scroll ---- */
+  const casualShown = !!outfits?.casualShown;
+  useEffect(
+    () =>
+      runClothSeam({
+        casual: () => casualRef.current,
+        formal: () => formalRef.current,
+        line: () => lineRef.current,
+        ends: () => ({ top: splitTop.get(), bottom: splitBottom.get() }),
+        onScreen: () => rawScrollY.get() < heroEnd,
+        wake: [splitTop, splitBottom],
+      }),
+    [splitTop, splitBottom, heroEnd, rawScrollY, casualShown],
+  );
 
   // will-change only while something moves: scrolling, or the hero wave.
   const rootRef = useRef<HTMLDivElement>(null);
@@ -588,7 +440,11 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
   // 535px art drawn up to 648px reads the same as the old 640px avatar, and
   // the smaller textures keep the masked seam layers cheap to composite.
   const hiRes = quality.hiDpi;
-  const blink = config.blink && quality.known && quality.tier !== 'lite';
+  // The split's formal half is the final still image when one is set (its own eyes-closed frame blinks on the shared clock).
+  const formalStill = !wholeLook && rotation ? HERO_FORMAL_STILL : null;
+  const v3 = HERO_OUTFITS_V3;
+  const blink =
+    config.blink && quality.known && quality.tier !== 'lite' && (v3 || !formalStill || !!formalStill.blink);
 
   return (
     <motion.div
@@ -612,9 +468,33 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
             <div className="sa-live ch-live" ref={liveRef}>
               <div className="sa-clip" ref={clipRef}>
                 <div className="sa-clip__art" ref={clipArtRef}>
+                  {v3 ? (
+                    outfits && (
+                      <>
+                        {/* v3: formal right of the seam, casual left (outfitSplit.ts). */}
+                        <div className="sa-layer sa-layer--formal" ref={formalRef}>
+                          <OutfitArt id={outfits.formal} mustache={outfits.mustacheFormal} hiRes={hiRes} blink={blink} priority lazy />
+                        </div>
+                        {outfits.casualShown && (
+                          <div
+                            className="sa-layer sa-layer--casual"
+                            ref={casualRef}
+                            style={{ clipPath: 'inset(0 100% 0 0)' }}
+                          >
+                            <OutfitArt id={outfits.casual} mustache={outfits.mustacheCasual} hiRes={hiRes} blink={blink} lazy />
+                          </div>
+                        )}
+                        <svg className="ch-seam-line" preserveAspectRatio="none" aria-hidden="true">
+                          <path ref={lineRef} />
+                        </svg>
+                        <SeamHandle enabled={outfits.phase === 'split' || outfits.phase === 'dragging'} />
+                      </>
+                    )
+                  ) : (
+                  <>
                   {/* Primary outfit, also used for the formal half when the split is enabled. */}
                   <div className="sa-layer sa-layer--formal" ref={formalRef}>
-                    {primaryLook && <CharacterArt
+                    {formalStill ? <StillCharacterArt files={formalStill} hiRes={hiRes} blink={blink} priority lazy /> : primaryLook && <CharacterArt
                       look={primaryLook}
                       stacked={!look}
                       hiRes={hiRes}
@@ -638,6 +518,8 @@ export function ScrollAvatar({ heroRef, suppressed }: ScrollAvatarProps) {
                         fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)}
                       />
                     </div>
+                  )}
+                  </>
                   )}
                 </div>
               </div>

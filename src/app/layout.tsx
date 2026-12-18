@@ -121,7 +121,7 @@ export default function RootLayout({
       >
         <MotionProvider>
         <GlobalLoadingProvider>
-          {/* SiteChrome drops these on bare routes (dev-only /avatar-gallery). */}
+          {/* SiteChrome drops these on bare routes (none today, see SiteChrome.tsx). */}
           <SiteChrome>
             <SiteNav />
             <CustomScrollTrack />

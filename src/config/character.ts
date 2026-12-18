@@ -383,6 +383,33 @@ export const SIGNATURE_SPLIT: { casual: Look; formal: Look } = {
   formal: { top: 'top-suit-open-v3', bottom: 'bottom-suit-trousers', shoes: 'shoes-formal', ...SPLIT_FACE },
 };
 
+/**
+ * FINAL FORMAL (v3, 2026-12-17, boss: "final hero main"). The formal half of
+ * the hero (desktop, phone and the fixed scroll avatar) is this one still
+ * image instead of the kit stack `SIGNATURE_SPLIT.formal`: the Gemini P1-v2
+ * cut-out (Assests/3D/avatar/gemini/P1-v2/cutout/p1a-formal-full.png, master
+ * outside the repo), scaled 1.45x and placed on the kit canvas so its glasses
+ * and eyes sit on the kit's (its boots land ~30 px lower at 2x). Lossy WebP
+ * q90 like the kit. Set to null to go back to the kit.
+ *
+ * `blink` (2026-12-18): the eyes-closed frame, from the Gemini eyes-closed
+ * twin (P1-v2/cutout/p1a-formal-full-eyes-closed.png, same key + crop). Only
+ * the eye area is taken from it (feathered into the open cut-out), so the two
+ * frames are pixel-identical everywhere else and nothing shifts on a blink.
+ * The casual half keeps its kit blink on the same shared clock.
+ */
+type StillSet = { '1x': string; '2x': string; lqip: string };
+export const HERO_FORMAL_STILL: (StillSet & { blink?: StillSet }) | null = {
+  '1x': '/v2-assets/character/final-v3/formal-p1a-1x.webp?v=1',
+  '2x': '/v2-assets/character/final-v3/formal-p1a-2x.webp?v=1',
+  lqip: '/v2-assets/character/final-v3/formal-p1a-lqip.webp?v=1',
+  blink: {
+    '1x': '/v2-assets/character/final-v3/formal-p1a-blink-1x.webp?v=1',
+    '2x': '/v2-assets/character/final-v3/formal-p1a-blink-2x.webp?v=1',
+    lqip: '/v2-assets/character/final-v3/formal-p1a-blink-lqip.webp?v=1',
+  },
+};
+
 /** The hero's "Change outfit" picker. Off since v3 (Reagan: the hero is the
     signature split, not a dressing room). The component and the admin
     `character_config.wardrobe` flag stay; flip this to bring it back. */

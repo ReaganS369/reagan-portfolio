@@ -408,6 +408,33 @@
   }
 }
 
+/* Headline entrance (was motion/react: opacity + 28px rise, EASE). CSS, so
+   the LCP heading starts at first paint; delays are set inline per line.
+   `backwards` keeps each line hidden through its delay. Reduced motion keeps
+   the fade only, as MotionConfig reducedMotion="user" did. */
+.contact-rise {
+  animation: contact-rise 0.9s var(--ease-out-expo, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+}
+
+@keyframes contact-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+@keyframes contact-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-rise {
+    animation-name: contact-fade;
+  }
+}
+
 /* ---------------------- responsive ---------------------- */
 
 @media (max-width: 1000px) {

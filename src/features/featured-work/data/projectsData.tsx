@@ -1,6 +1,6 @@
 /** @format */
 
-import { HEART_MODEL_THUMB_URL, HEART_MODEL_URL, projectAssetUrl } from '@/src/lib/storage';
+import { HEART_TIERS, HEART_MODEL_THUMB_URL, HEART_MODEL_URL, projectAssetUrl } from '@/src/lib/storage';
 import { SYSTEMSTAR_PROJECTS } from './systemstarProjects';
 
 export type ProjectLink = {
@@ -178,6 +178,8 @@ export type ProjectModel = {
    * "to confirm"), never on the live site. Never invent a source.
    */
   credits?: { label: string; value: string; href?: string; links?: { label: string; href: string }[]; todo?: boolean }[];
+  /** The model in 512 / 1024 / 2048 texture tiers, picked at load and upgraded in place (textureUpgrade.ts). */
+  tiers?: import('../components/project/textureUpgrade').ModelTiers;
   /**
    * First-paint picture of the hero viewer (perf pass 2, Dec 2026): a frame
    * rendered from the live 3D itself (rest pose, Studio light, the viewer's
@@ -220,7 +222,35 @@ export type ProjectItem = {
   logo?: string;
   thumbnail?: string;
   previewImages?: string[];
+  /** Alt text for each preview image, same order (docs/SEO_RULES.md §3).
+      Without it the alt falls back to the file name + title. */
+  previewAlts?: string[];
+  /** Search-result description (70–160 chars, facts from the page only).
+      Without it the description is trimmed to whole sentences. */
+  metaDescription?: string;
+  /** Organisation the work was made for or at, credited as `producer` in
+      the page's JSON-LD (e.g. client or employer IP). */
+  producer?: string;
   modelUrl?: string;
+  /**
+   * A light web model shown lower on the page in a lazy viewer (LiveModel),
+   * for builds whose hero stays a still. Served by /api/models like the
+   * heart; quantized only, so no decoder is needed.
+   */
+  /** Builds made as part of this one (a studio case study → its models), linked as cards. */
+  modelsMadeHere?: string[];
+  liveModel?: {
+    url: string;
+    /** One of the build's own renders, shown until the viewer mounts. */
+    poster: string;
+    posterAlt: string;
+    /** Download size on the button, e.g. "0.7 MB". */
+    size: string;
+    /** See-through layers (ModelViewer `layers`). */
+    layers?: { label: string; nodes: string[] }[];
+    /** What the play button plays, e.g. "the animation". */
+    animationLabel?: string;
+  };
   /**
    * Reagan's rule (Dec 2026): AI-generated images may only be backgrounds /
    * atmosphere, or stand in for a build that has no real media — never a
@@ -490,7 +520,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
       lede: "A human heart model originally built for VR, later refined with a full heartbeat animation.",
       specs: [
         { label: "File", value: "human-heart-opt-v2.glb" },
-        { label: "Size", value: "2.9 MB" },
+        { label: "Size", value: "0.8 / 1.1 / 2.4 MB by connection" },
         { label: "Geometry", value: "9,416 polys · 9,539 verts" },
         { label: "Textures", value: "2K PBR, WebP (colour, roughness, normal)" },
         { label: "Animation", value: "KeyAction (193 frames)" },
@@ -511,7 +541,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
         "Sculpted with clean real-time topology: 9,416 polys · 9,539 verts",
         "Skin and organ shaders baked to 2K PBR maps (colour, roughness, normal)",
         "193-frame shape-key heartbeat, exported as one looping action",
-        "Shipped as a single 2.9 MB glTF 2.0 binary for WebGL (WebP maps, quantised mesh)",
+        "Shipped as quantised glTF 2.0 binaries in three WebP texture tiers (512, 1K and 2K: 0.8, 1.1 and 2.4 MB), picked by connection and device",
       ],
       credits: [
         { label: "Software", value: "Blender 5.0 (Cycles GPU bake)" },
@@ -530,6 +560,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
           ],
         },
       ],
+      tiers: HEART_TIERS,
       poster: {
         avif: "/media/models/human-heart-poster-v1-480.avif 288w, /media/models/human-heart-poster-v1-960.avif 576w",
         webp: "/media/models/human-heart-poster-v1-480.webp 288w, /media/models/human-heart-poster-v1-960.webp 576w",
@@ -543,6 +574,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     statusType: "live",
     tags: ["3D MODEL", "BLENDER 5.0", "PBR BAKING", "SHAPE KEYS", "GLTF"],
     description: "A human heart model originally built for VR, later refined with a full heartbeat animation.",
+    metaDescription: "A real-time 3D human heart by Reagan Sagolsem: sculpted in Blender, baked to 2K PBR maps, with a 193-frame heartbeat animation you can view live in WebGL.",
     longDescription: "Sculpted and shaded in Blender 5.0 with dual procedural materials baked down to 2K PBR maps (BaseColor, Roughness, Normal) and a looping 193-frame shape-key heartbeat.",
     // Real Blender wireframe render. The AI-styled proj-human-heart-* covers
     // are retired for this build (realMediaOnly).
@@ -553,7 +585,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
     links: [],
     metrics: {
       label: "SPEC",
-      value: "9,416 POLYS · 2K PBR · 2.9 MB GLB"
+      value: "9,416 POLYS · 2K PBR · FROM 0.8 MB"
     },
     technologies: ["Blender 5.0", "Cycles GPU Bake", "Shape Keys", "glTF 2.0", "Three.js", "React Three Fiber"],
     highlights: [
@@ -584,7 +616,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
               bullets: [
                 "Adapted two free BlenderKit materials (Relastic Skin V1, Bloody Organ) as the starting point, then reworked them across 9,416 faces",
                 "Baked Diffuse Color, Roughness, and Normal maps at 2048×2048 onto a shared automap UV layout",
-                "Packed all three 2K maps inside the GLB, then re-encoded them as WebP for a 2.9 MB web file with no visible loss up close"
+                "Re-encoded the maps as WebP in three tiers (512, 1K, 2K): each visitor gets the one their connection and device suit, and a faster connection later swaps sharper maps in place"
               ]
             }
           ]
@@ -1744,6 +1776,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "Produced commercial 3D product rendering animations and promotional media"
     ],
     isCompanyWork: true,
+    modelsMadeHere: ["rat-anatomy-layers", "electro-cycle"],
     caseStudy: {
       overview: {
         id: "overview",
@@ -1868,8 +1901,9 @@ export const OTHER_PROJECTS: ProjectItem[] = [
      (Blender files Mar 2023 → Jul 2024, GLB v3 Nov 2023, a 220-frame clay
      turntable, Jul 2024). Stills are the project's own renders plus frames
      from that turntable, converted to WebP in public/builds/kangla-sha.
-     The 22–28 MB GLB is not hosted (no uploads); the turntable video is not
-     published either. Poly count and render engine not checked: left out.
+     A light web version of the model (48k triangles, 0.7 MB, quantized, from
+     01-models/kangla-sha-statue-light.glb) is served by /api/models from
+     src/app/api/models/_files; the turntable video is not published.
      ----------------------------------------------------------------------- */
   {
     id: "12",
@@ -1884,6 +1918,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusType: "live",
     tags: ["BLENDER", "SCULPTING", "HERITAGE", "MANIPUR"],
     summary: "Manipur's dragon-headed guardian of Kangla Fort, modelled in Blender from photos.",
+    metaDescription: "A 3D model of the Kangla Sha, the dragon-headed lion guarding Kangla Fort in Imphal, Manipur: modelled in Blender with its carved collar, teeth and antlers.",
     description: "A 3D model of the Kangla Sha, the dragon-headed lion that guards Kangla Fort in Imphal, Manipur. Modelled in Blender from reference photos, with the carved collar, rows of teeth and branching antlers, and presented as a clay turntable.",
     longDescription: "The Kangla Sha is the guardian figure of Kangla, the old seat of Manipur's kings, and a symbol of the state. Reagan modelled it in Blender from photos of the statue, starting in early 2023 and refining it into 2024: the heavy body and legs, the open jaw with two rows of teeth, the patterned collar and the branching antlers. It was exported as a GLB and rendered as a 220-frame clay turntable.",
     realMediaOnly: true,
@@ -1896,8 +1931,21 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "/builds/kangla-sha/turntable-front.webp",
       "/builds/kangla-sha/turntable-close.webp",
     ],
+    previewAlts: [
+      "Clay render of the Kangla Sha statue, three-quarter view",
+      "Clay render of the Kangla Sha from the side: heavy body, patterned collar and branching antlers",
+      "Close-up of the Kangla Sha's head: open jaw with two rows of teeth above the carved collar",
+      "Kangla Sha turntable frame from the front, jaw open and antlers raised",
+      "Kangla Sha turntable close-up of the open mouth, teeth and layered collar",
+    ],
     links: [],
     metrics: { label: "OUTPUT", value: "GLB MODEL · 220-FRAME TURNTABLE" },
+    liveModel: {
+      url: "/api/models/kangla-sha?v=1",
+      poster: "/builds/kangla-sha/render-three-quarter.webp",
+      posterAlt: "Clay render of the Kangla Sha statue, three-quarter view",
+      size: "0.7 MB",
+    },
     // ThreeDTemplate reads "What we did" from model.summary.
     model: {
       specs: [],
@@ -1919,6 +1967,215 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "A cultural landmark of Manipur, the same heritage KingSummon draws on",
       "Carved collar, teeth and antlers modelled as real geometry, not painted on",
       "Shown in clay so the form is judged on its shape alone",
+    ],
+  },
+  /* -----------------------------------------------------------------------
+     Nongin (Mrs Hume's pheasant). Source, read-only: E:\ReaganS369\Projects\3D\Nongyen
+     n1.blend (Nov 2023, same date as Nongin.glb) is the final model:
+     one 341k-triangle mesh with the feathers as geometry, painted textures,
+     an armature with a 150-frame action and two eye shape keys. Fetather.blend
+     (Jul 2024) is the same bird placed in a render scene for the 110-frame clip.
+     Web version: voxel-remeshed shell, 35k triangles, colour + normal baked
+     from the full mesh at 1K, rig and both actions kept, quantized (1.3 MB).
+     Stills are renders of the full mesh.
+     ----------------------------------------------------------------------- */
+  {
+    id: "13",
+    discipline: "3d",
+    slug: "nongin-pheasant",
+    title: "Nongin: Manipur's state bird in 3D",
+    shortTitle: "Nongin",
+    category: "CREATURE 3D MODEL",
+    filterCategory: "3d",
+    meta: { role: "Modelling, texturing & rigging", year: "2023 – 2024", platform: "Blender" },
+    statusBadge: "3D MODEL",
+    statusType: "live",
+    tags: ["BLENDER", "FEATHERS", "RIGGING", "MANIPUR"],
+    summary: "Mrs Hume's pheasant, Manipur's state bird, modelled feather by feather in Blender.",
+    description: "A 3D model of the Nongin, Mrs Hume's pheasant and Manipur's state bird, built in Blender with each feather modelled, then rigged and animated.",
+    longDescription: "The Nongin is Mrs Hume's pheasant, the state bird of Manipur. Reagan modelled it in Blender in 2023 as one mesh in which the feathers are real geometry, painted the neck, back, lower body and tail, and rigged it with an armature and an animation, plus shape keys for the eyes. In 2024 he rendered it in a short clip. The live model on this page is a lighter web version: a smooth body that carries the feathers in baked colour and normal maps, with the rig and animation kept.",
+    realMediaOnly: true,
+    thumbnail: "/builds/nongin-pheasant/nongin-three-quarter.webp",
+    aspectRatio: "16/9",
+    previewImages: [
+      "/builds/nongin-pheasant/nongin-three-quarter.webp",
+      "/builds/nongin-pheasant/nongin-side.webp",
+      "/builds/nongin-pheasant/nongin-back.webp",
+    ],
+    previewAlts: [
+      "Render of the Nongin, Mrs Hume's pheasant, three-quarter view: blue neck, red face and feathers modelled as geometry",
+      "Render of the Nongin, Mrs Hume's pheasant, seen from the side",
+      "Render of the Nongin from behind: white scaled back and long barred tail",
+    ],
+    links: [],
+    metrics: { label: "MODEL", value: "341K TRIANGLES · RIGGED & ANIMATED" },
+    liveModel: {
+      url: "/api/models/nongin?v=1",
+      poster: "/builds/nongin-pheasant/nongin-side.webp",
+      posterAlt: "Render of the Nongin, Mrs Hume's pheasant, seen from the side",
+      size: "1.3 MB",
+      animationLabel: "the animation",
+    },
+    model: {
+      specs: [],
+      workDone: [],
+      software: ["Blender"],
+      summary: [
+        "Modelled the bird in Blender with every feather as its own piece of geometry",
+        "Painted the neck, back, lower body and tail, and coloured the rest by material",
+        "Rigged it with an armature, animated it, and added shape keys for the eyes",
+      ],
+    },
+    whatWeDid: [
+      "Modelled the pheasant in Blender with every feather as real geometry.",
+      "Painted the neck, back, lower body and tail textures.",
+      "Rigged and animated it, with shape keys for the eyes.",
+    ],
+    technologies: ["Blender", "Modelling", "Texture painting", "Rigging", "Animation"],
+    highlights: [
+      "Manipur's state bird, the same heritage the Kangla Sha comes from",
+      "Feathers modelled as geometry: 341k triangles in the source mesh",
+      "A light web version keeps the rig and animation at 1.3 MB",
+    ],
+  },
+  /* -----------------------------------------------------------------------
+     Rat anatomy. Made at Lamzing Technologies Pvt Ltd (their work, credited
+     on the card and the page). Source, read-only: E:\ReaganS369\Projects\3D\Rat
+     Rat Model.blend (Jan 2024): skin 'rat' 8k, 'Muscle' 46k, 'Bone.014' 76k
+     and the digestive organs 'Line' 43k. Rat Animation v1-v4 (Oct 2024) are a
+     cut-away presentation (camera and halves), not used here. Web version:
+     the four layers, 72k triangles, quantized (1.0 MB); the organ textures were
+     web images (a stock texture, a paper figure), so the web copy uses their
+     average flat colours instead.
+     ----------------------------------------------------------------------- */
+  {
+    id: "14",
+    discipline: "3d",
+    slug: "rat-anatomy-layers",
+    title: "Rat anatomy: skin, muscle and bone",
+    shortTitle: "Rat anatomy",
+    category: "ANATOMY 3D MODEL",
+    filterCategory: "3d",
+    meta: { role: "3D modelling", year: "2023 – 2024", platform: "Lamzing Technologies Pvt Ltd" },
+    statusBadge: "LAMZING TECHNOLOGIES",
+    statusType: "live",
+    tags: ["BLENDER", "ANATOMY", "LAYERS", "LAMZING"],
+    producer: "Lamzing Technologies Pvt Ltd",
+    summary: "Made at Lamzing Technologies Pvt Ltd: a rat in four layers, from skin to skeleton.",
+    description: "A layered 3D rat made at Lamzing Technologies Pvt Ltd: skin, muscles, skeleton and digestive organs, each one a layer you can switch off.",
+    longDescription: "Made at Lamzing Technologies Pvt Ltd; the model is Lamzing's work. Reagan built it in Blender as four separate layers: the skin, the muscles, the skeleton and the digestive organs (the stomach and the small and large intestine). Later in 2024 it was animated as a cut-away that opens the body. In the live model below, each layer can be switched on or off.",
+    realMediaOnly: true,
+    thumbnail: "/builds/rat-anatomy-layers/rat-three-quarter.webp",
+    aspectRatio: "16/9",
+    previewImages: [
+      "/builds/rat-anatomy-layers/rat-three-quarter.webp",
+      "/builds/rat-anatomy-layers/rat-muscle.webp",
+      "/builds/rat-anatomy-layers/rat-skeleton.webp",
+    ],
+    previewAlts: [
+      "Render of the layered rat model with its skin on",
+      "Rat anatomy model with the skin off: the muscle layer over the skeleton",
+      "Rat anatomy model showing the skeleton layer alone, from skull to tail",
+    ],
+    links: [],
+    metrics: { label: "MADE AT", value: "LAMZING TECHNOLOGIES PVT LTD" },
+    liveModel: {
+      url: "/api/models/rat-anatomy?v=1",
+      poster: "/builds/rat-anatomy-layers/rat-three-quarter.webp",
+      posterAlt: "Render of the layered rat model with its skin on",
+      size: "1.0 MB",
+      layers: [
+        { label: "Skin", nodes: ["RatSkin"] },
+        { label: "Muscle", nodes: ["RatMuscle"] },
+        { label: "Organs", nodes: ["RatOrgans"] },
+        { label: "Bone", nodes: ["RatBone"] },
+      ],
+    },
+    model: {
+      specs: [],
+      workDone: [],
+      software: ["Blender"],
+      summary: [
+        "Made at Lamzing Technologies Pvt Ltd",
+        "Modelled the skin, the muscles, the skeleton and the digestive organs as separate layers",
+        "Animated as a cut-away that opens the body (2024)",
+      ],
+    },
+    whatWeDid: [
+      "Modelled the rat in four separate layers: skin, muscle, bone and organs.",
+      "Animated a cut-away that opens the body.",
+    ],
+    technologies: ["Blender", "Anatomy modelling", "Layered model"],
+    highlights: [
+      "Made at Lamzing Technologies Pvt Ltd",
+      "Four layers that switch on and off in the live model",
+      "Skeleton, muscles and organs modelled under the skin",
+    ],
+  },
+  /* -----------------------------------------------------------------------
+     Electro cycle. Made at Lamzing Technologies Pvt Ltd (their work).
+     Source, read-only: E:\ReaganS369\Projects\3D\IPM\import\New folder\elctro cycle.blend:
+     23 parts with mirror / subdivision / boolean modifiers, about 690k
+     triangles evaluated. It has two wheels (not three). Year not checked:
+     left out. Web version: modifiers applied, decimated to 92k triangles,
+     one material's metallic clamped from 100 to 1 for glTF, quantized (1.0 MB).
+     ----------------------------------------------------------------------- */
+  {
+    id: "15",
+    discipline: "3d",
+    slug: "electro-cycle",
+    title: "Electro cycle: hard-surface model",
+    shortTitle: "Electro cycle",
+    category: "PRODUCT 3D MODEL",
+    filterCategory: "3d",
+    meta: { role: "Hard-surface modelling", platform: "Lamzing Technologies Pvt Ltd" },
+    statusBadge: "LAMZING TECHNOLOGIES",
+    statusType: "live",
+    tags: ["BLENDER", "HARD SURFACE", "PRODUCT", "LAMZING"],
+    producer: "Lamzing Technologies Pvt Ltd",
+    summary: "Made at Lamzing Technologies Pvt Ltd: an electro cycle modelled part by part in Blender.",
+    description: "A hard-surface 3D electro cycle made in Blender at Lamzing Technologies Pvt Ltd: frame, spoked wheels, gear, handlebars and footrests.",
+    longDescription: "Made at Lamzing Technologies Pvt Ltd; the model is Lamzing's work. Reagan modelled the electro cycle in Blender as 23 separate parts: the long, low frame, the two spoked wheels, the gear, the handlebar and steering, and the footrests, using mirror, subdivision and boolean modifiers. The live model below is a lighter web version of the same parts.",
+    realMediaOnly: true,
+    thumbnail: "/builds/electro-cycle/cycle-three-quarter.webp",
+    aspectRatio: "16/9",
+    previewImages: [
+      "/builds/electro-cycle/cycle-three-quarter.webp",
+      "/builds/electro-cycle/cycle-side.webp",
+      "/builds/electro-cycle/cycle-rear.webp",
+    ],
+    previewAlts: [
+      "Render of the electro cycle model, three-quarter view",
+      "Electro cycle model from the side: long low frame, two spoked wheels, gear and handlebar",
+      "Electro cycle model from the rear three-quarter: rear wheel, gear, footrest and handlebar",
+    ],
+    links: [],
+    metrics: { label: "MADE AT", value: "LAMZING TECHNOLOGIES PVT LTD" },
+    liveModel: {
+      url: "/api/models/electro-cycle?v=1",
+      poster: "/builds/electro-cycle/cycle-three-quarter.webp",
+      posterAlt: "Render of the electro cycle model, three-quarter view",
+      size: "1.0 MB",
+    },
+    model: {
+      specs: [],
+      workDone: [],
+      software: ["Blender"],
+      summary: [
+        "Made at Lamzing Technologies Pvt Ltd",
+        "Modelled 23 parts: frame, spoked wheels, gear, handlebar and footrests",
+        "Used mirror, subdivision and boolean modifiers for the hard-surface parts",
+      ],
+    },
+    whatWeDid: [
+      "Modelled the cycle in Blender as 23 separate parts.",
+      "Built the hard-surface shapes with mirror, subdivision and boolean modifiers.",
+    ],
+    technologies: ["Blender", "Hard-surface modelling", "Subdivision modelling"],
+    highlights: [
+      "Made at Lamzing Technologies Pvt Ltd",
+      "Spoked wheels, gear and steering modelled as real geometry",
+      "A web version of the whole model at 1 MB",
     ],
   },
 ];
