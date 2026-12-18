@@ -61,6 +61,9 @@ vite.config.ts.timestamp-*
 *.mp4
 *.webm
 *.mov
+# ...except the local media mirror (src/lib/storage): the deploy serves these
+# (Journey scrub video, intro splash and its HLS init segments).
+!/public/media/videos/**/*.mp4
 /career/assets/**/*.pdf
 /career/assets/**/*.png
 /career/assets/**/*.jpg
