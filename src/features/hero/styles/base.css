@@ -169,6 +169,18 @@
   will-change: filter, opacity;
 }
 
+/* The lead layer carries the first role in the server HTML (HeroMorphRoles):
+   hidden while the intro covers the page (the effect reveals it after), shown
+   straight away when there is no intro, so the line is never empty while the
+   roles and the scripts load. The effect's inline opacity takes over. */
+.hero-role-layer--lead {
+  opacity: 0;
+}
+
+html[data-intro='skip'] .hero-role-layer--lead {
+  opacity: 1;
+}
+
 .hero-role-icon {
   width: 32px;
   height: 32px;

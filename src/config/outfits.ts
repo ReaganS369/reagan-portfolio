@@ -99,6 +99,11 @@ export const MUSTACHE_VARIANTS: readonly MustacheVariant[] = [
 
 export const MUSTACHE_IDS = MUSTACHE_VARIANTS.map((m) => m.id);
 
+/** Mustaches the hero may pick at random on later loads. Stubble is left out
+    until it has better art: at hero size it reads the same as short-trim.
+    Its files stay; add it back here when the art is redrawn. */
+export const HERO_MUSTACHE_POOL: readonly MustacheId[] = ['curled', 'short-trim', 'clean-shave'];
+
 /** The patch's box on the 656 x 2422 (2x) outfit frame, in px. character.css
     (`.ch-art__mustache`) places it from these numbers. */
 export const MUSTACHE_BOX = { left: 174, top: 384, width: 274, height: 186 } as const;
@@ -111,6 +116,6 @@ export function mustacheSrc(variant: MustacheId, outfit: string): { '1x': string
 
 /** The hero's mustache on the first visit (the one with the intro). */
 export const HERO_MUSTACHE: MustacheId = 'curled';
-/** true: every later load picks a random mustache (all four), the same on
-    both halves of the split. false: always HERO_MUSTACHE. */
+/** true: every later load picks a random mustache from HERO_MUSTACHE_POOL,
+    a different one on each half of the split. false: always HERO_MUSTACHE. */
 export const HERO_MUSTACHE_RANDOM = true;

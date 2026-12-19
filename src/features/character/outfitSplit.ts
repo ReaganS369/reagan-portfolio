@@ -8,9 +8,9 @@ import {
   CASUAL_IDS,
   FORMAL_IDS,
   HERO_MUSTACHE,
+  HERO_MUSTACHE_POOL,
   HERO_MUSTACHE_RANDOM,
   MAIN_FORMAL,
-  MUSTACHE_IDS,
   OUTFIT_FILES,
   mustacheSrc,
   type MustacheId,
@@ -160,20 +160,22 @@ function slideTo(to: number, then?: () => void) {
     never the one that half just showed. */
 function randomMustache(firstVisit: boolean, exclude?: MustacheId): MustacheId {
   if (firstVisit || !HERO_MUSTACHE_RANDOM) return HERO_MUSTACHE;
-  return pick(MUSTACHE_IDS, exclude);
+  return pick(HERO_MUSTACHE_POOL, exclude);
 }
 
-/** Fetch + decode an outfit's open frame (and its mustache patch)
-    before it is shown (never blocks for long). */
-function ready(id: string, mustache: MustacheId) {
+/** Fetch + decode an outfit's open frame (and its mustache patch) before it
+    is shown: true once both are decoded, false if either fails. No timeout:
+    a half is never drawn before its picture is here (on a slow phone a
+    timed-out reveal showed a half-empty split with a hard edge), so on a very
+    slow connection the hero simply stays on the whole formal. */
+function ready(id: string, mustache: MustacheId): Promise<boolean> {
   const files = OUTFIT_FILES[id];
-  if (!files) return Promise.resolve();
+  if (!files) return Promise.resolve(false);
   const patch = mustacheSrc(mustache, id);
-  const decode = Promise.all([decodeImage(files['1x']), patch ? decodeImage(patch['1x']) : null]).then(
-    () => undefined,
-    () => undefined,
+  return Promise.all([decodeImage(files['1x']), patch ? decodeImage(patch['1x']) : null]).then(
+    () => true,
+    () => false,
   );
-  return Promise.race([decode, new Promise<void>((r) => window.setTimeout(r, 4000))]);
 }
 
 /** The split comes in: the seam slides from the side that is showing whole to
@@ -207,8 +209,10 @@ export function useOutfitDirector(enabled: boolean, introDone: boolean) {
     const timer = window.setTimeout(() => {
       const s = state;
       if (!s) return;
-      void ready(s.casual, s.mustacheCasual).then(() => {
-        if (!cancelled && state && !state.casualShown) bringSplitIn(true);
+      // Both halves decoded first: the formal showing whole may itself
+      // still be on its way on a slow connection.
+      void Promise.all([ready(s.formal, s.mustacheFormal), ready(s.casual, s.mustacheCasual)]).then(([formal, casual]) => {
+        if (formal && casual && !cancelled && state && !state.casualShown) bringSplitIn(true);
       });
     }, FIRST_REVEAL_MS);
     return () => {
@@ -240,8 +244,10 @@ function holdWhole(side: 'casual' | 'formal') {
   const fetched = ready(next, nextMustache);
   window.clearTimeout(holdTimer);
   holdTimer = window.setTimeout(() => {
-    void fetched.then(() => {
-      set(side === 'casual' ? { formal: next, mustacheFormal: nextMustache } : { casual: next, mustacheCasual: nextMustache });
+    void fetched.then((ok) => {
+      // The new outfit failed to load: the previous one (still mounted under
+      // its clip, and decoded) comes back instead.
+      if (ok) set(side === 'casual' ? { formal: next, mustacheFormal: nextMustache } : { casual: next, mustacheCasual: nextMustache });
       bringSplitIn();
     });
   }, WHOLE_HOLD_MS);

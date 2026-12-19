@@ -180,6 +180,7 @@ rg -n "^export const \w+ = create(Client|Browser)" src
 - Lazy cursor trail: `src/components/effects/RibbonsCursor.tsx` (ogl only with a mouse).
 - 3D hero mount after load + idle: `whenIdleAfterLoad` in `src/features/featured-work/components/project/templates.tsx`. The model download still starts at hydration (`prefetchModel`).
 - 3D hero poster: `ProjectModel.poster` (projectsData.tsx), `PosterStage` / `PosterArt` / `whenQuietAfterLoad` in `templates.tsx`, the `poster` prop of `ModelViewer`, `.mv-poster*` in `model-viewer.css`. Heart files: `public/media/models/human-heart-poster-v1-{480,960}.{avif,webp}`. Regenerate them (render from the live viewer with reduced motion, crop symmetric about the centre, keep full height) if the camera, lights or model change.
+- Home hero first paint (phones and portrait tablets): `FirstStill` in `src/features/character/FirstStill.tsx`, mounted by `HomeHero`. Its known cost: it only applies to the load that plays the intro, because only that load's outfit and mustache are fixed (main formal, curled). Later loads in a session pick both at random on the client, so their art still waits for hydration. Fixing those needs the pick made in the inline script and read by `outfitSplit.ts` `init()`, the mustache included.
 - Hero character kit: the kit's `-1x.webp` / `-2x.webp` are lossless masters; the site serves `-1x-lossy.webp` / `-2x-lossy.webp` (q90, `scripts/encode-character-kit-lossy.mjs`, `kitFile()` in `src/config/character.ts`). Re-run the script when the kit changes. Phones draw the face large (cover fit, ~1500 device px at 3× DPR), so phones keep the 2× resolution.
 - /stats no-3D path: `LIST_PROBE` (inline script in `BodyExplorerFallback`) gives the static fallback the list layout and the note's real text before first paint; the explorer reads its caps on the first client render (`useSyncExternalStore`).
 - CSS entrances (LCP-safe): `src/components/site/page-intro.css` (`.page-intro__reveal`) and `builds-showcase.css` (`.bp-enter`).
@@ -235,6 +236,32 @@ Same setup, five runs per page apart from the heart page (four). This machine wa
 3. /stats with no WebGL, low power, data saver or reduced motion: the fallback takes the list layout and the note before first paint, and the loading list keeps the stage's 480 px minimum. Measured CLS with WebGL disabled: desktop 0.17 → 0.001, phone 0.77 → 0.016. Headless Lighthouse has WebGL here, so its /stats scores don't exercise this path.
 
 **Still over budget:**
-- `/` mobile: TBT ~2 s from the intro and hydration, by design (see above). The images are no longer the issue.
+- `/` mobile: TBT ~2 s from the intro and hydration, by design (see above). The images are no longer the issue. (LCP: see the third pass below.)
 - `/builds` mobile LCP ~10.6 s in this run (5.4 s in the first pass): not touched in this pass; worth a look.
 - `/stats` mobile ~50: TBT from the explorer's own work (paper cut-out, BodyScene), not the note. The bar placeholder (44 px) still grows to 56–76 px on phones once the crumbs load (CLS 0.016, in 3D mode too).
+
+### 2026-12-19 (v3): third pass (home hero LCP on phones)
+
+Measured in local Chrome through playwright (no Lighthouse download): production build on a spare port, phone = 390 × 844 at 3× DPR, 4× CPU, 150 ms / 1.6 Mbps; desktop = 1440 × 900, no throttling. LCP from `PerformanceObserver`; 2–4 runs each; the machine was shared, so desktop moved 0.1–0.4 s between identical builds.
+
+| Home `/` | Before | After |
+|---|---|---|
+| Phone, first visit (intro) | **16.0–18.1 s** (the 2× formal, `formal-open-2x.webp`) | **1.5–2.8 s**, median ~1.9 s (`formal-open-492w.webp`) |
+| Phone, later visit in the session | 14.4–14.8 s (the role text after hydration) | 16.4–17.4 s, unchanged path (see below) |
+| Desktop, first visit | 0.22–0.24 s (hero text) | 0.29–0.34 s (hero text; no desktop code changed, noise) |
+| Desktop, later visit | 0.60–0.63 s | 0.40–0.93 s (same, noise) |
+| CLS (all) | ≤ 0.0014 | ≤ 0.0014 |
+
+**Why it was slow:** nothing of the character was in the server HTML. The split's formal mounted after hydration (~8 s on this phone) at 1×, under the 300 ms reveal's opacity 0 (so Chrome never counted it), and the idle 2× upgrade at ~16 s became the LCP.
+
+**What changed:**
+1. `FirstStill`: the main formal's still is in the HTML of the compact hero, with its LQIP, the same `.ch-art--outfit` placement and the same reveal. A tiny inline script picks the file before the parser goes on (only on the intro load, and only when the compact hero is displayed), so desktop and later visits fetch nothing.
+2. `formal-open-492w.webp` (40 KB; the 2× at 75 %, WebP q78, no visible difference at 100 %): high-density phones paint it first. It is at least as wide as the art is drawn (447–485 CSS px), so Chrome counts it at full size, and the idle upgrade to the 2× (93 KB) is no longer a new, later LCP.
+3. `preload()` in `<head>` (compact media query, density srcset): the request starts with the fonts (0.25 s) instead of queueing behind ~25 JS chunks (0.4 s, finished 3.8 s with the 2×). It now finishes at ~1.5 s.
+4. The split's formal starts from the file the still shows (`firstStillSrc` in `StillCharacterArt`: fetched once, painted at once) and lands on it without the reveal (`avatar.css`, only while the still has a source). `HomeHero` hides the still once that copy has decoded. The intro, the 1 s-after-intro slide-in of the casual, the seam and the 2× idle upgrade are unchanged.
+
+5. Two slow-connection bugs from a phone on the live site, fixed on the same pass (tested on Slow 3G at 390 and fast at 1440, CLS ≤ 0.0014):
+   - Half-empty split: `ready()` in `outfitSplit.ts` raced the casual's decode against a 4 s timeout and revealed anyway, so the seam opened onto empty background. Now the split comes in only once both halves (and their mustache patches) have decoded, with no timeout; on a very slow connection the hero stays on the whole formal. A pull whose new outfit fails brings the previous one back.
+   - Empty role line: the roles started as `[]` until Supabase answered, and the lead layer was hidden by inline style until the effect ran. `DEFAULT_HERO_ROLES` (useHeroData.ts) puts the first role in the server HTML; `.hero-role-layer--lead` (base.css) shows it at once when there is no intro and hides it under the intro, then the effect takes over (no second reveal). Visible at 2.3 s on Slow 3G instead of after hydration.
+
+**Still open:** later visits in a session (random outfit and mustache, see Appendix A); their LCP is the hero art after hydration, or a later role in the rotation (each new role text is a new LCP candidate), ~16–17 s on this throttle. On those visits the 40 KB head preload is usually a cache hit from the first visit.

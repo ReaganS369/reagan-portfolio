@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { layerUrl, presetFor, type Look, type Resolution } from '@/src/config/character';
 import { artFor, decodeImage, type LookArt } from './art';
 import { registerBlinkTarget } from './blink';
+import { firstStillSrc } from './FirstStill';
 import { attachSeamDrag } from './outfitSplit';
 import { OUTFIT_FILES, mustacheSrc, type MustacheId } from '@/src/config/outfits';
 import { whenIdle } from '@/src/lib/media/quality';
@@ -187,8 +188,11 @@ export function StillCharacterArt({
   blink?: boolean;
   className?: string;
 }) {
-  const [src, setSrc] = useState(files['1x']);
-  const [painted, setPainted] = useState(false);
+  // The compact hero's first-paint still (FirstStill) may already show one of
+  // these files: start from it, painted, so nothing swaps or re-paints.
+  const [first] = useState(() => firstStillSrc(files));
+  const [src, setSrc] = useState(first?.src ?? files['1x']);
+  const [painted, setPainted] = useState(!!first?.loaded);
   const blinkFiles = blink ? files.blink : undefined;
   const blinkSrc = blinkFiles ? (src === files['2x'] ? blinkFiles['2x'] : blinkFiles['1x']) : null;
   useEffect(() => {

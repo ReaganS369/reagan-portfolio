@@ -119,3 +119,16 @@
     animation: none;
   }
 }
+
+/* The first-paint still (FirstStill) already shows the formal: the split's
+   copy lands exactly on it, so it skips the reveal (a fade and 12px rise over
+   the same picture would ghost). Only when the still has a source. */
+.character-wrapper:has(> .character--first [data-first='art'][src]) > .character--formal .ch-art {
+  animation: none;
+}
+
+/* When the still's script bails out (no intro, desktop), its images never get
+   a source: Chrome would draw its placeholder frame around the empty boxes. */
+.character--first img:not([src]) {
+  visibility: hidden;
+}

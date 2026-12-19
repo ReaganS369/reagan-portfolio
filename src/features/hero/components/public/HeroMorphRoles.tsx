@@ -74,6 +74,10 @@ export function HeroMorphRoles({
       appliedRoleId: null,
     };
 
+    // The lead layer may already show (no intro: base.css shows it from the
+    // server HTML); then it stays as it is, with no second reveal.
+    const shown = parseFloat(getComputedStyle(c2).opacity) >= 0.99;
+
     // Both layers start on the same role so the initial cooldown hold
     // shows one clean role (layer2 visible, layer1 hidden underneath);
     // layer2 only swaps to the next role once the first morph begins.
@@ -88,7 +92,7 @@ export function HeroMorphRoles({
     // First reveal on load: the same blur + opacity ramp the role switch uses,
     // played on layer 2 alone (the role line itself is always in the layout,
     // so nothing below it moves). Skipped for reduced motion.
-    let intro = reduced ? 1 : 0;
+    let intro = reduced || shown ? 1 : 0;
 
     const setStyles = (fraction: number) => {
       const safeFraction = Math.max(fraction, 0.0001);
@@ -172,6 +176,9 @@ export function HeroMorphRoles({
     whiteSpace: 'nowrap',
     opacity: 0,
   };
+  // The lead layer's opacity comes from base.css until the effect runs (shown
+  // at once with no intro, hidden under the intro).
+  const leadStyle: React.CSSProperties = { ...layerStyle, opacity: undefined };
 
   return (
     <>
@@ -211,7 +218,7 @@ export function HeroMorphRoles({
             the first render (the text is in the DOM, and the icon is fetched
             while the intro still covers the page). The effect takes over from
             there. */}
-        <div ref={container2Ref} className="hero-role-layer" style={layerStyle}>
+        <div ref={container2Ref} className="hero-role-layer hero-role-layer--lead" style={leadStyle}>
           <img
             ref={icon2Ref}
             src={firstRole ? getStorageUrl(firstRole.icon_url) : undefined}

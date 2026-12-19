@@ -2,12 +2,13 @@
 
 'use client';
 
-import { RefObject, useEffect, useRef } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import { useHeroData } from '../../hooks/useHeroData';
 import { useIntroDone, useReportHomeReady } from '@/src/components/ui/loading/GlobalLoadingProvider';
 import { HeroContent } from './HeroContent';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { CharacterArt, OutfitArt, SeamHandle, StillCharacterArt } from '@/src/features/character/CharacterArt';
+import { FirstStill } from '@/src/features/character/FirstStill';
 import { rotateOutfit, useCharacterState } from '@/src/features/character/store';
 import { seam, useOutfitDirector, useSplitState } from '@/src/features/character/outfitSplit';
 import { runClothSeam } from '@/src/features/character/clothSeam';
@@ -72,6 +73,27 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
     });
   }, [v3, casualShown]);
 
+  // The first-paint still (FirstStill, server HTML) is hidden once the split's
+  // formal has decoded and drawn over it (it stays in the DOM, so the CSS
+  // that keeps the formal's reveal off while it shows never flips back).
+  const [firstGone, setFirstGone] = useState(false);
+  const formalId = outfits?.formal;
+  useEffect(() => {
+    if (!v3 || !formalId || firstGone) return;
+    let live = true;
+    let timer = 0;
+    const done = () => {
+      if (live) timer = window.setTimeout(() => setFirstGone(true), 400);
+    };
+    const img = formalRef.current?.querySelector<HTMLImageElement>('.ch-frame__img');
+    if (img) img.decode().then(done, done);
+    else done();
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, [v3, formalId, firstGone]);
+
   useEffect(() => {
     if (!isLoading) reportHomeReady();
   }, [isLoading, reportHomeReady]);
@@ -95,6 +117,7 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
         <div className="hero-right">
           {v3 ? (
             <div className="character-wrapper ch-live" ref={liveRef} aria-hidden="true">
+              <FirstStill hidden={firstGone} />
               {outfits && (
                 <>
                   <div className="character character--formal" ref={formalRef}>
