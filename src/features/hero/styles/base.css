@@ -169,16 +169,61 @@
   will-change: filter, opacity;
 }
 
-/* The lead layer carries the first role in the server HTML (HeroMorphRoles):
-   hidden while the intro covers the page (the effect reveals it after), shown
-   straight away when there is no intro, so the line is never empty while the
-   roles and the scripts load. The effect's inline opacity takes over. */
+/* The lead layer carries the first role in the server HTML (HeroMorphRoles),
+   shown from the first paint, so the line is never empty while the roles and
+   the scripts load; the role line's entrance is the hero's CSS one below.
+   The effect's inline opacity takes over for the rotation. */
 .hero-role-layer--lead {
-  opacity: 0;
+  opacity: 1;
 }
 
-html[data-intro='skip'] .hero-role-layer--lead {
-  opacity: 1;
+/* ===================================================
+   Hero — Entrance (CSS, so it never waits on the scripts)
+   Name, role line, tagline, role chips, then the two buttons: each fades
+   and rises 16px, 70ms apart. Held at the start (hidden) while the intro
+   covers the page; it plays from the first paint when there is no intro
+   (html[data-intro=skip], set before paint) and when the intro ends
+   (.hero-left[data-enter], HeroContent). `translate` and opacity only:
+   nothing else moves. Reduced motion: shown at once.
+=================================================== */
+.hero-left .hero-first-name,
+.hero-left .hero-last-name,
+.hero-left .hero-role-container,
+.hero-left .hero-description,
+.hero-left .hero-role-links,
+.hero-left .hero-buttons > .btn-3d {
+  animation: hero-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--hero-i, 0) * 70ms);
+  animation-play-state: paused;
+}
+
+.hero-left .hero-last-name { --hero-i: 1; }
+.hero-left .hero-role-container { --hero-i: 2; }
+.hero-left .hero-description { --hero-i: 3; }
+.hero-left .hero-role-links { --hero-i: 4; }
+.hero-left .hero-buttons > .btn-3d:nth-child(1) { --hero-i: 5; }
+.hero-left .hero-buttons > .btn-3d:nth-child(2) { --hero-i: 6; }
+
+html[data-intro='skip'] .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d),
+.hero-left[data-enter] :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d) {
+  animation-play-state: running;
+}
+
+@keyframes hero-enter {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-4);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d) {
+    animation: none;
+  }
 }
 
 .hero-role-icon {

@@ -96,6 +96,7 @@ export function LiveModel({ live, title }: { live: Live; title: string }) {
         poster={poster}
         layers={live.layers}
         animationLabel={live.animationLabel}
+        pivot={live.pivot}
       />
     </Suspense>
   );

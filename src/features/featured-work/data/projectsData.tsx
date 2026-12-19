@@ -250,6 +250,8 @@ export type ProjectItem = {
     layers?: { label: string; nodes: string[] }[];
     /** What the play button plays, e.g. "the animation". */
     animationLabel?: string;
+    /** What it turns around (ModelViewer `pivot`); default the bounds centre. */
+    pivot?: 'bounds' | 'origin';
   };
   /**
    * Reagan's rule (Dec 2026): AI-generated images may only be backgrounds /
@@ -2084,6 +2086,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       poster: "/builds/rat-anatomy-layers/rat-three-quarter.webp",
       posterAlt: "Render of the layered rat model with its skin on",
       size: "1.0 MB",
+      // the GLB's origin is the body's centre; its bounds reach far down the tail
+      pivot: "origin",
       layers: [
         { label: "Skin", nodes: ["RatSkin"] },
         { label: "Muscle", nodes: ["RatMuscle"] },

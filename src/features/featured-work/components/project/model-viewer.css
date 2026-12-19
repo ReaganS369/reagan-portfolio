@@ -190,7 +190,8 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 1px;
   margin: 0;
-  border-radius: var(--radius-md);
+  /* one radius with the stage and the layer toggles (--radius-lg) */
+  border-radius: var(--radius-lg);
   border: 1px solid var(--line);
   background: var(--line);
   overflow: hidden;
@@ -913,7 +914,7 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--line-strong);
   background: var(--surface-raised);
   color: var(--ink-2);

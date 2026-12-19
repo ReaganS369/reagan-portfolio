@@ -74,8 +74,9 @@ export function HeroMorphRoles({
       appliedRoleId: null,
     };
 
-    // The lead layer may already show (no intro: base.css shows it from the
-    // server HTML); then it stays as it is, with no second reveal.
+    // The lead layer already shows (base.css, from the server HTML; the role
+    // line's entrance is the hero's CSS one): it stays as it is, with no
+    // second reveal. Only a hidden lead layer gets the blur-in below.
     const shown = parseFloat(getComputedStyle(c2).opacity) >= 0.99;
 
     // Both layers start on the same role so the initial cooldown hold

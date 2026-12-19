@@ -67,16 +67,43 @@ async function loadModel(
   // Fit once, here, while the scene has no parent: measured later (on a
   // remount — the large viewer, StrictMode) setFromObject would read the
   // already-scaled world size and the model would grow every time.
-  FIT.set(gltf, fitOf(gltf.scene));
+  FIT.set(gltf, boundsOf(gltf.scene));
   return { gltf, bytes: buf.byteLength };
 }
 
 type Fit = { scale: number; offset: [number, number, number] };
-const FIT = new WeakMap<GLTF, Fit>();
+const FIT = new WeakMap<GLTF, THREE.Box3>();
 
-function fitOf(scene: THREE.Object3D): Fit {
+function boundsOf(scene: THREE.Object3D) {
   scene.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(scene);
+  return new THREE.Box3().setFromObject(scene);
+}
+
+/** What the model turns around: 'bounds' = the centre of its bounding box
+    (most models); 'origin' = the model's own (0,0,0), for a model whose
+    bounds are lopsided (the rat's tail), so it sits centred and turns in
+    place. Either way the whole model fits in FIT_SIZE while it turns. */
+export type ModelPivot = 'bounds' | 'origin';
+
+/** How much of a wide viewer's spare width an origin-pivot model may use (see
+    fitOf): more would bring the far end (the rat's tail tip) too close to the
+    camera when the turn points it forward. */
+const ORIGIN_WIDE_MAX = 2;
+
+function fitOf(box: THREE.Box3 | undefined, pivot: ModelPivot, aspect = 1): Fit {
+  if (!box || box.isEmpty()) return { scale: 1, offset: [0, 0, 0] };
+  if (pivot === 'origin') {
+    // The farthest reach from the origin: across (x, z, which the turn swings
+    // round) and up (y). The camera frames FIT_SIZE in the viewer's height
+    // (fittedDistance); a viewer wider than tall has that much more room
+    // across, so a long, flat model (the rat side-on, its tail) fills it
+    // instead of sitting small in the middle. Phones (tall viewers) gain
+    // nothing: there the reach across already spans the width.
+    const across = Math.max(Math.abs(box.min.x), Math.abs(box.max.x), Math.abs(box.min.z), Math.abs(box.max.z));
+    const up = Math.max(Math.abs(box.min.y), Math.abs(box.max.y));
+    const room = Math.min(Math.max(aspect, 1), ORIGIN_WIDE_MAX);
+    return { scale: FIT_SIZE / (Math.max(2 * up, (2 * across) / room) || 1), offset: [0, 0, 0] };
+  }
   const size = box.getSize(new THREE.Vector3());
   const center = box.getCenter(new THREE.Vector3());
   return { scale: FIT_SIZE / (Math.max(size.x, size.y, size.z) || 1), offset: center.multiplyScalar(-1).toArray() as [number, number, number] };
@@ -374,6 +401,7 @@ function Model({
   hiddenNodes,
   tiers,
   tier,
+  pivot = 'bounds',
 }: {
   gltf: GLTF;
   mode: RenderMode;
@@ -385,6 +413,7 @@ function Model({
       are swapped in later on a better connection (textureUpgrade.ts). */
   tiers?: ModelTiers;
   tier?: Tier;
+  pivot?: ModelPivot;
 }) {
   const group = useRef<THREE.Group>(null);
   const { actions } = useAnimations(gltf.animations, group);
@@ -399,7 +428,9 @@ function Model({
     Object.values(m).forEach((x) => STAND_INS.add(x));
     return m;
   }, []);
-  const fit = FIT.get(gltf) ?? { scale: 1, offset: [0, 0, 0] as [number, number, number] };
+  // the viewer's shape only matters to an origin-pivot fit (fitOf)
+  const aspect = useThree((st) => (pivot === 'origin' ? Math.round((st.size.width / Math.max(st.size.height, 1)) * 20) / 20 : 1));
+  const fit = useMemo(() => fitOf(FIT.get(gltf), pivot, aspect), [gltf, pivot, aspect]);
 
   useEffect(() => applyMode(gltf.scene, mode, shared), [gltf, mode, shared]);
   const invalidate = useThree((st) => st.invalidate);
@@ -731,6 +762,8 @@ export interface ModelViewerProps {
   /** Texture tiers and the one this model URL is (see textureUpgrade.ts). */
   tiers?: ModelTiers;
   tier?: Tier;
+  /** What the model turns around (ModelPivot); default 'bounds'. */
+  pivot?: ModelPivot;
 }
 
 const noopSubscribe = () => () => {};
@@ -749,6 +782,7 @@ export default function ModelViewer({
   animationLabel = 'the heartbeat',
   tiers,
   tier,
+  pivot,
 }: ModelViewerProps) {
   const [layersOff, setLayersOff] = useState<string[]>([]);
   const hiddenNodes = useMemo(
@@ -927,6 +961,7 @@ export default function ModelViewer({
                         hiddenNodes={layers ? hiddenNodes : undefined}
                         tiers={tiers}
                         tier={tier}
+                        pivot={pivot}
                       />
                     </AppearIn>
                   </IdleTurn>
@@ -1067,7 +1102,13 @@ export default function ModelViewer({
                 type="button"
                 className="mv-layers__btn"
                 aria-pressed={on}
-                onClick={() => setLayersOff((off) => (on ? [...off, l.label] : off.filter((x) => x !== l.label)))}
+                onClick={() =>
+                  setLayersOff((off) => {
+                    const next = on ? [...off, l.label] : off.filter((x) => x !== l.label);
+                    // never an empty viewer: switching the last one off shows them all again
+                    return next.length >= layers.length ? [] : next;
+                  })
+                }
               >
                 <span className="mv-layers__box" aria-hidden="true" />
                 {l.label}
