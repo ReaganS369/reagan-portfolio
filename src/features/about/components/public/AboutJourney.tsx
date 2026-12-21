@@ -145,7 +145,7 @@ export function AboutJourney() {
     <div className="journey-scroll-track" ref={trackRef}>
       <section className="about-section" aria-labelledby="journey-heading">
         {/* Journey footage scrubbed by scroll — renders once the clip exists */}
-        <JourneyScrub sectionRef={trackRef} videoRef={videoRef} />
+        <JourneyScrub sectionRef={trackRef} videoRef={videoRef} activeIndex={activeIndex} />
         <AutoJourneyButton sectionRef={trackRef} videoRef={videoRef} />
         <JourneyChapters trackRef={trackRef} activeIndex={activeIndex} />
 

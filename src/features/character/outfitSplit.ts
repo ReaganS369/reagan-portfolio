@@ -69,7 +69,8 @@ export type SplitPhase = 'whole' | 'sliding' | 'split' | 'dragging';
 export interface SplitState {
   formal: string;
   casual: string;
-  /** false until the first casual has been decoded and may be drawn. */
+  /** false until the casual layer is mounted. It mounts fully hidden (the
+      seam at SEAM_HIDDEN) and only slides in once its pictures are painted. */
   casualShown: boolean;
   phase: SplitPhase;
   /** Each half's own mustache (the first visit: curled on both). */
@@ -83,6 +84,10 @@ export const seam = motionValue(REST);
     scroll's tilt: top leads, bottom follows). 0 at rest. */
 export const revealTilt = motionValue(0);
 const REVEAL_TILT = 50;
+/** The seam while the casual is mounted but must not show: far enough left
+    that even the desktop's scroll lean (up to +34% at the top) keeps both
+    ends past clothSeam's "formal whole" cut-off (-2). */
+const SEAM_HIDDEN = -60;
 
 let state: SplitState | null = null;
 const listeners = new Set<() => void>();
@@ -113,8 +118,8 @@ function init(): SplitState {
   state = {
     formal: introPlays ? MAIN_FORMAL : pick(FORMAL_IDS),
     casual: pick(CASUAL_IDS),
-    casualShown: reduced,
-    phase: reduced ? 'split' : 'whole',
+    casualShown: false,
+    phase: 'whole',
     mustacheFormal: randomMustache(introPlays),
     mustacheCasual: 'curled',
   };
@@ -122,7 +127,7 @@ function init(): SplitState {
   // formal's (independent picks matched one load in four, and with the seam
   // on the nose a matching pair reads as one whole mustache).
   state.mustacheCasual = randomMustache(introPlays, state.mustacheFormal);
-  seam.set(reduced ? REST : 0);
+  seam.set(SEAM_HIDDEN);
   return state;
 }
 
@@ -178,10 +183,83 @@ function ready(id: string, mustache: MustacheId): Promise<boolean> {
   );
 }
 
+/** The layers of one half that are on screen: HomeHero's on compact layouts,
+    ScrollAvatar's on desktop (the other copy is display: none and never
+    loads its lazy images, so it is skipped). */
+function shownLayers(side: 'casual' | 'formal'): HTMLElement[] {
+  const sel = side === 'casual' ? '.character--casual, .sa-layer--casual' : '.character--formal, .sa-layer--formal';
+  return [...document.querySelectorAll<HTMLElement>(sel)].filter((el) => el.getClientRects().length > 0);
+}
+
+const isPainted = (img: HTMLImageElement | null | undefined) => !!img && img.complete && img.naturalWidth > 0;
+
+/** A half that is waited on is wanted now: its layer is fully clipped and its
+    <img>s are lazy and low priority, so on a slow line they queued behind
+    everything else (70 s+ on throttled Slow 4G). */
+function hurry(img: HTMLImageElement | null | undefined) {
+  if (!img || img.complete) return;
+  if (img.loading !== 'eager') img.loading = 'eager';
+  if (img.fetchPriority !== 'high') img.fetchPriority = 'high';
+}
+
+/**
+ * Resolves true once the half's REAL <img>s on the page (its outfit frame and
+ * its mustache patch, in every copy on screen) have loaded and decoded, so the
+ * seam never moves over a half that is not painted yet. A separate decode of
+ * the same file is not enough: the mounted <img> may fetch it again (no cache
+ * headers in dev) or pick the 2x. No timeout (a slow phone stays on the whole
+ * formal); false only once `current()` says this wait is stale.
+ */
+function whenPainted(side: 'casual' | 'formal', id: string, mustache: MustacheId, current: () => boolean): Promise<boolean> {
+  const needsPatch = !!mustacheSrc(mustache, id);
+  const check = (): HTMLImageElement[] | null => {
+    const layers = shownLayers(side);
+    if (!layers.length) return null;
+    const imgs: HTMLImageElement[] = [];
+    for (const layer of layers) {
+      const frame = [...layer.querySelectorAll<HTMLImageElement>('img.ch-frame__img')].find((i) =>
+        (i.currentSrc || i.src).includes(`/${id}-open`),
+      );
+      hurry(frame);
+      if (!isPainted(frame)) return null;
+      imgs.push(frame!);
+      if (needsPatch) {
+        const patch = [...layer.querySelectorAll<HTMLImageElement>('img.ch-art__mustache')].find((i) =>
+          (i.currentSrc || i.src).includes(`/${mustache}-${id}-`),
+        );
+        hurry(patch);
+        if (!isPainted(patch)) return null;
+        imgs.push(patch!);
+      }
+    }
+    return imgs;
+  };
+  return new Promise((resolve) => {
+    const poll = () => {
+      if (!current()) return resolve(false);
+      const imgs = check();
+      if (!imgs) {
+        window.setTimeout(poll, 100);
+        return;
+      }
+      void Promise.all(imgs.map((i) => i.decode().catch(() => {}))).then(() =>
+        // one more frame, so the decoded pictures are on screen before the seam moves
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(current()))),
+      );
+    };
+    poll();
+  });
+}
+
+/** Bumped by every new reveal or swap (and on unmount): older waits drop out. */
+let waitToken = 0;
+
 /** The split comes in: the seam slides from the side that is showing whole to
     rest. The first reveal sweeps in leaning like the scroll (top leads, bottom
     follows) and settles straight on the nose. */
 function bringSplitIn(first = false) {
+  // from the hidden spot the slide starts at the formal's edge, as before
+  if (seam.get() < 0) seam.set(0);
   set({ phase: 'sliding', casualShown: true });
   if (first && !reduced) {
     revealTilt.set(0);
@@ -199,25 +277,31 @@ export function hoverPull(side: 'casual' | 'formal') {
 }
 
 /**
- * Mount once (HomeHero). Runs the first reveal: ~1 s after the intro has gone,
- * the first casual is decoded and the split slides in.
+ * Mount once (HomeHero). Runs the first reveal: once the intro has gone the
+ * casual layer mounts, fully hidden; ~1 s later at the earliest, and only once
+ * BOTH halves (and their mustache patches) are painted on the page, the split
+ * slides in whole. Never one half first.
  */
 export function useOutfitDirector(enabled: boolean, introDone: boolean) {
   useEffect(() => {
-    if (!enabled || !introDone || !state || state.casualShown) return;
-    let cancelled = false;
-    const timer = window.setTimeout(() => {
-      const s = state;
-      if (!s) return;
-      // Both halves decoded first: the formal showing whole may itself
-      // still be on its way on a slow connection.
-      void Promise.all([ready(s.formal, s.mustacheFormal), ready(s.casual, s.mustacheCasual)]).then(([formal, casual]) => {
-        if (formal && casual && !cancelled && state && !state.casualShown) bringSplitIn(true);
-      });
-    }, FIRST_REVEAL_MS);
+    if (!enabled || !introDone || !state || state.phase !== 'whole' || state.casualShown) return;
+    const token = ++waitToken;
+    const current = () => token === waitToken && !!state && state.phase === 'whole';
+    let timer = 0;
+    const s = state;
+    set({ casualShown: true });
+    void Promise.all([
+      new Promise<void>((r) => {
+        timer = window.setTimeout(r, reduced ? 0 : FIRST_REVEAL_MS);
+      }),
+      whenPainted('formal', s.formal, s.mustacheFormal, current),
+      whenPainted('casual', s.casual, s.mustacheCasual, current),
+    ]).then(([, formal, casual]) => {
+      if (formal && casual && current()) bringSplitIn(true);
+    });
     return () => {
-      cancelled = true;
       window.clearTimeout(timer);
+      if (token === waitToken) waitToken++;
     };
   }, [enabled, introDone]);
 
@@ -225,6 +309,7 @@ export function useOutfitDirector(enabled: boolean, introDone: boolean) {
     () => () => {
       anim?.stop();
       window.clearTimeout(holdTimer);
+      waitToken++;
     },
     [],
   );
@@ -234,23 +319,34 @@ export function useOutfitDirector(enabled: boolean, introDone: boolean) {
 function holdWhole(side: 'casual' | 'formal') {
   const s = state;
   if (!s) return;
+  // pulled whole to the formal: park the casual where no scroll lean shows it
+  if (side === 'formal') seam.set(SEAM_HIDDEN);
   set({ phase: 'whole' });
   // The side going away is fully clipped now; pick and fetch its replacement
   // while the whole outfit holds.
+  const incoming = side === 'casual' ? 'formal' : 'casual';
   const next = side === 'casual' ? pick(FORMAL_IDS, s.formal) : pick(CASUAL_IDS, s.casual);
   // the incoming half gets a new mustache too (never the one it just showed)
   const nextMustache =
     side === 'casual' ? randomMustache(false, s.mustacheFormal) : randomMustache(false, s.mustacheCasual);
-  const fetched = ready(next, nextMustache);
+  const token = ++waitToken;
+  const current = () => token === waitToken;
+  // Fetched first, then swapped into its (hidden) layer, then waited on until
+  // that layer's real pictures are painted: only then does the split slide in.
+  const painted = ready(next, nextMustache).then((ok) => {
+    // The new outfit failed to load: the previous one (still mounted under
+    // its clip, and painted) comes back instead.
+    if (!ok || !current()) return ok;
+    set(incoming === 'formal' ? { formal: next, mustacheFormal: nextMustache } : { casual: next, mustacheCasual: nextMustache });
+    return whenPainted(incoming, next, nextMustache, current);
+  });
   window.clearTimeout(holdTimer);
-  holdTimer = window.setTimeout(() => {
-    void fetched.then((ok) => {
-      // The new outfit failed to load: the previous one (still mounted under
-      // its clip, and decoded) comes back instead.
-      if (ok) set(side === 'casual' ? { formal: next, mustacheFormal: nextMustache } : { casual: next, mustacheCasual: nextMustache });
-      bringSplitIn();
-    });
-  }, WHOLE_HOLD_MS);
+  const hold = new Promise<void>((r) => {
+    holdTimer = window.setTimeout(r, WHOLE_HOLD_MS);
+  });
+  void Promise.all([hold, painted]).then(() => {
+    if (current()) bringSplitIn();
+  });
 }
 
 function slideToEnd(to: number, side: 'casual' | 'formal') {

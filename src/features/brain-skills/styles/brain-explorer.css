@@ -34,6 +34,7 @@
 .mind-map {
   position: relative;
   width: 100%;
+  container: mind-map / inline-size;
   aspect-ratio: 460 / 540;
 }
 
@@ -286,6 +287,49 @@
 }
 
 /* ===================================================
+   Region labels: the brain read as a diagram
+=================================================== */
+
+.mind-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mind-label {
+  position: absolute;
+  translate: -50% -50%;
+  width: max-content;
+  /* never wider than one hemisphere; fitLabels() keeps it inside its own */
+  max-width: calc(50% - 8px);
+  /* a single long word keeps its line rather than spilling out of the label */
+  min-width: min-content;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--dark) 82%, transparent);
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--light, #f2efe7);
+  transition: opacity 200ms ease-out;
+}
+
+/* On a phone-sized map, names of two words wrap so neighbours keep apart. */
+@container mind-map (max-width: 440px) {
+  .mind-label {
+    max-width: 26%;
+  }
+}
+
+.mind-label.is-hidden {
+  opacity: 0;
+}
+
+/* ===================================================
    Loading / empty / failed
 =================================================== */
 
@@ -524,6 +568,18 @@
   gap: var(--space-1);
 }
 
+/* a crumb that appears or changes fades in with the level, so the bar never snaps */
+.mind-trail__crumbs li:last-child {
+  animation: mind-crumb-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mind-crumb-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
 .mind-trail__sep {
   color: var(--text-muted);
   opacity: 0.35;
@@ -580,6 +636,14 @@
 
   .mind-spark {
     display: none;
+  }
+
+  .mind-trail__crumbs li:last-child {
+    animation: none;
+  }
+
+  .mind-label {
+    transition: none;
   }
 
   .mind-region,

@@ -14,7 +14,7 @@ import { useKeyboardCarry } from '../../hooks/useKeyboardCarry';
 import { useMindExplorer } from '../../hooks/useMindExplorer';
 import { useSkillMind } from '../../hooks/useSkillMind';
 import { BrainMap } from '../explorer/BrainMap';
-import { MindTrail, RatingDots, ToolChip, describeNode, percent, plural } from '../explorer/MindParts';
+import { MindTrail, RatingDots, ToolChip, describeNode, holdings, percent, plural } from '../explorer/MindParts';
 import '../../styles/brain-explorer.css';
 import '../../styles/brain-skills.css';
 import { EASE } from '@/src/lib/motion';
@@ -67,6 +67,13 @@ export function BrainSkills() {
     return stats?.skills ? plural(stats.skills, 'skill') : null;
   };
 
+  // The card under the brain: a region tapped once on a touch screen (with a
+  // way inside), otherwise the picked leaf.
+  const previewed = mind.previewId ? (level.find((n) => n.id === mind.previewId) ?? null) : null;
+  const card = previewed ?? selected;
+  const cardStats = card ? index?.statsById.get(card.id) : undefined;
+  const cardTools = card ? (index?.toolsByNode.get(card.id) ?? []) : [];
+  const cardHolds = previewed ? holdings(index, previewed) : null;
   const hint =
     status === 'loading'
       ? 'Loading the map…'
@@ -74,7 +81,9 @@ export function BrainSkills() {
         ? 'The skill map did not load.'
         : status === 'empty'
           ? 'No skills published yet.'
-          : selected
+          : previewed
+            ? `${previewed.name}. Tap it again to step inside.`
+            : selected
             ? `One of ${plural(level.length, 'skill')} in ${levelParent?.name ?? 'the mind'}.`
             : !levelParent
               ? 'Point at a region to see what it holds. Pick it to step inside.'
@@ -82,8 +91,6 @@ export function BrainSkills() {
                 ? `Inside ${levelParent.name}. Pick a region to go deeper.`
                 : `Inside ${levelParent.name}. Pick a skill for its details.`;
 
-  const selectedStats = selected ? index?.statsById.get(selected.id) : undefined;
-  const selectedTools = selected ? (index?.toolsByNode.get(selected.id) ?? []) : [];
   const fade = { duration: reduced ? 0 : 0.3, ease: EASE };
 
   return (
@@ -151,7 +158,7 @@ export function BrainSkills() {
 
             <motion.ul
               key={levelParent?.id ?? 'top'}
-              className={`brain-list${level.length > 7 ? ' brain-list--dense' : ''}`}
+              className={`brain-list${level.length > 7 ? ' brain-list--dense' : ''}${alloc.overflow.length > 0 ? ' brain-list--overflow' : ''}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: reduced ? 0 : 0.35, delay: reduced ? 0 : mind.move.duration * 0.4 }}
@@ -193,38 +200,45 @@ export function BrainSkills() {
             )}
 
             <AnimatePresence mode="wait">
-              {selected && (
+              {card && (
                 <motion.article
-                  key={selected.id}
+                  key={card.id}
                   className="brain-card"
-                  aria-label={`${selected.name}: details`}
-                  initial={{ opacity: 0, y: 10 }}
+                  aria-label={`${card.name}: details`}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6, transition: { duration: reduced ? 0 : 0.12 } }}
+                  exit={{ opacity: 0, y: 4, transition: { duration: reduced ? 0 : 0.12 } }}
                   transition={fade}
                 >
                   <header className="brain-card__head">
-                    <h3 className="brain-card__name">{selected.name}</h3>
-                    <RatingDots
-                      rating={selectedStats?.rating ?? null}
-                      derived={selectedStats?.ratingDerived}
-                      showValue
-                    />
+                    <h3 className="brain-card__name">{card.name}</h3>
+                    <RatingDots rating={cardStats?.rating ?? null} derived={cardStats?.ratingDerived} showValue />
                   </header>
-                  {levelHasRatings(level) && (
+                  {(levelHasRatings(level) || cardHolds) && (
                     <p className="brain-card__place">
-                      {percent(alloc.shareByNode.get(selected.id) ?? 0)} of {levelParent?.name ?? 'the mind'}
+                      {[
+                        levelHasRatings(level)
+                          ? `${percent(alloc.shareByNode.get(card.id) ?? 0)} of ${levelParent?.name ?? 'the mind'}`
+                          : null,
+                        cardHolds,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                     </p>
                   )}
-                  {selected.description && <p className="brain-card__body">{selected.description}</p>}
-                  {selectedTools.length > 0 ? (
+                  {card.description && <p className="brain-card__body">{card.description}</p>}
+                  {previewed ? (
+                    <button type="button" className="btn btn--secondary btn--md brain-card__go" onClick={() => mind.open(previewed)}>
+                      Step inside <ArrowRight aria-hidden="true" />
+                    </button>
+                  ) : cardTools.length > 0 ? (
                     <ul className="mind-chips" aria-label="Tools">
-                      {selectedTools.map((tool) => (
+                      {cardTools.map((tool) => (
                         <ToolChip key={tool.id} tool={tool} />
                       ))}
                     </ul>
                   ) : (
-                    !selected.description && <p className="brain-card__none">No tools or notes listed for this one yet.</p>
+                    !card.description && <p className="brain-card__none">No tools or notes listed for this one yet.</p>
                   )}
                 </motion.article>
               )}

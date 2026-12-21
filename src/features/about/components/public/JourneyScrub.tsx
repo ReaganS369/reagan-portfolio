@@ -2,10 +2,12 @@
 
 'use client';
 
-import { RefObject, useEffect, useState } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import { useScroll } from 'motion/react';
 import { useHeroVideos } from '@/src/features/hero/hooks/useHeroVideos';
 import { useMediaQuality } from '@/src/lib/media/quality';
+import { JOURNEY } from '../../constants';
+import { JOURNEY_POSTERS, FOCUS_MEDIA, focusPositionX } from '../../constants/journeyMedia';
 
 interface JourneyScrubProps {
   /** The .journey-scroll-track element — scroll progress through it drives time. */
@@ -13,6 +15,8 @@ interface JourneyScrubProps {
   /** Shared with the parent so the Auto Journey button can read duration
    *  and drive its own scroll tween off the same element. */
   videoRef: RefObject<HTMLVideoElement | null>;
+  /** Current chapter (-1 before the section pins): picks the poster shown. */
+  activeIndex: number;
 }
 
 /** Frame duration of the scrub master (24fps). Seeks finer than half a frame
@@ -48,10 +52,19 @@ const SEEK_WATCHDOG_MS = 400;
  *     reported back, so a slow decode degrades into a lower scrub framerate
  *     instead of a queue of stale seeks fighting each other.
  *
- * Renders nothing until the clip exists in storage (useHeroVideos), so the
- * section is untouched when the render is missing.
+ * BASE VERSION FIRST (bug list 2026-12-21, bug 5): one poster still per
+ * chapter always renders underneath and swaps with the chapter, so the section
+ * is complete on a slow connection, on the lite tier, under reduced motion and
+ * if the clip is missing. The video only fades in over the posters once it is
+ * buffered end to end (or the browser says it can play through) AND it shows
+ * the frame for the current scroll position, so a half-loaded clip never
+ * freezes on one frame over the chapters.
+ *
+ * FOCAL POINT (bug 8): on portrait screens `cover` shows ~25% of the frame's
+ * width, so the video pans object-position along a measured face track
+ * (constants/journeyMedia.ts); posters use a face-centred portrait crop.
  */
-export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
+export function JourneyScrub({ sectionRef, videoRef, activeIndex }: JourneyScrubProps) {
   const { sources: all } = useHeroVideos();
   // Lite tier (Save-Data / 2g): no footage at all — the chapters, cards and
   // particles carry the section on its dark ground.
@@ -60,6 +73,10 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
   /** Gates the fade-in: held back until a real frame is decoded, so the
    *  footage dissolves in instead of popping from black. */
   const [ready, setReady] = useState(false);
+  const bgRef = useRef<HTMLDivElement>(null);
+  /** Cached .journey-bg box, for the focal point maths in the scrub tick. */
+  const boxRef = useRef({ w: 0, h: 0 });
+  const shown = Math.max(0, activeIndex);
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -72,6 +89,15 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
     const section = sectionRef.current;
     const video = videoRef.current;
     if (!section || !video) return;
+    // Reduced motion: the posters carry the section; never download the clip.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // The first poster doubles as the video's own poster on landscape screens
+    // (portrait screens use the face-centred crops underneath instead).
+    if (!window.matchMedia(FOCUS_MEDIA).matches) {
+      const first = JOURNEY_POSTERS[JOURNEY[0].id];
+      if (first) video.poster = first.wide;
+    }
 
     const io = new IntersectionObserver(
       ([entry]) => {
@@ -89,19 +115,54 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
     return () => io.disconnect();
   }, [sources.journey, sectionRef, videoRef]);
 
-  // Reveal only once a frame actually exists to show.
+  // Track the box size for the focal point (cheap: only on resize).
+  useEffect(() => {
+    const bg = bgRef.current;
+    if (!bg) return;
+    const ro = new ResizeObserver(([e]) => {
+      boxRef.current = { w: e.contentRect.width, h: e.contentRect.height };
+    });
+    ro.observe(bg);
+    return () => ro.disconnect();
+  }, []);
+
+  // Reveal only once the whole clip can scrub AND the frame on screen matches
+  // the scroll position. Until then the posters stay in charge.
   useEffect(() => {
     if (!sources.journey) return;
     const video = videoRef.current;
     if (!video) return;
 
+    let canPlayThrough = false;
+    const fullyBuffered = () => {
+      const d = video.duration;
+      const b = video.buffered;
+      return Number.isFinite(d) && b.length > 0 && b.end(b.length - 1) >= d - 0.1;
+    };
     const check = () => {
-      if (video.readyState >= 2) setReady(true);
+      if (video.readyState < 2) return;
+      if (!canPlayThrough && !fullyBuffered()) return;
+      const d = video.duration;
+      if (!Number.isFinite(d)) return;
+      const target = scrollYProgress.get() * d;
+      if (Math.abs(video.currentTime - target) < 0.5) setReady(true);
+    };
+    const onCanPlayThrough = () => {
+      canPlayThrough = true;
+      check();
     };
     check();
+    video.addEventListener('canplaythrough', onCanPlayThrough);
+    video.addEventListener('progress', check);
     video.addEventListener('loadeddata', check);
-    return () => video.removeEventListener('loadeddata', check);
-  }, [sources.journey, videoRef]);
+    video.addEventListener('seeked', check);
+    return () => {
+      video.removeEventListener('canplaythrough', onCanPlayThrough);
+      video.removeEventListener('progress', check);
+      video.removeEventListener('loadeddata', check);
+      video.removeEventListener('seeked', check);
+    };
+  }, [sources.journey, videoRef, scrollYProgress]);
 
   // The scrub engine. Runs only while the section is on screen.
   useEffect(() => {
@@ -122,6 +183,7 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
      *  arriving mid-section would scrub the whole take to catch up. */
     let primed = false;
     let seekingAt = 0;
+    let focusX = -1;
 
     const onSeeked = () => {
       seekingAt = 0;
@@ -163,6 +225,14 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
           if (typeof video.fastSeek === 'function') video.fastSeek(playhead);
           else video.currentTime = playhead;
         }
+
+        // Keep the face in view on portrait screens (bug 8).
+        const { w, h } = boxRef.current;
+        const x = focusPositionX(playhead, w, h);
+        if (Math.abs(x - focusX) >= 0.2) {
+          focusX = x;
+          video.style.objectPosition = `${x}% 50%`;
+        }
       }
 
       if (onScreen) raf = requestAnimationFrame(tick);
@@ -183,24 +253,41 @@ export function JourneyScrub({ sectionRef, videoRef }: JourneyScrubProps) {
     };
   }, [sources.journey, sectionRef, videoRef, scrollYProgress]);
 
-  if (!sources.journey) return null;
-
   return (
     <div
+      ref={bgRef}
       className={`journey-bg ${ready ? 'journey-bg--ready' : ''}`}
       aria-hidden="true"
     >
-      <video
-        ref={videoRef}
-        className="journey-bg__video"
-        src={sources.journey}
-        muted
-        playsInline
-        // Nothing until the section nears: the observer above calls load()
-        // ~800px ahead, which is in time for duration and the first seek, and
-        // keeps the footage off the home page's initial load.
-        preload="none"
-      />
+      {/* Base version: one still per chapter, crossfading with the chapter */}
+      <div className="journey-posters">
+        {JOURNEY.map((m, i) => {
+          const p = JOURNEY_POSTERS[m.id];
+          if (!p) return null;
+          return (
+            <picture
+              key={m.id}
+              className={`journey-poster ${i === shown ? 'journey-poster--on' : ''}`}
+            >
+              <source media={FOCUS_MEDIA} srcSet={p.tall} />
+              <img src={p.wide} alt="" width={960} height={540} decoding="async" loading="lazy" />
+            </picture>
+          );
+        })}
+      </div>
+      {sources.journey && (
+        <video
+          ref={videoRef}
+          className="journey-bg__video"
+          src={sources.journey}
+          muted
+          playsInline
+          // Nothing until the section nears: the observer above calls load()
+          // ~800px ahead, which is in time for duration and the first seek, and
+          // keeps the footage off the home page's initial load.
+          preload="none"
+        />
+      )}
       <div className="journey-bg__scrim" />
       <div className="journey-bg__vignette" />
       <div className="journey-bg__grain" />

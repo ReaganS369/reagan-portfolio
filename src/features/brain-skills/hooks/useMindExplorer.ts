@@ -45,12 +45,16 @@ export interface MindExplorer {
   /** From the top down to the node in view. */
   trail: SkillTreeNode[];
   hoveredId: string | null;
+  /** A node tapped once on a touch screen: highlighted, not entered yet. */
+  previewId: string | null;
   /** The node the brain, the list and the character all point at. */
   focusId: string | null;
   move: MindMove;
   dives: number;
   moves: number;
   setHovered: (id: string | null) => void;
+  /** Highlight a node without entering it (the first tap on a touch screen). */
+  setPreview: (id: string | null) => void;
   /** Click on a region or a row: step inside, or pick / unpick a leaf. */
   open: (node: SkillTreeNode) => void;
   /** One step back up. */
@@ -74,9 +78,9 @@ export interface MindExplorerBinding {
 }
 
 const CENTRE = { x: BRAIN_SIZE.width / 2, y: BRAIN_SIZE.height / 2 };
-/** One zoom between two levels, and the shorter hop used when passing through a level. */
-const ZOOM_S = 0.78;
-const HOP_S = 0.44;
+/** One move between two levels (a short crossfade), and the shorter hop used when passing through a level. */
+const ZOOM_S = 0.26;
+const HOP_S = 0.18;
 const START: MindView = { id: null, dir: 'none', anchor: CENTRE, duration: 0, dives: 0, moves: 0 };
 const NO_NODES: SkillTreeNode[] = [];
 
@@ -131,6 +135,7 @@ export function useMindExplorer({
   const reduced = useReducedMotion() ?? false;
   const [view, setView] = useState<MindView>(START);
   const [hovered, setHovered] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   // elements are kept as state, not refs, so this hook's result holds nothing ref-like
   const [art, bindArt] = useState<HTMLDivElement | null>(null);
   const [root, bindRoot] = useState<HTMLElement | null>(null);
@@ -174,11 +179,14 @@ export function useMindExplorer({
   const selected = active && active.children.length === 0 ? active : null;
   const trail = useMemo(() => (index ? pathTo(index, view.id) : NO_NODES), [index, view.id]);
   const hoveredId = hovered && level.some((n) => n.id === hovered) ? hovered : null;
-  const focusId = hoveredId ?? selected?.id ?? null;
+  // a preview only counts on the level it was made on, and not once that node is entered
+  const previewId = preview && preview !== view.id && level.some((n) => n.id === preview) ? preview : null;
+  const focusId = hoveredId ?? previewId ?? selected?.id ?? null;
 
   const open = useCallback(
     (node: SkillTreeNode) => {
       const unpick = view.id === node.id && node.children.length === 0;
+      setPreview(null);
       onTarget(unpick ? (index?.parentById.get(node.id)?.id ?? null) : node.id);
     },
     [index, onTarget, view.id],
@@ -223,11 +231,13 @@ export function useMindExplorer({
     selected,
     trail,
     hoveredId,
+    previewId,
     focusId,
     move: view,
     dives: view.dives,
     moves: view.moves,
     setHovered,
+    setPreview,
     open,
     back,
     goTo: onTarget,

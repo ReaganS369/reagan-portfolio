@@ -2,20 +2,19 @@
 
 'use client';
 
-import { useEffect, useState, type KeyboardEvent, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react';
 import { JOURNEY } from '../../constants';
 
 /**
  * Direct chapter controls for The Journey (INTERACTIVE_RESEARCH.md › The
- * Journey, rank 1): one tick per milestone year plus previous / next, around
- * the existing scroll-driven playback and Auto Journey.
+ * Journey, rank 1): a bottom tab bar, one tab per milestone year with a
+ * sliding active indicator (bug list 2026-12-21, bug 7: no arrows, no "Next").
  *
  * Each chapter owns a slice of the pinned scroll track (AboutJourney maps
  * progress → activeIndex), so a jump scrolls to the middle of that slice. The
  * row is fixed over the pinned frame — it adds nothing to the 100vh height
  * budget — and only shows while the track is on screen. ←/→ move between
- * chapters while focus is in the row. Only the real years appear: the
+ * chapters while focus is in the bar. Only the real years appear: the
  * 2021 / 2023 gaps are intentional.
  */
 export function JourneyChapters({
@@ -66,40 +65,27 @@ export function JourneyChapters({
       className={`journey-chapters${visible ? ' journey-chapters--visible' : ''}`}
       aria-label="Journey chapters"
       onKeyDown={onKeyDown}
+      style={{ '--n': n, '--i': current } as CSSProperties}
     >
-      <button
-        type="button"
-        className="journey-chapters__step"
-        onClick={() => goTo(current - 1)}
-        disabled={activeIndex <= 0}
-        aria-label="Previous chapter"
-      >
-        <ChevronLeft size={16} aria-hidden="true" />
-      </button>
       <ol className="journey-chapters__list">
         {JOURNEY.map((m, i) => (
           <li key={m.id}>
             <button
               type="button"
-              className="journey-chapters__tick"
+              className="journey-chapters__tab"
               onClick={() => goTo(i)}
               aria-current={i === activeIndex ? 'step' : undefined}
-              aria-label={`${m.year}: ${m.title}`}
+              aria-label={`${m.year === 'FUTURE' ? 'Future' : m.year}: ${m.title}`}
             >
-              <span aria-hidden="true">{m.year === 'FUTURE' ? 'Next' : m.year}</span>
+              <span aria-hidden="true">{m.year === 'FUTURE' ? 'Future' : m.year}</span>
             </button>
           </li>
         ))}
       </ol>
-      <button
-        type="button"
-        className="journey-chapters__step"
-        onClick={() => goTo(current + 1)}
-        disabled={activeIndex >= n - 1}
-        aria-label="Next chapter"
-      >
-        <ChevronRight size={16} aria-hidden="true" />
-      </button>
+      <span
+        className={`journey-chapters__indicator${activeIndex >= 0 ? ' journey-chapters__indicator--on' : ''}`}
+        aria-hidden="true"
+      />
     </nav>
   );
 }

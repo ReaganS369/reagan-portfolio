@@ -306,6 +306,16 @@
   color: rgba(29, 16, 16, 0.6);
 }
 
+/* Touch: the way into a region that was tapped once */
+.brain-card__go {
+  margin-top: var(--space-3);
+}
+
+.brain-card__go svg {
+  width: 16px;
+  height: 16px;
+}
+
 .brain-card .mind-chips {
   margin-top: var(--space-3);
   gap: var(--space-1);
@@ -385,8 +395,32 @@
     padding: 0;
   }
 
+  /* Phones read the brain itself: its regions are labelled and take taps,
+     so the hint and the list under it go. The hint stays for screen readers
+     (it is the live line that says where you are). */
+  .brain-hint {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .brain-list {
+    display: none;
     overflow: visible;
+  }
+
+  /* ...unless some skills did not fit on the brain: they are only reachable here */
+  .brain-list--overflow {
+    display: flex;
+    margin-top: var(--space-3);
+  }
+
+  .brain-card {
+    margin-top: var(--space-4);
   }
 
   /* rows are tap targets */

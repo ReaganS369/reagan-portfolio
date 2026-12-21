@@ -2,7 +2,17 @@
 
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion, useSpring } from 'motion/react';
 import type { SkillTreeNode } from '@/src/features/skills/lib/tree';
 import {
@@ -22,45 +32,70 @@ import { nodeAnchor } from '../../lib/allocateRegions';
 import type { MindExplorer, MindMove } from '../../hooks/useMindExplorer';
 import { EASE } from '@/src/lib/motion';
 
-/** The camera move: eases out of the old level and into the new one. */
-const EASE_ZOOM = [0.6, 0, 0.18, 1] as [number, number, number, number];
 
 /** How far a focused node lifts off the page, in viewBox units. */
 const LIFT = { x: -4.5, y: -6.5 };
 /** Max lean toward the cursor, degrees. */
 const TILT_DEG = 5;
-/** Zoom: the level being entered grows from EMERGE, the one being left swells to PUSH. */
-const EMERGE = 0.3;
-const PUSH = 3.1;
+/**
+ * Moving between levels is a short crossfade with a hint of depth: stepping in,
+ * the new level settles from SMALL while the old one eases out to LARGE, and
+ * the other way round stepping back. Both levels sit in the same box, so
+ * nothing around the brain moves.
+ */
+const SMALL = 0.94;
+const LARGE = 1.06;
 
 const CUT = `translate(${BRAIN_CUT_OFFSET.x} ${BRAIN_CUT_OFFSET.y})`;
 const LIP = `translate(${BRAIN_LIP_OFFSET.x} ${BRAIN_LIP_OFFSET.y})`;
 const ALL_REGIONS_D = BRAIN_REGIONS.map((r) => r.d).join('');
 
+/** Space kept between a label and the midline or the art's side, px. */
+const LABEL_GAP = 4;
+
+/**
+ * Keeps every label inside its own hemisphere: centred on its region where it
+ * fits, slid sideways just enough where it does not, so the two inner columns
+ * never run into each other on a narrow phone. Labels that still overlap in
+ * one hemisphere are then eased apart vertically.
+ */
+function fitLabels(box: HTMLDivElement) {
+  const width = box.offsetWidth;
+  const mid = width / 2;
+  const placed = [...box.querySelectorAll<HTMLElement>('.mind-label')].map((el) => {
+    const x = Number(el.dataset.x) * width;
+    const w = el.offsetWidth;
+    const right = x >= mid;
+    const [lo, hi] = right ? [mid + LABEL_GAP, width - LABEL_GAP] : [LABEL_GAP, mid - LABEL_GAP];
+    const left = Math.min(Math.max(x - w / 2, lo), Math.max(lo, hi - w));
+    return { el, right, dx: left - x, x0: left, x1: left + w, cy: el.offsetTop, h: el.offsetHeight, dy: 0 };
+  });
+  for (let pass = 0; pass < 3; pass += 1) {
+    const order = [...placed].sort((a, b) => a.cy + a.dy - (b.cy + b.dy));
+    order.forEach((a, i) => {
+      for (const b of order.slice(i + 1)) {
+        if (a.right !== b.right || a.x1 <= b.x0 || b.x1 <= a.x0) continue;
+        const need = (a.h + b.h) / 2 + LABEL_GAP - (b.cy + b.dy - (a.cy + a.dy));
+        if (need <= 0) continue;
+        a.dy -= need / 2;
+        b.dy += need / 2;
+      }
+    });
+  }
+  for (const p of placed) p.el.style.translate = `${Math.round(p.dx)}px calc(-50% + ${Math.round(p.dy)}px)`;
+}
+
 const levelVariants = {
-  enter: (m: MindMove) => (m.dir === 'none' ? { opacity: 0, scale: 1 } : { opacity: 0, scale: m.dir === 'in' ? EMERGE : PUSH }),
+  enter: (m: MindMove) => (m.dir === 'none' ? { opacity: 0, scale: 1 } : { opacity: 0, scale: m.dir === 'in' ? SMALL : LARGE }),
   rest: (m: MindMove) => ({
     opacity: 1,
     scale: 1,
-    transition:
-      m.dir === 'none'
-        ? { duration: 0 }
-        : {
-            scale: { duration: m.duration, ease: EASE_ZOOM },
-            opacity: { duration: m.duration * 0.5, delay: m.duration * (m.dir === 'in' ? 0.18 : 0.3), ease: 'linear' as const },
-          },
+    transition: m.dir === 'none' ? { duration: 0 } : { duration: m.duration, ease: EASE },
   }),
   exit: (m: MindMove) =>
     m.dir === 'none'
       ? { opacity: 0, transition: { duration: 0 } }
-      : {
-          opacity: 0,
-          scale: m.dir === 'in' ? PUSH : EMERGE,
-          transition: {
-            scale: { duration: m.duration, ease: EASE_ZOOM },
-            opacity: { duration: m.duration * 0.55, delay: m.dir === 'in' ? m.duration * 0.12 : 0, ease: 'linear' as const },
-          },
-        },
+      : { opacity: 0, scale: m.dir === 'in' ? LARGE : SMALL, transition: { duration: m.duration, ease: EASE } },
 };
 
 /** The folds, crowns and lit edge that belong to one region and travel with it. */
@@ -101,6 +136,34 @@ function BrainLevel({ mind, landed, label, describe }: LevelProps) {
     (alloc.regionsByNode.get(id) ?? []).map((r) => REGION_BY_ID.get(r)).filter((r): r is BrainRegion => !!r);
   const lifted = live && focusId ? regionsOf(focusId) : [];
 
+  const labelBox = useRef<HTMLDivElement | null>(null);
+  const labelKey = owners.map((n) => n.id).join('|');
+  useLayoutEffect(() => {
+    const box = labelBox.current;
+    if (!box) return;
+    fitLabels(box);
+    const watch = new ResizeObserver(() => fitLabels(box));
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [labelKey]);
+
+  // Touch has no hover: the first tap on a region that holds more highlights
+  // it (and the page shows its details), a second tap steps inside.
+  const pointer = useRef('mouse');
+  const onTap = (node: SkillTreeNode) => {
+    const touch = pointer.current !== 'mouse';
+    pointer.current = 'mouse';
+    if (touch && node.children.length > 0 && mind.previewId !== node.id) mind.setPreview(node.id);
+    else mind.open(node);
+  };
+  const onHover = (e: PointerEvent, id: string | null) => {
+    if (e.pointerType === 'mouse') mind.setHovered(id);
+  };
+  // a tap focuses the region too; only keyboard focus should act like hover
+  const onFocusNode = (e: FocusEvent<SVGGElement>, id: string) => {
+    if (e.currentTarget.matches(':focus-visible')) mind.setHovered(id);
+  };
+
   const onKey = (e: KeyboardEvent<SVGGElement>, node: SkillTreeNode) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
@@ -119,7 +182,16 @@ function BrainLevel({ mind, landed, label, describe }: LevelProps) {
       style={{ pointerEvents: live ? undefined : 'none' }}
       aria-hidden={isPresent ? undefined : true}
     >
-      <svg className="mind-svg" viewBox={BRAIN_VIEWBOX} role="group" aria-label={label}>
+      <svg
+        className="mind-svg"
+        viewBox={BRAIN_VIEWBOX}
+        role="group"
+        aria-label={label}
+        onClick={(e) => {
+          // a tap off the regions lets go of a touch preview
+          if (!(e.target as Element).closest('.mind-node')) mind.setPreview(null);
+        }}
+      >
         <path className="mind-drop" d={BRAIN_OUTLINE_D} transform="translate(7 10)" />
         <path className="mind-back" d={BRAIN_OUTLINE_D} />
         <path className="mind-cut" d={ALL_REGIONS_D} transform={CUT} />
@@ -137,11 +209,14 @@ function BrainLevel({ mind, landed, label, describe }: LevelProps) {
                 tabIndex={isPresent ? 0 : -1}
                 aria-label={describe(node)}
                 aria-pressed={node.children.length === 0 ? node.id === selected?.id : undefined}
-                onPointerEnter={() => mind.setHovered(node.id)}
-                onPointerLeave={() => mind.setHovered(null)}
-                onFocus={() => mind.setHovered(node.id)}
+                onPointerDown={(e) => {
+                  pointer.current = e.pointerType;
+                }}
+                onPointerEnter={(e) => onHover(e, node.id)}
+                onPointerLeave={(e) => onHover(e, null)}
+                onFocus={(e) => onFocusNode(e, node.id)}
                 onBlur={() => mind.setHovered(null)}
-                onClick={() => mind.open(node)}
+                onClick={() => onTap(node)}
                 onKeyDown={(e) => onKey(e, node)}
               >
                 {regions.map((r) => (
@@ -209,6 +284,27 @@ function BrainLevel({ mind, landed, label, describe }: LevelProps) {
           )}
         </AnimatePresence>
       </svg>
+
+      {/* The diagram's labels: every region named where it sits. The one in
+          focus gives way to the bigger tag BrainMap draws over it. */}
+      {owners.length > 0 && (
+        <div className="mind-labels" ref={labelBox} aria-hidden="true">
+          {owners.map((node) => {
+            const at = nodeAnchor(alloc, node.id);
+            if (!at) return null;
+            return (
+              <span
+                key={node.id}
+                className={`mind-label${live && node.id === focusId ? ' is-hidden' : ''}`}
+                data-x={at.x / BRAIN_SIZE.width}
+                style={{ left: `${(at.x / BRAIN_SIZE.width) * 100}%`, top: `${(at.y / BRAIN_SIZE.height) * 100}%` }}
+              >
+                {node.name}
+              </span>
+            );
+          })}
+        </div>
+      )}
     </motion.div>
   );
 }

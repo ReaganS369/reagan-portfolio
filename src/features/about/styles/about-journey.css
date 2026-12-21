@@ -92,21 +92,41 @@
   overflow: hidden;
   pointer-events: none;
   transform: translateZ(0);
-  /* Held at 0 until a real frame is decoded (JourneyScrub adds --ready), so
-     the footage dissolves in instead of popping from flat black. */
+}
+
+/* Base version (bug 5): one still per chapter, always under the video. The
+   current chapter's still crossfades in; the rest sit at 0. */
+.journey-posters {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0s linear 800ms;
+}
+
+/* The video has dissolved in (700ms) over the stills: drop them after it, so
+   a translucent phone video never ghosts over a mismatched still. */
+.journey-bg--ready .journey-posters {
   opacity: 0;
-  transition: opacity 700ms ease;
 }
 
-.journey-bg--ready {
-  opacity: 1;
-}
-
-.journey-bg__video {
+.journey-poster,
+.journey-poster img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.journey-poster {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.journey-poster--on {
+  opacity: 1;
+}
+
+.journey-poster img,
+.journey-bg__video {
   object-fit: cover;
   object-position: center;
   backface-visibility: hidden;
@@ -114,7 +134,23 @@
   transform: translate3d(0, 0, 0) scale(1.06);
 }
 
+.journey-bg__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  /* Held at 0 until the clip can scrub (JourneyScrub adds --ready), so the
+     footage dissolves in over the stills instead of popping. */
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.journey-bg--ready .journey-bg__video {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .journey-poster img,
   .journey-bg__video {
     animation: journey-drift 34s ease-in-out infinite alternate;
   }
@@ -130,7 +166,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-bg {
+  .journey-poster,
+  .journey-bg__video {
     transition: none;
   }
 }
@@ -208,8 +245,13 @@
 }
 
 @media (max-width: 640px) {
-  .journey-bg__video {
+  .journey-posters,
+  .journey-bg--ready .journey-bg__video {
     opacity: 0.8;
+  }
+
+  .journey-bg--ready .journey-posters {
+    opacity: 0;
   }
 }
 
@@ -837,22 +879,22 @@ html.auto-journey-lock .year-profile {
 }
 
 /* ===================================================
-   Journey chapters — prev / year ticks / next (JourneyChapters.tsx)
+   Journey chapters — bottom tab bar of years (JourneyChapters.tsx)
    Fixed over the pinned frame (no height of its own), bottom centre.
 =================================================== */
 
 .journey-chapters {
   position: fixed;
   left: 50%;
-  bottom: clamp(12px, 2.4vh, 24px);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
   z-index: 50;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: var(--space-1);
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--line-strong);
-  background: rgba(20, 10, 10, 0.82);
+  width: min(480px, calc(100vw - var(--space-6)));
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-md);
+  /* Surface shift, no outline: the bar is a quiet strip over the footage */
+  background: color-mix(in srgb, var(--surface-well) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transform: translateX(-50%);
   opacity: 0;
   visibility: hidden;
@@ -872,76 +914,72 @@ html.auto-journey-lock .journey-chapters {
 }
 
 .journey-chapters__list {
-  display: flex;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.journey-chapters__step,
-.journey-chapters__tick {
+.journey-chapters__tab {
   display: grid;
   place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 var(--space-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
   background: transparent;
-  color: var(--ink-2);
+  color: var(--ink-3);
   font-family: var(--font-ui);
-  font-size: var(--fs-micro);
+  font-size: var(--fs-small);
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.5px;
   cursor: pointer;
-  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+  transition: color var(--dur-fast) ease;
 }
 
-.journey-chapters__step:hover:not(:disabled),
-.journey-chapters__tick:hover {
+.journey-chapters__tab:hover,
+.journey-chapters__tab[aria-current='step'] {
   color: var(--ink);
-  background: rgba(242, 239, 231, 0.07);
 }
 
-.journey-chapters__step:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-/* Current chapter: light fill (the accent stays with the chapter art) */
-.journey-chapters__tick[aria-current='step'] {
-  background: var(--light);
-  color: var(--dark);
-}
-
-.journey-chapters__step:focus-visible,
-.journey-chapters__tick:focus-visible {
+.journey-chapters__tab:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: 2px;
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
 }
 
-/* Phones: six years + two steps must fit 360px without clipping the ends
-   (at 390 the old padding ran "2020" and the back arrow off-screen). */
-@media (max-width: 520px) {
-  .journey-chapters {
-    max-width: calc(100vw - var(--space-4));
-  }
+/* One indicator that slides under the active year (accent = active state).
+   The strip is one tab wide; its visible bar is 24px, centred under the label. */
+.journey-chapters__indicator {
+  position: absolute;
+  left: var(--space-1);
+  bottom: var(--space-1);
+  width: calc((100% - var(--space-2)) / var(--n));
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform var(--dur-base) var(--ease-out-expo), opacity var(--dur-fast) ease;
+}
 
-  .journey-chapters__tick {
-    padding: 0 var(--space-1);
-    min-width: 40px;
-    letter-spacing: 0.5px;
-  }
+.journey-chapters__indicator::before {
+  content: '';
+  display: block;
+  width: var(--space-5);
+  height: 100%;
+  margin: 0 auto;
+  border-radius: 1px;
+  background: var(--primary);
+}
 
-  .journey-chapters__step {
-    min-width: 32px;
-    padding: 0;
-  }
+.journey-chapters__indicator--on {
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .journey-chapters {
+  .journey-chapters,
+  .journey-chapters__indicator {
     transition: none;
   }
 }

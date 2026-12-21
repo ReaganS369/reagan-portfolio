@@ -211,6 +211,9 @@ export function runClothSeam(t: ClothSeamTargets): () => void {
       setLine('', 0);
       offX.fill(0);
       offV.fill(0);
+      // parked hidden (outfitSplit's SEAM_HIDDEN): the jump back to the edge
+      // when the split comes in is not a seam move (no trail kick)
+      lastSeam = Math.max(0, seam.get());
       return false;
     }
 
