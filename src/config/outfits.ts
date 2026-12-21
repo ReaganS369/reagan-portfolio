@@ -44,10 +44,14 @@ export const CASUAL_IDS = OUTFITS.filter((o) => o.tab === 'casual').map((o) => o
 export const OUTFIT_SIZE = { width: 328, height: 1211 } as const;
 
 const DIR = '/v2-assets/character/outfits-v3';
+/** Cache version of the outfits-v3 files (production keeps /v2-assets a day
+    plus a week): 2 = 2026-12-21 retouch (cheek mole out, shorter patches);
+    3 = 2026-12-22 jaw/neck edge clean-up (keying rim and fringe). */
+const V = '?v=3';
 
 export function outfitSrc(id: string, eyes: EyeState) {
   const base = `${DIR}/${id}-${eyes}`;
-  return { x1: `${base}-1x.webp`, x2: `${base}-2x.webp`, lqip: `${base}-lqip.webp` };
+  return { x1: `${base}-1x.webp${V}`, x2: `${base}-2x.webp${V}`, lqip: `${base}-lqip.webp${V}` };
 }
 
 type StillSet = { '1x': string; '2x': string; lqip: string };
@@ -105,13 +109,16 @@ export const MUSTACHE_IDS = MUSTACHE_VARIANTS.map((m) => m.id);
 export const HERO_MUSTACHE_POOL: readonly MustacheId[] = ['curled', 'short-trim', 'clean-shave'];
 
 /** The patch's box on the 656 x 2422 (2x) outfit frame, in px. character.css
-    (`.ch-art__mustache`) places it from these numbers. */
-export const MUSTACHE_BOX = { left: 174, top: 384, width: 274, height: 186 } as const;
+    (`.ch-art__mustache`) places it from these numbers. Since 2026-12-21 it
+    covers only under the nose to just below the lower lip (the mustache and
+    both lips; its top and bottom 6-7 px fade out), so the chin and goatee
+    always come from the outfit picture (with clean-shave the goatee stays). */
+export const MUSTACHE_BOX = { left: 174, top: 406, width: 274, height: 52 } as const;
 
 export function mustacheSrc(variant: MustacheId, outfit: string): { '1x': string; '2x': string } | null {
   if (!MUSTACHE_VARIANTS.find((m) => m.id === variant)?.patched) return null;
   const base = `${DIR}/mustache/${variant}-${outfit}`;
-  return { '1x': `${base}-1x.webp`, '2x': `${base}-2x.webp` };
+  return { '1x': `${base}-1x.webp${V}`, '2x': `${base}-2x.webp${V}` };
 }
 
 /** The hero's mustache on the first visit (the one with the intro). */

@@ -54,8 +54,9 @@ export function HeroNavigationRibbon({
         onSettled={finishSpin}
       />
 
-      {/* Home. Shown in every state, over the hero too, so the slot is never
-          empty; the marquee runs beneath it (story-ribbon.css). */}
+      {/* Home. Only earns its place once the bar is a nav — over the hero it
+          would sit on top of the running marquee, and the hero already has the
+          full name in 8rem type a few hundred pixels below. */}
       <Link
         href="/"
         className="story-ribbon__brand"

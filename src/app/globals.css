@@ -158,7 +158,9 @@ body {
 .story-track > .story-item,
 .cv-ribbon__track > span {
   color: var(--text-muted);
-  font-size: var(--fs-lead);
+  /* 18px at every width, as on version-1 (docs/SITE_DECISIONS.md 5.1);
+     --fs-lead grows to 20 on desktop. */
+  font-size: 18px;
   letter-spacing: 5px;
 }
 

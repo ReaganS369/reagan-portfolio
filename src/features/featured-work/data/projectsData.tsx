@@ -376,9 +376,12 @@ export const SELECTED_WORKS: ProjectItem[] = [
     // (KS/ks_thumbnail.png) are AI-generated, and so are the
     // proj-kingsummon-* v2 slots, so none of them is used here. The source
     // project has no real logo or key art, so the logo slot stays empty.
-    // The thumbnail is a real in-game screenshot that is already hosted.
+    // The cover is the KingSummon key art from the Nngtw studio site
+    // (games/king-summon/key-art.webp, cropped to 16:9), chosen by Reagan
+    // 2026-12-22 over the raw gameplay frame (KS/King Attack.png, still in
+    // the gallery below).
     realMediaOnly: true,
-    thumbnail: projectAssetUrl("KS/King Attack.png"),
+    thumbnail: "/builds/kingsummon/key-art-16x9.webp",
     aspectRatio: "16/9",
     // These screenshots were already on the site before this rewrite. No new
     // media was added. Candidates for Reagan to review are listed in the

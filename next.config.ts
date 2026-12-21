@@ -48,7 +48,7 @@ const nextConfig: NextConfig = {
   },
   // Development only: lets a cloudflared quick tunnel or LAN phone testing load
   // the dev server's scripts and live reload. Ignored by production builds.
-  allowedDevOrigins: ['*.trycloudflare.com', '10.246.28.9', '10.232.106.9', '10.35.17.9'],
+  allowedDevOrigins: ['*.trycloudflare.com', '10.246.28.9', '10.232.106.9', '10.35.17.9', '192.168.10.173'],
   // The heart model proxy reads its GLB from a private folder next to the
   // route (src/lib/storage explains the local media mirror); make sure the
   // file ships in that route's server bundle.

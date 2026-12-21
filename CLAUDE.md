@@ -1,5 +1,7 @@
 @AGENTS.md
 
+Before changing any UI, read docs/SITE_DECISIONS.md; never undo a decision listed there without boss's OK.
+
 # UI rules
 
 ## 60 : 30 : 10 colour rule

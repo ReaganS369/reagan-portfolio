@@ -63,13 +63,13 @@
   object-fit: fill;
 }
 
-/* The mustache patch (MUSTACHE_BOX in src/config/outfits.ts: 274 x 186 at
-   left 174, top 384 of the 656 px wide frame), placed on the frame above. */
+/* The mustache patch (MUSTACHE_BOX in src/config/outfits.ts: 274 x 52 at
+   left 174, top 406 of the 656 px wide frame), placed on the frame above. */
 .ch-art--outfit .ch-art__mustache {
   left: calc(6.6355% + 88.879% * 174 / 656);
   width: calc(88.879% * 274 / 656);
-  aspect-ratio: 274 / 186;
-  margin-top: calc(4.243% + 88.879% * 384 / 656);
+  aspect-ratio: 274 / 52;
+  margin-top: calc(4.243% + 88.879% * 406 / 656);
 }
 
 /* The seam's hairline (clothSeam.ts draws the path): 1px on screen whatever

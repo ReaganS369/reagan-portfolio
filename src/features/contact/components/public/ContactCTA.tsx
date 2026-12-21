@@ -179,7 +179,11 @@ export function ContactCTA() {
           {/* a span, so the lines stay the first and last <div> for their own styles */}
           {compact && (
             <span className="contact-cta-figure" aria-hidden="true">
-              <PaperCharacter idPrefix="contact-" crop="half" pose="idle" expression={SMILE} still />
+              {/* Alive in place (BUG 12): he breathes and blinks only, no wave,
+                  no cursor follow, no slide in; PaperCharacter draws nothing
+                  while he is off screen or the tab is hidden, and stays calm
+                  under reduced motion. */}
+              <PaperCharacter idPrefix="contact-" crop="half" pose="idle" expression={SMILE} followCursor={false} />
             </span>
           )}
         </div>

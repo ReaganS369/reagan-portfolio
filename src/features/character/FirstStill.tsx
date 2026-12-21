@@ -39,7 +39,7 @@ const FILES = OUTFIT_FILES[MAIN_FORMAL];
     difference at 100%). It is at least as wide as the art is drawn on phones
     (447-485 CSS px), so Chrome counts it at full size and the later idle
     upgrade to the 2x is not a new, later LCP. */
-const LCP_SRC = '/v2-assets/character/outfits-v3/formal-open-492w.webp';
+const LCP_SRC = '/v2-assets/character/outfits-v3/formal-open-492w.webp?v=3';
 
 const SCRIPT = `(function(){try{
 if(window.__introSkip!==false)return;

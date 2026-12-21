@@ -115,7 +115,7 @@
   justify-content: center;
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: var(--fs-body);
+  font-size: 16px;
   letter-spacing: 5px;
   opacity: 1;
   transform: translateY(0);
@@ -151,7 +151,7 @@
   justify-content: center;
   font-family: var(--font-heading-regular);
   font-weight: 400;
-  font-size: var(--fs-lead);
+  font-size: 18px;
   letter-spacing: 5px;
   pointer-events: none;
 }
@@ -162,7 +162,7 @@
   display: inline-flex;
   position: relative;
   z-index: 1;
-  padding: var(--space-1) var(--space-2);
+  padding: 4px 8px;
   border-radius: 999px;
   background: transparent;
 }
@@ -278,13 +278,11 @@
   }
 }
 
-/* Phone: short labels only. Once the bar docks it stops on a slot boundary
-   exactly like desktop (useRibbonDock), so the legend tiles
-   RS | BUILDS ORIGIN STATS COMMS | CV instead of sliding under the monogram
-   and the CV slice. Slot widths come from --nav-cell (globals.css).
-   Tablets (769–1023) keep the desktop label swap; where a long label won't
-   fit its narrower slot, `story-track--auto-short` below takes over. */
-@media (max-width: 768px) {
+/* Phone & tablet: a faster marquee over the hero. Once the bar docks it stops
+   on a slot boundary exactly like desktop (useRibbonDock), so the legend
+   tiles RS | BUILDS ORIGIN STATS COMMS | CV instead of sliding under the
+   monogram and the CV slice. Slot widths come from --nav-cell (globals.css). */
+@media (max-width: 1023px) {
   .story-item {
     width: var(--nav-cell);
     flex: 0 0 var(--nav-cell);
@@ -306,7 +304,7 @@
   }
 
   .story-item__short {
-    font-size: var(--fs-micro);
+    font-size: 10px;
     letter-spacing: 2px;
   }
 }
@@ -367,42 +365,51 @@
   justify-content: center;
   z-index: 2;
   font-family: var(--font-heading-ultra);
-  font-size: var(--fs-lead);
+  font-size: 18px;
   font-weight: 900;
   letter-spacing: 3px;
   color: var(--text-muted);
   text-decoration: none;
-  /* Always shown, in every state and from the first paint (boss, 2026-12-21:
-     the slot must never read empty). Plain text in the server HTML, so it is
-     there before any script or 3D loads. Over the hero the marquee runs
-     beneath it, so it carries the ribbon's own fill. */
-  background: var(--card);
-  transition: color 200ms ease;
+  /* Hidden — and untouchable — until the bar becomes a nav. Parked just off
+     the left edge (the ribbon clips it) so it can slide in as the mirror of
+     the CV slice sweeping open on the right. */
+  opacity: 0;
+  transform: translateX(-100%);
+  pointer-events: none;
+  /* Undocking: quick and undelayed, matching the clip-path's return trip. */
+  transition:
+    opacity 150ms ease,
+    transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 200ms ease;
 }
 
 .story-ribbon__brand:hover {
   color: var(--primary);
 }
 
-/* The 2px orange line under the bar. Docked, it is the CV ribbon hanging 2px
-   below the gray one; over the hero the two ribbons are tilted apart, so the
-   gray ribbon draws the line itself until it docks (boss, 2026-12-21). */
-.story-ribbon:not(.story-ribbon--docked):not(.story-ribbon--static)::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--primarydark);
-  /* Above the RS monogram (z 2), so the line runs the full width. */
-  z-index: 3;
-  pointer-events: none;
+.story-ribbon--settled .story-ribbon__brand {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  /* Slides in from the left on the same delay, duration and curve as the
+     clip-path sweep that reveals the CV slice — both ends open together. */
+  transition:
+    transform 1s cubic-bezier(0.65, 0, 0.35, 1) var(--nav-split-delay),
+    opacity 400ms ease var(--nav-split-delay),
+    color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-ribbon__brand,
+  .story-ribbon--settled .story-ribbon__brand {
+    transition-duration: 1ms;
+    transition-delay: 0ms;
+  }
 }
 
 @media (max-width: 1023px) {
   .story-ribbon__brand {
-    font-size: var(--fs-micro);
+    font-size: 12px;
     letter-spacing: 2px;
   }
 }
@@ -452,7 +459,7 @@
    22vw slot — tighten both so each label sits inside its own. */
 @media (max-width: 1023px) {
   .story-item__short {
-    font-size: var(--fs-micro);
+    font-size: 10px;
     letter-spacing: 1.5px;
   }
 }
@@ -461,12 +468,12 @@
    — only phones get the compact legend. */
 @media (min-width: 768px) and (max-width: 1023px) {
   .story-item__short {
-    font-size: var(--fs-lead);
+    font-size: 18px;
     letter-spacing: 5px;
   }
 
   .story-ribbon__brand {
-    font-size: var(--fs-lead);
+    font-size: 18px;
     letter-spacing: 3px;
   }
 }

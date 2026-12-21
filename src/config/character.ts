@@ -400,13 +400,13 @@ export const SIGNATURE_SPLIT: { casual: Look; formal: Look } = {
  */
 type StillSet = { '1x': string; '2x': string; lqip: string };
 export const HERO_FORMAL_STILL: (StillSet & { blink?: StillSet }) | null = {
-  '1x': '/v2-assets/character/final-v3/formal-p1a-1x.webp?v=1',
-  '2x': '/v2-assets/character/final-v3/formal-p1a-2x.webp?v=1',
-  lqip: '/v2-assets/character/final-v3/formal-p1a-lqip.webp?v=1',
+  '1x': '/v2-assets/character/final-v3/formal-p1a-1x.webp?v=2',
+  '2x': '/v2-assets/character/final-v3/formal-p1a-2x.webp?v=2',
+  lqip: '/v2-assets/character/final-v3/formal-p1a-lqip.webp?v=2',
   blink: {
-    '1x': '/v2-assets/character/final-v3/formal-p1a-blink-1x.webp?v=1',
-    '2x': '/v2-assets/character/final-v3/formal-p1a-blink-2x.webp?v=1',
-    lqip: '/v2-assets/character/final-v3/formal-p1a-blink-lqip.webp?v=1',
+    '1x': '/v2-assets/character/final-v3/formal-p1a-blink-1x.webp?v=2',
+    '2x': '/v2-assets/character/final-v3/formal-p1a-blink-2x.webp?v=2',
+    lqip: '/v2-assets/character/final-v3/formal-p1a-blink-lqip.webp?v=2',
   },
 };
 

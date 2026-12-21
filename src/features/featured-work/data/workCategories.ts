@@ -59,8 +59,9 @@ export const WORK_CATEGORIES: WorkCategory[] = [
     description:
       'Gameplay systems, multiplayer and AI in Unreal Engine 5 and Unity — from first prototype to playable build.',
     cardMedia: [
-      // Real in-game frames only (the old ks_thumbnail / ad_thumbnail covers were AI-generated).
-      { src: projectAssetUrl('KS/King Attack.png'), label: 'KingSummon', slug: 'kingsummon' },
+      // KingSummon: the studio key art Reagan chose as its cover (2026-12-22).
+      // The old ks_thumbnail / ad_thumbnail covers stay unused.
+      { src: '/builds/kingsummon/key-art-16x9.webp', label: 'KingSummon', slug: 'kingsummon' },
       { src: projectAssetUrl('AD/HUD.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
     ],
     hoverScreenshots: [

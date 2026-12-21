@@ -9,8 +9,7 @@
   top: 18px;
   left: -5%;
   width: 110%;
-  /* 2px taller than the nav, so the CV tab hangs just below the bar. */
-  height: calc(var(--nav-h) + 2px);
+  height: var(--nav-h);
   background: var(--primarydark);
   border-bottom: 1px solid var(--border);
   display: flex;
@@ -21,30 +20,6 @@
   transition:
     filter 200ms ease,
     background 200ms ease;
-}
-
-/* Home hero: the ribbon arrives only once the portrait has settled, and
-   while it rests on its diagonal it passes BEHIND the character (the fixed
-   avatar is z 5), so it never covers the hair. Docked, it is the nav again
-   and sits on top of everything. */
-.cv-ribbon:not(.cv-ribbon--static):not(.cv-ribbon--docked) {
-  z-index: 4;
-  animation: cv-ribbon-in 320ms ease-out 420ms both;
-}
-
-@keyframes cv-ribbon-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cv-ribbon:not(.cv-ribbon--static) {
-    animation: none;
-  }
 }
 
 /* Off the home page there is no hero to cross over, so the ribbon skips its
@@ -59,7 +34,7 @@
 }
 
 .cv-ribbon__track {
-  gap: var(--space-6);
+  gap: 30px;
   animation: cv-ribbon-marquee 100s linear infinite;
   transition: opacity 220ms ease;
   will-change: opacity;
@@ -73,7 +48,7 @@
 .cv-ribbon__track span {
   font-family: var(--font-ui);
   font-weight: 700;
-  font-size: var(--fs-lead);
+  font-size: 18px;
   flex: none;
   white-space: nowrap;
 }
@@ -96,7 +71,7 @@
 .cv-ribbon__label--mobile {
   color: var(--text-muted);
   font-family: var(--font-heading-ultra);
-  font-size: var(--fs-lead);
+  font-size: 20px;
   font-weight: 900;
   letter-spacing: 5px;
   line-height: 1;
@@ -122,7 +97,7 @@
 .cv-ribbon__chars {
   display: inline-flex;
   position: relative;
-  padding: var(--space-1) var(--space-2);
+  padding: 4px 8px;
   border-radius: 999px;
   background: transparent;
 }
@@ -284,13 +259,13 @@
 
   .cv-ribbon__label--mobile,
   .cv-ribbon--settled .cv-ribbon__label--mobile {
-    font-size: var(--fs-body);
+    font-size: 16px;
     opacity: 1;
     transform: translateY(0);
   }
 
   .cv-ribbon:hover .cv-ribbon__label--mobile {
-    font-size: var(--fs-lead);
+    font-size: 18px;
   }
 
   .cv-ribbon__label--desktop {
@@ -303,6 +278,6 @@
    mark itself via .cv-ribbon--settled, so only the resting state changes.) */
 @media (max-width: 600px) {
   .cv-ribbon:not(.cv-ribbon--settled) .cv-ribbon__label {
-    padding-right: var(--space-6);
+    padding-right: 8%;
   }
 }
