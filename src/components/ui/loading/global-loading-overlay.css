@@ -266,7 +266,7 @@ html[data-intro='skip'] .global-loading-overlay {
 }
 
 /* ===== "Tap to skip" =====
-   In the server HTML with the loader; fades in 5s after it paints
+   In the server HTML with the loader; fades in 3s after it paints
    (INTRO_SKIP_AFTER_MS in introStream.ts), above the loader and the playing
    clip. Quiet on purpose: muted text, no fill, no accent. A tap anywhere
    skips (head script); the button is there for keyboard and screen readers. */
@@ -286,7 +286,7 @@ html[data-intro='skip'] .global-loading-overlay {
   cursor: pointer;
   visibility: hidden;
   opacity: 0;
-  animation: intro-skip-hint-in 400ms ease 5s forwards;
+  animation: intro-skip-hint-in 400ms ease 3s forwards;
 }
 
 .intro-skip-hint:focus-visible {

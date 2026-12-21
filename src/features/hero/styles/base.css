@@ -209,6 +209,13 @@ html[data-intro='skip'] .hero-left :is(.hero-first-name, .hero-last-name, .hero-
   animation-play-state: running;
 }
 
+/* The intro's reveal (its layer leaving) shows the page: the text starts
+   then, with the avatar (avatar.css), not when the layer has unmounted
+   ~1.3 s later (the avatar used to show alone meanwhile). */
+html:has(.global-intro-layer--leaving) .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d) {
+  animation-play-state: running;
+}
+
 @keyframes hero-enter {
   from {
     opacity: 0;

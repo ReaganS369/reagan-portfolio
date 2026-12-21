@@ -40,7 +40,7 @@ export const INTRO_AV1_CODEC = 'av01.0.04M.08';
 
 /** Taps / keys skip the intro from this long after the loader first painted.
     (The hint's CSS animation-delay in global-loading-overlay.css matches.) */
-export const INTRO_SKIP_AFTER_MS = 5000;
+export const INTRO_SKIP_AFTER_MS = 3000;
 
 export type IntroStart = {
   av1: boolean;
@@ -80,6 +80,8 @@ declare global {
       the cache. The first chunk's measured speed (body throughput, and the
       smallest time to first byte as the round trip) picks the quality.
    4. Handles "tap to skip" until React takes over (window.__introReact): from
+      the moment the "Tap to skip" hint is visibly in (its CSS fade-in, which
+      can start before the first-paint entry on a slow line) or
       INTRO_SKIP_AFTER_MS after first paint, while the hint is in the page, a
       tap / click / Esc / Enter / Space skips. Before hydration that means
       html[data-intro=skip] (the overlay hides, the page shows); after it,
@@ -88,7 +90,7 @@ declare global {
    The start pick is shared with the client as window.__introStart. */
 const START_FN = `function(){var c=navigator.connection,fast=!!(c&&!c.saveData&&c.effectiveType==='4g'&&c.downlink>=${INTRO_FAST_DOWNLINK_MBPS}),h=Math.min(fast?${INTRO_FAST_START_HEIGHT}:${INTRO_SLOW_START_HEIGHT},${INTRO_MAX_HEIGHT}),dl=c&&typeof c.downlink==='number'?c.downlink:null,t='video/mp4; codecs="${INTRO_AV1_CODEC}"',ms=window.MediaSource||window.ManagedMediaSource,ok=!!(ms&&ms.isTypeSupported&&ms.isTypeSupported(t)),ua=navigator.userAgentData,mobile=ua&&typeof ua.mobile==='boolean'?ua.mobile:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),pick=function(supported,hw){var av1=supported&&(hw||!mobile||h<=480);return{av1:av1,height:h,maxHeight:av1&&mobile&&!hw?480:${INTRO_MAX_HEIGHT},downlinkMbps:dl}};if(!ok)return Promise.resolve(pick(false,false));if(!navigator.mediaCapabilities)return Promise.resolve(pick(true,false));return navigator.mediaCapabilities.decodingInfo({type:'media-source',video:{contentType:t,width:1280,height:720,bitrate:720000,framerate:24}}).then(function(r){return pick(!!r.supported,!!r.powerEfficient)},function(){return pick(false,false)})}`;
 
-const SKIP_FN = `function(){var swallow=0,armed=function(){var p=performance.getEntriesByType('paint').filter(function(e){return e.name==='first-contentful-paint'})[0];return!!p&&performance.now()-p.startTime>=${INTRO_SKIP_AFTER_MS}&&d.dataset.intro!=='skip'&&!!document.querySelector('.intro-skip-hint')},skip=function(){if(window.__introReact)dispatchEvent(new Event('intro-skip'));else d.dataset.intro='skip'};addEventListener('pointerdown',function(e){if(e.button>0||!armed())return;swallow=Date.now();skip()},true);addEventListener('click',function(e){if(Date.now()-swallow<600){e.preventDefault();e.stopPropagation()}},true);addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Enter'||e.key===' ')&&armed()){e.preventDefault();skip()}},true)}`;
+const SKIP_FN = `function(){var swallow=0,armed=function(){var h=document.querySelector('.intro-skip-hint'),p=performance.getEntriesByType('paint').filter(function(e){return e.name==='first-contentful-paint'})[0];return!!h&&d.dataset.intro!=='skip'&&(+getComputedStyle(h).opacity>=0.5||(!!p&&performance.now()-p.startTime>=${INTRO_SKIP_AFTER_MS}))},skip=function(){if(window.__introReact)dispatchEvent(new Event('intro-skip'));else d.dataset.intro='skip'};addEventListener('pointerdown',function(e){if(e.button>0||!armed())return;swallow=Date.now();skip()},true);addEventListener('click',function(e){if(Date.now()-swallow<600){e.preventDefault();e.stopPropagation()}},true);addEventListener('keydown',function(e){if((e.key==='Escape'||e.key==='Enter'||e.key===' ')&&armed()){e.preventDefault();skip()}},true)}`;
 
 /* Fetch options for the early fetches. They must match how hls.js fetches
    the same files, or the HTTP cache keeps two copies: cross-origin

@@ -90,10 +90,34 @@
    Glasses are 272/535 = 0.508 of the avatar width from its left edge. */
 @media (max-width: 600px) {
   .character-wrapper {
+    /* Taller than a normal phone (393 x 780, height/width 1.985: Chrome with
+       its bars hidden, in-app browsers): the size and the spot above grow with
+       the height and pushed the face past the right edge. --tall is how much
+       taller (16vh - 31.76vw, 0 up to that ratio), so normal phones keep the
+       committed size and spot exactly. Past it the width stops growing
+       (118.3vw, a 393 x 780 phone's), and instead of drifting right the
+       figure eases left (3x --tall, at most 11.66vw) until the head is inside
+       the right edge (hair mass at 0.761 of the width; the tips and the
+       shoulder may still crop). Fixed per screen size: nothing moves after it
+       shows, and the intro's end zoom is measured from this box. */
+    --tall: max(0px, 16vh - 31.76vw);
+    --av-w: min(calc(0.3353 * max(100vw, 177.7778vh)), 118.3vw);
     right: auto;
     left: calc(
-      50vw + 0.09 * max(100vw, 177.7778vh) - 0.508 * var(--av-w)
+      50vw + 0.09 * max(100vw, 177.7778vh) - 0.508 * var(--av-w) - var(--tall) -
+        min(3 * var(--tall), 11.66vw)
     );
+  }
+}
+
+/* The hero shows as one: the avatar stays hidden until the text entrance
+   starts (base.css: no intro, the intro's reveal, or data-enter), so a slow
+   load never shows the avatar beside an empty left side. Under the intro it
+   is covered anyway and appears at once with the reveal, so the end zoom
+   lands on it. Only where :has() works (else as before). */
+@supports selector(:has(a)) {
+  html:not([data-intro='skip']):not(:has(.global-intro-layer--leaving)):not(:has(.hero-left[data-enter])) .character-wrapper {
+    opacity: 0;
   }
 }
 

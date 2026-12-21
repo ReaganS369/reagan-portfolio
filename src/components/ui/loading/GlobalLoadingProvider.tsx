@@ -764,7 +764,7 @@ export function GlobalLoadingProvider({
           <KineticTextLoader text="Loading" onCycleEnd={handleCycleEnd} />
         </div>
       )}
-      {/* In the server HTML with the loader, so it shows (CSS, 5s after the
+      {/* In the server HTML with the loader, so it shows (CSS, 3s after the
           loader paints) and works (head script) even before hydration. */}
       {showSkipHint && (
         <button type="button" className="intro-skip-hint" aria-label="Skip intro">
