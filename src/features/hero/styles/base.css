@@ -179,7 +179,7 @@
 
 /* ===================================================
    Hero — Entrance (CSS, so it never waits on the scripts)
-   Name, role line, tagline, role chips, then the two buttons: each fades
+   Name, role line, tagline, then the two buttons: each fades
    and rises 16px, 70ms apart. Held at the start (hidden) while the intro
    covers the page; it plays from the first paint when there is no intro
    (html[data-intro=skip], set before paint) and when the intro ends
@@ -190,7 +190,6 @@
 .hero-left .hero-last-name,
 .hero-left .hero-role-container,
 .hero-left .hero-description,
-.hero-left .hero-role-links,
 .hero-left .hero-buttons > .btn-3d {
   animation: hero-enter 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--hero-i, 0) * 70ms);
@@ -200,19 +199,18 @@
 .hero-left .hero-last-name { --hero-i: 1; }
 .hero-left .hero-role-container { --hero-i: 2; }
 .hero-left .hero-description { --hero-i: 3; }
-.hero-left .hero-role-links { --hero-i: 4; }
 .hero-left .hero-buttons > .btn-3d:nth-child(1) { --hero-i: 5; }
 .hero-left .hero-buttons > .btn-3d:nth-child(2) { --hero-i: 6; }
 
-html[data-intro='skip'] .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d),
-.hero-left[data-enter] :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d) {
+html[data-intro='skip'] .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-buttons > .btn-3d),
+.hero-left[data-enter] :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-buttons > .btn-3d) {
   animation-play-state: running;
 }
 
 /* The intro's reveal (its layer leaving) shows the page: the text starts
    then, with the avatar (avatar.css), not when the layer has unmounted
    ~1.3 s later (the avatar used to show alone meanwhile). */
-html:has(.global-intro-layer--leaving) .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d) {
+html:has(.global-intro-layer--leaving) .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-buttons > .btn-3d) {
   animation-play-state: running;
 }
 
@@ -228,7 +226,7 @@ html:has(.global-intro-layer--leaving) .hero-left :is(.hero-first-name, .hero-la
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-role-links, .hero-buttons > .btn-3d) {
+  .hero-left :is(.hero-first-name, .hero-last-name, .hero-role-container, .hero-description, .hero-buttons > .btn-3d) {
     animation: none;
   }
 }
@@ -285,8 +283,8 @@ html:has(.global-intro-layer--leaving) .hero-left :is(.hero-first-name, .hero-la
 @media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
   .hero-grid {
     --hero-pad-b: var(--space-7);
-    /* minmax(0, …): a bare 1fr grows to the chip row's no-wrap width (469px
-       at 390), pushing the pitch and buttons past the screen's right edge */
+    /* minmax(0, …): a bare 1fr grows to its widest no-wrap child and pushes
+       the text and buttons past the screen's right edge */
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     align-items: end;
@@ -411,123 +409,5 @@ html:has(.global-intro-layer--leaving) .hero-left :is(.hero-first-name, .hero-la
   .hero-buttons,
   .hero-socials {
     animation: none;
-  }
-}
-
-/* ===================================================
-   Hero — Browse by role (HR-first paths into /builds)
-   Quiet text links: neutral at rest, accent only on hover/focus, so the
-   hero keeps one primary action (Explore Projects).
-=================================================== */
-.hero-role-links {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
-  /* desc → roles 16, roles → CTAs 32 (2×) */
-  margin-top: var(--space-4);
-  font-family: var(--font-subtitle);
-  font-size: var(--fs-small);
-  font-weight: 600;
-  letter-spacing: 2px;
-  line-height: 1.5;
-  text-transform: uppercase;
-}
-
-.hero-role-links__lead {
-  color: var(--ink-3);
-}
-
-.hero-role-links__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.hero-role-links__link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: var(--space-1) var(--space-3);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text) 6%, transparent);
-  color: var(--ink);
-  text-decoration: none;
-  transition:
-    background-color 200ms ease,
-    color 200ms ease,
-    transform 200ms var(--ease-out-expo);
-}
-
-.hero-role-links__link--all {
-  background: transparent;
-  color: var(--ink-2);
-}
-
-.hero-role-links__link--all::after {
-  content: '→';
-  margin-left: var(--space-2);
-  transition: transform 200ms var(--ease-out-expo);
-}
-
-@media (hover: hover) {
-  .hero-role-links__link:hover {
-    background: color-mix(in srgb, var(--primary) 14%, transparent);
-    color: var(--primary);
-    transform: translateY(-2px);
-  }
-
-  .hero-role-links__link--all:hover::after {
-    transform: translateX(4px);
-  }
-}
-
-.hero-role-links__link:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* Compact hero: the copy sits over the character, so the lead drops and the
-   chips keep one row that scrolls sideways instead of pushing the name up. */
-@media (max-width: 900px), (max-width: 1199px) and (orientation: portrait) {
-  .hero-role-links {
-    flex-wrap: nowrap;
-    margin-top: var(--space-4);
-    margin-inline: calc(var(--space-1) * -1);
-    padding-inline: var(--space-1);
-    overflow-x: auto;
-    scrollbar-width: none;
-    mask-image: linear-gradient(90deg, #000 88%, transparent);
-  }
-
-  .hero-role-links::-webkit-scrollbar {
-    display: none;
-  }
-
-  .hero-role-links {
-    font-size: var(--fs-micro);
-  }
-
-  .hero-role-links__lead {
-    display: none;
-  }
-
-  .hero-role-links__list {
-    flex-wrap: nowrap;
-  }
-
-  .hero-role-links__link {
-    white-space: nowrap;
-    background: color-mix(in srgb, var(--dark) 72%, transparent);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-role-links__link,
-  .hero-role-links__link--all::after {
-    transition: none;
   }
 }

@@ -9,7 +9,6 @@ import type { SocialLink } from '@/src/features/social-links/api/social-links';
 import { HeroButtons } from './HeroButtons';
 import { HeroSocials } from './HeroSocials';
 import { HeroMorphRoles } from './HeroMorphRoles';
-import { HeroRoleLinks } from './HeroRoleLinks';
 import { useIntroDone } from '@/src/components/ui/loading/GlobalLoadingProvider';
 
 interface HeroContentProps {
@@ -22,7 +21,7 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
   // The rotating roles wait until the loading screen and intro clip are gone.
   const introDone = useIntroDone();
 
-  // The entrance (name, role line, tagline, role chips, the two buttons) is
+  // The entrance (name, role line, tagline, the two buttons) is
   // CSS (base.css `hero-enter`), so it never waits on the scripts: it plays
   // from the first paint when there is no intro (html[data-intro=skip]), and
   // when the intro ends (data-enter, set here).
@@ -60,10 +59,9 @@ export function HeroContent({ roles, socialLinks }: HeroContentProps) {
       <HeroMorphRoles roles={roles} active={introDone} />
 
       <p className="hero-description">
-        Games, real-time 3D, apps and the pipelines that ship them.
+        Designing and building immersive worlds through games, XR and animation.
       </p>
 
-      <HeroRoleLinks />
       <HeroButtons />
       <HeroSocials socialLinks={socialLinks} />
     </div>

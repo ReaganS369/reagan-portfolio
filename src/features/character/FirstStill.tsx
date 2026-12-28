@@ -2,54 +2,127 @@
 
 import { preload } from 'react-dom';
 import { InlineScript } from '@/src/components/site/InlineScript';
-import { MAIN_FORMAL, OUTFIT_FILES } from '@/src/config/outfits';
+import {
+  FORMAL_IDS,
+  HERO_MUSTACHE,
+  HERO_MUSTACHE_POOL,
+  HERO_MUSTACHE_RANDOM,
+  MAIN_FORMAL,
+  OUTFIT_FILES,
+  mustacheSrc,
+  type MustacheId,
+} from '@/src/config/outfits';
+import { detectTier } from '@/src/lib/media/quality';
+import { FIRST_LQIP } from './firstStillLqip';
+
+declare global {
+  interface Window {
+    /** The formal and mustache FirstStill's script picked for this load
+        (compact hero, no intro); outfitSplit.ts starts from them. */
+    __heroPick?: { formal: string; mustache: MustacheId };
+  }
+}
 
 /**
- * The compact hero's first paint (perf, Dec 2026): the main formal still,
- * straight from the server HTML, so the page's largest image (its LCP) no
- * longer waits for hydration (~8 s on a throttled phone) and the 2x upgrade
- * after it (~16 s).
+ * The compact hero's first paint: the whole formal, straight from the server
+ * HTML, before hydration (perf: the largest image no longer waits ~8 s for the
+ * scripts on a throttled phone).
  *
- * Only on the load that plays the intro (the first visit): that load always
- * shows the main formal with its own curled mustache (outfitSplit.ts), so the
- * still is exactly what the split draws. Later loads pick a random formal and
- * mustache on the client, so they keep the old path (art after hydration).
+ * The reveal (boss, 2026-12-27): he shows whole and blurred, in his final
+ * place and together with the text (the placeholder is inline, no request);
+ * once the picture AND its mustache patch have decoded (data-ready) the sharp
+ * layer fades in over it (avatar.css, opacity only). HomeHero then lays the
+ * split's formal, the same files, over it and hides this layer; only after
+ * that may the split slide in.
  *
- * Same markup and classes as StillCharacterArt (LQIP under the frame, the
- * `.ch-art--outfit` placement and the compact hero's reveal), so it sits
- * pixel for pixel where the split's formal draws. It is a layer of its own
- * under the split (no seam clip); HomeHero hides it once the split's formal
- * has painted the same file over it. StillCharacterArt starts from the file
- * this still already shows (fetched once, no second LCP), and the formal's
- * copy lands on it without the compact reveal (avatar.css), so nothing
- * ghosts or moves.
+ * The outfit: the load that plays the intro always shows the main formal,
+ * curled. Later loads pick a random formal and mustache in the script
+ * (window.__heroPick), which outfitSplit.ts then starts from. A client-side
+ * navigation to the homepage runs no inline script: HomeHero calls
+ * fillFirstStill instead.
  *
- * The inline script runs as the parser reaches it: it bails out unless this
- * load plays the intro (INTRO_CHECK's window.__introSkip, set before it) and
- * the compact hero is displayed, then picks the 1x or, by the same rule as
- * useMediaQuality (high tier and DPR >= 1.5), LCP_SRC, and sets the sources,
- * so the download starts during parsing. StillCharacterArt later upgrades
- * LCP_SRC to the 2x at idle, as it does its 1x. The server HTML has no src (desktop and
- * later visits fetch nothing); the attributes the script adds are covered by
- * suppressHydrationWarning.
+ * It uses the `.ch-art--outfit` placement, so it sits pixel for pixel where
+ * the split's formal draws; StillCharacterArt starts from the same file (one
+ * download, no second LCP). The script runs as the parser reaches it. It also
+ * fixes --hero-h (see lockHeroHeight), and does nothing more where the compact
+ * hero is not displayed (desktop picks and loads as before). The server HTML
+ * has no src; suppressHydrationWarning covers what the script adds.
  */
 const FILES = OUTFIT_FILES[MAIN_FORMAL];
-/** Dense screens' first paint: the 2x frame at 75% (492 px wide, 40 KB vs
-    93 KB, WebP q78; made with sharp from formal-open-2x.webp, no visible
-    difference at 100%). It is at least as wide as the art is drawn on phones
-    (447-485 CSS px), so Chrome counts it at full size and the later idle
-    upgrade to the 2x is not a new, later LCP. */
+/** Dense screens' first paint of the main formal: the 2x frame at 75% (492 px
+    wide, WebP q78; made with sharp from formal-open-2x.webp, no visible
+    difference at 100%). It is at least as wide as the art is drawn on normal
+    phones, so Chrome counts it at full size and the later idle upgrade to the
+    2x is not a new, later LCP. The other formals use their 2x. */
 const LCP_SRC = '/v2-assets/character/outfits-v3/formal-open-492w.webp?v=3';
 
+/** Per formal: [placeholder, 1x, dense, mustache patches { id: [1x, 2x] }]. */
+type Row = [string, string, string, Partial<Record<MustacheId, [string, string]>>];
+const TABLE: Record<string, Row> = Object.fromEntries(
+  FORMAL_IDS.map((id) => {
+    const patches: Row[3] = {};
+    for (const m of new Set([HERO_MUSTACHE, ...HERO_MUSTACHE_POOL])) {
+      const p = mustacheSrc(m, id);
+      if (p) patches[m] = [p['1x'], p['2x']];
+    }
+    const f = OUTFIT_FILES[id];
+    return [id, [FIRST_LQIP[id] ?? f.lqip, f['1x'], id === MAIN_FORMAL ? LCP_SRC : f['2x'], patches]];
+  }),
+);
+
 const SCRIPT = `(function(){try{
-if(window.__introSkip!==false)return;
-var s=document.currentScript,w=s&&s.parentElement;if(!w||!w.parentElement||getComputedStyle(w.parentElement).display==='none')return;
+var s=document.currentScript,w=s&&s.parentElement,W=w&&w.parentElement;if(!W)return;
+var p=document.createElement('div');p.style.cssText='position:absolute;visibility:hidden;width:0;height:100vh';W.appendChild(p);var H=p.offsetHeight;W.removeChild(p);
+if(H)W.style.setProperty('--hero-h',H+'px');
+if(getComputedStyle(W).display==='none')return;
+var T=${JSON.stringify(TABLE)},f=${JSON.stringify(MAIN_FORMAL)},m=${JSON.stringify(HERO_MUSTACHE)},r=function(a){return a[Math.floor(Math.random()*a.length)]};
+if(window.__introSkip!==false){f=r(Object.keys(T));${HERO_MUSTACHE_RANDOM ? `m=r(${JSON.stringify(HERO_MUSTACHE_POOL)});` : ''}window.__heroPick={formal:f,mustache:m}}
 var c=navigator.connection,q=new URLSearchParams(location.search).get('quality');
 var t=q==='lite'||q==='standard'||q==='high'?q:!c?'high':c.saveData?'lite':/2g$/.test(c.effectiveType||'')?'lite':c.effectiveType==='3g'?'standard':'high';
-var d=Math.round((window.devicePixelRatio||1)*4)/4;
-var a=w.querySelector('[data-first="art"]'),l=w.querySelector('[data-first="lqip"]');if(!a||!l)return;
-l.src=${JSON.stringify(FILES.lqip)};a.src=t==='high'&&d>=1.5?${JSON.stringify(LCP_SRC)}:${JSON.stringify(FILES['1x'])};
+var d=t==='high'&&Math.round((window.devicePixelRatio||1)*4)/4>=1.5?1:0;
+var g=function(k){return w.querySelector('[data-first="'+k+'"]')},R=T[f],P=R[3][m],a=g('art'),I=[a];
+g('lqip').src=R[0];a.src=R[1+d];if(P){var M=g('mustache');M.src=P[d];I.push(M)}
+Promise.all(I.map(function(i){return i.decode()})).then(function(){w.setAttribute('data-ready','')},function(){})
 }catch(e){}})()`;
+
+/**
+ * The phone's address bar must not move him: his size and place are worked out
+ * from the screen's height once per visit (--hero-h, px) instead of live vh.
+ * The first paint uses the same 100vh, so locking it shifts nothing. HomeHero
+ * calls this again only when the width or the layout changes (a rotation).
+ */
+export function lockHeroHeight(wrapper: HTMLElement) {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:0;height:100vh';
+  document.body.appendChild(probe);
+  const h = probe.offsetHeight;
+  probe.remove();
+  if (h) wrapper.style.setProperty('--hero-h', `${h}px`);
+}
+
+/** The same fill as the script's, for a client-side navigation to the
+    homepage, and the retry when a picture failed there. */
+export function fillFirstStill(root: HTMLElement, formal: string, mustache: MustacheId) {
+  const row = TABLE[formal];
+  const get = (k: string) => root.querySelector<HTMLImageElement>(`[data-first="${k}"]`);
+  const art = get('art');
+  const lqip = get('lqip');
+  if (!row || !art || !lqip) return;
+  const dense = detectTier() === 'high' && window.devicePixelRatio >= 1.375 ? 1 : 0;
+  lqip.src = row[0];
+  if (!art.getAttribute('src')) art.src = dense ? row[2] : row[1];
+  const imgs = [art];
+  const patch = row[3][mustache];
+  const patchImg = get('mustache');
+  if (patch && patchImg) {
+    if (!patchImg.getAttribute('src')) patchImg.src = patch[dense];
+    imgs.push(patchImg);
+  }
+  Promise.all(imgs.map((i) => i.decode())).then(
+    () => root.setAttribute('data-ready', ''),
+    () => {},
+  );
+}
 
 /** The compact hero's layouts (avatar.css): only there is the still shown. */
 const COMPACT_MEDIA = '(max-width: 900px), (max-width: 1199px) and (orientation: portrait)';
@@ -65,15 +138,28 @@ export function FirstStill({ hidden = false }: { hidden?: boolean }) {
     media: COMPACT_MEDIA,
   });
   return (
-    <div className="character character--first" aria-hidden="true" hidden={hidden}>
+    <div className="character character--first" aria-hidden="true" hidden={hidden} suppressHydrationWarning>
       <div className="ch-art ch-art--outfit">
         {/* eslint-disable-next-line @next/next/no-img-element -- src set by the inline script */}
         <img className="ch-art__lqip" data-first="lqip" alt="" draggable={false} suppressHydrationWarning />
-        <div className="ch-frame">
+        {/* the picture and its mustache patch fade in as one */}
+        <div className="ch-first__sharp">
+          <div className="ch-frame">
+            {/* eslint-disable-next-line @next/next/no-img-element -- src set by the inline script */}
+            <img
+              className="ch-frame__img"
+              data-first="art"
+              alt=""
+              draggable={false}
+              decoding="sync"
+              fetchPriority="high"
+              suppressHydrationWarning
+            />
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element -- src set by the inline script */}
           <img
-            className="ch-frame__img"
-            data-first="art"
+            className="ch-art__mustache"
+            data-first="mustache"
             alt=""
             draggable={false}
             decoding="sync"

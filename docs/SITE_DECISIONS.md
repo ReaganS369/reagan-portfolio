@@ -13,8 +13,9 @@ Boss, 2026-12-21: *"we make changes, I fix them, and you modify it because you t
 ## 1. Hero: avatar placement and crop
 
 1. **Keep the old avatar size and placement on phones.** Some of the body is cut off at the right edge on purpose. Don't shrink or move the character to "fit". *(2026-12-21: "we need the old character placement... It should have some body part cut off, that's intentional.")* Don't change without asking boss.
-2. **The face is always fully visible**, on every screen, including tall phones and in-app browsers. Only the body may be cropped; limit the growth on tall screens instead. *(2026-12-21)* Don't change without asking boss.
+2. **The face is always fully visible**, on every screen, including tall phones and in-app browsers. Only the body may be cropped. Tall phones use the old site's size (he is no longer made smaller there), and he shifts left just enough that his glasses and both ears stay visible; phones of 393 x 780 shape and shorter keep their exact spot. *(2026-12-21; tall phones 2026-12-27)* Don't change without asking boss.
 3. **The hero is centred on every reload**, never off-centre some of the time. *(2026-12-18)* Don't change without asking boss.
+4. **He never jumps while scrolling on a phone.** His size and place are fixed for the visit, so the browser's address bar can't move him; only a rotation or a new width works them out again. The small breathing, the blink and the waving split line stay. *(2026-12-27)* Don't change without asking boss.
 
 ## 2. Hero: loading and reveal
 
@@ -23,6 +24,9 @@ Boss, 2026-12-21: *"we make changes, I fix them, and you modify it because you t
 3. **Entrance order:** the name, then the role line, then the description, then the CTA buttons, one by one. *(2026-12-19)* Don't change without asking boss.
 4. **Keep the old letter-by-letter name animation** and the short fade-in on the role line, description and buttons. *(2026-12-10: "we need them")* Don't change without asking boss.
 5. **Keep the role-changing animation.** Nothing below the hero (the "Design, build immersive worlds..." line) moves or jumps down when the role appears. *(2026-12-11)* Don't change without asking boss.
+6. **Phones and upright tablets, reveal order:** he shows whole and blurred in his final place, together with the text; then he sharpens in place (a fade only, no upward movement, and the mustache comes with the face); only then the split slides in. Never half a face or a cut-off body, on slow internet too. *(2026-12-27)* Don't change without asking boss.
+7. **The hero description reads exactly:** "Designing and building immersive worlds through games, XR and animation." (the old site's line, all screen sizes). *(2026-12-27)* Don't change without asking boss.
+8. **No "Browse by role" row in the hero,** at any screen size: the description is followed directly by the two buttons. The Selected Disciplines cards below link to the same pages. *(2026-12-28)* Don't change without asking boss.
 
 ## 3. Hero: split, outfits, mustache and blink
 
@@ -48,6 +52,7 @@ Boss, 2026-12-21: *"we make changes, I fix them, and you modify it because you t
 2. **The RS logo is not on the hero ribbon.** It appears only in the flat nav bar after scrolling. *(2026-12-21)* Don't change without asking boss.
 3. **Speed tweaks are allowed only if nothing visible changes.** *(2026-12-21)* Don't change without asking boss.
 4. **Over the homepage Journey section:** the menu bar **always shows on phones** and **hides on desktop**. *(2026-12-21)* Don't change without asking boss.
+5. **One tap or click on the tilted orange ribbon's CV text opens the CV PDF,** on phones and desktop. The page still never scrolls sideways. *(2026-12-27)* Don't change without asking boss.
 
 ## 6. Theme and buttons
 
@@ -55,7 +60,7 @@ Boss, 2026-12-21: *"we make changes, I fix them, and you modify it because you t
 2. **White text on the orange primary button.** The dark-label "contrast fix" was tried and rejected; don't propose it again. *(2026-12-19: "White text on orange is better than black")* Don't change without asking boss.
 3. **The homepage CTA buttons keep their original colour, style, hover and click.** Boss: "I took so much time creating them, I don't want to change them." *(2026-12-11)* Don't change without asking boss.
 4. **There are only three button types** (primary, secondary and the link-style "see all" button, one source: `src/components/ui/button.css`), and every button on the site is one of them. No new button styles. *(2026-12-11)* Don't change without asking boss.
-5. **Pills are not too rounded, with one consistent corner radius.** Copy the size of the hero's pills. *(2026-12-09, 2026-12-19)* Don't change without asking boss.
+5. **Pills are not too rounded, with one consistent corner radius.** Pill size: 32px tall, 4px top and bottom, 12px left and right (the size of the hero's old role pills, removed 2026-12-28). *(2026-12-09, 2026-12-19)* Don't change without asking boss.
 
 ## 7. Bento (homepage featured work)
 

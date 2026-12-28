@@ -2,13 +2,13 @@
 
 'use client';
 
-import { RefObject, useEffect, useRef, useState } from 'react';
+import { RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useHeroData } from '../../hooks/useHeroData';
 import { useIntroDone, useReportHomeReady } from '@/src/components/ui/loading/GlobalLoadingProvider';
 import { HeroContent } from './HeroContent';
 import { optimizedSrc } from '@/src/lib/optimizedImage';
 import { CharacterArt, OutfitArt, SeamHandle, StillCharacterArt } from '@/src/features/character/CharacterArt';
-import { FirstStill } from '@/src/features/character/FirstStill';
+import { FirstStill, fillFirstStill, lockHeroHeight } from '@/src/features/character/FirstStill';
 import { rotateOutfit, useCharacterState } from '@/src/features/character/store';
 import { seam, useOutfitDirector, useSplitState } from '@/src/features/character/outfitSplit';
 import { runClothSeam } from '@/src/features/character/clothSeam';
@@ -17,6 +17,7 @@ import { Wardrobe } from '@/src/features/character/Wardrobe';
 import { useLiveCharacter } from '@/src/features/character/live';
 import { HERO_FORMAL_STILL, HERO_WARDROBE } from '@/src/config/character';
 import { HERO_OUTFITS_V3 } from '@/src/config/outfits';
+import { COMPACT_LAYOUT_QUERY } from '@/src/lib/breakpoints';
 import { useMediaQuality } from '@/src/lib/media/quality';
 import '../../styles/base.css';
 import '../../styles/avatar.css';
@@ -35,7 +36,12 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
   const v3 = HERO_OUTFITS_V3;
   const outfits = useSplitState();
   const introDone = useIntroDone();
-  useOutfitDirector(v3, introDone);
+  // Compact layouts: the first still (FirstStill) shows him blurred, then
+  // sharp. `settled`: the split's formal, the same pictures, is painted over
+  // it. `firstGone`: the still is hidden. Only then may the split come in.
+  const [settled, setSettled] = useState(false);
+  const [firstGone, setFirstGone] = useState(false);
+  useOutfitDirector(v3, introDone && firstGone);
   useEffect(() => {
     if (!v3) rotateOutfit();
   }, [v3]);
@@ -55,6 +61,30 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
   const liveRef = useRef<HTMLDivElement | null>(null);
   useLiveCharacter(liveRef, ownRef);
 
+  // His size and place are fixed for the visit (--hero-h, first set by
+  // FirstStill's script): the address bar showing or hiding changes the height
+  // only, so only a new width or layout measures it again.
+  useLayoutEffect(() => {
+    const el = liveRef.current;
+    if (!el) return;
+    if (!el.style.getPropertyValue('--hero-h')) lockHeroHeight(el);
+    let width = document.documentElement.clientWidth;
+    const relock = () => {
+      width = document.documentElement.clientWidth;
+      lockHeroHeight(el);
+    };
+    const onResize = () => {
+      if (document.documentElement.clientWidth !== width) relock();
+    };
+    const compact = window.matchMedia(COMPACT_LAYOUT_QUERY);
+    window.addEventListener('resize', onResize);
+    compact.addEventListener('change', relock);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      compact.removeEventListener('change', relock);
+    };
+  }, []);
+
   // v3 compact layouts (phones, portrait tablets): the same curtain seam as the
   // desktop avatar (clothSeam.ts), resting on the shared seam value.
   const casualRef = useRef<HTMLDivElement | null>(null);
@@ -73,26 +103,53 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
     });
   }, [v3, casualShown]);
 
-  // The first-paint still (FirstStill, server HTML) is hidden once the split's
-  // formal has decoded and drawn over it (it stays in the DOM, so the CSS
-  // that keeps the formal's reveal off while it shows never flips back).
-  const [firstGone, setFirstGone] = useState(false);
+  // Hand over from the first still to the split's formal: once the still has
+  // finished sharpening and the formal's own pictures (outfit and mustache)
+  // are painted, the formal shows over it, and the still goes a beat later.
   const formalId = outfits?.formal;
+  const formalMustache = outfits?.mustacheFormal;
   useEffect(() => {
-    if (!v3 || !formalId || firstGone) return;
+    if (!v3 || !formalId || !formalMustache || firstGone) return;
     let live = true;
     let timer = 0;
-    const done = () => {
-      if (live) timer = window.setTimeout(() => setFirstGone(true), 400);
+    const later = (fn: () => void, ms: number) => {
+      timer = window.setTimeout(() => {
+        if (live) fn();
+      }, ms);
     };
-    const img = formalRef.current?.querySelector<HTMLImageElement>('.ch-frame__img');
-    if (img) img.decode().then(done, done);
-    else done();
+    const wrapper = liveRef.current;
+    const still = wrapper?.querySelector<HTMLElement>('.character--first');
+    const sharp = still?.querySelector<HTMLElement>('.ch-first__sharp');
+    const poll = () => {
+      // Desktop: nothing of this shows, so nothing waits on it.
+      if (!wrapper || !still || !sharp || !wrapper.getClientRects().length) {
+        setSettled(true);
+        setFirstGone(true);
+        return;
+      }
+      // No inline script ran (client-side navigation, or the layout changed).
+      if (!still.querySelector('[data-first="art"][src]')) fillFirstStill(still, formalId, formalMustache);
+      const imgs = [
+        ...(formalRef.current?.querySelectorAll<HTMLImageElement>('.ch-frame__img, .ch-art__mustache') ?? []),
+      ];
+      const shown =
+        getComputedStyle(sharp).opacity === '1' && getComputedStyle(wrapper).opacity === '1';
+      if (!shown || !imgs.length || !imgs.every((i) => i.complete && i.naturalWidth > 0)) {
+        later(poll, 80);
+        return;
+      }
+      void Promise.all(imgs.map((i) => i.decode().catch(() => {}))).then(() => {
+        if (!live) return;
+        setSettled(true);
+        later(() => setFirstGone(true), 200);
+      });
+    };
+    later(poll, 0);
     return () => {
       live = false;
       window.clearTimeout(timer);
     };
-  }, [v3, formalId, firstGone]);
+  }, [v3, formalId, formalMustache, firstGone]);
 
   useEffect(() => {
     if (!isLoading) reportHomeReady();
@@ -116,11 +173,11 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
         <HeroContent roles={roles} socialLinks={socialLinks} />
         <div className="hero-right">
           {v3 ? (
-            <div className="character-wrapper ch-live" ref={liveRef} aria-hidden="true">
+            <div className="character-wrapper ch-live" ref={liveRef} aria-hidden="true" suppressHydrationWarning>
               <FirstStill hidden={firstGone} />
               {outfits && (
                 <>
-                  <div className="character character--formal" ref={formalRef}>
+                  <div className="character character--formal" ref={formalRef} style={settled ? undefined : { opacity: 0 }}>
                     <OutfitArt id={outfits.formal} mustache={outfits.mustacheFormal} hiRes={quality.hiDpi} blink={blink} priority lazy />
                   </div>
                   {outfits.casualShown && (
@@ -137,11 +194,11 @@ export default function HomeHero({ sectionRef }: HomeHeroProps) {
             </div>
           ) : (
             <div className="character-wrapper ch-live" ref={liveRef} aria-hidden="true">
-              <div className={wholeLook ? 'character' : 'character character--formal'}>
+              <div className={wholeLook ? 'character' : 'character character--formal character--half'}>
                 {formalStill ? <StillCharacterArt files={formalStill} hiRes={quality.hiDpi} blink={blink} priority lazy /> : primaryLook && <CharacterArt look={primaryLook} stacked={!look} hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={look ? null : optimizedSrc(fallback[fallbackSide] ?? '', 1080)} />}
               </div>
               {!wholeLook && split && (
-                <div className="character character--casual">
+                <div className="character character--casual character--half">
                   <CharacterArt look={split.casual} stacked hiRes={quality.hiDpi} blink={blink} priority lazy fallbackSrc={optimizedSrc(fallback.casual ?? '', 1080)} />
                 </div>
               )}

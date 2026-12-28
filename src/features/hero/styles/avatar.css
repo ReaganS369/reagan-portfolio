@@ -29,14 +29,21 @@
        max(100vw, 177.78vh) wide, and its glasses are 9.4% of that; the
        avatar's glasses are 150/535 of its width → 0.3353 × frame width.
        The intro zoom then only slides, never scales down. */
-    --av-w: calc(0.3353 * max(100vw, 177.7778vh));
+    /* The screen height he is sized and placed from: 100vh, measured once per
+       visit and fixed in px (FirstStill's script, HomeHero), so the phone's
+       address bar can't move or resize him while scrolling. Only a rotation or
+       a new width measures it again. */
+    --hero-h: 100vh;
+    --frame-w: max(100vw, 1.777778 * var(--hero-h));
+    --av-w: calc(0.3353 * var(--frame-w));
     display: block;
     position: absolute;
     /* Glasses (275/535 of the width down the image) at the clip's glasses
        height: the clip is centred vertically, max(100vh, 56.25vw) tall, with
        its glasses at 38.9% of that. */
     top: calc(
-      50vh - 0.111 * max(100vh, 56.25vw) - 0.514 * var(--av-w)
+      0.5 * var(--hero-h) - 0.111 * max(var(--hero-h), 56.25vw) - 0.514 *
+        var(--av-w)
     );
     bottom: 0;
     right: -12%;
@@ -64,7 +71,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 34dvh;
+    height: 34svh; /* svh: doesn't change with the address bar */
     background: radial-gradient(
       ellipse 70% 100% at 50% 100%,
       rgba(0, 0, 0, 0.5) 0%,
@@ -74,11 +81,13 @@
     pointer-events: none;
   }
 
-  .character--formal {
+  /* Whole is the default. The seam (clothSeam.ts) clips the halves only once
+     both are here; the old kit split (flag off) has no seam and rests half. */
+  .character--formal.character--half {
     clip-path: polygon(46.5% 0, 100% 0, 100% 100%, 46.5% 100%);
   }
 
-  .character--casual {
+  .character--casual.character--half {
     clip-path: polygon(0 0, 46.7% 0, 46.7% 100%, 0 100%); /* the desktop seam's rest (Round 7) */
   }
 }
@@ -90,23 +99,18 @@
    Glasses are 272/535 = 0.508 of the avatar width from its left edge. */
 @media (max-width: 600px) {
   .character-wrapper {
-    /* Taller than a normal phone (393 x 780, height/width 1.985: Chrome with
-       its bars hidden, in-app browsers): the size and the spot above grow with
-       the height and pushed the face past the right edge. --tall is how much
-       taller (16vh - 31.76vw, 0 up to that ratio), so normal phones keep the
-       committed size and spot exactly. Past it the width stops growing
-       (118.3vw, a 393 x 780 phone's), and instead of drifting right the
-       figure eases left (3x --tall, at most 11.66vw) until the head is inside
-       the right edge (hair mass at 0.761 of the width; the tips and the
-       shoulder may still crop). Fixed per screen size: nothing moves after it
-       shows, and the intro's end zoom is measured from this box. */
-    --tall: max(0px, 16vh - 31.76vw);
-    --av-w: min(calc(0.3353 * max(100vw, 177.7778vh)), 118.3vw);
+    /* Every phone keeps the clip-matched size above, so the intro only slides
+       him and the clip always covers the screen's bottom (boss, 2026-12-27:
+       the old site's size). --spot is the old site's place. Taller than a
+       normal phone (393 x 780, height/width 1.985) it would push the face past
+       the right edge, so there he eases left (--tall is how much taller, 0 up
+       to that ratio), just until his right ear (0.682 of the width) is inside
+       the screen: --face-in. Normal phones keep the committed spot exactly. */
+    --tall: max(0px, 0.16 * var(--hero-h) - 31.76vw);
+    --spot: calc(50vw + 0.09 * var(--frame-w) - 0.508 * var(--av-w));
+    --face-in: calc(100vw - 0.7 * var(--av-w));
     right: auto;
-    left: calc(
-      50vw + 0.09 * max(100vw, 177.7778vh) - 0.508 * var(--av-w) - var(--tall) -
-        min(3 * var(--tall), 11.66vw)
-    );
+    left: max(min(var(--spot), var(--face-in)), var(--spot) - 8 * var(--tall));
   }
 }
 
@@ -122,37 +126,58 @@
 }
 
 
-/* Compact hero: the same 300 ms portrait reveal as the desktop avatar */
-.character-wrapper .ch-art {
-  animation: sa-reveal 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+/* The reveal (boss, 2026-12-27): whole and blurred in his final place, then
+   sharp in place, then the split. The blurred placeholder shows with the text;
+   once the picture and its mustache have decoded ([data-ready], FirstStill)
+   and the hero is showing, the sharp layer fades in over it. Opacity only: no
+   movement, no animated blur. The placeholder goes last, so its glow doesn't
+   stay around his edges. */
+.ch-first__sharp {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
 }
 
-@keyframes sa-reveal {
+.character--first .ch-art__lqip {
+  opacity: 1;
+}
+
+:is(html[data-intro='skip'], html:has(.global-intro-layer--leaving), html:has(.hero-left[data-enter]))
+  .character--first[data-ready]
+  .ch-first__sharp {
+  opacity: 1;
+  animation: ch-first-in 600ms ease-out 250ms backwards;
+}
+
+:is(html[data-intro='skip'], html:has(.global-intro-layer--leaving), html:has(.hero-left[data-enter]))
+  .character--first[data-ready]
+  .ch-art__lqip {
+  opacity: 0;
+  animation: ch-first-out 300ms ease-out 850ms backwards;
+}
+
+@keyframes ch-first-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
   }
-  to {
+}
+
+@keyframes ch-first-out {
+  from {
     opacity: 1;
-    transform: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .character-wrapper .ch-art {
-    animation: none;
+  .character--first .ch-first__sharp,
+  .character--first .ch-art__lqip {
+    animation: none !important;
   }
 }
 
-/* The first-paint still (FirstStill) already shows the formal: the split's
-   copy lands exactly on it, so it skips the reveal (a fade and 12px rise over
-   the same picture would ghost). Only when the still has a source. */
-.character-wrapper:has(> .character--first [data-first='art'][src]) > .character--formal .ch-art {
-  animation: none;
-}
-
-/* When the still's script bails out (no intro, desktop), its images never get
-   a source: Chrome would draw its placeholder frame around the empty boxes. */
+/* When the still's script bails out (desktop), its images never get a source,
+   nor does the patch of the drawn curled mustache: Chrome would draw its
+   placeholder frame around the empty boxes. */
 .character--first img:not([src]) {
   visibility: hidden;
 }

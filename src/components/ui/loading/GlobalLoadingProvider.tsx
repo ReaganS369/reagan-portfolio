@@ -119,8 +119,17 @@ function fitIntroToCompactAvatar(
   if (!layer || !target || !video.videoWidth) return;
 
   // Where the glasses are on the hero avatar (object-fit: cover, top centre).
-  const t = target.getBoundingClientRect();
-  if (!t.width || !t.height) return;
+  // Its resting box, from layout: the drawn one moves up to 2px as he breathes,
+  // which left a thin gap under the clip's bottom edge.
+  const host = target.offsetParent?.getBoundingClientRect();
+  const css = getComputedStyle(target);
+  const t = {
+    left: (host?.left ?? 0) + parseFloat(css.left),
+    top: (host?.top ?? 0) + parseFloat(css.top),
+    width: parseFloat(css.width),
+    height: parseFloat(css.height),
+  };
+  if (!host || !t.width || !t.height) return;
   const k = Math.max(t.width / AVATAR_SIZE.w, t.height / AVATAR_SIZE.h);
   const imgX = t.left + (t.width - AVATAR_SIZE.w * k) / 2;
   const tx = imgX + AVATAR_GLASSES.x * k;

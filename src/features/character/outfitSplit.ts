@@ -115,12 +115,15 @@ function init(): SplitState {
   reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // first visit = this load plays the intro (decided once; see introDecision.ts)
   const introPlays = introPlaysThisLoad();
+  // later loads on compact layouts: FirstStill's script already picked (and
+  // shows) the formal and its mustache
+  const picked = introPlays ? undefined : window.__heroPick;
   state = {
-    formal: introPlays ? MAIN_FORMAL : pick(FORMAL_IDS),
+    formal: introPlays ? MAIN_FORMAL : (picked?.formal ?? pick(FORMAL_IDS)),
     casual: pick(CASUAL_IDS),
     casualShown: false,
     phase: 'whole',
-    mustacheFormal: randomMustache(introPlays),
+    mustacheFormal: picked?.mustache ?? randomMustache(introPlays),
     mustacheCasual: 'curled',
   };
   // Each half its own: after the first visit the casual never repeats the
@@ -277,14 +280,15 @@ export function hoverPull(side: 'casual' | 'formal') {
 }
 
 /**
- * Mount once (HomeHero). Runs the first reveal: once the intro has gone the
+ * Mount once (HomeHero). Runs the first reveal: once the intro has gone (and,
+ * on compact layouts, he has sharpened: HomeHero's `ready`) the
  * casual layer mounts, fully hidden; ~1 s later at the earliest, and only once
  * BOTH halves (and their mustache patches) are painted on the page, the split
  * slides in whole. Never one half first.
  */
-export function useOutfitDirector(enabled: boolean, introDone: boolean) {
+export function useOutfitDirector(enabled: boolean, ready: boolean) {
   useEffect(() => {
-    if (!enabled || !introDone || !state || state.phase !== 'whole' || state.casualShown) return;
+    if (!enabled || !ready || !state || state.phase !== 'whole' || state.casualShown) return;
     const token = ++waitToken;
     const current = () => token === waitToken && !!state && state.phase === 'whole';
     let timer = 0;
@@ -303,7 +307,7 @@ export function useOutfitDirector(enabled: boolean, introDone: boolean) {
       window.clearTimeout(timer);
       if (token === waitToken) waitToken++;
     };
-  }, [enabled, introDone]);
+  }, [enabled, ready]);
 
   useEffect(
     () => () => {

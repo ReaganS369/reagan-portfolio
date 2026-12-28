@@ -132,6 +132,19 @@ body {
   pointer-events: none;
 }
 
+/* With overflow-x clipped, Chrome sends taps and clicks below this box to the
+   page behind, so the CV mark on the tilted orange ribbon (which hangs lower)
+   could not be pressed. The box reaches past both tilted ribbons (they hang
+   lower on wider screens); it takes no taps itself, and hides by the same
+   distance as before. */
+.site-nav-container {
+  height: max(240px, 14vw);
+}
+
+.site-nav-container--hidden {
+  transform: translateY(calc(var(--nav-h, 64px) * -1.15));
+}
+
 /* Keyboard focus inside a hidden bar brings it straight back */
 .site-nav-container:focus-within {
   transform: none;
