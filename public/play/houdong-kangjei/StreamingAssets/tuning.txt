@@ -1,0 +1,117 @@
+# HOUDONG KANGJEI - every tuning number lives in this one file.
+# Change a number, save, then press F5 in the game to reload it (the match restarts).
+# Sizes are in game units: a vacuum is about 1.4 wide, the pitch is 50 long. Times are seconds. Angles are degrees.
+
+# --- Match
+teamSize = 2                 # cats on each side, 1 to 3
+goalsToWin = 3
+goalPause = 2.6              # how long the goal celebration and close-up last
+winPause = 6                 # only when the computer plays by itself: a new match starts after this long
+kickoffDrop = 0.7            # wait before the ball drops in
+
+# --- Pitch (the room is built to fit; change with care)
+pitchLength = 50
+pitchWidth = 19.6
+shootAreaDepth = 9           # how far the coloured shooting area reaches from the goal line
+
+# --- Vacuums. One shared speed for all of them. They drive only while a direction is held.
+vacuumSpeed = 5.5
+stopTime = 0.4               # sliding to a stop after letting go
+standTurn = 720              # how fast a standing vacuum swings round before it sets off
+vacuumRadius = 0.72
+wallBounceLock = 0.16        # steering is ignored this long after a bounce, so bounces read clearly
+bumpNudge = 0.55             # how much a bump turns the vacuum that was hit
+
+# Every vacuum is the same apart from its looks. The three sets are kept so they can differ again.
+classicTurn = 235
+classicBump = 1.0
+miniTurn = 235
+miniBump = 1.0
+tankTurn = 235
+tankBump = 1.0
+
+# --- Wool ball
+ballRadius = 0.55
+ballRollDrag = 2.2           # steady slowing
+ballAirDrag = 0.5            # extra slowing at speed (higher = big soft ball that dies quickly)
+ballBounce = 0.62            # off walls and furniture
+ballOffVacuum = 0.35         # off vacuums
+ballMaxSpeed = 19
+curveStrength = 1.5          # how strongly a spinning ball bends
+curveFade = 0.9              # how quickly the bend dies away
+ballStuckSeconds = 4         # if the ball stays in one small spot this long, it gets a kick towards the middle
+
+# --- Pop (small stick taps)
+popReach = 1.95              # from the middle of the cat to the middle of the ball
+popSpeed = 8.4
+popCooldown = 0.3
+popMaxAngle = 110            # furthest a pop can go sideways from where the cat is facing
+popCurve = 1.25              # how much a sideways pop bends
+
+# --- Pass (hold the pop button)
+passHold = 0.2               # hold the pop button this long to pass instead of pop
+passMinSpeed = 7
+passMaxSpeed = 15
+passRange = 16               # team-mates further than this cannot be picked
+passCurve = 0.55             # how much a pass bends round the nearest rival (0 = straight)
+fillPassMade = 0.03          # boost for the one who passes (more comes if it arrives)
+
+# --- Carrying the ball (boost only)
+carryGoal = 1                # 1 = running over the enemy end line with the ball is a goal, 0 = only the stick scores
+grabReach = 2.6              # boost within this distance of the ball and the cat leaps onto it
+pickUpReach = 1.25           # a running cat picks up a loose ball this close
+dropWait = 0.45              # after letting go, the same cat cannot pick it up again for this long
+dropHitSpeed = 8.4           # drop-and-hit: a normal, shorter hit that works anywhere
+carryBumpToFlop = 0.45       # how hard a bump must be to knock the carrier over (lower than bumpToFlop)
+looseBallSpeed = 5.5         # how fast the ball spills out when the carrier is knocked over
+
+# --- Shoot (only inside the shooting area)
+shootReach = 2.3
+shotSpeed = 13.5
+shotMaxAim = 0.95            # longest time to choose a direction before the cat swings anyway
+shotAimSweep = 105           # how fast the arrow keys swing the aim
+shotMaxAngle = 65            # furthest a shot can point away from straight at the goal
+shotCurve = 1.1
+shotCooldown = 0.7
+whiffTime = 0.45             # a swing that misses
+
+# --- Boost (jump off and run)
+boostSeconds = 3
+boostSpeedTimes = 1.5        # running speed = this many times vacuumSpeed, with or without the ball
+runTurn = 620
+runRadius = 0.5
+runPopBonus = 1.12           # hits are a little harder on foot
+jumpOffTime = 0.38
+callVacuumTime = 1.4         # the empty vacuum starts coming back this long before the run ends
+leapSpeed = 13               # the leap back onto the vacuum
+fillPop = 0.05               # boost filled by a pop that sends the ball forward
+fillPass = 0.07              # extra when a team-mate gets it next
+fillShot = 0.15
+fillBump = 0.10
+fillConcede = 0.15           # the team that let a goal in gets a little help
+
+# --- Bumps
+bumpToFlop = 0.95            # how hard a bump must be to make the other cat floppy (higher = fewer flops)
+flopSeconds = 0.95
+flopSafeSeconds = 1.8        # after getting up, a cat cannot be flopped again for this long
+
+# --- Computer players. 0 = sleepy, 1 = sharp.
+rivalSkill = 0.42            # Normal. A better computer player decides better; it is never faster.
+rivalEasy = 0.12
+rivalHard = 0.85
+mateSkill = 0.5
+aiPopWait = 0.6              # extra thinking time between pops at skill 0
+aiAimError = 24              # degrees of error at skill 0
+aiPassing = 0.7              # how often a computer player with an open team-mate passes instead of popping
+aiGuardDepth = 0.4           # how far from its line the one falling back waits (share of the distance to the ball)
+aiHelpBack = 1.4             # when the third cat falls back too (0 = never, 1 = ball in own half, 1.4 = earlier)
+aiCarrierShoots = 0.35       # chance that a computer carrier in the shooting area goes for the stick shot instead of running it in
+
+# --- Camera
+camPitch = 42
+camFov = 34
+camNear = 14.5                 # closest distance
+camFar = 26                  # furthest distance
+camFollow = 3.2              # higher follows the ball more tightly
+camMateRange = 10            # team-mates nearer than this are kept in view
+goalCloseUp = 7.5            # distance of the goal close-up
