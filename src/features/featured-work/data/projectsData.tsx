@@ -2,6 +2,10 @@
 
 import { HEART_TIERS, HEART_MODEL_THUMB_URL, HEART_MODEL_URL, projectAssetUrl } from '@/src/lib/storage';
 import { SYSTEMSTAR_PROJECTS } from './systemstarProjects';
+import type { GameBlock, ProjectDemo, ProjectTrailer } from './gameDeepDive';
+import { HOUDONG_KANGJEI } from './games/houdongKangjei';
+import { KING_SUMMON_3D, KING_SUMMON_3D_TRAILER } from './games/kingSummon3d';
+import { ARITHMETIC_DESTINATION_NEW, ARITHMETIC_TRAILER } from './games/arithmeticDestination';
 
 export type ProjectLink = {
   label: string;
@@ -293,6 +297,17 @@ export type ProjectItem = {
   gameplayLoop?: ProjectGameplayLoop;
   /** Game pages only: CTA, platforms, tools, credits. */
   game?: ProjectGame;
+  /** Game pages: a web demo hosted with the site, loaded only on Play. */
+  demo?: ProjectDemo;
+  /** Game pages: a trailer hosted with the site. */
+  trailer?: ProjectTrailer;
+  /** Game pages: the long-form sections (loop, characters, design document…). */
+  deepDive?: GameBlock[];
+  /** Set when the page also covers a newer version: marks the older
+      sections (controls, mechanics, screens), e.g. "First version · 2023". */
+  firstVersion?: string;
+  /** ISO date of the last real content change, for the sitemap. */
+  updated?: string;
   /** Employer credit (SystemStar client work). */
   client?: ProjectClient;
   /** Scale numbers for the case-study strip, biggest first. */
@@ -355,7 +370,18 @@ export const SELECTED_WORKS: ProjectItem[] = [
     // Moirangthem Daniel Singh, Barlin Chongtham) without saying who did what.
     // Every commit on GitHub is Reagan's, so "lead developer" is a guess.
     // Who made the character art and the UI?
-    meta: { role: "Lead developer · team of 3 (B.Tech)", year: "2024", platform: "Android · Unity" },
+    meta: { role: "Lead developer · team of 3 (B.Tech)", year: "2024 – 2026", platform: "Android · Unity" },
+    updated: "2026-12-28",
+    firstVersion: "Thesis version · 2024",
+    trailer: KING_SUMMON_3D_TRAILER,
+    deepDive: KING_SUMMON_3D,
+    // Real 3D game footage from the trailer (0:38 to 0:52).
+    gameplayLoop: {
+      src: "/media/videos/games/king-summon-3d-loop-v1.mp4",
+      poster: "/builds/kingsummon/3d/bandit-closing-in.webp",
+      aspect: "16/9",
+      caption: "King Summon 3D, test build",
+    },
     controls: {
       input: "Touch · floating joystick",
       notes: [
@@ -369,7 +395,8 @@ export const SELECTED_WORKS: ProjectItem[] = [
     statusBadge: "PROTOTYPE · NOT RELEASED",
     statusType: "dev",
     tags: ["GAME DESIGN", "GAMEPLAY", "UNITY", "C#", "ANDROID", "AI BOTS", "B.TECH PROJECT"],
-    summary: "A team chase game for Android, built from a Manipuri street game.",
+    summary: "A team chase game for Android, built from a Manipuri street game and now rebuilt in 3D.",
+    metaDescription: "KingSummon by Reagan Sagolsem: a team chase game from a Manipuri street game. The 2024 Unity thesis, the 2026 3D rebuild, trailer and design document.",
     description: "A 2D top-down chase game for Android, made in Unity from 'king-shwa', a run-and-chase street game. The Runners have to get their King across an open field to the castle, and the Chasers have to catch him first.",
     longDescription: "KingSummon turns 'king-shwa', a childhood run-and-chase street game, into a 2D top-down game for Android phones. The Runners have to get their King across an open field to the castle, and the Chasers have to catch him first. You play one character and AI bots fill out both teams, on 3v3, 5v5 or 7v7 fields. It began as a three-person B.Tech final-year project at Manipur Technical University, submitted in June 2024. The project was moved to Unity 6 in 2025. There is no public build yet.",
     // Real media only. The old logo (KS/ks_logo.png) and cover
@@ -410,7 +437,8 @@ export const SELECTED_WORKS: ProjectItem[] = [
       "Built the match: Runners escort a King to the castle while Chasers hunt him, on 3v3, 5v5 and 7v7 fields sized to the teams.",
       "Wrote the movement: a floating joystick, plus a slide and left and right dashes that spend a 10-block stamina bar.",
       "Filled both teams with AI bots that wander, then lock on and give chase, so a whole match runs on one phone.",
-      "Added a Missionary mode, a minimap and a start zone that shrinks and can't be re-entered once you leave it."
+      "Added a Missionary mode, a minimap and a start zone that shrinks and can't be re-entered once you leave it.",
+      "In 2026, rebuilt it as King Summon 3D: a hidden King, fourteen characters, maps made from a seed and a twelve-mission story."
     ],
     // Engine and code from the Unity project. The art and UI tools are the
     // ones the thesis names.
@@ -437,6 +465,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
         { label: "Team", value: "Reagan Sagolsem, Moirangthem Daniel Singh, Barlin Chongtham · B.Tech CSE, Manipur Technical University" },
         { label: "Supervision", value: "Dr. Roshni Rajkumari, guide · Mr. Chiranjiv Chingangbam, co-guide" },
         { label: "Project", value: "MTU B.Tech final-year thesis, June 2024" },
+        { label: "3D version", value: "Nngtw Studio, 2026. Reagan made the design decisions; Claude, an AI assistant, wrote code, models, sound and tests. Models made in Blender" },
         { label: "Joystick", value: "Joystick Pack (Unity Asset Store)", todo: true },
         { label: "Art", value: "Field backgrounds and castle sprites: made in-house, or from a pack (owner + link)?", todo: true },
         { label: "Music & SFX", value: "None in the project", todo: true },
@@ -938,6 +967,7 @@ export const SELECTED_WORKS: ProjectItem[] = [
 ========================================================================= */
 
 export const OTHER_PROJECTS: ProjectItem[] = [
+  HOUDONG_KANGJEI,
   {
     id: "04",
     discipline: "game",
@@ -949,7 +979,18 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     // Role: Reagan was the team's programmer on the 2023 university build
     // (per the project report). The 2025-26 rework (Unity 6, skins) is
     // assumed solo — Reagan to confirm.
-    meta: { role: "Programmer (team of 4)", year: "2023", platform: "Android" },
+    meta: { role: "Programmer (team of 4), lead on the new version", year: "2023 – 2026", platform: "Android" },
+    updated: "2026-12-28",
+    firstVersion: "First version · 2023",
+    trailer: ARITHMETIC_TRAILER,
+    deepDive: ARITHMETIC_DESTINATION_NEW,
+    // Real gameplay of the new version, from its upright trailer. No sound.
+    gameplayLoop: {
+      src: "/media/videos/games/arithmetic-destination-loop-v1.mp4",
+      poster: "/builds/arithmetic-destination/v1/type-a-sum.webp",
+      aspect: "9/16",
+      caption: "New version, in testing",
+    },
     aspectRatio: "9/16",
     build: {
       platform: "Android (APK)",
@@ -969,6 +1010,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     statusType: "playable",
     tags: ["GAMEPLAY", "PUZZLE", "EDUCATIONAL", "MOBILE", "UNITY", "C#", "ANDROID"],
     summary: "A maths puzzle game for Android: the answer to your sum is how far you move.",
+    metaDescription: "Arithmetic Destination by Reagan Sagolsem: a maths puzzle where every move is a sum. The 2023 APK, the new version, trailer and design document.",
     description: "A 2D tile puzzle game for Android. You guide a small character across a grid to a portal, but there is no joystick: you type a sum on a calculator keypad and the answer is how many tiles you move. Walls and water block the way, traps end the run, and every level runs against a 60-second timer.",
     longDescription: "Arithmetic Destination started in March 2023 as a four-person Software Engineering mini project at Manipur Technical University, made to help players practise basic arithmetic and quick thinking. You guide a small character across a grid to a portal, but there is no joystick: you type a sum on a calculator keypad and the answer is how many tiles you move. Walls and water block the way, traps end the run, and every level runs against a 60-second timer. The project was later moved to Unity 6 and given character skins and a clearer warning when a move would leave the board.",
     // Real art only: the 2023 hand-drawn character is the mark (the 2023
@@ -977,8 +1019,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     // proj-arithmetic-destination-* v2 slots are AI-generated: not used here.
     logo: "/builds/arithmetic-destination/brand/character-icon-2023.webp",
     realMediaOnly: true,
-    // Real gameplay frame for listing cards and the share image.
-    thumbnail: projectAssetUrl("AD/HUD.png"),
+    // The game's own key art (its heroes, traps and portal), Dec 2026.
+    thumbnail: "/builds/arithmetic-destination/v1/key-art-16x9.webp",
     previewImages: [
       projectAssetUrl("AD/HUD.png"),
       projectAssetUrl("AD/Menu.png"),
@@ -999,7 +1041,8 @@ export const OTHER_PROJECTS: ProjectItem[] = [
       "Turned each answer into a move: the result is rounded up and checked against walls and water before the character steps.",
       "Showed how many free tiles lie in each direction, and lit the = key red when a move would go off the board.",
       "Built 11 timed levels with the team's two level designers, shipped as an Android APK.",
-      "Later moved the project to Unity 6 and added five character skins."
+      "Later moved the project to Unity 6 and added five character skins.",
+      "In 2026, rebuilt it: levels made by tested rules, ten worlds, twenty heroes, a tutorial and stars. The new version is in testing."
     ],
     technologies: ["Unity", "C#", "Unity Tilemap", "TextMesh Pro", "Android", "Photoshop", "SketchBook Pro"],
     highlights: [
@@ -1013,7 +1056,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
     // ("Team & credits") and the 2023 project report. Fonts and the SFX
     // source are not checked yet, so they stay `todo`.
     game: {
-      cta: { kind: "download", href: projectAssetUrl("AD/AD1.apk"), label: "Download APK · 41.2 MB" },
+      cta: { kind: "download", href: projectAssetUrl("AD/AD1.apk"), label: "Download APK · 41.2 MB", note: "The first version, with 11 levels. The new version is still in testing." },
       platforms: ["Android"],
       tools: [
         { name: "Unity · C#", techniques: ["Calculator input and tile movement", "Tilemap board", "Traps, timer and menus", "TextMesh Pro"] },
@@ -1025,6 +1068,7 @@ export const OTHER_PROJECTS: ProjectItem[] = [
         { label: "Team", value: "Cypher Augmentors: Reagan Sagolsem (programming), Barlin Chongtham and Meinam Ashaad (level design), Moirangthem Daniel Singh (user interface)" },
         { label: "Project", value: "B.Tech CSE Software Engineering mini project, Manipur Technical University, March 2023" },
         { label: "Art & assets", value: "Characters and animation drawn in Sketchbook; UI and art made in Photoshop" },
+        { label: "New version", value: "Nngtw Studio, 2026. Made in Unity 6; the board art, sounds, tutorial and level maker were made in code with Claude, an AI assistant, from Reagan’s decisions and reviews" },
         { label: "Fonts", value: "Black Ops One, Chango, Lilita One and Plaster (Google Fonts), Cascadia Code (Microsoft)", todo: true },
         { label: "Music & SFX", value: "Source not known yet", todo: true },
       ],

@@ -186,6 +186,8 @@ rg -n "^export const \w+ = create(Client|Browser)" src
 - CSS entrances (LCP-safe): `src/components/site/page-intro.css` (`.page-intro__reveal`) and `builds-showcase.css` (`.bp-enter`).
 - /stats same-shape fallback: `BodyExplorerFallback` in `src/features/body-explorer/components/BodyExplorer.tsx`.
 - Caching: `next.config.ts` `headers()` (`/media/**` immutable, `/v2-assets/**` 1 day + SWR, fonts immutable). The model proxy is `private, max-age=2592000, immutable` with `?v=`.
+- Web games: `ProjectItem.demo` + `GameDemo.tsx`. The build sits in `public/play/<slug>/` and loads in a frame over the page only after Play; Exit or Back removes the frame. Its headers (WebAssembly, Brotli, cache) are scoped to that folder in `next.config.ts`. Houdong Kangjei is 19 MB, over the 10 MB cap (§5): it is a whole Unity 3D match, the size is on the button, and nobody pays for it without pressing Play.
+- Trailers and hero loops for games: `public/media/videos/games/` (`ProjectItem.trailer`, `gameplayLoop`). Trailers load on a click; loops only when on screen.
 - Media is mirrored in `public/media` (no Supabase egress per visit). Heavy downloads (APKs, CV) stay click-only.
 
 ## Appendix B: measured scores

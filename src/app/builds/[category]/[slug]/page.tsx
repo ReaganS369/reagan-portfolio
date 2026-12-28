@@ -81,6 +81,7 @@ function projectJsonLd(project: ProjectItem) {
       images: project.previewImages,
       isModel: project.discipline === '3d' && !!(project.liveModel || project.modelUrl),
       producer: project.producer,
+      trailer: project.trailer,
       keywords: project.technologies ?? project.tags,
       year: project.meta?.year,
       platforms: project.game?.platforms,

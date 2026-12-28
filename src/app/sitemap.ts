@@ -39,7 +39,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
   const projects: MetadataRoute.Sitemap = ALL_PROJECTS.map((p) => ({
     url: `${base}${buildHref(p)}`,
-    lastModified: V3_RELEASE,
+    lastModified: p.updated ?? V3_RELEASE,
     changeFrequency: 'monthly',
     priority: p.isSelectedWork ? 0.8 : 0.6,
     images: images(

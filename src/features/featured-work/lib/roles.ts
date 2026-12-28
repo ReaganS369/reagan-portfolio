@@ -24,6 +24,7 @@ type RoleInfo = { roles: WorkRole[]; rank: number; tier?: 'feature' | 'more' };
 
 const ROLE_MAP: Readonly<Record<string, RoleInfo>> = {
   kingsummon: { roles: ['games', 'design'], rank: 1 },
+  'houdong-kangjei': { roles: ['games', 'design'], rank: 1.5 },
   sanaease: { roles: ['web', 'design'], rank: 2 },
   'human-heart': { roles: ['3d'], rank: 3 },
   'manhattan-3d': { roles: ['3d', 'qa'], rank: 4 },

@@ -36,6 +36,8 @@ import { modelReady, prefetchModel } from './modelFetch';
 import { LiveModel } from './LiveModel';
 import { chooseTier, type Tier } from './textureUpgrade';
 import { ModelLinks } from './ModelLinks';
+import { GameDemo } from './GameDemo';
+import { GameDeepDive, GameTrailer } from './GameDeepDive';
 import { markRsShown, syncRsStill } from './rsTiming';
 import { RS_STILL_CSS } from './rsStill';
 // The hero's loader / "Load the 3D model" placeholder renders before the lazy
@@ -217,9 +219,15 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
   const gallery = getGallery(project);
   // The CTA, platform and tools live in the hero (GameBuildHero, gameHero.tsx);
   // credits sit in their own block above the comments (GameCredits).
+  // A page that also covers a newer version marks its older sections.
+  const kicker = (k: string) => project.firstVersion ?? k;
   return (
     <>
       <WhatWeDid project={project} />
+
+      {project.demo && <GameDemo demo={project.demo} title={project.title} />}
+      {project.trailer && <GameTrailer trailer={project.trailer} title={project.title} />}
+      {project.firstVersion && project.deepDive && <GameDeepDive blocks={project.deepDive} title={project.title} />}
 
       {/* The hero plays the loop; the trailer then gets its own block. */}
       {project.youtubeId && project.gameplayLoop && (
@@ -229,7 +237,7 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
       )}
 
       {project.controls && (
-        <Block title="How it plays" kicker="Controls & rules" id="pj-controls">
+        <Block title="How it plays" kicker={kicker('Controls & rules')} id="pj-controls">
           <div className="gm-controls">
             <p className="gm-controls__input">
               <Gamepad2 size={24} aria-hidden="true" /> {project.controls.input}
@@ -246,10 +254,12 @@ export function GameTemplate({ project }: { project: ProjectItem }) {
         </Block>
       )}
 
-      <FeatureBeats items={project.highlights} title="Mechanics" kicker="Feature beats" />
+      <FeatureBeats items={project.highlights} title="Mechanics" kicker={kicker('Feature beats')} />
+
+      {!project.firstVersion && project.deepDive && <GameDeepDive blocks={project.deepDive} title={project.title} />}
 
       {gallery.length > 0 && (
-        <Block title="Screens" kicker="Gallery" id="pj-gallery">
+        <Block title="Screens" kicker={kicker('Gallery')} id="pj-gallery">
           <Filmstrip items={gallery} title={project.title} frame={project.aspectRatio === '9/16' ? 'phone' : 'none'} />
         </Block>
       )}

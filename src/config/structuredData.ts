@@ -87,6 +87,7 @@ export function projectWork({
   images,
   isModel,
   producer,
+  trailer,
 }: {
   discipline: 'game' | '3d' | 'app' | 'graphic';
   path: string;
@@ -102,6 +103,8 @@ export function projectWork({
   isModel?: boolean;
   /** Organisation the work was made at/for (their IP), credited as producer. */
   producer?: string;
+  /** A trailer hosted on this site (games). */
+  trailer?: { src: string; poster: string; duration: string; uploadDate: string };
 }): JsonLdNode {
   const url = absUrl(path);
   const type =
@@ -132,6 +135,17 @@ export function projectWork({
   if (platforms?.length) {
     if (type === 'VideoGame') node.gamePlatform = platforms;
     if (type === 'SoftwareApplication') node.operatingSystem = platforms.join(', ');
+  }
+  if (trailer && type === 'VideoGame') {
+    node.trailer = {
+      '@type': 'VideoObject',
+      name: `${title} trailer`,
+      description: metaDescription(description),
+      thumbnailUrl: absUrl(trailer.poster),
+      contentUrl: absUrl(trailer.src),
+      duration: trailer.duration,
+      uploadDate: trailer.uploadDate,
+    };
   }
   if (type === 'SoftwareApplication') node.applicationCategory = 'Application';
   return node;

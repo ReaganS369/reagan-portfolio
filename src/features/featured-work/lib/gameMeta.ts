@@ -50,7 +50,7 @@ export function getGameCta(project: ProjectItem): GameCta | null {
   const store = project.links.find((l) => STORE.test(l.href));
   if (store) return { kind: 'store', href: store.href, label: store.label };
   const src = project.links.find((l) => /github\.com|gitlab\.com/i.test(l.href));
-  if (src) return { kind: 'source', href: src.href, label: CTA_LABEL.source, note: 'No public build yet. The code is open.' };
+  if (src) return { kind: 'source', href: src.href, label: CTA_LABEL.source, note: project.firstVersion ? 'No public build yet. The open code is the first version.' : 'No public build yet. The code is open.' };
   return null;
 }
 

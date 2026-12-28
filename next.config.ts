@@ -16,7 +16,9 @@ const CSP = [
   "media-src 'self' blob: https://*.supabase.co",
   "font-src 'self' data:",
   `connect-src 'self' blob: https://*.supabase.co wss://*.supabase.co${isDev ? ' ws:' : ''}`,
-  "frame-src https://www.youtube-nocookie.com https://*.nngtw.com",
+  // 'self': the playable game demos run in a frame (GameDemo.tsx). The live
+  // site was already covered by *.nngtw.com; this adds local and preview hosts.
+  "frame-src 'self' https://www.youtube-nocookie.com https://*.nngtw.com",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
@@ -33,6 +35,46 @@ const SECURITY_HEADERS = [
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), fullscreen=(self "https://www.youtube-nocookie.com")',
   },
+];
+
+/**
+ * Houdong Kangjei's web demo (public/play/houdong-kangjei) only: a Unity build
+ * compiles WebAssembly and runs its loader from blobs. No other page gets this.
+ */
+const HOUDONG_CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+].join('; ');
+
+const HOUDONG = '/play/houdong-kangjei';
+const IMMUTABLE = { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' };
+const BROTLI = { key: 'Content-Encoding', value: 'br' };
+
+const HOUDONG_HEADERS = [
+  // After the site-wide rule: the last match wins per header key.
+  {
+    source: `${HOUDONG}/:path*`,
+    headers: [
+      { key: 'Content-Security-Policy', value: HOUDONG_CSP },
+      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), fullscreen=(self), web-share=(self)' },
+      { key: 'X-Robots-Tag', value: 'noindex' },
+    ],
+  },
+  // Build files carry a fingerprint in their name; *.unityweb is Brotli.
+  { source: `${HOUDONG}/Build/:file*`, headers: [IMMUTABLE] },
+  { source: `${HOUDONG}/Build/:file.data.unityweb`, headers: [BROTLI, { key: 'Content-Type', value: 'application/octet-stream' }] },
+  { source: `${HOUDONG}/Build/:file.wasm.unityweb`, headers: [BROTLI, { key: 'Content-Type', value: 'application/wasm' }] },
+  { source: `${HOUDONG}/Build/:file.framework.js.unityweb`, headers: [BROTLI, { key: 'Content-Type', value: 'text/javascript' }] },
 ];
 
 const nextConfig: NextConfig = {
@@ -89,6 +131,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
+      ...HOUDONG_HEADERS,
       // Local media mirror (public/media, see src/lib/storage). A file there
       // is never replaced under the same name (a new version gets a new name,
       // like intro-hls-v2), so browsers and CDNs may keep it for a year.

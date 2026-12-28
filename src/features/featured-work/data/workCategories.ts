@@ -62,10 +62,13 @@ export const WORK_CATEGORIES: WorkCategory[] = [
       // KingSummon: the studio key art Reagan chose as its cover (2026-12-22).
       // The old ks_thumbnail / ad_thumbnail covers stay unused.
       { src: '/builds/kingsummon/key-art-16x9.webp', label: 'KingSummon', slug: 'kingsummon' },
+      { src: '/builds/houdong-kangjei/key-art-16x9.webp', label: 'Houdong Kangjei', slug: 'houdong-kangjei' },
       { src: projectAssetUrl('AD/HUD.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
     ],
     hoverScreenshots: [
+      { src: '/builds/houdong-kangjei/match-midfield.webp', label: 'Houdong Kangjei', slug: 'houdong-kangjei' },
       { src: projectAssetUrl('KS/Explore.png'), label: 'KingSummon', slug: 'kingsummon' },
+      { src: '/builds/houdong-kangjei/match-shooting-area.webp', label: 'Houdong Kangjei', slug: 'houdong-kangjei' },
       { src: projectAssetUrl('AD/Menu.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
       { src: projectAssetUrl('KS/Reach Castle.png'), label: 'KingSummon', slug: 'kingsummon' },
       { src: projectAssetUrl('AD/Win.png'), label: 'Arithmetic Destination', slug: 'arithmetic-destination' },
