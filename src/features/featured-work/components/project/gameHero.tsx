@@ -22,7 +22,7 @@ import {
 } from '../../lib/gameMeta';
 import { getGallery, type MediaItem } from '../../lib/projectMedia';
 import { Block, FadeImage, LiteYouTube } from './media';
-import { openGameDemo } from './GameDemo';
+import { PlayDemoLink } from './GameDemo';
 import './heroes.css';
 import './game.css';
 
@@ -305,11 +305,10 @@ export function GameBuildHero({ project }: { project: ProjectItem }) {
         {(cta || more.length > 0) && (
           <div className="gm-actions">
             <div className="pj-links">
-              {cta && (cta.href === '#pj-demo' ? (
-                // A demo on this page: opens over the page, loaded only now.
-                <Button variant="primary" size="lg" icon={ctaIcon(cta)} onClick={openGameDemo}>
+              {cta && (project.demo && cta.href === '#pj-demo' ? (
+                <PlayDemoLink src={project.demo.src} primary>
                   {cta.label}
-                </Button>
+                </PlayDemoLink>
               ) : (
                 <Button
                   href={cta.href}

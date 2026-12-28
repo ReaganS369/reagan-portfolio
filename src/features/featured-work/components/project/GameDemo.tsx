@@ -2,10 +2,10 @@
 
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Play, X } from 'lucide-react';
-import { Button } from '@/src/components/ui/Button';
+import { buttonClass } from '@/src/components/ui/Button';
 import { useFocusTrap } from '@/src/hooks/useFocusTrap';
 import type { ProjectDemo } from '../../data/gameDeepDive';
 import { Block, FadeImage } from './media';
@@ -13,9 +13,27 @@ import './game-deep.css';
 
 const OPEN = 'game-demo:open';
 
-/** Opens the page's demo from anywhere on it (the hero's Play button). */
-export function openGameDemo() {
-  window.dispatchEvent(new Event(OPEN));
+/**
+ * A Play button for the page's demo, usable anywhere on it. It opens the demo
+ * over the page. It is a real link to the game, so a tap on a slow phone, before
+ * the page's scripts have arrived, still starts it (Back returns). A plain
+ * anchor, not next/link: the game must never be prefetched.
+ */
+export function PlayDemoLink({ src, primary, children }: { src: string; primary?: boolean; children: ReactNode }) {
+  const open = (e: MouseEvent<HTMLAnchorElement>) => {
+    // Ctrl / middle click keeps its usual meaning: a new tab.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    window.dispatchEvent(new Event(OPEN));
+  };
+  return (
+    <a href={src} className={buttonClass(primary ? { variant: 'primary', size: 'lg' } : { variant: 'secondary' })} onClick={open}>
+      <span className="btn__icon" aria-hidden="true">
+        <Play />
+      </span>
+      <span className="btn__label">{children}</span>
+    </a>
+  );
 }
 
 /**
@@ -106,9 +124,7 @@ export function GameDemo({ demo, title }: { demo: ProjectDemo; title: string }) 
           </dl>
           {demo.phoneNote && <p className="gd-demo__phone">{demo.phoneNote}</p>}
           {/* The page's primary action is the hero's Play button. */}
-          <Button variant="secondary" icon={<Play />} onClick={() => setOpen(true)}>
-            {`Play · ${demo.size}`}
-          </Button>
+          <PlayDemoLink src={demo.src}>{`Play · ${demo.size}`}</PlayDemoLink>
         </div>
       </div>
       {open && <DemoStage demo={demo} title={title} onClose={close} />}
